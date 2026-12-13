@@ -318,7 +318,7 @@ public class TaktRoleService : TaktServiceBase, ITaktRoleService
     public async Task<(string fileName, byte[] content)> GetRoleTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktRoleTemplateDto>(
-            sheetName ?? "角色导入模板",
+            sheetName ?? "RoleTpl",
             fileName ?? "角色导入模板.xlsx");
     }
 
@@ -333,7 +333,7 @@ public class TaktRoleService : TaktServiceBase, ITaktRoleService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktRoleImportDto>(fileStream, sheetName ?? "角色导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktRoleImportDto>(fileStream, sheetName ?? "RoleTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -393,13 +393,13 @@ public class TaktRoleService : TaktServiceBase, ITaktRoleService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktRoleExportDto>(),
-                sheetName ?? "角色数据",
+                sheetName ?? "Role",
                 fileName ?? "角色导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktRoleExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "角色数据",
+            sheetName ?? "Role",
             fileName ?? "角色导出.xlsx");
     }
 

@@ -276,7 +276,7 @@ public class TaktMaintenanceTicketMaterialService : TaktServiceBase, ITaktMainte
     public async Task<(string fileName, byte[] content)> GetMaintenanceTicketMaterialTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMaintenanceTicketMaterialTemplateDto>(
-            sheetName ?? "维护工单领料导入模板",
+            sheetName ?? "MaintenanceTicketMaterialTpl",
             fileName ?? "维护工单领料导入模板.xlsx");
     }
 
@@ -291,7 +291,7 @@ public class TaktMaintenanceTicketMaterialService : TaktServiceBase, ITaktMainte
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMaintenanceTicketMaterialImportDto>(fileStream, sheetName ?? "维护工单领料导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMaintenanceTicketMaterialImportDto>(fileStream, sheetName ?? "MaintenanceTicketMaterialTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -354,7 +354,7 @@ public class TaktMaintenanceTicketMaterialService : TaktServiceBase, ITaktMainte
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaintenanceTicketMaterialExportDto>(),
-                sheetName ?? "维护工单领料数据",
+                sheetName ?? "MaintenanceTicketMaterial",
                 fileName ?? "维护工单领料导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -363,13 +363,13 @@ public class TaktMaintenanceTicketMaterialService : TaktServiceBase, ITaktMainte
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaintenanceTicketMaterialExportDto>(),
-                sheetName ?? "维护工单领料数据",
+                sheetName ?? "MaintenanceTicketMaterial",
                 fileName ?? "维护工单领料导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMaintenanceTicketMaterialExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "维护工单领料数据",
+            sheetName ?? "MaintenanceTicketMaterial",
             fileName ?? "维护工单领料导出.xlsx");
     }
 

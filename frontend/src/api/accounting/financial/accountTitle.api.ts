@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/accounting/financial
 // 文件名称：accountTitle.api.ts
-// 创建时间：2026-08-21
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：accounting/financial 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -37,7 +37,7 @@ const ACCOUNT_TITLE_API_BASE = 'TaktAccountTitles';
 
 /**
  * 获取会计科目列表（分页）
- * @param {any} queryDto 查询DTO
+ * @param {AccountTitleQuery} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<AccountTitle>>} 分页结果
  */
 export function getAccountTitleList(queryDto: AccountTitleQuery): Promise<TaktPagedResult<AccountTitle>> {
@@ -55,8 +55,11 @@ export function getAccountTitleList(queryDto: AccountTitleQuery): Promise<TaktPa
  */
 export function getAccountTitleById(id: string): Promise<AccountTitle> {
   return request<AccountTitle>({
-    url: `${ACCOUNT_TITLE_API_BASE}/${id}`,
+    url: `${ACCOUNT_TITLE_API_BASE}/{id:long}`,
     method: 'get',
+    params: {
+      id
+    },
   });
 }
 
@@ -162,14 +165,22 @@ export function updateAccountTitleSort(dto: AccountTitleSort): Promise<AccountTi
 /**
  * 获取会计科目树形选项列表（懒加载：仅 parentId 直接子级一层；DictValue 为 AccountTitleCode）
  * @param {string} parentId 父级ID（0=根；懒加载仅返回直接子级一层）
+ * @param {string} plantCode 工厂代码（可选，用于按工厂过滤）
+ * @param {string} keyword 搜索关键字（可选，模糊匹配）
  * @returns {Promise<TaktTreeSelectOption[]>} 树形选项
  */
-export function getAccountTitleTreeOptions(parentId: string): Promise<TaktTreeSelectOption[]> {
+export function getAccountTitleTreeOptions(
+  parentId: string,
+  plantCode?: string,
+  keyword?: string
+): Promise<TaktTreeSelectOption[]> {
   return request<TaktTreeSelectOption[]>({
     url: `${ACCOUNT_TITLE_API_BASE}/tree-options`,
     method: 'get',
     params: {
-      parentId
+      parentId,
+      plantCode,
+      keyword
     },
   });
 }
@@ -221,7 +232,7 @@ export function importAccountTitle(file: globalThis.File, sheetName?: string): P
 
 /**
  * 导出会计科目
- * @param {any} query query
+ * @param {AccountTitleQuery} query query
  * @param {string} sheetName sheetName
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件

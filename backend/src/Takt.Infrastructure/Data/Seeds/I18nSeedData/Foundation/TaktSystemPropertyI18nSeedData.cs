@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Foundation
 // 文件名称：TaktSystemPropertyI18nSeedData.cs
-// 创建时间：2026-12-04
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：TaktSystemProperty 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
@@ -100,13 +100,13 @@ public class TaktSystemPropertyI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.systemproperty.key", "zh-HK", "属性键_hk", "属性键（唯一索引：租户+公司内唯一，见 ix_system_property_key_unique；如 system.siteName, upload.maxSize）"),
 
             // entity.systemproperty.value
-            new CultureLineSeedItem("entity.systemproperty.value", "en-US", "属性值_us", "属性值（字符串形式，复杂对象用JSON；超长配置用 ntext）"),
+            new CultureLineSeedItem("entity.systemproperty.value", "en-US", "属性值_us", "属性值（应用文案为多语言 JSON，键为 zh-CN、zh-HK、en-US、ja-JP；其它配置仍为字符串）"),
             // entity.systemproperty.value
-            new CultureLineSeedItem("entity.systemproperty.value", "ja-JP", "属性值_jp", "属性值（字符串形式，复杂对象用JSON；超长配置用 ntext）"),
+            new CultureLineSeedItem("entity.systemproperty.value", "ja-JP", "属性值_jp", "属性值（应用文案为多语言 JSON，键为 zh-CN、zh-HK、en-US、ja-JP；其它配置仍为字符串）"),
             // entity.systemproperty.value
-            new CultureLineSeedItem("entity.systemproperty.value", "zh-CN", "属性值", "属性值（字符串形式，复杂对象用JSON；超长配置用 ntext）"),
+            new CultureLineSeedItem("entity.systemproperty.value", "zh-CN", "属性值", "属性值（应用文案为多语言 JSON，键为 zh-CN、zh-HK、en-US、ja-JP；其它配置仍为字符串）"),
             // entity.systemproperty.value
-            new CultureLineSeedItem("entity.systemproperty.value", "zh-HK", "属性值_hk", "属性值（字符串形式，复杂对象用JSON；超长配置用 ntext）"),
+            new CultureLineSeedItem("entity.systemproperty.value", "zh-HK", "属性值_hk", "属性值（应用文案为多语言 JSON，键为 zh-CN、zh-HK、en-US、ja-JP；其它配置仍为字符串）"),
 
             // entity.systemproperty.name
             new CultureLineSeedItem("entity.systemproperty.name", "en-US", "属性名称_us", "属性名称（显示名称，如：站点名称、最大上传大小）"),

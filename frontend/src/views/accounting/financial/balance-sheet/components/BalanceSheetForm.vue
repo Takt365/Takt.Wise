@@ -27,7 +27,35 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
-              <a-col :span="12">
+                            <a-col :span="24">
+                <a-form-item :label="pi.label('plantCode')" name="plantCode">
+                  <a-input
+                    v-model:value="formState.plantCode"
+                    :placeholder="pi.ph('plantCode')"
+                    disabled
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :span="24">
+                <a-form-item :label="pi.label('tenantCode')" name="tenantCode">
+                  <a-input
+                    v-model:value="formState.tenantCode"
+                    :placeholder="pi.ph('tenantCode')"
+                    disabled
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :span="24">
+                <a-form-item :label="pi.label('companyCode')" name="companyCode">
+                  <TaktSelect
+                    v-model:value="formState.companyCode"
+                    api-url="TaktCompanies/options"
+                    :placeholder="pi.ph('companyCode')"
+                    disabled
+                  />
+                </a-form-item>
+              </a-col>
+<a-col :span="12">
                 <a-form-item
                   :label="t('common.page.entity.culturecode')"
                   name="cultureCode"
@@ -181,7 +209,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -436,7 +463,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.balanceSheetId)
+  if (!props.formData?.balanceSheetId) {
+    applyScopeDefaults(formState, true)
+  }
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Procurement
 // 文件名称：TaktPurchaseOrderLineDtos.cs
-// 创建时间：2026-11-10
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：PurchaseOrderLine 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktPurchaseOrderLine 生成，请按需审阅）
 // 
@@ -102,7 +102,7 @@ public class TaktPurchaseOrderLineDto : TaktCompanyDtoBase
     public string? PurchaseRequestCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 来源采购申请行号（对应 TaktPurchaseRequestLine.LineNumber）
+    /// 来源采购申请行号（选项对应该采购申请的行号；对应 TaktPurchaseRequestLine.LineNumber）
     /// </summary>
     public int? PurchaseRequestLineNumber { get; set; }
 
@@ -119,7 +119,7 @@ public class TaktPurchaseOrderLineDto : TaktCompanyDtoBase
     /// <summary>
     /// 计划交货时间（天数，整数；默认 30）
     /// </summary>
-    public int PlannedDeliveryTime { get; set; } = 30;
+    public int PlannedDeliveryTime { get; set; } = 0;
 
     /// <summary>
     /// 最小起订量（基本单位数量，整数）
@@ -157,22 +157,22 @@ public class TaktPurchaseOrderLineDto : TaktCompanyDtoBase
     public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 含税金额
+    /// 含税金额（未税金额 + 税费，保存时回填）
     /// </summary>
     public decimal TaxIncludedAmount { get; set; }
 
     /// <summary>
-    /// 未税金额
+    /// 未税金额（订购数量 × 采购单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
     /// </summary>
     public decimal UntaxedAmount { get; set; }
 
     /// <summary>
-    /// 税费
+    /// 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
     /// </summary>
     public decimal TaxAmount { get; set; }
 
     /// <summary>
-    /// 采购金额
+    /// 采购金额（等于未税金额，小数 5 位，保存时回填）
     /// </summary>
     public decimal PurchaseAmount { get; set; }
 
@@ -315,7 +315,7 @@ public class TaktPurchaseOrderLineQueryDto : TaktPagedQuery
     public string? PurchaseRequestCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 来源采购申请行号（对应 TaktPurchaseRequestLine.LineNumber）
+    /// 来源采购申请行号（选项对应该采购申请的行号；对应 TaktPurchaseRequestLine.LineNumber）
     /// </summary>
     public int? PurchaseRequestLineNumber { get; set; }
 
@@ -345,7 +345,7 @@ public class TaktPurchaseOrderLineQueryDto : TaktPagedQuery
     public int? PlannedDeliveryTime { get; set; }
 
     /// <summary>
-    /// 最小起订量（基本单位数量）
+    /// 最小起订量（基本单位数量，整数）
     /// </summary>
     public int? MinOrderQuantity { get; set; }
 
@@ -377,25 +377,25 @@ public class TaktPurchaseOrderLineQueryDto : TaktPagedQuery
     /// <summary>
     /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
     /// </summary>
-    public string TaxCode { get; set; } = string.Empty;
+    public string? TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 含税金额
+    /// 含税金额（未税金额 + 税费，保存时回填）
     /// </summary>
     public decimal? TaxIncludedAmount { get; set; }
 
     /// <summary>
-    /// 未税金额
+    /// 未税金额（订购数量 × 采购单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
     /// </summary>
     public decimal? UntaxedAmount { get; set; }
 
     /// <summary>
-    /// 税费
+    /// 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
     /// </summary>
     public decimal? TaxAmount { get; set; }
 
     /// <summary>
-    /// 采购金额
+    /// 采购金额（等于未税金额，小数 5 位，保存时回填）
     /// </summary>
     public decimal? PurchaseAmount { get; set; }
 
@@ -564,7 +564,7 @@ public class TaktPurchaseOrderLineCreateDto
     public string? PurchaseRequestCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 来源采购申请行号（对应 TaktPurchaseRequestLine.LineNumber）
+    /// 来源采购申请行号（选项对应该采购申请的行号；对应 TaktPurchaseRequestLine.LineNumber）
     /// </summary>
     public int? PurchaseRequestLineNumber { get; set; }
 
@@ -581,7 +581,7 @@ public class TaktPurchaseOrderLineCreateDto
     /// <summary>
     /// 计划交货时间（天数，整数；默认 30）
     /// </summary>
-    public int PlannedDeliveryTime { get; set; } = 30;
+    public int PlannedDeliveryTime { get; set; } = 0;
 
     /// <summary>
     /// 最小起订量（基本单位数量，整数）
@@ -616,25 +616,26 @@ public class TaktPurchaseOrderLineCreateDto
     /// <summary>
     /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
     /// </summary>
+    [Required(ErrorMessage = "税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）不能为空")]
     public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 含税金额
+    /// 含税金额（未税金额 + 税费，保存时回填）
     /// </summary>
     public decimal TaxIncludedAmount { get; set; }
 
     /// <summary>
-    /// 未税金额
+    /// 未税金额（订购数量 × 采购单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
     /// </summary>
     public decimal UntaxedAmount { get; set; }
 
     /// <summary>
-    /// 税费
+    /// 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
     /// </summary>
     public decimal TaxAmount { get; set; }
 
     /// <summary>
-    /// 采购金额
+    /// 采购金额（等于未税金额，小数 5 位，保存时回填）
     /// </summary>
     public decimal PurchaseAmount { get; set; }
 
@@ -763,29 +764,14 @@ public class TaktPurchaseOrderLineObsoleteDto
 }
 
 // ========================================
-// 模板 DTO
+// 导入 DTO
 // ========================================
 
 /// <summary>
-/// PurchaseOrderLine 导入模板 DTO
+/// PurchaseOrderLine 导入模板行 DTO
 /// </summary>
 public class TaktPurchaseOrderLineTemplateDto
 {
-    /// <summary>
-    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-    /// </summary>
-    public string? TenantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-    /// </summary>
-    public string? CompanyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-    /// </summary>
-    public string? CultureCode { get; set; } = string.Empty;
-
     /// <summary>
     /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
@@ -853,7 +839,7 @@ public class TaktPurchaseOrderLineTemplateDto
     public string? PurchaseRequestCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 来源采购申请行号（对应 TaktPurchaseRequestLine.LineNumber）
+    /// 来源采购申请行号（选项对应该采购申请的行号；对应 TaktPurchaseRequestLine.LineNumber）
     /// </summary>
     public int? PurchaseRequestLineNumber { get; set; }
 
@@ -873,7 +859,7 @@ public class TaktPurchaseOrderLineTemplateDto
     public int? PlannedDeliveryTime { get; set; }
 
     /// <summary>
-    /// 最小起订量（基本单位数量）
+    /// 最小起订量（基本单位数量，整数）
     /// </summary>
     public int? MinOrderQuantity { get; set; }
 
@@ -905,25 +891,25 @@ public class TaktPurchaseOrderLineTemplateDto
     /// <summary>
     /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
     /// </summary>
-    public string TaxCode { get; set; } = string.Empty;
+    public string? TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 含税金额
+    /// 含税金额（未税金额 + 税费，保存时回填）
     /// </summary>
     public decimal? TaxIncludedAmount { get; set; }
 
     /// <summary>
-    /// 未税金额
+    /// 未税金额（订购数量 × 采购单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
     /// </summary>
     public decimal? UntaxedAmount { get; set; }
 
     /// <summary>
-    /// 税费
+    /// 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
     /// </summary>
     public decimal? TaxAmount { get; set; }
 
     /// <summary>
-    /// 采购金额
+    /// 采购金额（等于未税金额，小数 5 位，保存时回填）
     /// </summary>
     public decimal? PurchaseAmount { get; set; }
 
@@ -973,6 +959,21 @@ public class TaktPurchaseOrderLineTemplateDto
     public int? IsObsolete { get; set; }
 
     /// <summary>
+    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+    /// </summary>
+    public string? TenantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+    /// </summary>
+    public string? CompanyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string? CultureCode { get; set; } = string.Empty;
+
+    /// <summary>
     /// 扩展字段JSON
     /// </summary>
     public string? ExtField { get; set; }
@@ -982,13 +983,18 @@ public class TaktPurchaseOrderLineTemplateDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
+
 }
-
-// ========================================
-// 导出 DTO
-
-// ========================================
-// 导入 DTO
 
 /// <summary>
 /// PurchaseOrderLine 导入 DTO（独立实现，不继承 TemplateDto）
@@ -996,21 +1002,6 @@ public class TaktPurchaseOrderLineTemplateDto
 public class TaktPurchaseOrderLineImportDto
 {
     /// <summary>
-    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-    /// </summary>
-    public string? TenantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-    /// </summary>
-    public string? CompanyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-    /// </summary>
-    public string? CultureCode { get; set; } = string.Empty;
-
-    /// <summary>
     /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
@@ -1077,7 +1068,7 @@ public class TaktPurchaseOrderLineImportDto
     public string? PurchaseRequestCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 来源采购申请行号（对应 TaktPurchaseRequestLine.LineNumber）
+    /// 来源采购申请行号（选项对应该采购申请的行号；对应 TaktPurchaseRequestLine.LineNumber）
     /// </summary>
     public int? PurchaseRequestLineNumber { get; set; }
 
@@ -1097,7 +1088,7 @@ public class TaktPurchaseOrderLineImportDto
     public int? PlannedDeliveryTime { get; set; }
 
     /// <summary>
-    /// 最小起订量（基本单位数量）
+    /// 最小起订量（基本单位数量，整数）
     /// </summary>
     public int? MinOrderQuantity { get; set; }
 
@@ -1129,25 +1120,25 @@ public class TaktPurchaseOrderLineImportDto
     /// <summary>
     /// 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
     /// </summary>
-    public string TaxCode { get; set; } = string.Empty;
+    public string? TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 含税金额
+    /// 含税金额（未税金额 + 税费，保存时回填）
     /// </summary>
     public decimal? TaxIncludedAmount { get; set; }
 
     /// <summary>
-    /// 未税金额
+    /// 未税金额（订购数量 × 采购单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
     /// </summary>
     public decimal? UntaxedAmount { get; set; }
 
     /// <summary>
-    /// 税费
+    /// 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
     /// </summary>
     public decimal? TaxAmount { get; set; }
 
     /// <summary>
-    /// 采购金额
+    /// 采购金额（等于未税金额，小数 5 位，保存时回填）
     /// </summary>
     public decimal? PurchaseAmount { get; set; }
 
@@ -1197,6 +1188,21 @@ public class TaktPurchaseOrderLineImportDto
     public int? IsObsolete { get; set; }
 
     /// <summary>
+    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+    /// </summary>
+    public string? TenantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+    /// </summary>
+    public string? CompanyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string? CultureCode { get; set; } = string.Empty;
+
+    /// <summary>
     /// 扩展字段JSON
     /// </summary>
     public string? ExtField { get; set; }
@@ -1205,6 +1211,17 @@ public class TaktPurchaseOrderLineImportDto
     /// 备注
     /// </summary>
     public string? Remark { get; set; }
+
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 
 }
 
@@ -1301,7 +1318,7 @@ public class TaktPurchaseOrderLineExportDto
     public string? PurchaseRequestCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 来源采购申请行号（对应 TaktPurchaseRequestLine.LineNumber）
+    /// 来源采购申请行号（选项对应该采购申请的行号；对应 TaktPurchaseRequestLine.LineNumber）
     /// </summary>
     public int? PurchaseRequestLineNumber { get; set; }
 
@@ -1318,7 +1335,7 @@ public class TaktPurchaseOrderLineExportDto
     /// <summary>
     /// 计划交货时间（天数，整数；默认 30）
     /// </summary>
-    public int PlannedDeliveryTime { get; set; } = 30;
+    public int PlannedDeliveryTime { get; set; } = 0;
 
     /// <summary>
     /// 最小起订量（基本单位数量，整数）
@@ -1356,22 +1373,22 @@ public class TaktPurchaseOrderLineExportDto
     public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 含税金额
+    /// 含税金额（未税金额 + 税费，保存时回填）
     /// </summary>
     public decimal TaxIncludedAmount { get; set; }
 
     /// <summary>
-    /// 未税金额
+    /// 未税金额（订购数量 × 采购单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
     /// </summary>
     public decimal UntaxedAmount { get; set; }
 
     /// <summary>
-    /// 税费
+    /// 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
     /// </summary>
     public decimal TaxAmount { get; set; }
 
     /// <summary>
-    /// 采购金额
+    /// 采购金额（等于未税金额，小数 5 位，保存时回填）
     /// </summary>
     public decimal PurchaseAmount { get; set; }
 

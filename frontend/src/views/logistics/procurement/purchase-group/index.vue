@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/procurement/purchase-group -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：采购组主数据实体管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：Takt采购组主数据实体管理页面，含查询、增删改，由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -16,7 +16,20 @@
       :loading="loading"
       @search="handleSearch"
       @reset="handleReset"
-    />
+    >
+      <template #leading>
+        <a-range-picker
+          picker="month"
+          format="YYYY-MM"
+          value-format="YYYY-MM"
+          :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
+          v-model:value="listPeriodRange"
+          :disabled-date="listPeriodLimit.disabledDate"
+          @calendar-change="listPeriodLimit.onCalendarChange"
+          @open-change="listPeriodLimit.onOpenChange"
+        />
+      </template>
+    </TaktQueryBar>
 
     <!-- 工具栏 -->
     <TaktToolsBar
@@ -138,7 +151,7 @@
           v-model:value="advancedQueryForm.purchaseGroupCode"
           :placeholder="pi.queryPh('purchaseGroupCode', 'required')"
           show-count
-          :maxlength="3"
+          :maxlength="6"
           allow-clear
         />
       </a-form-item>
@@ -149,7 +162,7 @@
           v-model:value="advancedQueryForm.purchaseGroupName"
           :placeholder="pi.queryPh('purchaseGroupName', 'required')"
           show-count
-          :maxlength="100"
+          :maxlength="80"
           allow-clear
         />
       </a-form-item>
@@ -216,25 +229,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -275,6 +276,28 @@
             show-count
             :maxlength="400"
             allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -324,12 +347,12 @@
  * @module views/logistics/procurement/purchase-group
  */
 import { message, Modal } from 'ant-design-vue'
-import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
-import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
+import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
+import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import PurchaseGroupForm from './components/PurchaseGroupForm.vue'
 import { getPurchaseGroupList, getPurchaseGroupById, createPurchaseGroup, updatePurchaseGroup, deletePurchaseGroupById, deletePurchaseGroupBatch, getPurchaseGroupTemplate, importPurchaseGroup, exportPurchaseGroup, updatePurchaseGroupStatus } from '@/api/logistics/procurement/purchaseGroup.api'
 import type { PurchaseGroup, PurchaseGroupQuery } from '@/types/logistics/procurement/purchaseGroup.types'
@@ -337,6 +360,7 @@ import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
+import { readRecordId, readErrorMessage, readRecordField, copyUnknownRecord, adaptGeneratedRecord, readRecordIdList, readExportDownload, readTemplateBlob } from '@/utils/taktExternalNormalize'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
@@ -403,6 +427,9 @@ function hasAnyListQueryFilter(): boolean {
   if (kw.length > 0) {
     return true
   }
+  if (hasListPeriod()) {
+    return true
+  }
   const form = advancedQueryForm.value
   for (const key of PURCHASEGROUP_QUERY_STRING_FIELDS) {
     if (String(form[key] ?? '').trim().length > 0) {
@@ -457,8 +484,23 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
+/** 查询栏期间（默认当前月；创建日期） */
+const {
+  range: listPeriodRange,
+  limit: listPeriodLimit,
+  reset: resetListPeriod,
+  hasPeriod: hasListPeriod,
+  applyDateRange: applyListPeriodDate,
+} = useListPeriodQuery()
+
+/** 将查询栏期间写入 createdAtStart / createdAtEnd */
+function applyListPeriod(query: object): void {
+  applyListPeriodDate(query, 'createdAtStart', 'createdAtEnd')
+}
+
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
 const dictLineStore = useDictLineStore()
+
 
 /**
  * 构建列表/导出查询参数（空字符串与未填数值/日期不下发，避免后端 DateTime? 模型绑定 400；无参不补默认）
@@ -494,6 +536,7 @@ function buildListQuery(overrides?: Partial<PurchaseGroupQuery>): PurchaseGroupQ
   if (form.groupStatus !== undefined && form.groupStatus !== null) {
     query.groupStatus = form.groupStatus
   }
+  applyListPeriod(query)
   return query
 }
 /** 页面挂载：租户上下文就绪后加载分页配置；无查询条件时 loadData 保持空表 */
@@ -502,6 +545,7 @@ onMounted(async () => {
   void dictLineStore.loadAllDictLineAsync()
   loadData()
 })
+
 
 /**
  * 构建列表标准文本列
@@ -552,9 +596,7 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getPurchaseGroupId = (record: PurchaseGroupRowRecord): string => {
-  return readRecordId(record, entityIdName)
-}
+const getPurchaseGroupId = (record: PurchaseGroupRowRecord): string => readRecordId(record, entityIdName)
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -576,6 +618,8 @@ const toPurchaseGroupNumber = (value: string | number | undefined | null): numbe
   const num = Number(value ?? 0)
   return Number.isFinite(num) ? num : 0
 }
+
+
 
 /** 行选择配置 */
 const rowSelection = computed(() => ({
@@ -649,6 +693,7 @@ function handleSearch() {
 /** 重置查询条件并刷新列表 */
 function handleReset() {
   queryKeyword.value = ''
+  resetListPeriod()
   advancedQueryForm.value = createEmptyAdvancedQueryForm()
   currentPage.value = getTaktDefaultPageIndex()
   loadData()
@@ -820,6 +865,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = readRecordIdList(selecmedRows.value, entityIdName)
+      if (ids.length === 0) return
       await deletePurchaseGroupBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       loadData()

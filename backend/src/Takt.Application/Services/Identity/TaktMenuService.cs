@@ -580,7 +580,7 @@ public class TaktMenuService : TaktServiceBase, ITaktMenuService
     public async Task<(string fileName, byte[] content)> GetMenuTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMenuTemplateDto>(
-            sheetName ?? "菜单导入模板",
+            sheetName ?? "MenuTpl",
             fileName ?? "菜单导入模板.xlsx");
     }
 
@@ -595,7 +595,7 @@ public class TaktMenuService : TaktServiceBase, ITaktMenuService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMenuImportDto>(fileStream, sheetName ?? "菜单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMenuImportDto>(fileStream, sheetName ?? "MenuTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -654,13 +654,13 @@ public class TaktMenuService : TaktServiceBase, ITaktMenuService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMenuExportDto>(),
-                sheetName ?? "菜单数据",
+                sheetName ?? "Menu",
                 fileName ?? "菜单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMenuExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "菜单数据",
+            sheetName ?? "Menu",
             fileName ?? "菜单导出.xlsx");
     }
 

@@ -124,6 +124,27 @@ public class TaktSystemPropertyService : TaktServiceBase, ITaktSystemPropertySer
     }
 
     /// <summary>
+    /// 获取应用文案系统属性（common.page.app.*）
+    /// </summary>
+    /// <returns>属性键与多语言 JSON 值；租户或公司未就绪时返回空列表</returns>
+    public async Task<List<TaktAppSystemPropertyDto>> GetAppSystemPropertiesAsync()
+    {
+        if (string.IsNullOrWhiteSpace(CurrentTenantCode) || string.IsNullOrWhiteSpace(CurrentCompanyCode))
+        {
+            return [];
+        }
+        var list = await _systemPropertyRepository.GetListAsync(
+            x => x.SystemPropertyStatus == 1 && x.SystemPropertyKey.StartsWith("common.page.app."),
+            x => x.SortOrder,
+            false);
+        return list.Select(item => new TaktAppSystemPropertyDto
+        {
+            SystemPropertyKey = item.SystemPropertyKey,
+            SystemPropertyValue = item.SystemPropertyValue,
+        }).ToList();
+    }
+
+    /// <summary>
     /// 创建系统属性
     /// </summary>
     /// <param name="dto">创建DTO</param>
@@ -295,7 +316,7 @@ public class TaktSystemPropertyService : TaktServiceBase, ITaktSystemPropertySer
     public async Task<(string fileName, byte[] content)> GetSystemPropertyTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSystemPropertyTemplateDto>(
-            sheetName ?? "系统属性导入模板",
+            sheetName ?? "SystemPropertyTpl",
             fileName ?? "系统属性导入模板.xlsx");
     }
 
@@ -310,7 +331,7 @@ public class TaktSystemPropertyService : TaktServiceBase, ITaktSystemPropertySer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSystemPropertyImportDto>(fileStream, sheetName ?? "系统属性导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSystemPropertyImportDto>(fileStream, sheetName ?? "SystemPropertyTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -369,7 +390,7 @@ public class TaktSystemPropertyService : TaktServiceBase, ITaktSystemPropertySer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSystemPropertyExportDto>(),
-                sheetName ?? "系统属性数据",
+                sheetName ?? "SystemProperty",
                 fileName ?? "系统属性导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -378,13 +399,13 @@ public class TaktSystemPropertyService : TaktServiceBase, ITaktSystemPropertySer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSystemPropertyExportDto>(),
-                sheetName ?? "系统属性数据",
+                sheetName ?? "SystemProperty",
                 fileName ?? "系统属性导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSystemPropertyExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "系统属性数据",
+            sheetName ?? "SystemProperty",
             fileName ?? "系统属性导出.xlsx");
     }
 

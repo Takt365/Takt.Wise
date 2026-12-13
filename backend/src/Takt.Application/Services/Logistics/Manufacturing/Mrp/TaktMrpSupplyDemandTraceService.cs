@@ -191,7 +191,7 @@ public class TaktMrpSupplyDemandTraceService : TaktServiceBase, ITaktMrpSupplyDe
     public async Task<(string fileName, byte[] content)> GetMrpSupplyDemandTraceTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMrpSupplyDemandTraceTemplateDto>(
-            sheetName ?? "MRP供需追溯导入模板",
+            sheetName ?? "MrpSupplyDemandTraceTpl",
             fileName ?? "MRP供需追溯导入模板.xlsx");
     }
 
@@ -206,7 +206,7 @@ public class TaktMrpSupplyDemandTraceService : TaktServiceBase, ITaktMrpSupplyDe
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMrpSupplyDemandTraceImportDto>(fileStream, sheetName ?? "MRP供需追溯导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMrpSupplyDemandTraceImportDto>(fileStream, sheetName ?? "MrpSupplyDemandTraceTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -243,7 +243,7 @@ public class TaktMrpSupplyDemandTraceService : TaktServiceBase, ITaktMrpSupplyDe
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMrpSupplyDemandTraceExportDto>(),
-                sheetName ?? "MRP供需追溯数据",
+                sheetName ?? "MrpSupplyDemandTrace",
                 fileName ?? "MRP供需追溯导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -252,13 +252,13 @@ public class TaktMrpSupplyDemandTraceService : TaktServiceBase, ITaktMrpSupplyDe
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMrpSupplyDemandTraceExportDto>(),
-                sheetName ?? "MRP供需追溯数据",
+                sheetName ?? "MrpSupplyDemandTrace",
                 fileName ?? "MRP供需追溯导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMrpSupplyDemandTraceExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "MRP供需追溯数据",
+            sheetName ?? "MrpSupplyDemandTrace",
             fileName ?? "MRP供需追溯导出.xlsx");
     }
 

@@ -42,19 +42,6 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="pi.label('sourceEcCode')"
                 name="sourceEcCode"
               >
@@ -411,12 +398,12 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('sourceMoldModificationCost')"
-                name="sourceMoldModificationCost"
+                :label="pi.label('sourceToolingModificationCost')"
+                name="sourceToolingModificationCost"
               >
                 <a-input-number
-                  v-model:value="formState.sourceMoldModificationCost"
-                  :placeholder="pi.ph('sourceMoldModificationCost')"
+                  v-model:value="formState.sourceToolingModificationCost"
+                  :placeholder="pi.ph('sourceToolingModificationCost')"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -479,6 +466,19 @@
                   v-model:value="formState.companyCode"
                   api-url="TaktCompanies/options"
                   :placeholder="pi.ph('companyCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
                   disabled
                 />
               </a-form-item>
@@ -628,7 +628,7 @@ const tenantStore = useTenantStore()
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；只读）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -654,7 +654,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","sourceEcCode","sourceModel","sourceTitle","sourceStatus","sourceIssueDate","sourceTcjOwner","sourceTcjDependency","sourceEcMeeting","sourcePpCode","sourceTechnicalNoticeCode","sourceImplementation","sourceMainChangeReason","sourceSecondaryChangeReason","sourceSafetyRegulation","sourceProgressStatus","sourceSerialNumberControl","sourceCustomerApproval","sourceServiceManualRevision","sourceUserManualRevision","sourcePromotionManualRevision","sourceStandardDocumentRevision","sourceInformationRelease","sourceCostChange","sourceUnitCost","sourceMoldModificationCost","sourceRelatedDrawing","sourceEcContent","extField","remark"]
+const formFields = ["plantCode","sourceEcCode","sourceModel","sourceTitle","sourceStatus","sourceIssueDate","sourceTcjOwner","sourceTcjDependency","sourceEcMeeting","sourcePpCode","sourceTechnicalNoticeCode","sourceImplementation","sourceMainChangeReason","sourceSecondaryChangeReason","sourceSafetyRegulation","sourceProgressStatus","sourceSerialNumberControl","sourceCustomerApproval","sourceServiceManualRevision","sourceUserManualRevision","sourcePromotionManualRevision","sourceStandardDocumentRevision","sourceInformationRelease","sourceCostChange","sourceUnitCost","sourceToolingModificationCost","sourceRelatedDrawing","sourceEcContent","tenantCode","companyCode","cultureCode","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { resolveNextDetailLineNumber } from '@/utils/taktSequence'
@@ -866,7 +866,17 @@ const formRef = ref()
 const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  if (!target.tenantCode) target.tenantCode = tenantStore.tenantCode
+  if (!target.companyCode) target.companyCode = tenantStore.companyCode
+  if (!target.cultureCode) target.cultureCode = userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? ''
+  if (!target.plantCode) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.plantCode = nextPlant
+  }
+  if (!target.relatedPlant) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.relatedPlant = nextPlant
+  }
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
@@ -885,7 +895,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
     delete next.sourceEcDetails
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
@@ -962,14 +971,14 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  sourceMoldModificationCost: [{
+  sourceToolingModificationCost: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('sourceMoldModificationCost'))
+        return Promise.reject(pi.ph('sourceToolingModificationCost'))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('sourceMoldModificationCost'))
+        return Promise.reject(pi.ph('sourceToolingModificationCost'))
       }
       return Promise.resolve()
     },
@@ -1004,14 +1013,14 @@ function getValues(): Record<string, unknown> {
       else delete payload.sourceUnitCost
     }
   }
-  if ('sourceMoldModificationCost' in payload) {
-    const rawsourceMoldModificationCost = payload.sourceMoldModificationCost
-    if (rawsourceMoldModificationCost === undefined || rawsourceMoldModificationCost === null || rawsourceMoldModificationCost === '') {
-      delete payload.sourceMoldModificationCost
+  if ('sourceToolingModificationCost' in payload) {
+    const rawsourceToolingModificationCost = payload.sourceToolingModificationCost
+    if (rawsourceToolingModificationCost === undefined || rawsourceToolingModificationCost === null || rawsourceToolingModificationCost === '') {
+      delete payload.sourceToolingModificationCost
     } else {
-      const numsourceMoldModificationCost = typeof rawsourceMoldModificationCost === 'number' ? rawsourceMoldModificationCost : Number(rawsourceMoldModificationCost)
-      if (Number.isFinite(numsourceMoldModificationCost)) payload.sourceMoldModificationCost = numsourceMoldModificationCost
-      else delete payload.sourceMoldModificationCost
+      const numsourceToolingModificationCost = typeof rawsourceToolingModificationCost === 'number' ? rawsourceToolingModificationCost : Number(rawsourceToolingModificationCost)
+      if (Number.isFinite(numsourceToolingModificationCost)) payload.sourceToolingModificationCost = numsourceToolingModificationCost
+      else delete payload.sourceToolingModificationCost
     }
   }
   if ('sortOrder' in payload) delete payload.sortOrder
@@ -1033,7 +1042,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.sourceEcHeaderId)
+  if (!props.formData?.sourceEcHeaderId) {
+    applyScopeDefaults(formState, true)
+  }
   childSourceEcLineRows.value = []
   sourceEcLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

@@ -19,8 +19,13 @@
 - `frontend/src/components/business/TaktFlowDesigner/config/taktFlowDesignValidate.ts`
 - `frontend/src/views/workflow/scheme/components/SchemeForm.vue`
 - `frontend/src/views/workflow/todo/index.vue`
+- `frontend/src/utils/workflow/flowFormMode.ts`（Form_Draft / Form_Approval / Form_View）
 - `frontend/src/api/workflow/instance.ts`
 - `frontend/src/types/workflow/`
+
+## 撤回语义
+
+`Running` → `Draft`（非 `Terminated`）；业务回写 `OnFlowWithdrawnToDraftAsync`；强制结束用 `terminate`。
 
 ## 权限示例
 

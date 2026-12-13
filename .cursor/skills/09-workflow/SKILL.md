@@ -36,8 +36,9 @@ description: >-
 - [ ] 7. i18n：entity.flow*、menu.workflow.*、locales/workflow/*.page.*
 - [ ] 8. 业务集成：BusinessType/BusinessKey + startFlowInstance
 - [ ] 9. 回写：Completed/Rejected/Terminated 后在业务 Application 服务更新单据（引擎不自动回写）
-- [ ] 10. 列表分页；设计器深度≤10、分支≤20（07-overflow-vue）
-- [ ] 11. 空行：03-format-blank-lines
+- [ ] 10. 站内信/邮件：走引擎 `ITaktFlowRuntimeNotifyService`（通用；❌ 禁止按请假/报销等业务再写专用推送）
+- [ ] 11. 列表分页；设计器深度≤10、分支≤20（07-overflow-vue）
+- [ ] 12. 空行：03-format-blank-lines
 ```
 
 ## 运行时改动的唯一入口
@@ -79,9 +80,13 @@ description: >-
 |------|-----|------|
 | 通过 | `complete` approved=true | `workflow:todo:approve` |
 | 驳回 | `complete` approved=false + 可选 nodeRejectStep | `workflow:todo:approve` |
-| 撤回 | `withdraw` | `workflow:instance:withdraw` |
+| 撤回 | `withdraw`（`Running`→`Draft`，可再提交） | `workflow:instance:withdraw` |
 | 转办 | `transfer` | `workflow:todo:transfer` |
 | 加签/减签 | `add-sign` / `reduce-sign` | `workflow:todo:addsign` / `reducesign` |
+
+表单形态（同一 Form + FrmData）：`Form_Draft`（Draft 可编）/ `Form_Approval`（Running 待办）/ `Form_View`（终态只读）→ `flowFormMode.ts`。
+
+运行时通知：SignalR 硬失败；站内信 `TaktMessage` 落库 + `Email:Workflow`/`ProcessNotify` 邮件由 `ITaktFlowRuntimeNotifyService` fail-soft 发送。
 
 ## 禁止假装已实现
 

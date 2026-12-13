@@ -16,17 +16,20 @@ export type DocumentHeaderRowRecord = DocumentHeader | Record<string, unknown>
 export interface DocumentHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<DocumentHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const documentMasterContextKey: InjectionKey<DocumentHeaderMasterContext> = Symbol('documentMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {DocumentHeaderMasterContext} 主表上下文
  */
-export function provideDocumentHeaderMasterContext(): DocumentHeaderMasterContext {
+export function provideDocumentHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): DocumentHeaderMasterContext {
   const selecmedMasterRow = ref<DocumentHeaderRowRecord | null>(null)
-  const ctx: DocumentHeaderMasterContext = { selecmedMasterRow }
+  const ctx: DocumentHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(documentMasterContextKey, ctx)
   return ctx
 }

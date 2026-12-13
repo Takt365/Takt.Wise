@@ -238,7 +238,7 @@ public class TaktCultureHeaderService : TaktServiceBase, ITaktCultureHeaderServi
     public async Task<(string fileName, byte[] content)> GetCultureTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktCultureHeaderTemplateDto>(
-            sheetName ?? "区域导入模板",
+            sheetName ?? "CultureHeaderTpl",
             fileName ?? "区域导入模板.xlsx");
     }
 
@@ -253,7 +253,7 @@ public class TaktCultureHeaderService : TaktServiceBase, ITaktCultureHeaderServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktCultureHeaderImportDto>(fileStream, sheetName ?? "区域导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktCultureHeaderImportDto>(fileStream, sheetName ?? "CultureHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -311,7 +311,7 @@ public class TaktCultureHeaderService : TaktServiceBase, ITaktCultureHeaderServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCultureHeaderExportDto>(),
-                sheetName ?? "区域数据",
+                sheetName ?? "CultureHeader",
                 fileName ?? "区域导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -320,13 +320,13 @@ public class TaktCultureHeaderService : TaktServiceBase, ITaktCultureHeaderServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCultureHeaderExportDto>(),
-                sheetName ?? "区域数据",
+                sheetName ?? "CultureHeader",
                 fileName ?? "区域导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktCultureHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "区域数据",
+            sheetName ?? "CultureHeader",
             fileName ?? "区域导出.xlsx");
     }
 

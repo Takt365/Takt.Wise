@@ -28,6 +28,7 @@ public class TaktApprovalFlowSubmitService : TaktServiceBase
 {
     private readonly ITaktCompanyRepository<TaktFlowForm> _flowFormRepository;
     private readonly ITaktCompanyRepository<TaktFlowScheme> _flowSchemeRepository;
+    private readonly ITaktCompanyRepository<TaktFlowInstance> _flowInstanceRepository;
     private readonly ITaktApprovalFlowDataGateway _approvalFlowDataGateway;
     private readonly ITaktFlowEngineService _flowEngineService;
 
@@ -37,6 +38,7 @@ public class TaktApprovalFlowSubmitService : TaktServiceBase
     public TaktApprovalFlowSubmitService(
         ITaktCompanyRepository<TaktFlowForm> flowFormRepository,
         ITaktCompanyRepository<TaktFlowScheme> flowSchemeRepository,
+        ITaktCompanyRepository<TaktFlowInstance> flowInstanceRepository,
         ITaktApprovalFlowDataGateway approvalFlowDataGateway,
         ITaktFlowEngineService flowEngineService,
         ITaktUserContext? userContext = null,
@@ -45,12 +47,13 @@ public class TaktApprovalFlowSubmitService : TaktServiceBase
     {
         _flowFormRepository = flowFormRepository;
         _flowSchemeRepository = flowSchemeRepository;
+        _flowInstanceRepository = flowInstanceRepository;
         _approvalFlowDataGateway = approvalFlowDataGateway;
         _flowEngineService = flowEngineService;
     }
 
     /// <summary>
-    /// 按关联表提交审批
+    /// 按关联表提交审批（若已关联草稿实例则从草稿启动，否则新建实例）
     /// </summary>
     /// <param name="relatedTableName">表单 RelatedTableName（审批实体物理表名）</param>
     /// <param name="entityId">业务主键</param>
@@ -87,6 +90,23 @@ public class TaktApprovalFlowSubmitService : TaktServiceBase
         ValidateSubmitAllowed(row, binding.Business);
         var frmData = TaktFlowFormBindingHelper.BuildFrmDataFromDbRow(row, binding);
         var processTitle = BuildDefaultProcessTitle(row, scheme.ProcessName);
+        if (TryGetFlowInstanceId(row, out var existingInstanceId))
+        {
+            var existing = await _flowInstanceRepository.GetByIdAsync(existingInstanceId);
+            if (existing != null
+                && existing.TenantCode == CurrentTenantCode
+                && existing.CompanyCode == CurrentCompanyCode
+                && existing.InstanceStatus == (int)TaktFlowInstanceStatus.Draft
+                && existing.StartUserId == GetCurrentUserIdForApproval())
+            {
+                existing.FrmData = frmData;
+                existing.ProcessTitle = processTitle;
+                existing.BusinessKey = entityId.ToString();
+                existing.BusinessType = scheme.ProcessKey;
+                await _flowInstanceRepository.UpdateAsync(existing);
+                return await _flowEngineService.StartFlowInstanceFromDraftAsync(existing.Id);
+            }
+        }
         return await _flowEngineService.StartFlowInstanceAsync(new TaktFlowStartDto
         {
             ProcessKey = scheme.ProcessKey,
@@ -95,6 +115,19 @@ public class TaktApprovalFlowSubmitService : TaktServiceBase
             ProcessTitle = processTitle,
             FrmData = frmData
         });
+    }
+
+    /// <summary>
+    /// 从业务行解析 flow_instance_id
+    /// </summary>
+    private static bool TryGetFlowInstanceId(IReadOnlyDictionary<string, object?> row, out long instanceId)
+    {
+        instanceId = 0;
+        if (!row.TryGetValue("flow_instance_id", out var raw) || raw == null)
+        {
+            return false;
+        }
+        return long.TryParse(raw.ToString(), out instanceId) && instanceId > 0;
     }
 
     /// <summary>

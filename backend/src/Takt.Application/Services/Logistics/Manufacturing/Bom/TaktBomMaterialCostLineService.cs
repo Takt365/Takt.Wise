@@ -240,7 +240,7 @@ public class TaktBomMaterialCostLineService : TaktServiceBase, ITaktBomMaterialC
     public async Task<(string fileName, byte[] content)> GetBomMaterialCostLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktBomMaterialCostLineTemplateDto>(
-            sheetName ?? "材料成本明细导入模板",
+            sheetName ?? "BomMaterialCostLineTpl",
             fileName ?? "材料成本明细导入模板.xlsx");
     }
 
@@ -255,7 +255,7 @@ public class TaktBomMaterialCostLineService : TaktServiceBase, ITaktBomMaterialC
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktBomMaterialCostLineImportDto>(fileStream, sheetName ?? "材料成本明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktBomMaterialCostLineImportDto>(fileStream, sheetName ?? "BomMaterialCostLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -301,7 +301,7 @@ public class TaktBomMaterialCostLineService : TaktServiceBase, ITaktBomMaterialC
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktBomMaterialCostLineExportDto>(),
-                sheetName ?? "材料成本明细数据",
+                sheetName ?? "BomMaterialCostLine",
                 fileName ?? "材料成本明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -310,13 +310,13 @@ public class TaktBomMaterialCostLineService : TaktServiceBase, ITaktBomMaterialC
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktBomMaterialCostLineExportDto>(),
-                sheetName ?? "材料成本明细数据",
+                sheetName ?? "BomMaterialCostLine",
                 fileName ?? "材料成本明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktBomMaterialCostLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "材料成本明细数据",
+            sheetName ?? "BomMaterialCostLine",
             fileName ?? "材料成本明细导出.xlsx");
     }
 

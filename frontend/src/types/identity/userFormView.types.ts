@@ -64,6 +64,21 @@ export interface UserFormModel {
    * 备注
    */
   remark: string;
+
+  /**
+   * 租户编码（tenant-culture 基类，只读）
+   */
+  tenantCode: string;
+
+  /**
+   * 区域文化编码（与登录语言一致；提交写入 UserCreate.cultureCode）
+   */
+  cultureCode: string;
+
+  /**
+   * 扩展字段 JSON
+   */
+  extField: string;
 }
 
 /**

@@ -226,32 +226,25 @@ public class TaktQuartzTasksController : TaktControllerBase
     }
 
     /// <summary>
-    /// 导出孤儿明细与空头凭证（CSV，按主键分批）
+    /// 导出孤儿明细与空头凭证（xlsx，按源列类型写入；超行数上限时为 zip）
     /// </summary>
     /// <param name="script">脚本文件名</param>
     /// <param name="sourceDatabase">源库</param>
-    /// <returns>CSV 文件</returns>
+    /// <returns>Excel 或 zip</returns>
     [TaktPermission("foundation:quartz:task:execute", "导出主子表关系清单")]
     [HttpGet("relation-issues/export")]
     public async Task<IActionResult> ExportRelationIssueAsync([FromQuery] string script, [FromQuery] string? sourceDatabase)
     {
-        var path = string.Empty;
         try
         {
-            var (fileName, tempPath) = await _relationIssueService.ExportRelationIssueCsvAsync(
+            var (fileName, content) = await _relationIssueService.ExportRelationIssueAsync(
                 script,
                 sourceDatabase,
                 HttpContext.RequestAborted);
-            path = tempPath;
-            var stream = new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.DeleteOnClose);
-            return File(stream, "text/csv", fileName);
+            return File(content, TaktExcelHelper.GetExportContentType(fileName), fileName);
         }
         catch (Exception ex)
         {
-            if (!string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
-            {
-                System.IO.File.Delete(path);
-            }
             return HandleException(ex);
         }
     }

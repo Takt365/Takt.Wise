@@ -272,7 +272,7 @@ public class TaktMaterialPlantService : TaktServiceBase, ITaktMaterialPlantServi
     public async Task<(string fileName, byte[] content)> GetMaterialPlantTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMaterialPlantTemplateDto>(
-            sheetName ?? "工厂物料导入模板",
+            sheetName ?? "MaterialPlantTpl",
             fileName ?? "工厂物料导入模板.xlsx");
     }
 
@@ -287,7 +287,7 @@ public class TaktMaterialPlantService : TaktServiceBase, ITaktMaterialPlantServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMaterialPlantImportDto>(fileStream, sheetName ?? "工厂物料导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMaterialPlantImportDto>(fileStream, sheetName ?? "MaterialPlantTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -338,7 +338,7 @@ public class TaktMaterialPlantService : TaktServiceBase, ITaktMaterialPlantServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaterialPlantExportDto>(),
-                sheetName ?? "工厂物料数据",
+                sheetName ?? "MaterialPlant",
                 fileName ?? "工厂物料导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -347,13 +347,13 @@ public class TaktMaterialPlantService : TaktServiceBase, ITaktMaterialPlantServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaterialPlantExportDto>(),
-                sheetName ?? "工厂物料数据",
+                sheetName ?? "MaterialPlant",
                 fileName ?? "工厂物料导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMaterialPlantExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "工厂物料数据",
+            sheetName ?? "MaterialPlant",
             fileName ?? "工厂物料导出.xlsx");
     }
 

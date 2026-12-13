@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Logistics.Procurement
 // 文件名称：TaktPurchaseGroupsController.cs
-// 创建时间：2026-08-06
+// 创建时间：2026-12-09
 // 创建人：Takt365(Cursor AI)
 // 功能描述：采购组主数据控制器
 // 
@@ -62,7 +62,7 @@ public class TaktPurchaseGroupsController : TaktControllerBase
     /// <param name="id">采购组主数据ID</param>
     /// <returns>采购组主数据DTO</returns>
     [TaktPermission("logistics:procurement:purchase:group:query", "采购组主数据详情")]
-    [HttpGet("{id}")]
+    [HttpGet("{id:long}")]
     public async Task<IActionResult> GetPurchaseGroupByIdAsync(long id)
     {
         try
@@ -83,6 +83,8 @@ public class TaktPurchaseGroupsController : TaktControllerBase
     /// <summary>
     /// 获取采购组主数据选项列表
     /// </summary>
+    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
+    /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
     /// <returns>下拉选项</returns>
     [TaktPermission("logistics:procurement:purchase:group:query", "采购组主数据选项")]
     [HttpGet("options")]

@@ -201,7 +201,7 @@ public class TaktHolidayService : TaktServiceBase, ITaktHolidayService
     public async Task<(string fileName, byte[] content)> GetHolidayTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktHolidayTemplateDto>(
-            sheetName ?? "假日信息导入模板",
+            sheetName ?? "HolidayTpl",
             fileName ?? "假日信息导入模板.xlsx");
     }
 
@@ -216,7 +216,7 @@ public class TaktHolidayService : TaktServiceBase, ITaktHolidayService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktHolidayImportDto>(fileStream, sheetName ?? "假日信息导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktHolidayImportDto>(fileStream, sheetName ?? "HolidayTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -270,13 +270,13 @@ public class TaktHolidayService : TaktServiceBase, ITaktHolidayService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktHolidayExportDto>(),
-                sheetName ?? "假日信息数据",
+                sheetName ?? "Holiday",
                 fileName ?? "假日信息导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktHolidayExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "假日信息数据",
+            sheetName ?? "Holiday",
             fileName ?? "假日信息导出.xlsx");
     }
 

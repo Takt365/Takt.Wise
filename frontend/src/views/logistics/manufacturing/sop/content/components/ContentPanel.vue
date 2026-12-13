@@ -128,16 +128,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="t('entity.sopdoccontent.culturecode')">
-        <a-textarea
-          v-model:value="advancedQueryForm.cultureCode"
-          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopdoccontent.culturecode') })"
-          :rows="2"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('contentTitle')">
       <a-form-item :label="t('entity.sopdoccontent.contenttitle')">
         <a-textarea
@@ -148,25 +138,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="t('common.page.entity.createdatstart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('common.page.entity.createdatstart') })"
-          value-format="YYYY-MM-DD HH:mm:ss"
-          show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="t('common.page.entity.createdatend')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="t('common.page.form.placeholder.select', { field: t('common.page.entity.createdatend') })"
-          value-format="YYYY-MM-DD HH:mm:ss"
-          show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="t('entity.sopdoccontent.culturecode')">
+        <a-textarea
+          v-model:value="advancedQueryForm.cultureCode"
+          :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopdoccontent.culturecode') })"
+          :rows="2"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -207,6 +185,28 @@
             show-count
             :maxlength="400"
             allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="t('common.page.entity.createdatstart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('common.page.entity.createdatstart') })"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="t('common.page.entity.createdatend')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="t('common.page.form.placeholder.select', { field: t('common.page.entity.createdatend') })"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          show-time
+          style="width: 100%"
         />
       </a-form-item>
       </div>

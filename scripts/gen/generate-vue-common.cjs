@@ -252,7 +252,7 @@ const SKIP_FORM_FIELDS = new Set([
 /**
  * CreateDto 上下文隔离字段（与 generate-dtos-from-entity 固定字段对齐）
  * 表单只读自动注入 + applyScopeDefaults（工厂=当前公司 RelatedPlant）
- * Tenant / Company / Plant 实体本身除外（见 SCOPE_FIELD_EDITABLE_ENTITIES）
+ * 工厂、公司、租户、区域一律只读。新增按当前登录租户/公司注入；修改只显示已保存值。仅扩展字段与备注可编辑。
  */
 const SCOPE_FORM_FIELD_NAMES = [
   'tenantCode',
@@ -264,9 +264,6 @@ const SCOPE_FORM_FIELD_NAMES = [
 
 /** 与 SCOPE_FORM_FIELD_NAMES 同集：用于检测是否注入 applyScopeDefaults */
 const SCOPE_CONTEXT_DETECT_NAMES = SCOPE_FORM_FIELD_NAMES;
-
-/** 租户/公司/工厂主档实体本身：表单中隔离字段可编辑 */
-const SCOPE_FIELD_EDITABLE_ENTITIES = new Set(['Tenant', 'Company', 'Plant']);
 
 const SKIP_QUERY_FIELDS = new Set([
   'pageIndex',
@@ -294,26 +291,89 @@ const RICH_TEXT_CONTENT_NAME_EXCLUDE = /^(contentType|contentLength|contentHash|
 const FORM_TAB_FIELDS_PER_TAB = 10;
 
 /**
- * 始终置于第一个 Tab 开头的字段（顺序固定：工厂 → 区域文化，再接业务字段）
- * plantCode（公司/审批）与 relatedPlant（租户）通常二选一；cultureCode 紧随其后
+ * 始终置于第一个 Tab 开头的字段（数据表列序：PlantCode/RelatedPlant = -1，再接业务列）
+ * plantCode（公司/审批）与 relatedPlant（租户）通常二选一
  */
 const FORM_TAB_LEADING_FIELD_NAMES = [
   'plantCode',
   'relatedPlant',
-  'cultureCode',
 ];
 
-const FORM_TAB_LEADING_FIELD_NAME_SET = new Set(FORM_TAB_LEADING_FIELD_NAMES);
-
-/** 始终置于最后一个 Tab 的字段（顺序固定：租户/公司隔离 + 扩展 + 备注） */
+/**
+ * 业务列之后的继承字段（与数据表 CreateTableFieldSort 一致）
+ * 公司：tenant → company → culture → ext → remark
+ * 审批：再接 approvalStatus → flowInstanceId → initiatorId → initiatedAt → approvalOpinion → approvedBy → approvedAt → 审计列
+ * 查询范围字段 xxxStart / xxxEnd 跟在对应列之后。审计列由 SKIP_FORM_FIELDS 排除，不进维护表单
+ */
 const FORM_TAB_TRAILING_FIELD_NAMES = [
   'tenantCode',
   'companyCode',
+  'cultureCode',
   'extField',
   'remark',
+  'approvalStatus',
+  'flowInstanceId',
+  'initiatorId',
+  'initiatedAt',
+  'approvalOpinion',
+  'approvedBy',
+  'approvedAt',
+  'createdBy',
+  'createdAt',
+  'updatedBy',
+  'updatedAt',
+  'isDeleted',
+  'deletedBy',
+  'deletedAt',
 ];
 
-const FORM_TAB_TRAILING_FIELD_NAME_SET = new Set(FORM_TAB_TRAILING_FIELD_NAMES);
+/**
+ * 字段在数据表中的位置：工厂列、业务列、继承列。范围查询跟在同名列后
+ * @param {string} name
+ * @returns {{ bucket: 'leading'|'main'|'trailing', rank: number }}
+ */
+function resolveTableColumnBucket(name) {
+  const range = /^(.*)(Start|End)$/.exec(name || '');
+  const stem = range ? range[1] : name;
+  const suffixRank = !range ? 0 : range[2] === 'Start' ? 1 : 2;
+  const leadIndex = FORM_TAB_LEADING_FIELD_NAMES.indexOf(stem);
+  if (leadIndex >= 0) {
+    return { bucket: 'leading', rank: leadIndex * 10 + suffixRank };
+  }
+  const trailIndex = FORM_TAB_TRAILING_FIELD_NAMES.indexOf(stem);
+  if (trailIndex >= 0) {
+    return { bucket: 'trailing', rank: trailIndex * 10 + suffixRank };
+  }
+  return { bucket: 'main', rank: 0 };
+}
+
+/**
+ * 按数据表列序拆成工厂、业务、继承三段
+ * @param {object[]} fields
+ * @returns {{ leading: object[], main: object[], trailing: object[] }}
+ */
+function splitFieldsByTableColumn(fields) {
+  const leading = [];
+  const main = [];
+  const trailing = [];
+  for (const field of fields || []) {
+    const slot = resolveTableColumnBucket(field.name);
+    if (slot.bucket === 'leading') {
+      leading.push({ field, rank: slot.rank });
+    } else if (slot.bucket === 'trailing') {
+      trailing.push({ field, rank: slot.rank });
+    } else {
+      main.push(field);
+    }
+  }
+  leading.sort((a, b) => a.rank - b.rank);
+  trailing.sort((a, b) => a.rank - b.rank);
+  return {
+    leading: leading.map((item) => item.field),
+    main,
+    trailing: trailing.map((item) => item.field),
+  };
+}
 
 /**
  * 解析表单字段 a-col span：Tab 内 < 10 项时整行单列；满 Tab（≥10）时 textarea 24、其余 12
@@ -546,22 +606,13 @@ function buildRemixIconImportLine(options = {}) {
 }
 
 /**
- * 隔离字段在表单中只读（Tenant / Company / Plant 主档实体本身可编辑）
- * @param {string} entityPascal
+ * 隔离字段在表单中只读。工厂、公司、租户、区域新增与修改都是 disabled；扩展字段与备注不在此列。
+ * @param {string} _entityPascal
  * @param {string} fieldName
  * @returns {boolean}
  */
-function isScopeFieldReadOnly(entityPascal, fieldName, entityScope) {
-  if (!SCOPE_FORM_FIELD_NAMES.includes(fieldName)) {
-    return false;
-  }
-  if (SCOPE_FIELD_EDITABLE_ENTITIES.has(entityPascal)) {
-    return false;
-  }
-  if (fieldName === 'cultureCode' && entityScope === 'tenant-culture') {
-    return false;
-  }
-  return true;
+function isScopeFieldReadOnly(_entityPascal, fieldName) {
+  return SCOPE_FORM_FIELD_NAMES.includes(fieldName);
 }
 
 /**
@@ -654,7 +705,7 @@ function buildScopeFormFields(createProperties, entityPascal) {
     })
     .map((name) => ({
       ...propsByName.get(name),
-      readOnly: isScopeFieldReadOnly(entityPascal, name, entityScope),
+      readOnly: isScopeFieldReadOnly(entityPascal, name),
       optional: true,
     }));
 }
@@ -673,10 +724,10 @@ function renderReadOnlyControlAttrs(field, indent) {
 }
 
 /**
- * 按 Tab 规则拆分表单字段：
- * - 首 Tab：plantCode/relatedPlant → cultureCode → 业务字段（凑满 FORM_TAB_FIELDS_PER_TAB）
+ * 按 Tab 规则拆分表单字段（与数据表列序一致）：
+ * - 首 Tab：plantCode/relatedPlant → 业务字段（凑满 FORM_TAB_FIELDS_PER_TAB）
  * - 中间 Tab：其余业务字段分页
- * - 末 Tab：tenantCode / companyCode / extField / remark
+ * - 末 Tab：当前基类继承列（租户/公司/区域文化/扩展/备注，审批基类再接审批列）
  * @param {object[]} formFields
  * @returns {object[][]}
  */
@@ -684,24 +735,7 @@ function partitionFormFieldsForTabs(formFields) {
   if (!formFields?.length) {
     return [[]];
   }
-  const leadingByName = new Map();
-  const trailingByName = new Map();
-  const main = [];
-  for (const field of formFields) {
-    if (FORM_TAB_LEADING_FIELD_NAME_SET.has(field.name)) {
-      leadingByName.set(field.name, field);
-    } else if (FORM_TAB_TRAILING_FIELD_NAME_SET.has(field.name)) {
-      trailingByName.set(field.name, field);
-    } else {
-      main.push(field);
-    }
-  }
-  const leading = FORM_TAB_LEADING_FIELD_NAMES
-    .map((name) => leadingByName.get(name))
-    .filter(Boolean);
-  const trailing = FORM_TAB_TRAILING_FIELD_NAMES
-    .map((name) => trailingByName.get(name))
-    .filter(Boolean);
+  const { leading, main, trailing } = splitFieldsByTableColumn(formFields);
   if (main.length === 0) {
     if (leading.length && trailing.length) {
       return [leading, trailing];
@@ -725,6 +759,19 @@ function partitionFormFieldsForTabs(formFields) {
     mainTabs.push(trailing);
   }
   return mainTabs;
+}
+
+/**
+ * 表单/查询字段按数据表列序：工厂或关联工厂、业务字段、租户/公司/区域文化、扩展字段、备注
+ * @param {object[]} fields
+ * @returns {object[]}
+ */
+function orderFieldsByTableColumn(fields) {
+  if (!fields?.length) {
+    return fields || [];
+  }
+  const { leading, main, trailing } = splitFieldsByTableColumn(fields);
+  return [...leading, ...main, ...trailing];
 }
 
 /**
@@ -801,8 +848,7 @@ function resolveScopeFormFieldPresence(formFields, masterDetailChildren = []) {
 
 /**
  * *Form.vue：租户/公司隔离 Pinia 与 applyScopeDefaults（按字段存在性 + entityScope 生成）
- * tenant-core：仅 tenantCode；tenant-culture：tenantCode + cultureCode 默认 mul（不回填公司语言）；
- * tenant：cultureCode 取公司主档语言；tenant-plant：tenantCode + relatedPlant。
+ * 新增按当前登录租户、公司、公司默认语言、关联工厂注入且只读；修改不覆盖已保存值。
  * @param {{ hasTenant: boolean, hasCompany: boolean, hasCultureCode: boolean, hasPlantCode: boolean, hasRelatedPlant: boolean }} presence
  * @param {string} entityIdField
  * @param {string} [entityPascal]
@@ -819,10 +865,8 @@ function buildScopeContextFormScriptFragments(presence, entityIdField, entityPas
   const entityScope = entityPascal
     ? resolveEntityScope(entityPascal, '', CONFIG.backendRoot)
     : '';
-  const injectCompanyCulture =
-    hasCultureCode && (entityScope === 'tenant' || entityScope === 'company' || entityScope === 'approval');
-  const injectMulCulture = hasCultureCode && entityScope === 'tenant-culture';
-  if (!hasTenant && !hasCompany && !injectCompanyCulture && !injectMulCulture && !hasPlantCode && !hasRelatedPlant) {
+  const injectCompanyCulture = hasCultureCode && entityScope !== 'tenant-core';
+  if (!hasTenant && !hasCompany && !injectCompanyCulture && !hasPlantCode && !hasRelatedPlant) {
     return { imports: '', script: '', watch: '' };
   }
   const imports = ["import { useTenantStore } from '@/stores/identity/useTenantStore'"];
@@ -847,11 +891,7 @@ function buildScopeContextFormScriptFragments(presence, entityIdField, entityPas
     target.companyCode = tenantStore.companyCode
   }`);
   }
-  if (injectMulCulture) {
-    applyLines.push(`  if (force || !target.cultureCode) {
-    target.cultureCode = 'mul'
-  }`);
-  } else if (injectCompanyCulture) {
+  if (injectCompanyCulture) {
     applyLines.push(`  if (force || !target.cultureCode) {
     target.cultureCode = userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? ''
   }`);
@@ -872,13 +912,13 @@ function buildScopeContextFormScriptFragments(presence, entityIdField, entityPas
     }
   }`);
   }
-  const scopeComment = injectMulCulture
-    ? '租户 / CultureCode（默认 mul，不回填公司 UI 语言；无工厂）'
-    : hasCompany
-      ? '租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）'
-      : hasRelatedPlant && entityScope !== 'tenant-core' && entityScope !== 'tenant-culture'
-        ? '租户 / RelatedPlant（登录或公司切换注入；关联工厂可选改）'
-        : '租户级实体仅注入 tenantCode，表单只读';
+  const scopeComment = hasCompany
+    ? '租户 / 公司 / 区域文化 / 工厂（新增取当前登录，只读；修改不覆盖）'
+    : hasRelatedPlant && entityScope !== 'tenant-core' && entityScope !== 'tenant-culture'
+      ? '租户 / 关联工厂（新增取当前登录，只读；修改不覆盖）'
+      : injectCompanyCulture
+        ? '租户 / 区域文化（新增取当前登录，只读；修改不覆盖）'
+        : '租户（新增取当前登录，只读；修改不覆盖）';
   const script = `
 ${storeLines.join('\n')}
 
@@ -1249,13 +1289,13 @@ function resolveListPeriodQuery(queryFields) {
 }
 
 /**
- * index.vue / 子表面板：期间状态、写入查询、重置
+ * 主表 index.vue 的期间状态与写入查询。linked 子表返回空：明细只按选中主表外键查询。
  * @param {{ base: string, start: string, end: string, isCreated: boolean } | null} listPeriod
  * @returns {{ importLine: string, stateBlock: string, resetLine: string }}
  */
-function buildListPeriodIndexFragments(listPeriod) {
-  if (!listPeriod) {
-    return { importLine: '', stateBlock: '', resetLine: '' };
+function buildListPeriodIndexFragments(listPeriod, options = {}) {
+  if (!listPeriod || options.linked) {
+    return { importLine: '', stateBlock: '', resetLine: '', watchBlock: '' };
   }
   const sourceLabel = listPeriod.isCreated ? '创建日期' : listPeriod.base;
   return {
@@ -1276,17 +1316,20 @@ function applyListPeriod(query: object): void {
 }
 `,
     resetLine: '  resetListPeriod()\n',
+    watchBlock: '',
   };
 }
 
 /**
  * TaktQueryBar 收尾：无期间时自闭合，有期间时 #leading 放月份区间（占位提示、控件默认宽度，关键字占剩余宽）
+ * 主子表只在主表放期间选择器。子表 linked 时不渲染选择器，明细查询也不套用该区间。
  * @param {string} barIndent 查询栏标签缩进
  * @param {{ base: string } | null} listPeriod
+ * @param {{ linked?: boolean }} [options] linked 为子表：不输出选择器
  * @returns {string}
  */
-function buildTaktQueryBarPeriodSuffix(barIndent, listPeriod) {
-  if (!listPeriod) {
+function buildTaktQueryBarPeriodSuffix(barIndent, listPeriod, options = {}) {
+  if (!listPeriod || options.linked) {
     return `\n${barIndent}/>`;
   }
   const slotIndent = `${barIndent}  `;
@@ -1296,11 +1339,11 @@ function buildTaktQueryBarPeriodSuffix(barIndent, listPeriod) {
 ${barIndent}>
 ${slotIndent}<template #leading>
 ${pickerIndent}<a-range-picker
-${attrIndent}v-model:value="listPeriodRange"
 ${attrIndent}picker="month"
 ${attrIndent}format="YYYY-MM"
 ${attrIndent}value-format="YYYY-MM"
 ${attrIndent}:placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
+${attrIndent}v-model:value="listPeriodRange"
 ${attrIndent}:disabled-date="listPeriodLimit.disabledDate"
 ${attrIndent}@calendar-change="listPeriodLimit.onCalendarChange"
 ${attrIndent}@open-change="listPeriodLimit.onOpenChange"
@@ -3083,9 +3126,6 @@ function buildChildFormFieldProps(interfaces, childPascal, masterCamel, foreignK
     if (masterFkNames.has(p.name)) {
       return false;
     }
-    if (FORM_TAB_TRAILING_FIELD_NAME_SET.has(p.name)) {
-      return false;
-    }
     return true;
   });
   return [...scopeFields, ...rest];
@@ -3267,6 +3307,7 @@ function buildFieldMeta(ifaceMap, entityPascal, typesFileContent = '', modulePat
       : detectApiCapabilities(child.childPascal, {});
     return {
       ...child,
+      entityScope: resolveEntityScope(child.childPascal, '', CONFIG.backendRoot),
       childKebab: childFileKebab,
       viewChildKebab: childFileKebab,
       masterFkField,
@@ -3274,15 +3315,15 @@ function buildFieldMeta(ifaceMap, entityPascal, typesFileContent = '', modulePat
       childCaps,
       childEntityClassName: `Takt${child.childPascal}`,
       apiGetList: resolveChildListApiMethod(normalizedModulePath, childFileKebab, child.childPascal),
-      formFields: enrichFormFields(childFormRaw, childI18nSlug, child.childPascal),
+      formFields: orderFieldsByTableColumn(enrichFormFields(childFormRaw, childI18nSlug, child.childPascal)),
       listFields: enrich(childListRaw, childI18nSlug, child.childPascal),
-      queryFields: enrich(childQueryRaw, childI18nSlug, child.childPascal),
+      queryFields: orderFieldsByTableColumn(enrich(childQueryRaw, childI18nSlug, child.childPascal)),
     };
   });
   return {
     listFields: enrich(listFields, entityI18nSlug),
-    formFields: enrichFormFields([...scopeFields, ...formFieldsRaw], entityI18nSlug),
-    queryFields: enrich(queryFields, entityI18nSlug),
+    formFields: orderFieldsByTableColumn(enrichFormFields([...scopeFields, ...formFieldsRaw], entityI18nSlug)),
+    queryFields: orderFieldsByTableColumn(enrich(queryFields, entityI18nSlug)),
     masterDetailChildren: enrichedChildren,
     entityScope,
   };
@@ -4244,8 +4285,8 @@ const ENTITY_BASE_FIELDS_BY_SCOPE = {
     'isDeleted', 'deletedBy', 'deletedAt',
   ],
   approval: [
-    'plantCode', 'tenantCode', 'companyCode', 'cultureCode', 'extField', 'remark', 'approvalStatus', 'initiatorId', 'initiatedAt',
-    'approvalOpinion', 'approvedBy', 'approvedAt', 'flowInstanceId', 'createdBy', 'createdAt', 'updatedBy',
+    'plantCode', 'tenantCode', 'companyCode', 'cultureCode', 'extField', 'remark', 'approvalStatus', 'flowInstanceId',
+    'initiatorId', 'initiatedAt', 'approvalOpinion', 'approvedBy', 'approvedAt', 'createdBy', 'createdAt', 'updatedBy',
     'updatedAt', 'isDeleted', 'deletedBy', 'deletedAt',
   ],
 };
@@ -4288,7 +4329,7 @@ function extractBusinessListFieldNames(listFields, entityIdName, entityScope = '
 }
 
 /**
- * 默认可见列 key（id + plant + 前 N 个业务列 + action）
+ * 默认可见列 key（plant + 前 N 个业务列 + action；主键默认不显示）
  * @param {Array<{ name: string }>} listFields
  * @param {string} entityIdName
  * @param {'tenant'|'company'|'approval'} [entityScope]
@@ -4299,7 +4340,7 @@ function buildDefaultVisibleColumnKeys(listFields, entityIdName, entityScope = '
   const count = DEFAULT_VISIBLE_BUSINESS_FIELD_COUNT[tableMode] ?? DEFAULT_VISIBLE_BUSINESS_FIELD_COUNT.single;
   const plantKey = ENTITY_SCOPE_PLANT_FIELD[entityScope];
   const businessKeys = extractBusinessListFieldNames(listFields, entityIdName, entityScope).slice(0, Math.max(0, count));
-  const keys = [entityIdName];
+  const keys = [];
   if (plantKey) {
     keys.push(plantKey);
   }
@@ -4755,10 +4796,7 @@ function buildFormDataWatchBlock(options) {
     ? `      applyScopeDefaults(formState, true)
 `
     : '';
-  const scopeOnEdit = hasScopeContextFields
-    ? `      applyScopeDefaults(next)
-`
-    : '';
+  const scopeOnEdit = '';
   const editNormalizeBlock = editNormalizeLines.length > 0
     ? `${editNormalizeLines.join('\n')}\n`
     : '';
@@ -5015,16 +5053,17 @@ function buildServerPagedLoadDataBody(apiGetList) {
 /**
  * handleExport 内 export API 调用片段
  * @param {string} apiExport
+ * @param {string} [fileBaseExpr] 文件基名表达式。主子表传 workbookNames.fileBase
  * @returns {string}
  */
-function buildServerPagedExportApiCall(apiExport) {
+function buildServerPagedExportApiCall(apiExport, fileBaseExpr = 'excelNames.fileBase') {
   return `    if (!hasAnyListQueryFilter()) {
       return
     }
     const exportMeta = await ${apiExport}(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      ${fileBaseExpr}
     )`;
 }
 
@@ -5074,7 +5113,9 @@ function buildFormResetScopeDefaultsBlock(entityIdField, hasScopeContextFields) 
   if (!hasScopeContextFields) {
     return '';
   }
-  return `  applyScopeDefaults(formState, !props.formData?.${entityIdField})
+  return `  if (!props.formData?.${entityIdField}) {
+    applyScopeDefaults(formState, true)
+  }
 `;
 }
 
@@ -5127,9 +5168,10 @@ const formModalWidthPx = useTaktContentModalWidth()
 /**
  * 导入 Modal + TaktImportFile 模板（v-if 关闭时销毁组件，避免文件/结果残留）
  * @param {string} entityPascal 实体 PascalCase（用于 SELF_I18N_KEY 常量前缀）
+ * @param {{ sheet: string, fileBase: string }} [names] 模板 sheet 与文件基名表达式
  * @returns {string}
  */
-function buildImportModalVueBlock(entityPascal) {
+function buildImportModalVueBlock(entityPascal, names = { sheet: 'excelNames.sheet', fileBase: 'excelNames.fileBase' }) {
   const prefix = entityI18nConstPrefix(entityPascal);
   return `
     <!-- 导入对话框 -->
@@ -5145,8 +5187,8 @@ function buildImportModalVueBlock(entityPascal) {
         v-if="importVisible"
         :entity-i18n-key="${prefix}_SELF_I18N_KEY"
         file-type="xlsx"
-        :sheet-name="excelNames.sheet"
-        :template-file-name="excelNames.fileBase"
+        :sheet-name="${names.sheet}"
+        :template-file-name="${names.fileBase}"
         :download-template="handleDownloadTemplate"
         :import-file="handleImportFile"
         :max-size="10"

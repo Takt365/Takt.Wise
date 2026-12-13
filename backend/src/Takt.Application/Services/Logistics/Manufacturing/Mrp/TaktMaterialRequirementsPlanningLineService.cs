@@ -246,7 +246,7 @@ public class TaktMaterialRequirementsPlanningLineService : TaktServiceBase, ITak
     public async Task<(string fileName, byte[] content)> GetMaterialRequirementsPlanningLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMaterialRequirementsPlanningLineTemplateDto>(
-            sheetName ?? "物料需求计划MRP明细导入模板",
+            sheetName ?? "MaterialRequirementsPlanningLin",
             fileName ?? "物料需求计划MRP明细导入模板.xlsx");
     }
 
@@ -261,7 +261,7 @@ public class TaktMaterialRequirementsPlanningLineService : TaktServiceBase, ITak
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMaterialRequirementsPlanningLineImportDto>(fileStream, sheetName ?? "物料需求计划MRP明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMaterialRequirementsPlanningLineImportDto>(fileStream, sheetName ?? "MaterialRequirementsPlanningLin");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -321,7 +321,7 @@ public class TaktMaterialRequirementsPlanningLineService : TaktServiceBase, ITak
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaterialRequirementsPlanningLineExportDto>(),
-                sheetName ?? "物料需求计划MRP明细数据",
+                sheetName ?? "MaterialRequirementsPlanningLin",
                 fileName ?? "物料需求计划MRP明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -330,13 +330,13 @@ public class TaktMaterialRequirementsPlanningLineService : TaktServiceBase, ITak
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaterialRequirementsPlanningLineExportDto>(),
-                sheetName ?? "物料需求计划MRP明细数据",
+                sheetName ?? "MaterialRequirementsPlanningLin",
                 fileName ?? "物料需求计划MRP明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMaterialRequirementsPlanningLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "物料需求计划MRP明细数据",
+            sheetName ?? "MaterialRequirementsPlanningLin",
             fileName ?? "物料需求计划MRP明细导出.xlsx");
     }
 

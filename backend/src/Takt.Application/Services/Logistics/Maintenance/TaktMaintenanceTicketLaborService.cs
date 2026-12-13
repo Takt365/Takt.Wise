@@ -269,7 +269,7 @@ public class TaktMaintenanceTicketLaborService : TaktServiceBase, ITaktMaintenan
     public async Task<(string fileName, byte[] content)> GetMaintenanceTicketLaborTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMaintenanceTicketLaborTemplateDto>(
-            sheetName ?? "维护工单报工导入模板",
+            sheetName ?? "MaintenanceTicketLaborTpl",
             fileName ?? "维护工单报工导入模板.xlsx");
     }
 
@@ -284,7 +284,7 @@ public class TaktMaintenanceTicketLaborService : TaktServiceBase, ITaktMaintenan
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMaintenanceTicketLaborImportDto>(fileStream, sheetName ?? "维护工单报工导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMaintenanceTicketLaborImportDto>(fileStream, sheetName ?? "MaintenanceTicketLaborTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -346,7 +346,7 @@ public class TaktMaintenanceTicketLaborService : TaktServiceBase, ITaktMaintenan
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaintenanceTicketLaborExportDto>(),
-                sheetName ?? "维护工单报工数据",
+                sheetName ?? "MaintenanceTicketLabor",
                 fileName ?? "维护工单报工导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -355,13 +355,13 @@ public class TaktMaintenanceTicketLaborService : TaktServiceBase, ITaktMaintenan
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaintenanceTicketLaborExportDto>(),
-                sheetName ?? "维护工单报工数据",
+                sheetName ?? "MaintenanceTicketLabor",
                 fileName ?? "维护工单报工导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMaintenanceTicketLaborExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "维护工单报工数据",
+            sheetName ?? "MaintenanceTicketLabor",
             fileName ?? "维护工单报工导出.xlsx");
     }
 

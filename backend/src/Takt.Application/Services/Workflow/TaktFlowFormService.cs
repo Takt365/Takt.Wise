@@ -256,7 +256,7 @@ public class TaktFlowFormService : TaktServiceBase, ITaktFlowFormService
     public async Task<(string fileName, byte[] content)> GetFlowFormTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktFlowFormTemplateDto>(
-            sheetName ?? "流程表单导入模板",
+            sheetName ?? "FlowFormTpl",
             fileName ?? "流程表单导入模板.xlsx");
     }
 
@@ -271,7 +271,7 @@ public class TaktFlowFormService : TaktServiceBase, ITaktFlowFormService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktFlowFormImportDto>(fileStream, sheetName ?? "流程表单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktFlowFormImportDto>(fileStream, sheetName ?? "FlowFormTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -330,13 +330,13 @@ public class TaktFlowFormService : TaktServiceBase, ITaktFlowFormService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktFlowFormExportDto>(),
-                sheetName ?? "流程表单数据",
+                sheetName ?? "FlowForm",
                 fileName ?? "流程表单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktFlowFormExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "流程表单数据",
+            sheetName ?? "FlowForm",
             fileName ?? "流程表单导出.xlsx");
     }
 

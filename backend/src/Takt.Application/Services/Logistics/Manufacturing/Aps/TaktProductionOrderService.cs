@@ -225,7 +225,7 @@ public class TaktProductionOrderService : TaktServiceBase, ITaktProductionOrderS
     public async Task<(string fileName, byte[] content)> GetProductionOrderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktProductionOrderTemplateDto>(
-            sheetName ?? "生产工单导入模板",
+            sheetName ?? "ProductionOrderTpl",
             fileName ?? "生产工单导入模板.xlsx");
     }
 
@@ -240,7 +240,7 @@ public class TaktProductionOrderService : TaktServiceBase, ITaktProductionOrderS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktProductionOrderImportDto>(fileStream, sheetName ?? "生产工单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktProductionOrderImportDto>(fileStream, sheetName ?? "ProductionOrderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -294,13 +294,13 @@ public class TaktProductionOrderService : TaktServiceBase, ITaktProductionOrderS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProductionOrderExportDto>(),
-                sheetName ?? "生产工单数据",
+                sheetName ?? "ProductionOrder",
                 fileName ?? "生产工单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktProductionOrderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "生产工单数据",
+            sheetName ?? "ProductionOrder",
             fileName ?? "生产工单导出.xlsx");
     }
 

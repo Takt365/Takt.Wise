@@ -229,7 +229,7 @@ public class TaktQualityIssueHeaderService : TaktServiceBase, ITaktQualityIssueH
     public async Task<(string fileName, byte[] content)> GetQualityIssueHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktQualityIssueHeaderTemplateDto>(
-            sheetName ?? "品质问题应对主导入模板",
+            sheetName ?? "QualityIssueHeaderTpl",
             fileName ?? "品质问题应对主导入模板.xlsx");
     }
 
@@ -244,7 +244,7 @@ public class TaktQualityIssueHeaderService : TaktServiceBase, ITaktQualityIssueH
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktQualityIssueHeaderImportDto>(fileStream, sheetName ?? "品质问题应对主导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktQualityIssueHeaderImportDto>(fileStream, sheetName ?? "QualityIssueHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -296,7 +296,7 @@ public class TaktQualityIssueHeaderService : TaktServiceBase, ITaktQualityIssueH
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityIssueHeaderExportDto>(),
-                sheetName ?? "品质问题应对主数据",
+                sheetName ?? "QualityIssueHeader",
                 fileName ?? "品质问题应对主导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -305,13 +305,13 @@ public class TaktQualityIssueHeaderService : TaktServiceBase, ITaktQualityIssueH
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityIssueHeaderExportDto>(),
-                sheetName ?? "品质问题应对主数据",
+                sheetName ?? "QualityIssueHeader",
                 fileName ?? "品质问题应对主导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktQualityIssueHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "品质问题应对主数据",
+            sheetName ?? "QualityIssueHeader",
             fileName ?? "品质问题应对主导出.xlsx");
     }
 

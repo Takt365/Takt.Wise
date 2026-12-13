@@ -25,21 +25,6 @@
         <div :class="formContentClass">
           <a-row :gutter="24">
             <a-col :span="12">
-              <a-form-item :label="pi.label('tenantCode')" name="tenantCode">
-                <a-input v-model:value="formState.tenantCode" disabled :placeholder="pi.ph('tenantCode')" />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item :label="pi.label('companyCode')" name="companyCode">
-                <a-input v-model:value="formState.companyCode" disabled :placeholder="pi.ph('companyCode')" />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item :label="pi.label('cultureCode')" name="cultureCode">
-                <a-input v-model:value="formState.cultureCode" disabled :placeholder="pi.ph('cultureCode')" />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
               <a-form-item :label="pi.label('plantCode')" name="plantCode">
                 <a-input v-model:value="formState.plantCode" disabled :placeholder="pi.ph('plantCode')" show-count :maxlength="4" />
               </a-form-item>
@@ -152,6 +137,21 @@
                   :disabled="loading"
                   allow-clear
                 />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('tenantCode')" name="tenantCode">
+                <a-input v-model:value="formState.tenantCode" disabled :placeholder="pi.ph('tenantCode')" />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('companyCode')" name="companyCode">
+                <a-input v-model:value="formState.companyCode" disabled :placeholder="pi.ph('companyCode')" />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item :label="pi.label('cultureCode')" name="cultureCode">
+                <a-input v-model:value="formState.cultureCode" disabled :placeholder="pi.ph('cultureCode')" />
               </a-form-item>
             </a-col>
             <a-col :span="24">
@@ -292,7 +292,6 @@ watch(
     Object.keys(formState).forEach((k) => delete formState[k])
     if (val?.ecDetailId) {
       const next = copyUnknownRecord(val)
-      applyScopeDefaults(next)
       normalizeLegacyProductDictValues(next)
       Object.assign(formState, next)
     } else {
@@ -349,7 +348,9 @@ function resetFields() {
   if (props.formData && typeof props.formData === 'object') {
     Object.assign(formState, props.formData)
   }
-  applyScopeDefaults(formState, !props.formData?.ecDetailId)
+  if (!props.formData?.ecDetailId) {
+    applyScopeDefaults(formState, true)
+  }
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

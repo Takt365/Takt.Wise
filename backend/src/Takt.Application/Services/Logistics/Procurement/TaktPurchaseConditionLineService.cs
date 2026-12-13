@@ -240,7 +240,7 @@ public class TaktPurchaseConditionLineService : TaktServiceBase, ITaktPurchaseCo
     public async Task<(string fileName, byte[] content)> GetPurchaseConditionLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPurchaseConditionLineTemplateDto>(
-            sheetName ?? "采购条件行导入模板",
+            sheetName ?? "PurchaseConditionLineTpl",
             fileName ?? "采购条件行导入模板.xlsx");
     }
 
@@ -255,7 +255,7 @@ public class TaktPurchaseConditionLineService : TaktServiceBase, ITaktPurchaseCo
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseConditionLineImportDto>(fileStream, sheetName ?? "采购条件行导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseConditionLineImportDto>(fileStream, sheetName ?? "PurchaseConditionLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -306,7 +306,7 @@ public class TaktPurchaseConditionLineService : TaktServiceBase, ITaktPurchaseCo
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseConditionLineExportDto>(),
-                sheetName ?? "采购条件行数据",
+                sheetName ?? "PurchaseConditionLine",
                 fileName ?? "采购条件行导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -315,13 +315,13 @@ public class TaktPurchaseConditionLineService : TaktServiceBase, ITaktPurchaseCo
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseConditionLineExportDto>(),
-                sheetName ?? "采购条件行数据",
+                sheetName ?? "PurchaseConditionLine",
                 fileName ?? "采购条件行导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPurchaseConditionLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "采购条件行数据",
+            sheetName ?? "PurchaseConditionLine",
             fileName ?? "采购条件行导出.xlsx");
     }
 

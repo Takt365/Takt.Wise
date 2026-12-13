@@ -243,7 +243,7 @@ export function completeFlowEngineTask(dto: FlowCompleteTask): Promise<void> {
 }
 
 /**
- * 撤回流程 — RevokeFlowInstanceAsync
+ * 撤回流程（Running → Draft）— RevokeFlowInstanceAsync
  * @param {string} instanceCode 实例编码
  * @returns {Promise<void>}
  */

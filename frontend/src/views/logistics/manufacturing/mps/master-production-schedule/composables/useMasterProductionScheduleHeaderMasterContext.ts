@@ -16,17 +16,20 @@ export type MasterProductionScheduleHeaderRowRecord = MasterProductionScheduleHe
 export interface MasterProductionScheduleHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<MasterProductionScheduleHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const masterProductionScheduleHeaderMasterContextKey: InjectionKey<MasterProductionScheduleHeaderMasterContext> = Symbol('master-production-scheduleMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {MasterProductionScheduleHeaderMasterContext} 主表上下文
  */
-export function provideMasterProductionScheduleHeaderMasterContext(): MasterProductionScheduleHeaderMasterContext {
+export function provideMasterProductionScheduleHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): MasterProductionScheduleHeaderMasterContext {
   const selecmedMasterRow = ref<MasterProductionScheduleHeaderRowRecord | null>(null)
-  const ctx: MasterProductionScheduleHeaderMasterContext = { selecmedMasterRow }
+  const ctx: MasterProductionScheduleHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(masterProductionScheduleHeaderMasterContextKey, ctx)
   return ctx
 }

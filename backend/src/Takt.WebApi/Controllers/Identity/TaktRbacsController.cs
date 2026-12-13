@@ -348,7 +348,7 @@ public class TaktRbacsController : TaktControllerBase
     /// </summary>
     /// <param name="employeeHeaderId">员工ID</param>
     /// <returns>员工-部门关联列表</returns>
-    [TaktPermission("human:resource:personnel:employee:query", "获取员工部门")]
+    [TaktPermission("human:resource:personnel:employee:update", "获取员工部门")]
     [HttpGet("employees/{employeeHeaderId}/depts")]
     public async Task<IActionResult> GetEmployeeDeptIdsAsync(long employeeHeaderId)
     {

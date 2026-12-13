@@ -214,7 +214,7 @@ public class TaktGeneralMaterialService : TaktServiceBase, ITaktGeneralMaterialS
     public async Task<(string fileName, byte[] content)> GetGeneralMaterialTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktGeneralMaterialTemplateDto>(
-            sheetName ?? "全局物料导入模板",
+            sheetName ?? "GeneralMaterialTpl",
             fileName ?? "全局物料导入模板.xlsx");
     }
 
@@ -229,7 +229,7 @@ public class TaktGeneralMaterialService : TaktServiceBase, ITaktGeneralMaterialS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktGeneralMaterialImportDto>(fileStream, sheetName ?? "全局物料导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktGeneralMaterialImportDto>(fileStream, sheetName ?? "GeneralMaterialTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -279,7 +279,7 @@ public class TaktGeneralMaterialService : TaktServiceBase, ITaktGeneralMaterialS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktGeneralMaterialExportDto>(),
-                sheetName ?? "全局物料数据",
+                sheetName ?? "GeneralMaterial",
                 fileName ?? "全局物料导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -288,13 +288,13 @@ public class TaktGeneralMaterialService : TaktServiceBase, ITaktGeneralMaterialS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktGeneralMaterialExportDto>(),
-                sheetName ?? "全局物料数据",
+                sheetName ?? "GeneralMaterial",
                 fileName ?? "全局物料导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktGeneralMaterialExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "全局物料数据",
+            sheetName ?? "GeneralMaterial",
             fileName ?? "全局物料导出.xlsx");
     }
 

@@ -181,7 +181,7 @@ public class TaktHelpTicketReplyService : TaktServiceBase, ITaktHelpTicketReplyS
     public async Task<(string fileName, byte[] content)> GetTicketReplyTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktTicketReplyTemplateDto>(
-            sheetName ?? "工单回复导入模板",
+            sheetName ?? "TicketReplyTpl",
             fileName ?? "工单回复导入模板.xlsx");
     }
 
@@ -196,7 +196,7 @@ public class TaktHelpTicketReplyService : TaktServiceBase, ITaktHelpTicketReplyS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktTicketReplyImportDto>(fileStream, sheetName ?? "工单回复导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktTicketReplyImportDto>(fileStream, sheetName ?? "TicketReplyTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -236,13 +236,13 @@ public class TaktHelpTicketReplyService : TaktServiceBase, ITaktHelpTicketReplyS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktTicketReplyExportDto>(),
-                sheetName ?? "工单回复数据",
+                sheetName ?? "HelpTicketReply",
                 fileName ?? "工单回复导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktTicketReplyExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "工单回复数据",
+            sheetName ?? "HelpTicketReply",
             fileName ?? "工单回复导出.xlsx");
     }
 

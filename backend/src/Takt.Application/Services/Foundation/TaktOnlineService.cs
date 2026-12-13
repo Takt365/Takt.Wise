@@ -387,13 +387,13 @@ public class TaktOnlineService : TaktServiceBase, ITaktOnlineService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktOnlineExportDto>(),
-                sheetName ?? "在线用户数据",
+                sheetName ?? "Online",
                 fileName ?? "在线用户导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktOnlineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "在线用户数据",
+            sheetName ?? "Online",
             fileName ?? "在线用户导出.xlsx");
     }
 

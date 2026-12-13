@@ -248,7 +248,7 @@ public class TaktPurchaseConditionHeaderService : TaktServiceBase, ITaktPurchase
     public async Task<(string fileName, byte[] content)> GetPurchaseConditionHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPurchaseConditionHeaderTemplateDto>(
-            sheetName ?? "采购条件导入模板",
+            sheetName ?? "PurchaseConditionHeaderTpl",
             fileName ?? "采购条件导入模板.xlsx");
     }
 
@@ -263,7 +263,7 @@ public class TaktPurchaseConditionHeaderService : TaktServiceBase, ITaktPurchase
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseConditionHeaderImportDto>(fileStream, sheetName ?? "采购条件导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseConditionHeaderImportDto>(fileStream, sheetName ?? "PurchaseConditionHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -315,7 +315,7 @@ public class TaktPurchaseConditionHeaderService : TaktServiceBase, ITaktPurchase
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseConditionHeaderExportDto>(),
-                sheetName ?? "采购条件数据",
+                sheetName ?? "PurchaseConditionHeader",
                 fileName ?? "采购条件导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -324,13 +324,13 @@ public class TaktPurchaseConditionHeaderService : TaktServiceBase, ITaktPurchase
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseConditionHeaderExportDto>(),
-                sheetName ?? "采购条件数据",
+                sheetName ?? "PurchaseConditionHeader",
                 fileName ?? "采购条件导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPurchaseConditionHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "采购条件数据",
+            sheetName ?? "PurchaseConditionHeader",
             fileName ?? "采购条件导出.xlsx");
     }
 

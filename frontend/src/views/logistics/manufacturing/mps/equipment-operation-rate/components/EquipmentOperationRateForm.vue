@@ -27,7 +27,35 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
-              <a-col :span="12">
+                            <a-col :span="24">
+                <a-form-item :label="pi.label('plantCode')" name="plantCode">
+                  <a-input
+                    v-model:value="formState.plantCode"
+                    :placeholder="pi.ph('plantCode')"
+                    disabled
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :span="24">
+                <a-form-item :label="pi.label('tenantCode')" name="tenantCode">
+                  <a-input
+                    v-model:value="formState.tenantCode"
+                    :placeholder="pi.ph('tenantCode')"
+                    disabled
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :span="24">
+                <a-form-item :label="pi.label('companyCode')" name="companyCode">
+                  <TaktSelect
+                    v-model:value="formState.companyCode"
+                    api-url="TaktCompanies/options"
+                    :placeholder="pi.ph('companyCode')"
+                    disabled
+                  />
+                </a-form-item>
+              </a-col>
+<a-col :span="12">
                 <a-form-item
                   :label="t('common.page.entity.culturecode')"
                   name="cultureCode"
@@ -156,7 +184,17 @@ const formRef = ref()
 const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  if (!target.tenantCode) target.tenantCode = tenantStore.tenantCode
+  if (!target.companyCode) target.companyCode = tenantStore.companyCode
+  if (!target.cultureCode) target.cultureCode = userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? ''
+  if (!target.plantCode) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.plantCode = nextPlant
+  }
+  if (!target.relatedPlant) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.relatedPlant = nextPlant
+  }
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
@@ -175,7 +213,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -493,7 +530,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.equipmentOperationRateId)
+  if (!props.formData?.equipmentOperationRateId) {
+    applyScopeDefaults(formState, true)
+  }
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

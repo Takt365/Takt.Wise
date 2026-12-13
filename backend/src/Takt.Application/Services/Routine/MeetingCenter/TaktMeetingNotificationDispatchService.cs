@@ -14,6 +14,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Configuration;
+using Takt.Application.Services.Foundation;
 using Takt.Domain.Entities.HumanResource.Personnel;
 using Takt.Domain.Entities.Identity;
 using Takt.Domain.Entities.Routine.MeetingCenter;
@@ -36,6 +37,7 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
     private readonly ITaktTenantRepository<TaktUser> _userRepository;
     private readonly ITaktCompanyRepository<TaktEmployeeHeader> _employeeRepository;
     private readonly IConfiguration _configuration;
+    private readonly ITaktPublishAudienceNotifyService _publishAudienceNotifyService;
 
     /// <summary>
     /// 构造函数
@@ -46,6 +48,7 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
     /// <param name="userRepository">用户仓储</param>
     /// <param name="employeeRepository">员工仓储</param>
     /// <param name="configuration">应用配置</param>
+    /// <param name="publishAudienceNotifyService">站内信受众通知</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktMeetingNotificationDispatchService(
@@ -55,6 +58,7 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
         ITaktTenantRepository<TaktUser> userRepository,
         ITaktCompanyRepository<TaktEmployeeHeader> employeeRepository,
         IConfiguration configuration,
+        ITaktPublishAudienceNotifyService publishAudienceNotifyService,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -65,9 +69,16 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
         _userRepository = userRepository;
         _employeeRepository = employeeRepository;
         _configuration = configuration;
+        _publishAudienceNotifyService = publishAudienceNotifyService;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 向会议参会人员（未作废行）创建通知记录并发送邮件
+    /// </summary>
+    /// <param name="meetingHeaderId">会议 ID</param>
+    /// <param name="kind">通知类型</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
     public async Task NotifyMeetingAttendeesAsync(
         long meetingHeaderId,
         TaktMeetingNotificationKind kind,
@@ -91,8 +102,7 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
         var recipients = await ResolveAttendeeRecipientsAsync(meeting);
         if (recipients.Count == 0)
         {
-            LogWarning($"会议通知跳过：无有效参会人邮箱 MeetingHeaderId={meetingHeaderId}, Kind={kind}");
-            return;
+            LogWarning($"会议邮件跳过：无有效参会人邮箱 MeetingHeaderId={meetingHeaderId}, Kind={kind}");
         }
         var subject = BuildSubject(meeting, kind);
         foreach (var recipient in recipients)
@@ -128,7 +138,7 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
             var body = BuildHtmlBody(meeting, kind, recipient.DisplayName, confirmUrl);
             try
             {
-                await TaktMailHelper.SendEmailAsync(_configuration, recipient.Email, subject, body);
+                await TaktMailHelper.SendEmailAsync(_configuration, recipient.Email, subject, body, true, TaktEmailProfiles.Meeting);
                 entity.DeliveryStatus = TaktMeetingConstants.NotificationStatusSent;
                 entity.SentAt = DateTime.Now;
                 entity.SendErrorMessage = null;
@@ -149,9 +159,59 @@ public class TaktMeetingNotificationDispatchService : TaktServiceBase, ITaktMeet
                     $"会议通知发送失败: NotificationId={entity.Id}, MeetingHeaderId={meetingHeaderId}, Kind={kind}, Error={ex.Message}");
             }
         }
+        // 站内信落库（与邮件并行；无邮箱参会人也按 UserId 通知）
+        await NotifyMeetingInboxAsync(meeting, kind, recipients);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 会议通知同步落库站内信（通用受众服务 + 显式参会人 UserId）
+    /// </summary>
+    /// <param name="meeting">会议</param>
+    /// <param name="kind">通知类型</param>
+    /// <param name="recipients">已解析收件人</param>
+    /// <returns>异步任务</returns>
+    private async Task NotifyMeetingInboxAsync(
+        TaktMeetingHeader meeting,
+        TaktMeetingNotificationKind kind,
+        IReadOnlyList<TaktMeetingMailRecipient> recipients)
+    {
+        var userIds = recipients.Where(r => r.UserId > 0).Select(r => r.UserId).Distinct().ToList();
+        if (userIds.Count == 0)
+        {
+            var attendees = await _meetingAttendeeRepository.GetListAsync(x =>
+                x.MeetingHeaderId == meeting.Id && x.IsObsolete == 0 && x.UserId > 0);
+            userIds = attendees.Select(a => a.UserId).Distinct().ToList();
+        }
+        if (userIds.Count == 0)
+        {
+            return;
+        }
+        var subject = BuildSubject(meeting, kind);
+        var content = kind switch
+        {
+            TaktMeetingNotificationKind.Invitation => $"会议「{meeting.MeetingTitle}」邀请您参加，开始时间：{meeting.StartTime:yyyy-MM-dd HH:mm}。",
+            TaktMeetingNotificationKind.Reminder => $"会议「{meeting.MeetingTitle}」即将开始（{meeting.StartTime:yyyy-MM-dd HH:mm}），请准时参加。",
+            TaktMeetingNotificationKind.Cancellation => $"会议「{meeting.MeetingTitle}」已取消。",
+            TaktMeetingNotificationKind.Update => $"会议「{meeting.MeetingTitle}」信息已更新，开始时间：{meeting.StartTime:yyyy-MM-dd HH:mm}。",
+            _ => $"会议「{meeting.MeetingTitle}」有新通知。"
+        };
+        await _publishAudienceNotifyService.NotifyAudienceAsync(new TaktPublishAudienceNotifyRequest
+        {
+            UserIds = userIds,
+            MessageTitle = subject,
+            MessageContent = content,
+            MessageExtData = $"{{\"biz\":\"meeting\",\"id\":\"{meeting.Id}\",\"code\":\"{meeting.MeetingCode}\",\"kind\":\"{kind}\"}}",
+            PlantCode = meeting.PlantCode
+        });
+    }
+
+    /// <summary>
+    /// 扫描并发送到达提醒时间的会议邮件（Quartz 定时任务入口）
+    /// </summary>
+    /// <param name="tenantCode">租户编码</param>
+    /// <param name="companyCode">公司编码</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
     public async Task SendDueMeetingRemindersAsync(
         string tenantCode,
         string companyCode,

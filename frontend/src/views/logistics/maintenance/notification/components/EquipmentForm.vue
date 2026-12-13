@@ -27,18 +27,6 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
-              <a-col :span="12">
-                <a-form-item
-                  :label="t('common.page.entity.culturecode')"
-                  name="cultureCode"
-                >
-                  <a-input
-                    v-model:value="formState.cultureCode"
-                    disabled
-                    :placeholder="t('common.page.form.placeholder.input')"
-                  />
-                </a-form-item>
-              </a-col>
             <a-col :span="12">
               <a-form-item
                 :label="t('common.page.entity.plantcode')"
@@ -49,6 +37,25 @@
                   :placeholder="t('common.page.form.placeholder.required', { field: t('common.page.entity.plantcode') })"
                   show-count
                   :maxlength="4"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.tenantcode')" name="tenantCode">
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.tenantcode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.companycode')" name="companyCode">
+                <TaktSelect
+                  v-model:value="formState.companyCode"
+                  api-url="TaktCompanies/options"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.companycode') })"
                   disabled
                 />
               </a-form-item>
@@ -461,6 +468,18 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+                <a-form-item
+                  :label="t('common.page.entity.culturecode')"
+                  name="cultureCode"
+                >
+                  <a-input
+                    v-model:value="formState.cultureCode"
+                    disabled
+                    :placeholder="t('common.page.form.placeholder.input')"
+                  />
+                </a-form-item>
+              </a-col>
             <a-col :span="24">
               <a-form-item
                 name="extField"
@@ -570,7 +589,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","EquipCode","equipmentName","equipmentType","equipmentModel","EquipSpecification","EquipBrand","manufacturer","dealerBy","serialNumber","workshopBy","productionLineBy","workstationBy","deptBy","placementLocation","responsibleUserBy","operatorBy","purchaseDate","installationDate","startDate","warrantyStartDate","warrantyEndDate","equipmentOriginalValue","technicalParameters","equipmentImages","equipmentDocuments","isCritical","warrantyStatus","equipmentStatus","extField","remark"]
+const formFields = ["plantCode","EquipCode","equipmentName","equipmentType","equipmentModel","EquipSpecification","EquipBrand","manufacturer","dealerBy","serialNumber","workshopBy","productionLineBy","workstationBy","deptBy","placementLocation","responsibleUserBy","operatorBy","purchaseDate","installationDate","startDate","warrantyStartDate","warrantyEndDate","equipmentOriginalValue","technicalParameters","equipmentImages","equipmentDocuments","isCritical","warrantyStatus","equipmentStatus","tenantCode","companyCode","cultureCode","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 
@@ -685,7 +704,17 @@ const formRef = ref()
 const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  if (!target.tenantCode) target.tenantCode = tenantStore.tenantCode
+  if (!target.companyCode) target.companyCode = tenantStore.companyCode
+  if (!target.cultureCode) target.cultureCode = userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? ''
+  if (!target.plantCode) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.plantCode = nextPlant
+  }
+  if (!target.relatedPlant) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.relatedPlant = nextPlant
+  }
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
@@ -704,7 +733,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
     delete next.maintenanceNotifications
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
@@ -863,7 +891,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.equipmentId)
+  if (!props.formData?.equipmentId) {
+    applyScopeDefaults(formState, true)
+  }
   childMaintenanceNotificationRows.value = []
   maintenanceNotificationTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

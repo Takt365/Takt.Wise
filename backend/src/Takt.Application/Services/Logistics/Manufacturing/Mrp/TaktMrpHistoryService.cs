@@ -208,7 +208,7 @@ public class TaktMrpHistoryService : TaktServiceBase, ITaktMrpHistoryService
     public async Task<(string fileName, byte[] content)> GetMrpHistoryTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMrpHistoryTemplateDto>(
-            sheetName ?? "MRP历史记录导入模板",
+            sheetName ?? "MrpHistoryTpl",
             fileName ?? "MRP历史记录导入模板.xlsx");
     }
 
@@ -223,7 +223,7 @@ public class TaktMrpHistoryService : TaktServiceBase, ITaktMrpHistoryService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMrpHistoryImportDto>(fileStream, sheetName ?? "MRP历史记录导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMrpHistoryImportDto>(fileStream, sheetName ?? "MrpHistoryTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -260,7 +260,7 @@ public class TaktMrpHistoryService : TaktServiceBase, ITaktMrpHistoryService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMrpHistoryExportDto>(),
-                sheetName ?? "MRP历史记录数据",
+                sheetName ?? "MrpHistory",
                 fileName ?? "MRP历史记录导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -269,13 +269,13 @@ public class TaktMrpHistoryService : TaktServiceBase, ITaktMrpHistoryService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMrpHistoryExportDto>(),
-                sheetName ?? "MRP历史记录数据",
+                sheetName ?? "MrpHistory",
                 fileName ?? "MRP历史记录导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMrpHistoryExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "MRP历史记录数据",
+            sheetName ?? "MrpHistory",
             fileName ?? "MRP历史记录导出.xlsx");
     }
 

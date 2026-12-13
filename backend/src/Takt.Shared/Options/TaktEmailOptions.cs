@@ -13,11 +13,16 @@
 namespace Takt.Shared.Options;
 
 /// <summary>
-/// 邮件配置选项
+/// 邮件配置选项（一个场景的发信参数；appsettings 的 Email 下按 General / PasswordUpdate / Workflow 分场景，非通用场景仅写差异项）
 /// </summary>
 public class TaktEmailOptions
 {
     public const string SectionName = "Email";
+
+    /// <summary>
+    /// 通用配置节路径（Email:General；IOptions 绑定与模板目录读取用）
+    /// </summary>
+    public const string GeneralSectionPath = "Email:General";
 
     /// <summary>
     /// SMTP 服务器地址
@@ -73,6 +78,16 @@ public class TaktEmailOptions
     /// 最大邮件大小（MB）
     /// </summary>
     public int MaxEmailSizeMB { get; set; } = 50;
+
+    /// <summary>
+    /// 邮件模板目录。为空时由 WebApi 启动设置为 wwwroot/Email/Templates
+    /// </summary>
+    public string TemplatesPath { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 邮件主题固定前缀（如 [ TaktWise ]）；为空则不加前缀，主题已带该前缀时不重复添加
+    /// </summary>
+    public string SubjectPrefix { get; set; } = string.Empty;
 
     /// <summary>
     /// 验证配置

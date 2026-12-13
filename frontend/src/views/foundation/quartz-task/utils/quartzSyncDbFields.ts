@@ -36,6 +36,7 @@ const TARGET_ONLY_BACKFILL_JOB_NAMES = new Set([
   'sync_bv_bk',
   'sync_pph_bk',
   'sync_pph',
+  'sync_sf_bk',
   'sync_sf_st',
 ])
 
@@ -47,6 +48,7 @@ const TARGET_ONLY_SYNC_SCRIPTS = new Set([
   'quartz/sync_bom_header_bk.sql',
   'quartz/sync_bv_bk.sql',
   'quartz/sync_pph_bk.sql',
+  'quartz/sync_sf_bk.sql',
   'quartz/sync_sf_st.sql',
 ])
 
@@ -141,6 +143,7 @@ export function needsSyncTargetOnlyFromTask(record: {
     || taskCode === 'QT_SYNC_BOM_HEADER_BK'
     || taskCode === 'QT_SYNC_BV_BK'
     || taskCode === 'QT_SYNC_PPH_BK'
+    || taskCode === 'QT_SYNC_SF_BK'
     || taskCode === 'QT_SYNC_SF_ST'
   ) {
     return true
@@ -156,7 +159,7 @@ export function needsSyncTargetOnlyFromTask(record: {
 export function needsSyncSourceTargetPicker(sqlScript: string | null | undefined): boolean {
   const path = normalizeQuartzSqlScriptPath(sqlScript)
   // pcb_sect / bc_bk 由 BOM 合并窗处理，勿当源+目标
-  if (path === 'quartz/sync_bom_pcb_sect_bk.sql' || path === 'quartz/sync_bom_pc_bk.sql' || path === 'quartz/sync_bom_std_bk.sql' || path === 'quartz/sync_bc_pcb_sect_bk.sql' || path === 'quartz/sync_bc_pc_bk.sql' || path === 'quartz/sync_bc_std_bk.sql' || path === 'quartz/sync_bc_bk.sql') {
+  if (path === 'quartz/sync_bom_pcb_sect_bk.sql' || path === 'quartz/sync_bom_pc_bk.sql' || path === 'quartz/sync_bom_std_bk.sql' || path === 'quartz/sync_bc_pcb_sect_bk.sql' || path === 'quartz/sync_bc_pc_bk.sql' || path === 'quartz/sync_bc_std_bk.sql' || path === 'quartz/sync_bc_bk.sql' || path === 'quartz/sync_pv_bk.sql') {
     return false
   }
   return isQuartzSyncSqlScript(sqlScript) && !needsSyncTargetOnlyPicker(sqlScript)
@@ -219,6 +222,68 @@ export function buildSyncExecuteParams(options: {
   return JSON.stringify({ targetDatabase })
 }
 
+/**
+ * 是否为销售预测回填或计划状态（立即执行只选目标库与销售预测编码）
+ * @param record 任务行
+ * @returns {boolean} 是否弹目标库与销售预测编码
+ */
+export function needsSalesForecastCodePicker(record: {
+  taskCode?: string | null
+  jobName?: string | null
+  sqlScript?: string | null
+}): boolean {
+  const jobName = String(record.jobName ?? '')
+    .trim()
+    .toLowerCase()
+  if (jobName === 'sync_sf_bk' || jobName === 'sync_sf_st') {
+    return true
+  }
+  const taskCode = String(record.taskCode ?? '').toUpperCase()
+  if (taskCode === 'QT_SYNC_SF_BK' || taskCode === 'QT_SYNC_SF_ST') {
+    return true
+  }
+  const path = normalizeQuartzSqlScriptPath(record.sqlScript)
+  return path === 'quartz/sync_sf_bk.sql' || path === 'quartz/sync_sf_st.sql'
+}
+
+/**
+ * 从 ExecuteParams 读取销售预测编码
+ * @param executeParams 任务配置或上次参数
+ * @returns {string} 编码；没有则空串
+ */
+export function parseSalesForecastCode(executeParams: string | null | undefined): string {
+  if (!executeParams?.trim()) {
+    return ''
+  }
+  try {
+    const parsed = JSON.parse(executeParams) as { salesForecastCode?: unknown, SalesForecastCode?: unknown }
+    const raw = typeof parsed.salesForecastCode === 'string'
+      ? parsed.salesForecastCode
+      : typeof parsed.SalesForecastCode === 'string'
+        ? parsed.SalesForecastCode
+        : ''
+    return raw.trim()
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * 组装销售预测回填、计划状态的立即执行参数（仅目标库与销售预测编码）
+ * @param options 目标库与销售预测编码
+ * @param options.targetDatabase 目标库
+ * @param options.salesForecastCode 销售预测编码
+ * @returns {string} executeParams JSON
+ */
+export function buildSalesForecastExecuteParams(options: {
+  targetDatabase: string
+  salesForecastCode: string
+}): string {
+  const targetDatabase = options.targetDatabase.trim()
+  const salesForecastCode = options.salesForecastCode.trim()
+  return JSON.stringify({ targetDatabase, salesForecastCode })
+}
+
 /** 按期间新增或重算材料费：立即执行须选源库 + 会计期间 */
 const MATERIAL_COST_BACKFILL_JOB_NAMES = new Set([
   'material_cost_bk',
@@ -258,6 +323,48 @@ export function buildMaterialCostBackfillExecuteParams(options: {
   const sourceDatabase = options.sourceDatabase.trim()
   const costingPeriod = options.costingPeriod.trim()
   return JSON.stringify({ sourceDatabase, costingPeriod })
+}
+
+/**
+ * 利润中心凭证绝对值回填：立即执行须选目标库 + 会计期间
+ * @param record 任务行
+ * @returns {boolean} 是否弹目标库与会计期间
+ */
+export function needsProfitCenterVoucherPeriodPicker(record: {
+  taskCode?: string | null
+  jobName?: string | null
+  sqlScript?: string | null
+}): boolean {
+  const jobName = String(record.jobName ?? '')
+    .trim()
+    .toLowerCase()
+  if (jobName === 'sync_pv_bk') {
+    return true
+  }
+  const taskCode = String(record.taskCode ?? '').toUpperCase()
+  if (taskCode === 'QT_SYNC_PV_BK') {
+    return true
+  }
+  return normalizeQuartzSqlScriptPath(record.sqlScript) === 'quartz/sync_pv_bk.sql'
+}
+
+/**
+ * 从 ExecuteParams 读取已保存的会计期间 yyyy-MM
+ * @param executeParams 任务配置或上次参数
+ * @returns {string} yyyy-MM；没有或无法识别则空串
+ */
+export function parseSyncCostingPeriod(executeParams: string | null | undefined): string {
+  if (!executeParams?.trim()) {
+    return ''
+  }
+  try {
+    const parsed = JSON.parse(executeParams) as { costingPeriod?: unknown }
+    const raw = typeof parsed.costingPeriod === 'string' ? parsed.costingPeriod.trim() : ''
+    const matched = raw.match(/^(\d{4}-\d{2})/)
+    return matched?.[1] ?? ''
+  } catch {
+    return ''
+  }
 }
 
 /**

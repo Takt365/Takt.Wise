@@ -16,17 +16,20 @@ export type PurchaseConditionHeaderRowRecord = PurchaseConditionHeader | Record<
 export interface PurchaseConditionHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<PurchaseConditionHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const purchaseConditionHeaderMasterContextKey: InjectionKey<PurchaseConditionHeaderMasterContext> = Symbol('purchase-conditionMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {PurchaseConditionHeaderMasterContext} 主表上下文
  */
-export function providePurchaseConditionHeaderMasterContext(): PurchaseConditionHeaderMasterContext {
+export function providePurchaseConditionHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): PurchaseConditionHeaderMasterContext {
   const selecmedMasterRow = ref<PurchaseConditionHeaderRowRecord | null>(null)
-  const ctx: PurchaseConditionHeaderMasterContext = { selecmedMasterRow }
+  const ctx: PurchaseConditionHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(purchaseConditionHeaderMasterContextKey, ctx)
   return ctx
 }

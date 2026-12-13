@@ -29,20 +29,6 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="t('common.page.entity.tenantcode')"
-                name="tenantCode"
-              >
-                <a-input
-                  v-model:value="formState.tenantCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('common.page.entity.tenantcode') })"
-                  show-count
-                  :maxlength="3"
-                  readonly
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="t('entity.role.code')"
                 name="roleCode"
               >
@@ -109,10 +95,10 @@
             <a-col :span="24">
               <a-form-item
                 :label="t('entity.role.description')"
-                name="description"
+                name="roleDescription"
               >
                 <a-textarea
-                  v-model:value="formState.description"
+                  v-model:value="formState.roleDescription"
                   :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.role.description') })"
                   :rows="2"
                   show-count
@@ -131,45 +117,72 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
-            <a-col :span="12">
+            <a-col :span="24">
               <a-form-item
-                :label="t('entity.role.menuids')"
+                :label="t('entity.role.menus')"
                 name="roleMenuIds"
               >
-                <a-input
+                <TaktTreeSelect
                   v-model:value="formState.roleMenuIds"
-                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.role.menuids') })"
+                  api-url="TaktMenus/tree-options"
+                  :lazy="true"
+                  multiple
+                  :max-tag-count="'responsive'"
                   allow-clear
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="t('entity.role.companycodes')"
-                name="roleCompanyCodes"
-              >
-                <a-input
-                  v-model:value="formState.roleCompanyCodes"
-                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.role.companycodes') })"
-                  allow-clear
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="t('entity.role.deptids')"
-                name="roleDeptIds"
-              >
-                <a-input
-                  v-model:value="formState.roleDeptIds"
-                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.role.deptids') })"
-                  allow-clear
+                  :field-names="{ label: 'dictLabel', value: 'dictValue' }"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.role.menus') })"
+                  :disabled="loading"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="24">
               <a-form-item
-                name="ExtField"
+                :label="t('entity.roledept.dept')"
+                name="roleDeptIds"
+              >
+                <TaktSelect
+                  v-model:value="formState.roleDeptIds"
+                  api-url="TaktDepts/options"
+                  :api-params="{ valueField: 'id' }"
+                  multiple
+                  :max-tag-count="'responsive'"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.roledept.dept') })"
+                  :disabled="loading"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="t('entity.role.companies')"
+                name="roleCompanyCodes"
+              >
+                <TaktSelect
+                  v-model:value="formState.roleCompanyCodes"
+                  api-url="TaktCompanies/options"
+                  multiple
+                  :max-tag-count="'responsive'"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.role.companies') })"
+                  :disabled="loading"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="t('common.page.entity.tenantcode')"
+                name="tenantCode"
+              >
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.tenantcode') })"
+                  show-count
+                  :maxlength="3"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                name="extField"
                 class="takt-form-item-ext-field"
               >
                 <template #label>
@@ -184,7 +197,7 @@
                   </span>
                 </template>
                 <a-textarea
-                  v-model:value="formState.ExtField"
+                  v-model:value="formState.extField"
                   :placeholder="t('common.page.form.placeholder.extfield')"
                   :rows="4"
                   show-count
@@ -255,7 +268,134 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ['tenantCode', 'roleCode', 'roleName', 'dataScope', 'isBuiltIn', 'roleStatus', 'description', 'roleMenuIds', 'roleCompanyCodes', 'roleDeptIds', 'ExtField', 'remark']
+const formFields = [
+  'tenantCode',
+  'roleCode',
+  'roleName',
+  'dataScope',
+  'isBuiltIn',
+  'roleStatus',
+  'roleDescription',
+  'roleMenuIds',
+  'roleCompanyCodes',
+  'roleDeptIds',
+  'extField',
+  'remark',
+]
+
+/**
+ * 将未知值规范为字符串 Id/编码数组（兼容 TreeSelect 严格模式 { value } 对象）
+ * @param raw 原始绑定值
+ * @returns {string[]}
+ */
+function normalizeIdList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) {
+    return []
+  }
+  return raw
+    .map((item) => {
+      if (item == null) return ''
+      if (typeof item === 'object' && 'value' in item) {
+        return String((item as { value?: unknown }).value ?? '')
+      }
+      return String(item)
+    })
+    .filter((id) => id.length > 0)
+}
+
+/**
+ * 从详情导航行提取菜单 Id
+ * @param source 详情或表单入参
+ * @returns {string[]}
+ */
+function extractRoleMenuIds(source: Record<string, unknown> | null | undefined): string[] {
+  if (!source) return []
+  if (Array.isArray(source.roleMenuIds)) {
+    return normalizeIdList(source.roleMenuIds)
+  }
+  if (Array.isArray(source.roleMenus)) {
+    return source.roleMenus
+      .map((row) => {
+        if (row && typeof row === 'object' && 'menuId' in row) {
+          return String((row as { menuId?: unknown }).menuId ?? '')
+        }
+        return ''
+      })
+      .filter((id) => id.length > 0)
+  }
+  return []
+}
+
+/**
+ * 从详情导航行提取部门 Id
+ * @param source 详情或表单入参
+ * @returns {string[]}
+ */
+function extractRoleDeptIds(source: Record<string, unknown> | null | undefined): string[] {
+  if (!source) return []
+  if (Array.isArray(source.roleDeptIds)) {
+    return normalizeIdList(source.roleDeptIds)
+  }
+  if (Array.isArray(source.roleDepts)) {
+    return source.roleDepts
+      .map((row) => {
+        if (row && typeof row === 'object' && 'deptId' in row) {
+          return String((row as { deptId?: unknown }).deptId ?? '')
+        }
+        return ''
+      })
+      .filter((id) => id.length > 0)
+  }
+  return []
+}
+
+/**
+ * 从详情导航行提取公司编码
+ * @param source 详情或表单入参
+ * @returns {string[]}
+ */
+function extractRoleCompanyCodes(source: Record<string, unknown> | null | undefined): string[] {
+  if (!source) return []
+  if (Array.isArray(source.roleCompanyCodes)) {
+    return normalizeIdList(source.roleCompanyCodes)
+  }
+  if (Array.isArray(source.roleCompanies)) {
+    return source.roleCompanies
+      .map((row) => {
+        if (row && typeof row === 'object' && 'companyCode' in row) {
+          return String((row as { companyCode?: unknown }).companyCode ?? '')
+        }
+        return ''
+      })
+      .filter((code) => code.length > 0)
+  }
+  return []
+}
+
+/**
+ * 写入关联多选绑定值，并去掉导航对象
+ * @param target 表单状态
+ * @param source 详情或入参
+ */
+function applyRoleAssociationIds(target: Record<string, unknown>, source: Record<string, unknown> | null | undefined) {
+  target.roleMenuIds = extractRoleMenuIds(source)
+  target.roleDeptIds = extractRoleDeptIds(source)
+  target.roleCompanyCodes = extractRoleCompanyCodes(source)
+  delete target.roleMenus
+  delete target.roleDepts
+  delete target.roleCompanies
+  delete target.userRoles
+  if ('description' in target && !('roleDescription' in target && target.roleDescription)) {
+    target.roleDescription = target.description
+    delete target.description
+  }
+  if ('ExtField' in target) {
+    if (target.extField == null || target.extField === '') {
+      target.extField = target.ExtField
+    }
+    delete target.ExtField
+  }
+}
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -317,8 +457,8 @@ watch(
     if (val?.roleId) {
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-      applyScopeDefaults(next)
       Object.assign(formState, next)
+      applyRoleAssociationIds(formState, next)
       formRef.value?.clearValidate()
     } else {
       Object.keys(formState).forEach((k) => delete formState[k])
@@ -327,6 +467,7 @@ watch(
       }
       applyFormDefaults(formState)
       applyScopeDefaults(formState, true)
+      applyRoleAssociationIds(formState, formState)
       formRef.value?.clearValidate()
     }
   },
@@ -379,6 +520,18 @@ function getValues(): Record<string, unknown> {
     }
   }
   if ('sortOrder' in payload) delete payload.sortOrder
+  delete payload.roleMenus
+  delete payload.roleDepts
+  delete payload.roleCompanies
+  delete payload.userRoles
+  delete payload.description
+  delete payload.ExtField
+  payload.roleMenuIds = normalizeIdList(payload.roleMenuIds)
+  payload.roleDeptIds = normalizeIdList(payload.roleDeptIds)
+  payload.roleCompanyCodes = normalizeIdList(payload.roleCompanyCodes)
+  if (props.formData?.roleId) {
+    payload.roleId = props.formData.roleId
+  }
   return payload
 }
 
@@ -389,6 +542,10 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
+  if (!props.formData?.roleId) {
+    applyScopeDefaults(formState, true)
+  }
+  applyRoleAssociationIds(formState, formState)
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

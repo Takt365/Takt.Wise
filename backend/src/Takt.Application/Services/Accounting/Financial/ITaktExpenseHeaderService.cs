@@ -104,4 +104,17 @@ public interface ITaktExpenseHeaderService
     /// <returns>Excel 文件</returns>
     Task<(string fileName, byte[] fileContent)> ExportExpenseHeaderAsync(TaktExpenseHeaderQueryDto? query = null, string? sheetName = null, string? fileName = null);
 
+    /// <summary>
+    /// 提交费用单审批（ProcessKey=Expense）
+    /// </summary>
+    /// <param name="id">费用单主键</param>
+    /// <returns>提交后的费用单 DTO</returns>
+    Task<TaktExpenseHeaderDto> SubmitExpenseHeaderForApprovalAsync(long id);
+
+    /// <summary>
+    /// 撤回费用单审批（运行中 → 草稿）
+    /// </summary>
+    /// <param name="id">费用单主键</param>
+    /// <returns>撤回后的费用单 DTO</returns>
+    Task<TaktExpenseHeaderDto> WithdrawExpenseHeaderAsync(long id);
 }

@@ -189,7 +189,7 @@ public class TaktEmployeeJoinedService : TaktServiceBase, ITaktEmployeeJoinedSer
     public async Task<(string fileName, byte[] content)> GetEmployeeJoinedTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEmployeeJoinedTemplateDto>(
-            sheetName ?? "员工入职上岗导入模板",
+            sheetName ?? "EmployeeJoinedTpl",
             fileName ?? "员工入职上岗导入模板.xlsx");
     }
 
@@ -204,7 +204,7 @@ public class TaktEmployeeJoinedService : TaktServiceBase, ITaktEmployeeJoinedSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeJoinedImportDto>(fileStream, sheetName ?? "员工入职上岗导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeJoinedImportDto>(fileStream, sheetName ?? "EmployeeJoinedTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -243,7 +243,7 @@ public class TaktEmployeeJoinedService : TaktServiceBase, ITaktEmployeeJoinedSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeJoinedExportDto>(),
-                sheetName ?? "员工入职上岗数据",
+                sheetName ?? "EmployeeJoined",
                 fileName ?? "员工入职上岗导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -252,13 +252,13 @@ public class TaktEmployeeJoinedService : TaktServiceBase, ITaktEmployeeJoinedSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeJoinedExportDto>(),
-                sheetName ?? "员工入职上岗数据",
+                sheetName ?? "EmployeeJoined",
                 fileName ?? "员工入职上岗导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEmployeeJoinedExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "员工入职上岗数据",
+            sheetName ?? "EmployeeJoined",
             fileName ?? "员工入职上岗导出.xlsx");
     }
 

@@ -22,7 +22,7 @@ namespace Takt.Application.Dtos.Logistics.Manufacturing.Aps;
 // ========================================
 
 /// <summary>
-/// 工作中心资源（设备/人员/模具等）
+/// 工作中心资源（设备/人员/模具装备等）
 /// 对应前端 TaktWorkCenterLineDto
 /// 继承 TaktCompanyDtoBase
 /// </summary>
@@ -62,7 +62,7 @@ public class TaktWorkCenterLineDto : TaktCompanyDtoBase
     public string ResourceName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）
+    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）
     /// </summary>
     public int ResourceType { get; set; } = 0;
 
@@ -135,7 +135,7 @@ public class TaktWorkCenterLineQueryDto : TaktPagedQuery
     public string? ResourceName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）
+    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）
     /// </summary>
     public int? ResourceType { get; set; }
 
@@ -234,7 +234,7 @@ public class TaktWorkCenterLineCreateDto
     public string ResourceName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）
+    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）
     /// </summary>
     public int ResourceType { get; set; } = 0;
 
@@ -360,7 +360,7 @@ public class TaktWorkCenterLineTemplateDto
     public string? ResourceName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）
+    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）
     /// </summary>
     public int? ResourceType { get; set; }
 
@@ -389,6 +389,16 @@ public class TaktWorkCenterLineTemplateDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 /// <summary>
@@ -438,7 +448,7 @@ public class TaktWorkCenterLineImportDto
     public string? ResourceName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）
+    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）
     /// </summary>
     public int? ResourceType { get; set; }
 
@@ -467,6 +477,16 @@ public class TaktWorkCenterLineImportDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 // ========================================
@@ -522,7 +542,7 @@ public class TaktWorkCenterLineExportDto
     public string ResourceName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）
+    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）
     /// </summary>
     public int ResourceType { get; set; } = 0;
 

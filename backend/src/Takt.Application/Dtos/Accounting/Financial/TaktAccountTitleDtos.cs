@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Accounting.Financial
 // 文件名称：TaktAccountTitleDtos.cs
-// 创建时间：2026-08-21
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：AccountTitle 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktAccountTitle 生成，请按需审阅）
 // 
@@ -36,7 +36,7 @@ public class TaktAccountTitleDto : TaktCompanyDtoBase
     public long AccountTitleId { get; set; }
 
     /// <summary>
-    /// 科目编码
+    /// 科目编码（前端表单选择编码规则后自动通过 TaktNumbering 科目编码规则生成并展示，非手输；单据类型菜单：会计科目）
     /// </summary>
     public string AccountTitleCode { get; set; } = string.Empty;
 
@@ -109,7 +109,7 @@ public class TaktAccountTitleDto : TaktCompanyDtoBase
     /// <summary>
     /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
+    public DateTime ValidTo { get; set; }
 
     /// <summary>
     /// 排序号（回填）
@@ -170,7 +170,7 @@ public class TaktAccountTitleQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 科目编码
+    /// 科目编码（前端表单选择编码规则后自动通过 TaktNumbering 科目编码规则生成并展示，非手输；单据类型菜单：会计科目）
     /// </summary>
     public string? AccountTitleCode { get; set; } = string.Empty;
 
@@ -316,10 +316,15 @@ public class TaktAccountTitleCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 科目编码
+    /// 科目编码（前端表单选择编码规则后自动通过 TaktNumbering 科目编码规则生成并展示，非手输；单据类型菜单：会计科目）
     /// </summary>
-    [Required(ErrorMessage = "科目编码不能为空")]
+    [Required(ErrorMessage = "科目编码（前端表单选择编码规则后自动通过 TaktNumbering 科目编码规则生成并展示，非手输；单据类型菜单：会计科目）不能为空")]
     public string AccountTitleCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+    /// </summary>
+    public string? NumberingRuleCode { get; set; }
 
     /// <summary>
     /// 科目名称
@@ -388,7 +393,7 @@ public class TaktAccountTitleCreateDto
     /// <summary>
     /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
+    public DateTime ValidTo { get; set; }
 
     /// <summary>
     /// 科目状态（字典 sys_normal_disable；1=启用，0=禁用）
@@ -485,27 +490,12 @@ public class TaktAccountTitleSortDto
 public class TaktAccountTitleTemplateDto
 {
     /// <summary>
-    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-    /// </summary>
-    public string? TenantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-    /// </summary>
-    public string? CompanyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-    /// </summary>
-    public string? CultureCode { get; set; } = string.Empty;
-
-    /// <summary>
     /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 科目编码
+    /// 科目编码（前端表单选择编码规则后自动通过 TaktNumbering 科目编码规则生成并展示，非手输；单据类型菜单：会计科目）
     /// </summary>
     public string? AccountTitleCode { get; set; } = string.Empty;
 
@@ -573,12 +563,27 @@ public class TaktAccountTitleTemplateDto
     /// <summary>
     /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
+    public DateTime? ValidTo { get; set; }
 
     /// <summary>
     /// 科目状态（字典 sys_normal_disable；1=启用，0=禁用）
     /// </summary>
     public int? AccountTitleStatus { get; set; }
+
+    /// <summary>
+    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+    /// </summary>
+    public string? TenantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+    /// </summary>
+    public string? CompanyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 扩展字段JSON
@@ -589,6 +594,17 @@ public class TaktAccountTitleTemplateDto
     /// 备注
     /// </summary>
     public string? Remark { get; set; }
+
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 
 }
 
@@ -598,27 +614,12 @@ public class TaktAccountTitleTemplateDto
 public class TaktAccountTitleImportDto
 {
     /// <summary>
-    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-    /// </summary>
-    public string? TenantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-    /// </summary>
-    public string? CompanyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-    /// </summary>
-    public string? CultureCode { get; set; } = string.Empty;
-
-    /// <summary>
     /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 科目编码
+    /// 科目编码（前端表单选择编码规则后自动通过 TaktNumbering 科目编码规则生成并展示，非手输；单据类型菜单：会计科目）
     /// </summary>
     public string? AccountTitleCode { get; set; } = string.Empty;
 
@@ -686,12 +687,27 @@ public class TaktAccountTitleImportDto
     /// <summary>
     /// 有效截止日
     /// </summary>
-    public DateTime? ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
+    public DateTime? ValidTo { get; set; }
 
     /// <summary>
     /// 科目状态（字典 sys_normal_disable；1=启用，0=禁用）
     /// </summary>
     public int? AccountTitleStatus { get; set; }
+
+    /// <summary>
+    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+    /// </summary>
+    public string? TenantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+    /// </summary>
+    public string? CompanyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 扩展字段JSON
@@ -702,6 +718,17 @@ public class TaktAccountTitleImportDto
     /// 备注
     /// </summary>
     public string? Remark { get; set; }
+
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 
 }
 
@@ -737,7 +764,7 @@ public class TaktAccountTitleExportDto
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 科目编码
+    /// 科目编码（前端表单选择编码规则后自动通过 TaktNumbering 科目编码规则生成并展示，非手输；单据类型菜单：会计科目）
     /// </summary>
     public string AccountTitleCode { get; set; } = string.Empty;
 
@@ -810,7 +837,7 @@ public class TaktAccountTitleExportDto
     /// <summary>
     /// 有效截止日
     /// </summary>
-    public DateTime ValidTo { get; set; } = new DateTime(9999, 12, 31, 23, 59, 59);
+    public DateTime ValidTo { get; set; }
 
     /// <summary>
     /// 排序号（回填）

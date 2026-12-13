@@ -222,7 +222,7 @@ public class TaktAccountingVoucherHeaderService : TaktServiceBase, ITaktAccounti
     public async Task<(string fileName, byte[] content)> GetAccountingVoucherHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktAccountingVoucherHeaderTemplateDto>(
-            sheetName ?? "会计凭证导入模板",
+            sheetName ?? "AccountingVoucherHeaderTpl",
             fileName ?? "会计凭证导入模板.xlsx");
     }
 
@@ -237,7 +237,7 @@ public class TaktAccountingVoucherHeaderService : TaktServiceBase, ITaktAccounti
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktAccountingVoucherHeaderImportDto>(fileStream, sheetName ?? "会计凭证导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktAccountingVoucherHeaderImportDto>(fileStream, sheetName ?? "AccountingVoucherHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -287,7 +287,7 @@ public class TaktAccountingVoucherHeaderService : TaktServiceBase, ITaktAccounti
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAccountingVoucherHeaderExportDto>(),
-                sheetName ?? "会计凭证数据",
+                sheetName ?? "AccountingVoucherHeader",
                 fileName ?? "会计凭证导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -296,13 +296,13 @@ public class TaktAccountingVoucherHeaderService : TaktServiceBase, ITaktAccounti
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAccountingVoucherHeaderExportDto>(),
-                sheetName ?? "会计凭证数据",
+                sheetName ?? "AccountingVoucherHeader",
                 fileName ?? "会计凭证导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktAccountingVoucherHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "会计凭证数据",
+            sheetName ?? "AccountingVoucherHeader",
             fileName ?? "会计凭证导出.xlsx");
     }
 

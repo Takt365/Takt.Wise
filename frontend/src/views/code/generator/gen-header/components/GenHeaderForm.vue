@@ -983,7 +983,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","dataSource","tableName","tableComment","subTableName","subTableFkName","treeCode","treeParentCode","treeName","inDatabase","genTemplateType","genModuleName","genBusinessName","genFunctionName","permsPrefix","menuButtonGroup","namePrefix","entityNamespace","entityClassName","dtoNamespace","dtoClassName","serviceNamespace","iServiceClassName","serviceClassName","controllerNamespace","controllerClassName","isRepository","repositoryInterfaceNamespace","iRepositoryClassName","repositoryNamespace","repositoryClassName","genFunction","genMethod","genPath","isGenMenu","parentMenuId","isGenTranslation","sortField","sortType","frontUi","frontFormLayout","frontBtnStyle","isGenCode","genCodeCount","isUseTabs","tabsFieldCount","genAuthor","otherGenOptions","extField","remark"]
+const formFields = ["dataSource","tableName","tableComment","subTableName","subTableFkName","treeCode","treeParentCode","treeName","inDatabase","genTemplateType","genModuleName","genBusinessName","genFunctionName","permsPrefix","menuButtonGroup","namePrefix","entityNamespace","entityClassName","dtoNamespace","dtoClassName","serviceNamespace","iServiceClassName","serviceClassName","controllerNamespace","controllerClassName","isRepository","repositoryInterfaceNamespace","iRepositoryClassName","repositoryNamespace","repositoryClassName","genFunction","genMethod","genPath","isGenMenu","parentMenuId","isGenTranslation","sortField","sortType","frontUi","frontFormLayout","frontBtnStyle","isGenCode","genCodeCount","isUseTabs","tabsFieldCount","genAuthor","otherGenOptions","tenantCode","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { resolveMaxLineNumber, resolveNextDetailLineNumber } from '@/utils/taktSequence'
@@ -1217,7 +1217,17 @@ const formRef = ref()
 const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  if (!target.tenantCode) target.tenantCode = tenantStore.tenantCode
+  if (!target.companyCode) target.companyCode = tenantStore.companyCode
+  if (!target.cultureCode) target.cultureCode = userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? ''
+  if (!target.plantCode) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.plantCode = nextPlant
+  }
+  if (!target.relatedPlant) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.relatedPlant = nextPlant
+  }
 }
 
 /** Pinia：字典缓存（TaktSelect dict-type 渲染前预热，避免选项空白） */
@@ -1236,7 +1246,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
     delete next.columns
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
@@ -1645,7 +1654,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.genHeaderId)
+  if (!props.formData?.genHeaderId) {
+    applyScopeDefaults(formState, true)
+  }
   childGenLineRows.value = []
   genLineTableRef.value?.resetRows?.()
   maxGenLineLineNumber.value = 0

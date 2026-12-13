@@ -280,7 +280,7 @@ public class TaktSalesOrderHeaderService : TaktServiceBase, ITaktSalesOrderHeade
     public async Task<(string fileName, byte[] content)> GetSalesOrderHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSalesOrderHeaderTemplateDto>(
-            sheetName ?? "销售订单导入模板",
+            sheetName ?? "SalesOrderHeaderTpl",
             fileName ?? "销售订单导入模板.xlsx");
     }
 
@@ -295,7 +295,7 @@ public class TaktSalesOrderHeaderService : TaktServiceBase, ITaktSalesOrderHeade
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSalesOrderHeaderImportDto>(fileStream, sheetName ?? "销售订单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSalesOrderHeaderImportDto>(fileStream, sheetName ?? "SalesOrderHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -347,7 +347,7 @@ public class TaktSalesOrderHeaderService : TaktServiceBase, ITaktSalesOrderHeade
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesOrderHeaderExportDto>(),
-                sheetName ?? "销售订单数据",
+                sheetName ?? "SalesOrderHeader",
                 fileName ?? "销售订单导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -356,13 +356,13 @@ public class TaktSalesOrderHeaderService : TaktServiceBase, ITaktSalesOrderHeade
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesOrderHeaderExportDto>(),
-                sheetName ?? "销售订单数据",
+                sheetName ?? "SalesOrderHeader",
                 fileName ?? "销售订单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSalesOrderHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "销售订单数据",
+            sheetName ?? "SalesOrderHeader",
             fileName ?? "销售订单导出.xlsx");
     }
 

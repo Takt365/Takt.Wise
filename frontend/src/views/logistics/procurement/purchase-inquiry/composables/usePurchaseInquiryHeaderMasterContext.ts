@@ -16,17 +16,20 @@ export type PurchaseInquiryHeaderRowRecord = PurchaseInquiryHeader | Record<stri
 export interface PurchaseInquiryHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<PurchaseInquiryHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const purchaseInquiryHeaderMasterContextKey: InjectionKey<PurchaseInquiryHeaderMasterContext> = Symbol('purchase-inquiryMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {PurchaseInquiryHeaderMasterContext} 主表上下文
  */
-export function providePurchaseInquiryHeaderMasterContext(): PurchaseInquiryHeaderMasterContext {
+export function providePurchaseInquiryHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): PurchaseInquiryHeaderMasterContext {
   const selecmedMasterRow = ref<PurchaseInquiryHeaderRowRecord | null>(null)
-  const ctx: PurchaseInquiryHeaderMasterContext = { selecmedMasterRow }
+  const ctx: PurchaseInquiryHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(purchaseInquiryHeaderMasterContextKey, ctx)
   return ctx
 }

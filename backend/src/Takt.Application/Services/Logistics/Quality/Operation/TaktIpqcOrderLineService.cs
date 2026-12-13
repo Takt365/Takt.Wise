@@ -279,7 +279,7 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
     public async Task<(string fileName, byte[] content)> GetIpqcOrderLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktIpqcOrderLineTemplateDto>(
-            sheetName ?? "制程检验单明细导入模板",
+            sheetName ?? "IpqcOrderLineTpl",
             fileName ?? "制程检验单明细导入模板.xlsx");
     }
 
@@ -294,7 +294,7 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktIpqcOrderLineImportDto>(fileStream, sheetName ?? "制程检验单明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktIpqcOrderLineImportDto>(fileStream, sheetName ?? "IpqcOrderLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -360,7 +360,7 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktIpqcOrderLineExportDto>(),
-                sheetName ?? "制程检验单明细数据",
+                sheetName ?? "IpqcOrderLine",
                 fileName ?? "制程检验单明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -369,13 +369,13 @@ public class TaktIpqcOrderLineService : TaktServiceBase, ITaktIpqcOrderLineServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktIpqcOrderLineExportDto>(),
-                sheetName ?? "制程检验单明细数据",
+                sheetName ?? "IpqcOrderLine",
                 fileName ?? "制程检验单明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktIpqcOrderLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "制程检验单明细数据",
+            sheetName ?? "IpqcOrderLine",
             fileName ?? "制程检验单明细导出.xlsx");
     }
 

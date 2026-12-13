@@ -239,7 +239,7 @@ public class TaktInventoryProvisionHeaderService : TaktServiceBase, ITaktInvento
     public async Task<(string fileName, byte[] content)> GetInventoryProvisionHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktInventoryProvisionHeaderTemplateDto>(
-            sheetName ?? "存货跌价准备导入模板",
+            sheetName ?? "InventoryProvisionHeaderTpl",
             fileName ?? "存货跌价准备导入模板.xlsx");
     }
 
@@ -254,7 +254,7 @@ public class TaktInventoryProvisionHeaderService : TaktServiceBase, ITaktInvento
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktInventoryProvisionHeaderImportDto>(fileStream, sheetName ?? "存货跌价准备导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktInventoryProvisionHeaderImportDto>(fileStream, sheetName ?? "InventoryProvisionHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -304,7 +304,7 @@ public class TaktInventoryProvisionHeaderService : TaktServiceBase, ITaktInvento
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktInventoryProvisionHeaderExportDto>(),
-                sheetName ?? "存货跌价准备数据",
+                sheetName ?? "InventoryProvisionHeader",
                 fileName ?? "存货跌价准备导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -313,13 +313,13 @@ public class TaktInventoryProvisionHeaderService : TaktServiceBase, ITaktInvento
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktInventoryProvisionHeaderExportDto>(),
-                sheetName ?? "存货跌价准备数据",
+                sheetName ?? "InventoryProvisionHeader",
                 fileName ?? "存货跌价准备导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktInventoryProvisionHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "存货跌价准备数据",
+            sheetName ?? "InventoryProvisionHeader",
             fileName ?? "存货跌价准备导出.xlsx");
     }
 

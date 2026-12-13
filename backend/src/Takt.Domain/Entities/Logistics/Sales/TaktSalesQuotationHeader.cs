@@ -203,8 +203,8 @@ public class TaktSalesQuotationHeader : TaktApprovalEntityBase
     public List<TaktSalesQuotationOperation>? Operations { get; set; }
 
     /// <summary>
-    /// 销售报价模具明细列表（Header→Product→Mold）
+    /// 销售报价模具装备明细列表（Header→Product→Tooling）
     /// </summary>
-    [Navigate(NavigateType.OneToMany, nameof(TaktSalesQuotationMold.SalesQuotationHeaderId))]
-    public List<TaktSalesQuotationMold>? Molds { get; set; }
+    [Navigate(NavigateType.OneToMany, nameof(TaktSalesQuotationTooling.SalesQuotationHeaderId))]
+    public List<TaktSalesQuotationTooling>? Toolings { get; set; }
 }

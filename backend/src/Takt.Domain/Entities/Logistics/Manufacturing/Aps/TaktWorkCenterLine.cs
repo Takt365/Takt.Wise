@@ -4,7 +4,7 @@
 // 文件名称：TaktWorkCenterLine.cs
 // 创建时间：2026-06-22
 // 创建人：Takt365(Cursor AI)
-// 功能描述：工作中心资源，设备/人员/模具等可排程资源
+// 功能描述：工作中心资源，设备/人员/模具装备等可排程资源
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -16,7 +16,7 @@ using Takt.Domain.Entities;
 namespace Takt.Domain.Entities.Logistics.Manufacturing.Aps;
 
 /// <summary>
-/// 工作中心资源（设备/人员/模具等）
+/// 工作中心资源（设备/人员/模具装备等）
 /// </summary>
 [SugarTable("takt_logistics_manufacturing_aps_work_center_line", "工作中心明细表")]
 [SugarIndex("ix_work_center_line_tenant", nameof(TenantCode), OrderByType.Asc, nameof(CompanyCode), OrderByType.Asc, false)]
@@ -51,7 +51,7 @@ public class TaktWorkCenterLine : TaktCompanyEntityBase
     public string ResourceName { get; set; } = string.Empty;
 
     /// <summary>
-    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）
+    /// 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）
     /// </summary>
     [SugarColumn(ColumnName = "resource_type", ColumnDescription = "资源类型", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int ResourceType { get; set; } = 0;

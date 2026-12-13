@@ -181,7 +181,7 @@ public class TaktSopEsdCheckService : TaktServiceBase, ITaktSopEsdCheckService
     public async Task<(string fileName, byte[] content)> GetSopEsdCheckTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSopEsdCheckTemplateDto>(
-            sheetName ?? "SOP ESD检查导入模板",
+            sheetName ?? "SopEsdCheckTpl",
             fileName ?? "SOP ESD检查导入模板.xlsx");
     }
 
@@ -196,7 +196,7 @@ public class TaktSopEsdCheckService : TaktServiceBase, ITaktSopEsdCheckService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSopEsdCheckImportDto>(fileStream, sheetName ?? "SOP ESD检查导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSopEsdCheckImportDto>(fileStream, sheetName ?? "SopEsdCheckTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -236,13 +236,13 @@ public class TaktSopEsdCheckService : TaktServiceBase, ITaktSopEsdCheckService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopEsdCheckExportDto>(),
-                sheetName ?? "SOP ESD检查数据",
+                sheetName ?? "SopEsdCheck",
                 fileName ?? "SOP ESD检查导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSopEsdCheckExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "SOP ESD检查数据",
+            sheetName ?? "SopEsdCheck",
             fileName ?? "SOP ESD检查导出.xlsx");
     }
 

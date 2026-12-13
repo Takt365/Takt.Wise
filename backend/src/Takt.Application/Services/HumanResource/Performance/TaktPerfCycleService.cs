@@ -207,7 +207,7 @@ public class TaktPerfCycleService : TaktServiceBase, ITaktPerfCycleService
     public async Task<(string fileName, byte[] content)> GetPerfCycleTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPerfCycleTemplateDto>(
-            sheetName ?? "绩效周期日程导入模板",
+            sheetName ?? "PerfCycleTpl",
             fileName ?? "绩效周期日程导入模板.xlsx");
     }
 
@@ -222,7 +222,7 @@ public class TaktPerfCycleService : TaktServiceBase, ITaktPerfCycleService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPerfCycleImportDto>(fileStream, sheetName ?? "绩效周期日程导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPerfCycleImportDto>(fileStream, sheetName ?? "PerfCycleTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -273,13 +273,13 @@ public class TaktPerfCycleService : TaktServiceBase, ITaktPerfCycleService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPerfCycleExportDto>(),
-                sheetName ?? "绩效周期日程数据",
+                sheetName ?? "PerfCycle",
                 fileName ?? "绩效周期日程导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPerfCycleExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "绩效周期日程数据",
+            sheetName ?? "PerfCycle",
             fileName ?? "绩效周期日程导出.xlsx");
     }
 

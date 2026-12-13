@@ -247,13 +247,13 @@ public class TaktOperLogService : TaktServiceBase, ITaktOperLogService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktOperLogExportDto>(),
-                sheetName ?? "操作日志数据",
+                sheetName ?? "OperLog",
                 fileName ?? "操作日志导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktOperLogExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "操作日志数据",
+            sheetName ?? "OperLog",
             fileName ?? "操作日志导出.xlsx");
     }
 

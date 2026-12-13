@@ -96,15 +96,6 @@
     @reset="handleAdvancedQueryReset"
   >
     <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-        <a-form-item :label="t('entity.cultureheader.code')">
-          <a-input
-            v-model:value="advancedQueryForm.cultureCode"
-            :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureheader.code') })"
-            allow-clear
-          />
-        </a-form-item>
-      </div>
       <div v-show="isFieldVisible('nativeName')">
         <a-form-item :label="t('entity.cultureheader.nativename')">
           <a-input
@@ -162,6 +153,15 @@
             value-format="YYYY-MM-DD HH:mm:ss"
             show-time
             style="width: 100%"
+          />
+        </a-form-item>
+      </div>
+<div v-show="isFieldVisible('cultureCode')">
+        <a-form-item :label="t('entity.cultureheader.code')">
+          <a-input
+            v-model:value="advancedQueryForm.cultureCode"
+            :placeholder="t('common.page.form.placeholder.input', { field: t('entity.cultureheader.code') })"
+            allow-clear
           />
         </a-form-item>
       </div>

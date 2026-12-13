@@ -7,6 +7,8 @@
 {{Content}}
 
 ----------------------------------------
+{{Logo}}
+
 {{LabelDate}}{{Date}}
 {{Footer}}
 {{Copyright}}

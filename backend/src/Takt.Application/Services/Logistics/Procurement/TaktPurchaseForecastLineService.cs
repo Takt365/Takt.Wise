@@ -246,7 +246,7 @@ public class TaktPurchaseForecastLineService : TaktServiceBase, ITaktPurchaseFor
     public async Task<(string fileName, byte[] content)> GetPurchaseForecastLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPurchaseForecastLineTemplateDto>(
-            sheetName ?? "采购预测明细导入模板",
+            sheetName ?? "PurchaseForecastLineTpl",
             fileName ?? "采购预测明细导入模板.xlsx");
     }
 
@@ -261,7 +261,7 @@ public class TaktPurchaseForecastLineService : TaktServiceBase, ITaktPurchaseFor
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseForecastLineImportDto>(fileStream, sheetName ?? "采购预测明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseForecastLineImportDto>(fileStream, sheetName ?? "PurchaseForecastLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -321,7 +321,7 @@ public class TaktPurchaseForecastLineService : TaktServiceBase, ITaktPurchaseFor
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseForecastLineExportDto>(),
-                sheetName ?? "采购预测明细数据",
+                sheetName ?? "PurchaseForecastLine",
                 fileName ?? "采购预测明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -330,13 +330,13 @@ public class TaktPurchaseForecastLineService : TaktServiceBase, ITaktPurchaseFor
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseForecastLineExportDto>(),
-                sheetName ?? "采购预测明细数据",
+                sheetName ?? "PurchaseForecastLine",
                 fileName ?? "采购预测明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPurchaseForecastLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "采购预测明细数据",
+            sheetName ?? "PurchaseForecastLine",
             fileName ?? "采购预测明细导出.xlsx");
     }
 

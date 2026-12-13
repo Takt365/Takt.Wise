@@ -232,7 +232,7 @@ public class TaktCountersignHeaderService : TaktServiceBase, ITaktCountersignHea
     public async Task<(string fileName, byte[] content)> GetCountersignHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktCountersignHeaderTemplateDto>(
-            sheetName ?? "会签单导入模板",
+            sheetName ?? "CountersignHeaderTpl",
             fileName ?? "会签单导入模板.xlsx");
     }
 
@@ -247,7 +247,7 @@ public class TaktCountersignHeaderService : TaktServiceBase, ITaktCountersignHea
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktCountersignHeaderImportDto>(fileStream, sheetName ?? "会签单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktCountersignHeaderImportDto>(fileStream, sheetName ?? "CountersignHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -297,7 +297,7 @@ public class TaktCountersignHeaderService : TaktServiceBase, ITaktCountersignHea
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCountersignHeaderExportDto>(),
-                sheetName ?? "会签单数据",
+                sheetName ?? "CountersignHeader",
                 fileName ?? "会签单导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -306,13 +306,13 @@ public class TaktCountersignHeaderService : TaktServiceBase, ITaktCountersignHea
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCountersignHeaderExportDto>(),
-                sheetName ?? "会签单数据",
+                sheetName ?? "CountersignHeader",
                 fileName ?? "会签单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktCountersignHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "会签单数据",
+            sheetName ?? "CountersignHeader",
             fileName ?? "会签单导出.xlsx");
     }
 

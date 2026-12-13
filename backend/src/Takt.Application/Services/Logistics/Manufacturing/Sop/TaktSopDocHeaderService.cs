@@ -230,7 +230,7 @@ public class TaktSopDocHeaderService : TaktServiceBase, ITaktSopDocHeaderService
     public async Task<(string fileName, byte[] content)> GetSopDocTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSopDocHeaderTemplateDto>(
-            sheetName ?? "SOP文档头导入模板",
+            sheetName ?? "SopDocHeaderTpl",
             fileName ?? "SOP文档头导入模板.xlsx");
     }
 
@@ -245,7 +245,7 @@ public class TaktSopDocHeaderService : TaktServiceBase, ITaktSopDocHeaderService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSopDocHeaderImportDto>(fileStream, sheetName ?? "SOP文档头导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSopDocHeaderImportDto>(fileStream, sheetName ?? "SopDocHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -296,7 +296,7 @@ public class TaktSopDocHeaderService : TaktServiceBase, ITaktSopDocHeaderService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopDocHeaderExportDto>(),
-                sheetName ?? "SOP文档头数据",
+                sheetName ?? "SopDocHeader",
                 fileName ?? "SOP文档头导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -305,13 +305,13 @@ public class TaktSopDocHeaderService : TaktServiceBase, ITaktSopDocHeaderService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopDocHeaderExportDto>(),
-                sheetName ?? "SOP文档头数据",
+                sheetName ?? "SopDocHeader",
                 fileName ?? "SOP文档头导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSopDocHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "SOP文档头数据",
+            sheetName ?? "SopDocHeader",
             fileName ?? "SOP文档头导出.xlsx");
     }
 

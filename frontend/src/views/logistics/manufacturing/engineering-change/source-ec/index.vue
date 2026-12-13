@@ -74,16 +74,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('sourceEcCode')">
       <a-form-item :label="pi.queryLabel('sourceEcCode')">
         <a-input
@@ -355,11 +345,11 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('sourceMoldModificationCost')">
-      <a-form-item :label="pi.queryLabel('sourceMoldModificationCost')">
+      <div v-show="isFieldVisible('sourceToolingModificationCost')">
+      <a-form-item :label="pi.queryLabel('sourceToolingModificationCost')">
         <a-input-number
-          v-model:value="advancedQueryForm.sourceMoldModificationCost"
-          :placeholder="pi.queryPh('sourceMoldModificationCost', 'required')"
+          v-model:value="advancedQueryForm.sourceToolingModificationCost"
+          :placeholder="pi.queryPh('sourceToolingModificationCost', 'required')"
           style="width: 100%"
         />
       </a-form-item>
@@ -385,25 +375,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -447,6 +425,28 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
       </template>
     </TaktQueryDrawer>
 
@@ -480,7 +480,7 @@ import { provideSourceEcHeaderMasterContext, type SourceEcHeaderRowRecord } from
 import { getSourceEcHeaderList, exportSourceEcHeader } from '@/api/logistics/manufacturing/engineering-change/sourceEcHeader.api'
 import type { SourceEcHeader, SourceEcHeaderQuery } from '@/types/logistics/manufacturing/engineering-change/sourceEcHeader.types'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
-import { taktExcelEntityNames } from '@/utils/naming'
+import { taktExcelEntityNames, taktHeaderLineWorkbookNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { RiQuestionLine } from '@remixicon/vue'
 
@@ -497,6 +497,8 @@ const pi = useSourceEcHeaderI18n()
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktSourceEcHeader')
+/** 主子表工作簿：文件名去掉 Header；模板主表 sheet 带 Tpl */
+const workbookNames = taktHeaderLineWorkbookNames('TaktSourceEcHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -541,7 +543,7 @@ function hasAnyListQueryFilter(): boolean {
   if (form.sourceUnitCost !== undefined && form.sourceUnitCost !== null) {
     return true
   }
-  if (form.sourceMoldModificationCost !== undefined && form.sourceMoldModificationCost !== null) {
+  if (form.sourceToolingModificationCost !== undefined && form.sourceToolingModificationCost !== null) {
     return true
   }
   return false
@@ -559,7 +561,7 @@ function createEmptyAdvancedQueryForm() {
   return {
     ...form,
     sourceUnitCost: undefined as number | undefined,
-    sourceMoldModificationCost: undefined as number | undefined,  }
+    sourceToolingModificationCost: undefined as number | undefined,  }
 }
 /** 高级查询表单模型 */
 const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
@@ -609,8 +611,8 @@ function buildListQuery(overrides?: Partial<SourceEcHeaderQuery>): SourceEcHeade
   if (form.sourceUnitCost !== undefined && form.sourceUnitCost !== null) {
     query.sourceUnitCost = form.sourceUnitCost
   }
-  if (form.sourceMoldModificationCost !== undefined && form.sourceMoldModificationCost !== null) {
-    query.sourceMoldModificationCost = form.sourceMoldModificationCost
+  if (form.sourceToolingModificationCost !== undefined && form.sourceToolingModificationCost !== null) {
+    query.sourceToolingModificationCost = form.sourceToolingModificationCost
   }
   return query
 }
@@ -881,13 +883,13 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceUnitCost') ?? ''
   },
   {
-    title: pi.label('sourceMoldModificationCost'),
-    dataIndex: 'sourceMoldModificationCost',
-    key: 'sourceMoldModificationCost',
+    title: pi.label('sourceToolingModificationCost'),
+    dataIndex: 'sourceToolingModificationCost',
+    key: 'sourceToolingModificationCost',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceMoldModificationCost') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSourceEcHeaderField(record, 'sourceToolingModificationCost') ?? ''
   },
   {
     title: pi.label('sourceRelatedDrawing'),
@@ -1010,7 +1012,7 @@ function handleReset() {
   sourceInformationRelease: '',
   sourceCostChange: '',
   sourceUnitCost: undefined as number | undefined,
-  sourceMoldModificationCost: undefined as number | undefined,
+  sourceToolingModificationCost: undefined as number | undefined,
   sourceRelatedDrawing: '',
   sourceEcContent: '',
   createdAtStart: '',
@@ -1032,11 +1034,11 @@ async function handleExport() {
     const exportMeta = await exportSourceEcHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      workbookNames.exportFileBase
     )
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const fallbackBase = `${workbookNames.exportFileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
     const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
       contentDisposition: download.contentDisposition,
@@ -1102,7 +1104,7 @@ function handleAdvancedQueryReset() {
   sourceInformationRelease: '',
   sourceCostChange: '',
   sourceUnitCost: undefined as number | undefined,
-  sourceMoldModificationCost: undefined as number | undefined,
+  sourceToolingModificationCost: undefined as number | undefined,
   sourceRelatedDrawing: '',
   sourceEcContent: '',
   createdAtStart: '',

@@ -234,7 +234,7 @@ public class TaktOvertimeHeaderService : TaktServiceBase, ITaktOvertimeHeaderSer
     public async Task<(string fileName, byte[] content)> GetOvertimeHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktOvertimeHeaderTemplateDto>(
-            sheetName ?? "加班信息导入模板",
+            sheetName ?? "OvertimeHeaderTpl",
             fileName ?? "加班信息导入模板.xlsx");
     }
 
@@ -249,7 +249,7 @@ public class TaktOvertimeHeaderService : TaktServiceBase, ITaktOvertimeHeaderSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktOvertimeHeaderImportDto>(fileStream, sheetName ?? "加班信息导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktOvertimeHeaderImportDto>(fileStream, sheetName ?? "OvertimeHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -300,7 +300,7 @@ public class TaktOvertimeHeaderService : TaktServiceBase, ITaktOvertimeHeaderSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktOvertimeHeaderExportDto>(),
-                sheetName ?? "加班信息数据",
+                sheetName ?? "OvertimeHeader",
                 fileName ?? "加班信息导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -309,13 +309,13 @@ public class TaktOvertimeHeaderService : TaktServiceBase, ITaktOvertimeHeaderSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktOvertimeHeaderExportDto>(),
-                sheetName ?? "加班信息数据",
+                sheetName ?? "OvertimeHeader",
                 fileName ?? "加班信息导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktOvertimeHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "加班信息数据",
+            sheetName ?? "OvertimeHeader",
             fileName ?? "加班信息导出.xlsx");
     }
 

@@ -256,7 +256,7 @@ public class TaktAssyOutputLineService : TaktServiceBase, ITaktAssyOutputLineSer
     public async Task<(string fileName, byte[] content)> GetAssyOutputLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktAssyOutputLineTemplateDto>(
-            sheetName ?? "组立日报明细导入模板",
+            sheetName ?? "AssyOutputLineTpl",
             fileName ?? "组立日报明细导入模板.xlsx");
     }
 
@@ -271,7 +271,7 @@ public class TaktAssyOutputLineService : TaktServiceBase, ITaktAssyOutputLineSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktAssyOutputLineImportDto>(fileStream, sheetName ?? "组立日报明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktAssyOutputLineImportDto>(fileStream, sheetName ?? "AssyOutputLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -335,7 +335,7 @@ public class TaktAssyOutputLineService : TaktServiceBase, ITaktAssyOutputLineSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAssyOutputLineExportDto>(),
-                sheetName ?? "组立日报明细数据",
+                sheetName ?? "AssyOutputLine",
                 fileName ?? "组立日报明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -344,13 +344,13 @@ public class TaktAssyOutputLineService : TaktServiceBase, ITaktAssyOutputLineSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAssyOutputLineExportDto>(),
-                sheetName ?? "组立日报明细数据",
+                sheetName ?? "AssyOutputLine",
                 fileName ?? "组立日报明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktAssyOutputLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "组立日报明细数据",
+            sheetName ?? "AssyOutputLine",
             fileName ?? "组立日报明细导出.xlsx");
     }
 

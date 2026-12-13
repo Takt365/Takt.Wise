@@ -219,7 +219,11 @@ public class TaktAssyOutputHeaderService : TaktServiceBase, ITaktAssyOutputHeade
         return options;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 预览/分配组立返工工单号（LG-APS-ASSY-RWP：64+5位序号，1～29999，不重置；不落库）
+    /// </summary>
+    /// <param name="prodDate">生产日期（可选；默认今天）</param>
+    /// <returns>工单号</returns>
     public async Task<string> GetAssyOutputHeaderNextReworkProdOrderCodeAsync(DateTime? prodDate = null)
     {
         EnsureThreeLayerContext();
@@ -383,7 +387,7 @@ public class TaktAssyOutputHeaderService : TaktServiceBase, ITaktAssyOutputHeade
     public async Task<(string fileName, byte[] content)> GetAssyOutputHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktAssyOutputHeaderTemplateDto>(
-            sheetName ?? "组立日报导入模板",
+            sheetName ?? "AssyOutputHeaderTpl",
             fileName ?? "组立日报导入模板.xlsx");
     }
 
@@ -398,7 +402,7 @@ public class TaktAssyOutputHeaderService : TaktServiceBase, ITaktAssyOutputHeade
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktAssyOutputHeaderImportDto>(fileStream, sheetName ?? "组立日报导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktAssyOutputHeaderImportDto>(fileStream, sheetName ?? "AssyOutputHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -461,13 +465,13 @@ public class TaktAssyOutputHeaderService : TaktServiceBase, ITaktAssyOutputHeade
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAssyOutputHeaderExportDto>(),
-                sheetName ?? "组立日报数据",
+                sheetName ?? "AssyOutputHeader",
                 fileName ?? "组立日报导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktAssyOutputHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "组立日报数据",
+            sheetName ?? "AssyOutputHeader",
             fileName ?? "组立日报导出.xlsx");
     }
 

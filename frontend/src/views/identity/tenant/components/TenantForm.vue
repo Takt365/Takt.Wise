@@ -29,21 +29,6 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="t('common.page.entity.tenantcode')"
-                name="tenantCode"
-              >
-                <a-input
-                  v-model:value="formState.tenantCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('common.page.entity.tenantcode') })"
-                  show-count
-                  :maxlength="3"
-                  allow-clear
-                  :disabled="!!formData?.tenantId"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="t('entity.tenant.name')"
                 name="tenantName"
               >
@@ -190,6 +175,41 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="t('common.page.entity.tenantcode')"
+                name="tenantCode"
+              >
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('common.page.entity.tenantcode') })"
+                  show-count
+                  :maxlength="3"
+                  allow-clear
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item name="extField" class="takt-form-item-ext-field">
+                <template #label>
+                  <span class="takt-form-ext-field-label">
+                    <a-tooltip :title="t('common.page.entity.extfieldhint')" placement="top">
+                      <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+                    </a-tooltip>
+                    <span>{{ t('common.page.entity.extfield') }}</span>
+                  </span>
+                </template>
+                <a-textarea
+                  v-model:value="formState.extField"
+                  :placeholder="t('common.page.form.placeholder.extfield')"
+                  :rows="4"
+                  show-count
+                  :maxlength="400"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="24">
               <a-form-item
                 :label="t('common.page.entity.remark')"
@@ -239,8 +259,11 @@ const userStore = useUserStore()
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或公司切换）
  */
-function applyScopeDefaults(target: Record<string, unknown>, _force = false) {
-  if (formFields.includes('companyCode') && !target.companyCode) {
+function applyScopeDefaults(target: Record<string, unknown>, force = false) {
+  if (force || !target.tenantCode) {
+    target.tenantCode = tenantStore.tenantCode
+  }
+  if (formFields.includes('companyCode') && (force || !target.companyCode)) {
     target.companyCode = tenantStore.companyCode
   }
 }
@@ -310,7 +333,6 @@ watch(
     if (val?.tenantId) {
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -319,6 +341,7 @@ watch(
         Object.assign(formState, val)
       }
       applyFormDefaults(formState)
+      applyScopeDefaults(formState, true)
       formRef.value?.clearValidate()
     }
   },

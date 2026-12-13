@@ -16,17 +16,20 @@ export type NewsRowRecord = NewsHeader | Record<string, unknown>
 export interface NewsMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<NewsRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const newsMasterContextKey: InjectionKey<NewsMasterContext> = Symbol('newsMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {NewsMasterContext} 主表上下文
  */
-export function provideNewsMasterContext(): NewsMasterContext {
+export function provideNewsMasterContext(listPeriodRange?: Ref<[string, string] | null>): NewsMasterContext {
   const selecmedMasterRow = ref<NewsRowRecord | null>(null)
-  const ctx: NewsMasterContext = { selecmedMasterRow }
+  const ctx: NewsMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(newsMasterContextKey, ctx)
   return ctx
 }

@@ -133,6 +133,12 @@
         :loading="formLoading"
       />
     </TaktModal>
+    <!-- 分配岗位用户（对照角色分配弹窗） -->
+    <AssignPostEmployees
+      v-model:open="assignPostEmployeesVisible"
+      :post="currentAssignPost"
+      @success="handleAssignPostEmployeesSuccess"
+    />
     <!-- 高级查询抽屉 -->
     <TaktQueryDrawer
       v-model:open="advancedQueryVisible"
@@ -144,16 +150,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('postCode')">
       <a-form-item :label="pi.queryLabel('postCode')">
         <a-input
@@ -324,25 +320,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -383,6 +367,28 @@
             show-count
             :maxlength="400"
             allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -439,13 +445,14 @@ import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import PostForm from './components/PostForm.vue'
+import AssignPostEmployees from './components/AssignPostEmployees.vue'
 import { getPostList, getPostById, createPost, updatePost, deletePostById, deletePostBatch, getPostTemplate, importPost, exportPost, updatePostStatus } from '@/api/human-resource/organization/post.api'
 import type { Post, PostQuery } from '@/types/human-resource/organization/post.types'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
-import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
+import { RiEditLine, RiDeleteBinLine, RiQuestionLine, RiUserAddLine } from '@remixicon/vue'
 
 import {
   usePostI18n,
@@ -486,6 +493,10 @@ const selecmedRow = ref<PostRowRecord | null>(null)
 const selecmedRows = ref<PostRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
+/** 分配岗位用户弹窗 */
+const assignPostEmployeesVisible = ref(false)
+/** 当前分配目标岗位 */
+const currentAssignPost = ref<Post | null>(null)
 
 /** 新增/编辑弹窗是否打开 */
 const formVisible = ref(false)
@@ -683,6 +694,14 @@ const columns = computed<TableColumnsType>(() => [
         onClick: (record: PostRowRecord) => handleEdit(record)
       },
       {
+        key: 'allocate-post-user',
+        label: t('common.page.button.allocatepostuser'),
+        shape: 'plain',
+        icon: RiUserAddLine,
+        permission: 'human:resource:organization:post:update',
+        onClick: (record: PostRowRecord) => handleAssignPostEmployees(record)
+      },
+      {
         key: 'delete',
         label: t('common.page.button.delete'),
         shape: 'plain',
@@ -805,6 +824,24 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（拉取详情，避免列表列裁剪字段） */
+/**
+ * 打开分配岗位用户弹窗（对照角色分配）
+ * @param record 岗位行
+ */
+function handleAssignPostEmployees(record: PostRowRecord) {
+  const id = getPostId(record)
+  currentAssignPost.value = {
+    ...(record as Post),
+    postId: id || (record as Post).postId,
+  }
+  assignPostEmployeesVisible.value = true
+}
+
+/** 分配岗位用户成功回调 */
+function handleAssignPostEmployeesSuccess() {
+  assignPostEmployeesVisible.value = false
+}
+
 async function handleEdit(record: PostRowRecord) {
   const id = getPostId(record)
   if (!id) {

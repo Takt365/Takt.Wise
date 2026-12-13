@@ -274,7 +274,7 @@ public class TaktTableArchiveService : TaktServiceBase, ITaktTableArchiveService
     public async Task<(string fileName, byte[] content)> GetTableArchiveTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktTableArchiveTemplateDto>(
-            sheetName ?? "数据表归档导入模板",
+            sheetName ?? "TableArchiveTpl",
             fileName ?? "数据表归档导入模板.xlsx");
     }
 
@@ -289,7 +289,7 @@ public class TaktTableArchiveService : TaktServiceBase, ITaktTableArchiveService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktTableArchiveImportDto>(fileStream, sheetName ?? "数据表归档导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktTableArchiveImportDto>(fileStream, sheetName ?? "TableArchiveTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -349,13 +349,13 @@ public class TaktTableArchiveService : TaktServiceBase, ITaktTableArchiveService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktTableArchiveExportDto>(),
-                sheetName ?? "数据表归档数据",
+                sheetName ?? "TableArchive",
                 fileName ?? "数据表归档导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktTableArchiveExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "数据表归档数据",
+            sheetName ?? "TableArchive",
             fileName ?? "数据表归档导出.xlsx");
     }
 

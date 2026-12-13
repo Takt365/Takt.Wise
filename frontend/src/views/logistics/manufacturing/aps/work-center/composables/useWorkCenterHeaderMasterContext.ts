@@ -16,17 +16,20 @@ export type WorkCenterHeaderRowRecord = WorkCenterHeader | Record<string, unknow
 export interface WorkCenterHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<WorkCenterHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const workCenterHeaderMasterContextKey: InjectionKey<WorkCenterHeaderMasterContext> = Symbol('work-centerMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {WorkCenterHeaderMasterContext} 主表上下文
  */
-export function provideWorkCenterHeaderMasterContext(): WorkCenterHeaderMasterContext {
+export function provideWorkCenterHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): WorkCenterHeaderMasterContext {
   const selecmedMasterRow = ref<WorkCenterHeaderRowRecord | null>(null)
-  const ctx: WorkCenterHeaderMasterContext = { selecmedMasterRow }
+  const ctx: WorkCenterHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(workCenterHeaderMasterContextKey, ctx)
   return ctx
 }

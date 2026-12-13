@@ -162,28 +162,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('extField')">
       <a-form-item
         name="extField"
@@ -224,6 +202,28 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
       </template>
     </TaktQueryDrawer>
     <!-- 导入对话框 -->
@@ -240,7 +240,7 @@
         :entity-i18n-key="TRANSLATION_SELF_I18N_KEY"
         file-type="xlsx"
         :sheet-name="excelNames.sheet"
-        :template-file-name="excelNames.fileBase"
+        :template-file-name="excelNames.sheet"
         :download-template="handleDownloadTemplate"
         :import-file="handleImportFile"
         :max-size="10"
@@ -849,11 +849,11 @@ async function handleExport() {
     const exportMeta = await exportCultureLine(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      excelNames.sheet
     )
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const fallbackBase = `${excelNames.sheet}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
     const fileName = resolveExportDownloadFileName({
       contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
       contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,

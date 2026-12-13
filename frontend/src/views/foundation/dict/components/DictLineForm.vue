@@ -50,6 +50,7 @@
           v-model:value="formState.cultureCode"
           dict-type="sys_culture_code"
           :placeholder="t('common.page.form.placeholder.select', { field: t('entity.dictline.culturecode') })"
+          disabled
         />
       </a-form-item>
 
@@ -133,6 +134,28 @@
       </a-form-item>
 
       <a-form-item
+        name="extField"
+        class="takt-form-item-ext-field"
+      >
+        <template #label>
+          <span class="takt-form-ext-field-label">
+            <a-tooltip :title="t('common.page.entity.extfieldhint')" placement="top">
+              <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+            </a-tooltip>
+            <span>{{ t('common.page.entity.extfield') }}</span>
+          </span>
+        </template>
+        <a-textarea
+          v-model:value="formState.extField"
+          :placeholder="t('common.page.form.placeholder.extfield')"
+          :rows="4"
+          show-count
+          :maxlength="400"
+          allow-clear
+        />
+      </a-form-item>
+
+      <a-form-item
         :label="t('common.page.entity.remark')"
         name="remark"
       >
@@ -147,18 +170,22 @@
 </template>
 
 <script setup lang="ts">
+import { RiQuestionLine } from '@remixicon/vue'
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { DictLine, DictLineCreate, DictLineUpdate } from '@/types/foundation/dictLine.types'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
+import { useUserStore } from '@/stores/identity/useUserStore'
 
 const { t } = useI18n()
 const tenantStore = useTenantStore()
+const userStore = useUserStore()
 
 /** 弹窗表单：`DictLineCreate` 中 `extLabel`/`extValue`/`remark` 为可选时与 `a-input`/`a-textarea` 在 exactOptionalPropertyTypes 下不兼容，此处收窄为必填 `string`（空串表示未填）。 */
-type DictLineFormState = Omit<DictLineCreate, 'extLabel' | 'extValue' | 'remark'> & {
+type DictLineFormState = Omit<DictLineCreate, 'extLabel' | 'extValue' | 'remark' | 'extField'> & {
   extLabel: string
   extValue: string
+  extField: string
   remark: string
   dictLineId?: string
 }
@@ -190,7 +217,7 @@ const formRef = ref()
 /** 表单状态（与 DictLine 接口字段顺序一致） */
 const formState = reactive<DictLineFormState>({
   tenantCode: '',
-  cultureCode: 'mul',
+  cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
   dictHeaderId: '',
   dictHeaderCode: '',
   dictLabel: '',
@@ -198,6 +225,7 @@ const formState = reactive<DictLineFormState>({
   i18nKey: '',
   extLabel: '',
   extValue: '',
+  extField: '',
   cssClass: 0,
   listClass: 0,
   isDefault: 0,
@@ -228,7 +256,7 @@ watch(
       Object.assign(formState, {
         dictLineId: newData.dictLineId,
         tenantCode: newData.tenantCode || tenantStore.tenantCode,
-        cultureCode: newData.cultureCode || 'mul',
+        cultureCode: newData.cultureCode || '',
         dictHeaderId: newData.dictHeaderId || props.dictHeaderId,
         dictHeaderCode: newData.dictHeaderCode || props.dictHeaderCode,
         dictLabel: newData.dictLabel || '',
@@ -239,13 +267,14 @@ watch(
         isDefault: newData.isDefault ?? 0,
         extLabel: newData.extLabel || '',
         extValue: newData.extValue || '',
+        extField: newData.extField || '',
         remark: newData.remark || ''
       })
     } else {
       Object.assign(formState, {
         dictLineId: undefined,
         tenantCode: tenantStore.tenantCode,
-        cultureCode: 'mul',
+        cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
         dictHeaderId: props.dictHeaderId || '',
         dictHeaderCode: props.dictHeaderCode || '',
         dictLabel: '',
@@ -256,6 +285,7 @@ watch(
         isDefault: 0,
         extLabel: '',
         extValue: '',
+        extField: '',
         remark: ''
       })
     }
@@ -287,7 +317,7 @@ const validate = async () => {
 const getFormData = (): DictLineCreate | DictLineUpdate => {
   const baseData: DictLineCreate & { dictLineId?: string } = {
     tenantCode: formState.tenantCode || tenantStore.tenantCode,
-    cultureCode: formState.cultureCode || 'mul',
+    cultureCode: formState.cultureCode || userStore.userInfo?.companyDefaultCulture || userStore.userInfo?.cultureCode || '',
     dictHeaderId: formState.dictHeaderId,
     dictHeaderCode: formState.dictHeaderCode,
     dictLabel: formState.dictLabel,
@@ -298,6 +328,7 @@ const getFormData = (): DictLineCreate | DictLineUpdate => {
     isDefault: formState.isDefault,
     extLabel: formState.extLabel || undefined,
     extValue: formState.extValue || undefined,
+    extField: formState.extField || undefined,
     remark: formState.remark || undefined
   }
   if (formState.dictLineId) {

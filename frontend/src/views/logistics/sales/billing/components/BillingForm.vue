@@ -44,19 +44,6 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="t('common.page.form.numberingRule')"
                 name="numberingRuleCode"
               >
@@ -654,6 +641,19 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="24">
               <a-form-item
                 name="extField"
@@ -820,7 +820,7 @@ const tenantStore = useTenantStore()
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；只读）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -846,7 +846,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","billingDocumentCode","billingType","billingCategory","documentCategory","currencyCode","salesOrganization","distributionChannel","pricingProcedure","conditionCode","shippingConditions","billingDate","customerGroup","incoterms1","incoterms2","postingStatus","accountingExchangeRate","paymentTerms","accountAssignmentGroup","countryCode","netAmount","payerCode","customerCode","statisticsCurrencyCode","foreignTradeCode","cancelledBillingDocument","invoiceListType","division","pricingHierarchyType","tradingPartner","taxDepartureCountry","organizationSalesTaxNumber","countrySalesTaxNumber","referenceCode","cancelledFlag","exchangeRateDate","paymentReference","reversalReason","postedBy","extField","remark"]
+const formFields = ["plantCode","billingDocumentCode","billingType","billingCategory","documentCategory","currencyCode","salesOrganization","distributionChannel","pricingProcedure","conditionCode","shippingConditions","billingDate","customerGroup","incoterms1","incoterms2","postingStatus","accountingExchangeRate","paymentTerms","accountAssignmentGroup","countryCode","netAmount","payerCode","customerCode","statisticsCurrencyCode","foreignTradeCode","cancelledBillingDocument","invoiceListType","division","pricingHierarchyType","tradingPartner","taxDepartureCountry","organizationSalesTaxNumber","countrySalesTaxNumber","referenceCode","cancelledFlag","exchangeRateDate","paymentReference","reversalReason","postedBy","tenantCode","companyCode","cultureCode","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { resolveNextDetailLineNumber } from '@/utils/taktSequence'
@@ -1386,7 +1386,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
     delete next.items
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
@@ -1545,7 +1544,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.salesBillingHeaderId)
+  if (!props.formData?.salesBillingHeaderId) {
+    applyScopeDefaults(formState, true)
+  }
   childSalesBillingLineRows.value = []
   salesBillingLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

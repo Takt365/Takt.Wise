@@ -246,7 +246,7 @@ public class TaktPurchasePlanLineService : TaktServiceBase, ITaktPurchasePlanLin
     public async Task<(string fileName, byte[] content)> GetPurchasePlanLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPurchasePlanLineTemplateDto>(
-            sheetName ?? "采购计划明细导入模板",
+            sheetName ?? "PurchasePlanLineTpl",
             fileName ?? "采购计划明细导入模板.xlsx");
     }
 
@@ -261,7 +261,7 @@ public class TaktPurchasePlanLineService : TaktServiceBase, ITaktPurchasePlanLin
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPurchasePlanLineImportDto>(fileStream, sheetName ?? "采购计划明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPurchasePlanLineImportDto>(fileStream, sheetName ?? "PurchasePlanLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -321,7 +321,7 @@ public class TaktPurchasePlanLineService : TaktServiceBase, ITaktPurchasePlanLin
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchasePlanLineExportDto>(),
-                sheetName ?? "采购计划明细数据",
+                sheetName ?? "PurchasePlanLine",
                 fileName ?? "采购计划明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -330,13 +330,13 @@ public class TaktPurchasePlanLineService : TaktServiceBase, ITaktPurchasePlanLin
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchasePlanLineExportDto>(),
-                sheetName ?? "采购计划明细数据",
+                sheetName ?? "PurchasePlanLine",
                 fileName ?? "采购计划明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPurchasePlanLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "采购计划明细数据",
+            sheetName ?? "PurchasePlanLine",
             fileName ?? "采购计划明细导出.xlsx");
     }
 

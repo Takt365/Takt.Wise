@@ -28,48 +28,6 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="ai.label('tenantCode')"
-                name="tenantCode"
-              >
-                <a-input
-                  v-model:value="formState.tenantCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: ai.label('tenantCode') })"
-                  show-count
-                  :maxlength="3"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="ai.label('companyCode')"
-                name="companyCode"
-              >
-                <a-input
-                  v-model:value="formState.companyCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: ai.label('companyCode') })"
-                  show-count
-                  :maxlength="4"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="ai.label('cultureCode')"
-                name="cultureCode"
-              >
-                <a-input
-                  v-model:value="formState.cultureCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: ai.label('cultureCode') })"
-                  show-count
-                  :maxlength="5"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="ai.label('plantCode')"
                 name="plantCode"
               >
@@ -249,6 +207,68 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="ai.label('tenantCode')"
+                name="tenantCode"
+              >
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="t('common.page.form.placeholder.required', { field: ai.label('tenantCode') })"
+                  show-count
+                  :maxlength="3"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="ai.label('companyCode')"
+                name="companyCode"
+              >
+                <a-input
+                  v-model:value="formState.companyCode"
+                  :placeholder="t('common.page.form.placeholder.required', { field: ai.label('companyCode') })"
+                  show-count
+                  :maxlength="4"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="ai.label('cultureCode')"
+                name="cultureCode"
+              >
+                <a-input
+                  v-model:value="formState.cultureCode"
+                  :placeholder="t('common.page.form.placeholder.required', { field: ai.label('cultureCode') })"
+                  show-count
+                  :maxlength="5"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item name="extField" class="takt-form-item-ext-field">
+                <template #label>
+                  <span class="takt-form-ext-field-label">
+                    <a-tooltip :title="t('common.page.entity.extfieldhint')" placement="top">
+                      <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+                    </a-tooltip>
+                    <span>{{ t('common.page.entity.extfield') }}</span>
+                  </span>
+                </template>
+                <a-textarea
+                  v-model:value="formState.extField"
+                  :placeholder="t('common.page.form.placeholder.extfield')"
+                  :rows="4"
+                  show-count
+                  :maxlength="400"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="24">
               <a-form-item
                 :label="ai.label('remark')"
@@ -273,6 +293,7 @@
 </template>
 
 <script setup lang="ts">
+import { RiQuestionLine } from '@remixicon/vue'
 /**
  * 设变子表 ecAttachment 维护表单 · takt-upload-file 上传至 TaktFile 后自动回填 fileName / accessUrl
  * @module views/logistics/manufacturing/engineering-change/ec-te/components
@@ -922,7 +943,6 @@ watch(
         next.docCode = next.docNo
       }
       Object.keys(formState).forEach((k) => delete formState[k])
-      applyScopeDefaults(next)
       syncEcCodeOntoTarget(next)
       Object.assign(formState, next)
       syncDocCodeIfEcType(formState)
@@ -1177,7 +1197,9 @@ function resetFields() {
     Object.assign(formState, next)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.ecAttachmentId)
+  if (!props.formData?.ecAttachmentId) {
+    applyScopeDefaults(formState, true)
+  }
   syncUploadFileListFromState()
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

@@ -13,17 +13,20 @@ import type { QualityAssuranceHeader } from '@/types/logistics/quality/cost/assu
 export interface QualityAssuranceMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<QualityAssuranceHeader | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const qualityAssuranceMasterContextKey: InjectionKey<QualityAssuranceMasterContext> = Symbol('assuranceMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {QualityAssuranceMasterContext} 主表上下文
  */
-export function provideQualityAssuranceMasterContext(): QualityAssuranceMasterContext {
+export function provideQualityAssuranceMasterContext(listPeriodRange?: Ref<[string, string] | null>): QualityAssuranceMasterContext {
   const selecmedMasterRow = ref<QualityAssuranceHeader | null>(null)
-  const ctx: QualityAssuranceMasterContext = { selecmedMasterRow }
+  const ctx: QualityAssuranceMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(qualityAssuranceMasterContextKey, ctx)
   return ctx
 }

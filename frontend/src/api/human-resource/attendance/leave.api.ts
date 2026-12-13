@@ -215,3 +215,27 @@ export function exportLeave(
     responseType: 'blob',
   });
 }
+
+/**
+ * 提交请假审批 — SubmitLeaveForApprovalAsync
+ * @param id 请假主键
+ * @returns {Promise<Leave>} 提交后的请假
+ */
+export function submitLeaveForApproval(id: string): Promise<Leave> {
+  return request({
+    url: `${LEAVE_API_BASE}/${id}/submit`,
+    method: 'post',
+  });
+}
+
+/**
+ * 撤回请假审批 — WithdrawLeaveAsync
+ * @param id 请假主键
+ * @returns {Promise<Leave>} 撤回后的请假
+ */
+export function withdrawLeave(id: string): Promise<Leave> {
+  return request({
+    url: `${LEAVE_API_BASE}/${id}/withdraw`,
+    method: 'post',
+  });
+}

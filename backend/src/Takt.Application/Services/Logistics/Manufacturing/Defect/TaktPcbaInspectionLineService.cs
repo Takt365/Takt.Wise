@@ -267,7 +267,7 @@ public class TaktPcbaInspectionLineService : TaktServiceBase, ITaktPcbaInspectio
     public async Task<(string fileName, byte[] content)> GetPcbaInspectionLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPcbaInspectionLineTemplateDto>(
-            sheetName ?? "PCBA检查明细导入模板",
+            sheetName ?? "PcbaInspectionLineTpl",
             fileName ?? "PCBA检查明细导入模板.xlsx");
     }
 
@@ -282,7 +282,7 @@ public class TaktPcbaInspectionLineService : TaktServiceBase, ITaktPcbaInspectio
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPcbaInspectionLineImportDto>(fileStream, sheetName ?? "PCBA检查明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPcbaInspectionLineImportDto>(fileStream, sheetName ?? "PcbaInspectionLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -343,7 +343,7 @@ public class TaktPcbaInspectionLineService : TaktServiceBase, ITaktPcbaInspectio
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPcbaInspectionLineExportDto>(),
-                sheetName ?? "PCBA检查明细数据",
+                sheetName ?? "PcbaInspectionLine",
                 fileName ?? "PCBA检查明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -352,13 +352,13 @@ public class TaktPcbaInspectionLineService : TaktServiceBase, ITaktPcbaInspectio
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPcbaInspectionLineExportDto>(),
-                sheetName ?? "PCBA检查明细数据",
+                sheetName ?? "PcbaInspectionLine",
                 fileName ?? "PCBA检查明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPcbaInspectionLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "PCBA检查明细数据",
+            sheetName ?? "PcbaInspectionLine",
             fileName ?? "PCBA检查明细导出.xlsx");
     }
 

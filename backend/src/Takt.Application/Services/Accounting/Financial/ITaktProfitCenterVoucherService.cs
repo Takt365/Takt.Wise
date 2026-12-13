@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Accounting.Financial
 // 文件名称：ITaktProfitCenterVoucherService.cs
-// 创建时间：2026-12-03
+// 创建时间：2026-12-12
 // 创建人：Takt365(Cursor AI)
 // 功能描述：利润中心凭证应用服务接口
 // 

@@ -193,7 +193,7 @@ public class TaktSopDocAckService : TaktServiceBase, ITaktSopDocAckService
     public async Task<(string fileName, byte[] content)> GetSopAckTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSopDocAckTemplateDto>(
-            sheetName ?? "SOP确认导入模板",
+            sheetName ?? "SopDocAckTpl",
             fileName ?? "SOP确认导入模板.xlsx");
     }
 
@@ -208,7 +208,7 @@ public class TaktSopDocAckService : TaktServiceBase, ITaktSopDocAckService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSopDocAckImportDto>(fileStream, sheetName ?? "SOP确认导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSopDocAckImportDto>(fileStream, sheetName ?? "SopDocAckTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -250,13 +250,13 @@ public class TaktSopDocAckService : TaktServiceBase, ITaktSopDocAckService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopDocAckExportDto>(),
-                sheetName ?? "SOP确认数据",
+                sheetName ?? "SopDocAck",
                 fileName ?? "SOP确认导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSopDocAckExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "SOP确认数据",
+            sheetName ?? "SopDocAck",
             fileName ?? "SOP确认导出.xlsx");
     }
 

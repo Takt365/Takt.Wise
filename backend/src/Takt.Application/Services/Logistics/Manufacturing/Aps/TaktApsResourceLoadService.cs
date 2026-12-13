@@ -225,7 +225,7 @@ public class TaktApsResourceLoadService : TaktServiceBase, ITaktApsResourceLoadS
     public async Task<(string fileName, byte[] content)> GetApsResourceLoadTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktApsResourceLoadTemplateDto>(
-            sheetName ?? "APS资源负载导入模板",
+            sheetName ?? "ApsResourceLoadTpl",
             fileName ?? "APS资源负载导入模板.xlsx");
     }
 
@@ -240,7 +240,7 @@ public class TaktApsResourceLoadService : TaktServiceBase, ITaktApsResourceLoadS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktApsResourceLoadImportDto>(fileStream, sheetName ?? "APS资源负载导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktApsResourceLoadImportDto>(fileStream, sheetName ?? "ApsResourceLoadTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -291,7 +291,7 @@ public class TaktApsResourceLoadService : TaktServiceBase, ITaktApsResourceLoadS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsResourceLoadExportDto>(),
-                sheetName ?? "APS资源负载数据",
+                sheetName ?? "ApsResourceLoad",
                 fileName ?? "APS资源负载导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -300,13 +300,13 @@ public class TaktApsResourceLoadService : TaktServiceBase, ITaktApsResourceLoadS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsResourceLoadExportDto>(),
-                sheetName ?? "APS资源负载数据",
+                sheetName ?? "ApsResourceLoad",
                 fileName ?? "APS资源负载导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktApsResourceLoadExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "APS资源负载数据",
+            sheetName ?? "ApsResourceLoad",
             fileName ?? "APS资源负载导出.xlsx");
     }
 

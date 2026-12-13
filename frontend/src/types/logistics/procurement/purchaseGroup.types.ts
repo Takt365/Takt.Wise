@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/logistics/procurement
 // 文件名称：purchaseGroup.types.ts
-// 创建时间：2026-08-06
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/procurement 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -16,7 +16,7 @@ import type {
 } from '@/types/common.types';
 
 /**
- * 采购组主数据实体（公司级；销售业务组织分组）
+ * Takt采购组主数据实体（公司级；采购业务组织分组）
  * 对应前端 TaktPurchaseGroupDto
  * 继承 TaktCompanyDtoBase
  * 对应前端 PurchaseGroup
@@ -29,7 +29,7 @@ export interface PurchaseGroup extends CompanyDtoBase {
   purchaseGroupId: string;
 
   /**
-   * 采购组编码（3）
+   * 采购组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 采购组编码规则生成并展示，非手输；单据类型菜单：采购组）
    */
   purchaseGroupCode: string;
 
@@ -75,6 +75,7 @@ export interface PurchaseGroup extends CompanyDtoBase {
 
 }
 
+
 /**
  * PurchaseGroup 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -103,7 +104,7 @@ export interface PurchaseGroupQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 采购组编码（3）
+   * 采购组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 采购组编码规则生成并展示，非手输；单据类型菜单：采购组）
    */
   purchaseGroupCode?: string;
 
@@ -169,6 +170,7 @@ export interface PurchaseGroupQuery extends TaktPagedQuery {
 
 }
 
+
 /**
  * 创建PurchaseGroup DTO
  * 对应前端 PurchaseGroupCreate
@@ -196,9 +198,14 @@ export interface PurchaseGroupCreate {
   plantCode: string;
 
   /**
-   * 采购组编码（3）
+   * 采购组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 采购组编码规则生成并展示，非手输；单据类型菜单：采购组）
    */
   purchaseGroupCode: string;
+
+  /**
+   * 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+   */
+  numberingRuleCode?: string;
 
   /**
    * 采购组名称
@@ -247,6 +254,7 @@ export interface PurchaseGroupCreate {
 
 }
 
+
 /**
  * 更新PurchaseGroup DTO
  * 继承 TaktPurchaseGroupCreateDto，添加 PurchaseGroupId 字段
@@ -260,6 +268,7 @@ export interface PurchaseGroupUpdate extends PurchaseGroupCreate {
   purchaseGroupId: string;
 
 }
+
 
 /**
  * PurchaseGroup 状态更新 DTO
@@ -279,6 +288,7 @@ export interface PurchaseGroupStatus {
 
 }
 
+
 /**
  * PurchaseGroup 排序更新 DTO
  * 对应前端 PurchaseGroupSort
@@ -296,6 +306,7 @@ export interface PurchaseGroupSort {
   sortOrder: number;
 
 }
+
 
 /**
  * PurchaseGroup 内置更新 DTO
@@ -315,6 +326,7 @@ export interface PurchaseGroupBuiltIn {
 
 }
 
+
 /**
  * PurchaseGroup 导入模板行 DTO
  * 对应前端 PurchaseGroupTemplate
@@ -322,27 +334,12 @@ export interface PurchaseGroupBuiltIn {
  */
 export interface PurchaseGroupTemplate {
   /**
-   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-   */
-  tenantCode?: string;
-
-  /**
-   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-   */
-  companyCode?: string;
-
-  /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-   */
-  cultureCode?: string;
-
-  /**
    * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
    */
   plantCode?: string;
 
   /**
-   * 采购组编码（3）
+   * 采购组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 采购组编码规则生成并展示，非手输；单据类型菜单：采购组）
    */
   purchaseGroupCode?: string;
 
@@ -382,6 +379,21 @@ export interface PurchaseGroupTemplate {
   groupStatus?: number;
 
   /**
+   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+   */
+  tenantCode?: string;
+
+  /**
+   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+   */
+  companyCode?: string;
+
+  /**
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+   */
+  cultureCode?: string;
+
+  /**
    * 扩展字段JSON
    */
   extField?: string;
@@ -391,7 +403,18 @@ export interface PurchaseGroupTemplate {
    */
   remark?: string;
 
+  /**
+   * 创建人ID(非空;无当前用户时仓储填 900001)
+   */
+  createdBy?: string;
+
+  /**
+   * 创建时间(非空)
+   */
+  createdAt?: string;
+
 }
+
 
 /**
  * PurchaseGroup 导入 DTO（独立实现，不继承 TemplateDto）
@@ -400,27 +423,12 @@ export interface PurchaseGroupTemplate {
  */
 export interface PurchaseGroupImport {
   /**
-   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-   */
-  tenantCode?: string;
-
-  /**
-   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-   */
-  companyCode?: string;
-
-  /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-   */
-  cultureCode?: string;
-
-  /**
    * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
    */
   plantCode?: string;
 
   /**
-   * 采购组编码（3）
+   * 采购组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 采购组编码规则生成并展示，非手输；单据类型菜单：采购组）
    */
   purchaseGroupCode?: string;
 
@@ -460,6 +468,21 @@ export interface PurchaseGroupImport {
   groupStatus?: number;
 
   /**
+   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+   */
+  tenantCode?: string;
+
+  /**
+   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+   */
+  companyCode?: string;
+
+  /**
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+   */
+  cultureCode?: string;
+
+  /**
    * 扩展字段JSON
    */
   extField?: string;
@@ -469,7 +492,18 @@ export interface PurchaseGroupImport {
    */
   remark?: string;
 
+  /**
+   * 创建人ID(非空;无当前用户时仓储填 900001)
+   */
+  createdBy?: string;
+
+  /**
+   * 创建时间(非空)
+   */
+  createdAt?: string;
+
 }
+
 
 /**
  * PurchaseGroup 导出 DTO（独立实现，不继承响应 Dto）
@@ -498,7 +532,7 @@ export interface PurchaseGroupExport {
   cultureCode: string;
 
   /**
-   * 采购组编码（3）
+   * 采购组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 采购组编码规则生成并展示，非手输；单据类型菜单：采购组）
    */
   purchaseGroupCode: string;
 

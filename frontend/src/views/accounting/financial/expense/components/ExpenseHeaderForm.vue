@@ -40,15 +40,21 @@
                 />
               </a-form-item>
             </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
+            <a-col :span="24">
+              <a-form-item :label="pi.label('tenantCode')" name="tenantCode">
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="pi.ph('tenantCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('companyCode')" name="companyCode">
                 <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
+                  v-model:value="formState.companyCode"
+                  api-url="TaktCompanies/options"
+                  :placeholder="pi.ph('companyCode')"
                   disabled
                 />
               </a-form-item>
@@ -312,28 +318,6 @@
                 />
               </a-form-item>
             </a-col>
-            <a-col :span="24">
-              <a-form-item
-                :label="pi.label('remark')"
-                name="remark"
-              >
-                <a-textarea
-                  v-model:value="formState.remark"
-                  :placeholder="pi.ph('remark')"
-                  :rows="2"
-                />
-              </a-form-item>
-            </a-col>
-          </a-row>
-        </div>
-      </a-tab-pane>
-      <a-tab-pane
-        key="tab-1"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (2/2)'"
-        force-render
-      >
-        <div :class="formContentClass">
-          <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
                 :label="pi.label('fileName')"
@@ -380,6 +364,133 @@
           </a-row>
         </div>
       </a-tab-pane>
+      <a-tab-pane
+        key="tab-1"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (2/2)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item name="extField" class="takt-form-item-ext-field">
+                <template #label>
+                  <span class="takt-form-ext-field-label">
+                    <a-tooltip :title="t('common.page.entity.extfieldhint')" placement="top">
+                      <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+                    </a-tooltip>
+                    <span>{{ pi.label('extField') }}</span>
+                  </span>
+                </template>
+                <a-textarea
+                  v-model:value="formState.extField"
+                  :placeholder="t('common.page.form.placeholder.extfield')"
+                  :rows="4"
+                  show-count
+                  :maxlength="400"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('remark')"
+                name="remark"
+              >
+                <a-textarea
+                  v-model:value="formState.remark"
+                  :placeholder="pi.ph('remark')"
+                  :rows="2"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvalStatus')" name="approvalStatus">
+                <TaktSelect
+                  v-model:value="formState.approvalStatus"
+                  dict-type="sys_approval_status"
+                  :placeholder="pi.ph('approvalStatus')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('flowInstanceId')" name="flowInstanceId">
+                <a-input
+                  v-model:value="formState.flowInstanceId"
+                  :placeholder="pi.ph('flowInstanceId')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('initiatorId')" name="initiatorId">
+                <a-input
+                  v-model:value="formState.initiatorId"
+                  :placeholder="pi.ph('initiatorId')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('initiatedAt')" name="initiatedAt">
+                <a-date-picker
+                  v-model:value="formState.initiatedAt"
+                  class="w-full"
+                  show-time
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvalOpinion')" name="approvalOpinion">
+                <a-textarea
+                  v-model:value="formState.approvalOpinion"
+                  :placeholder="pi.ph('approvalOpinion')"
+                  :rows="4"
+                  show-count
+                  :maxlength="500"
+                  allow-clear
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvedBy')" name="approvedBy">
+                <a-input
+                  v-model:value="formState.approvedBy"
+                  :placeholder="pi.ph('approvedBy')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvedAt')" name="approvedAt">
+                <a-date-picker
+                  v-model:value="formState.approvedAt"
+                  class="w-full"
+                  show-time
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
     </a-tabs>
     <!-- 下：子表 expenseLines -->
     <TaktEditableTable
@@ -399,6 +510,7 @@
 </template>
 
 <script setup lang="ts">
+import { RiQuestionLine } from '@remixicon/vue'
 /**
  * 费用单实体维护表单
  * @module views/accounting/financial/expense/components
@@ -465,7 +577,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表 */
-const formFields = ['tenantCode', 'companyCode', 'cultureCode', 'plantCode', 'expenseCode', 'expenseTitle', 'expenseType', 'supplierCode', 'supplierName1', 'applicantBy', 'applicantName', 'applicationDeptId', 'applicationDeptName', 'costBearerDeptId', 'costBearerDeptName', 'costCenter', 'countersignHeaderId', 'purchaseOrderCode', 'purchaseRequestCode', 'expenseAmount', 'taxRate', 'taxAmount', 'expenseDate', 'applicationReason', 'fileName', 'accessUrl', 'expenseStatus', 'extField', 'remark']
+const formFields = ["plantCode","tenantCode","companyCode","expenseCode","expenseTitle","expenseType","supplierCode","supplierName1","applicantBy","applicantName","applicationDeptId","applicationDeptName","costBearerDeptId","costBearerDeptName","costCenter","countersignHeaderId","expenseAmount","taxRate","taxAmount","expenseDate","expenseStatus","applicationReason","fileName","accessUrl","cultureCode","extField","remark","approvalStatus","flowInstanceId","initiatorId","initiatedAt","approvalOpinion","approvedBy","approvedAt"]
 
 const childExpenseLineRows = ref<Record<string, unknown>[]>([])
 const expenseLineTableRef = ref<{
@@ -691,7 +803,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
       delete next.expenseLines
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       syncChildRowsFromFormData(val)
       syncFilesFileListFromFormState()
@@ -766,7 +877,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.expenseHeaderId)
+  if (!props.formData?.expenseHeaderId) {
+    applyScopeDefaults(formState, true)
+  }
   childExpenseLineRows.value = []
   expenseLineTableRef.value?.resetRows?.()
   syncFilesFileListFromFormState()

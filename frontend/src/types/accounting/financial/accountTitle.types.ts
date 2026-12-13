@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/accounting/financial
 // 文件名称：accountTitle.types.ts
-// 创建时间：2026-08-21
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：accounting/financial 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -29,7 +29,7 @@ export interface AccountTitle extends CompanyDtoBase {
   accountTitleId: string;
 
   /**
-   * 科目编码
+   * 科目编码（前端表单选择编码规则后自动通过 TaktNumbering 科目编码规则生成并展示，非手输；单据类型菜单：会计科目）
    */
   accountTitleCode: string;
 
@@ -115,6 +115,7 @@ export interface AccountTitle extends CompanyDtoBase {
 
 }
 
+
 /**
  * AccountTitle 树形列表/树选择 DTO（含子节点）
  * 对应 GetAccountTitleTreeAsync 等接口
@@ -123,11 +124,12 @@ export interface AccountTitle extends CompanyDtoBase {
  */
 export interface AccountTitleTree extends AccountTitle {
   /**
-   * 子节点
+   * 子节点（懒加载树接口返回 null，表示尚未加载；勿用空 List 冒充已加载）
    */
-  children: AccountTitleTree[];
+  children?: AccountTitleTree[];
 
 }
+
 
 /**
  * AccountTitle 分页查询 DTO
@@ -157,7 +159,7 @@ export interface AccountTitleQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 科目编码
+   * 科目编码（前端表单选择编码规则后自动通过 TaktNumbering 科目编码规则生成并展示，非手输；单据类型菜单：会计科目）
    */
   accountTitleCode?: string;
 
@@ -273,6 +275,7 @@ export interface AccountTitleQuery extends TaktPagedQuery {
 
 }
 
+
 /**
  * 创建AccountTitle DTO
  * 对应前端 AccountTitleCreate
@@ -300,9 +303,14 @@ export interface AccountTitleCreate {
   plantCode: string;
 
   /**
-   * 科目编码
+   * 科目编码（前端表单选择编码规则后自动通过 TaktNumbering 科目编码规则生成并展示，非手输；单据类型菜单：会计科目）
    */
   accountTitleCode: string;
+
+  /**
+   * 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+   */
+  numberingRuleCode?: string;
 
   /**
    * 科目名称
@@ -386,6 +394,7 @@ export interface AccountTitleCreate {
 
 }
 
+
 /**
  * 更新AccountTitle DTO
  * 继承 TaktAccountTitleCreateDto，添加 AccountTitleId 字段
@@ -399,6 +408,7 @@ export interface AccountTitleUpdate extends AccountTitleCreate {
   accountTitleId: string;
 
 }
+
 
 /**
  * AccountTitle 状态更新 DTO
@@ -418,6 +428,7 @@ export interface AccountTitleStatus {
 
 }
 
+
 /**
  * AccountTitle 排序更新 DTO
  * 对应前端 AccountTitleSort
@@ -436,6 +447,7 @@ export interface AccountTitleSort {
 
 }
 
+
 /**
  * AccountTitle 导入模板行 DTO
  * 对应前端 AccountTitleTemplate
@@ -443,27 +455,12 @@ export interface AccountTitleSort {
  */
 export interface AccountTitleTemplate {
   /**
-   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-   */
-  tenantCode?: string;
-
-  /**
-   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-   */
-  companyCode?: string;
-
-  /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-   */
-  cultureCode?: string;
-
-  /**
    * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
    */
   plantCode?: string;
 
   /**
-   * 科目编码
+   * 科目编码（前端表单选择编码规则后自动通过 TaktNumbering 科目编码规则生成并展示，非手输；单据类型菜单：会计科目）
    */
   accountTitleCode?: string;
 
@@ -538,6 +535,21 @@ export interface AccountTitleTemplate {
   accountTitleStatus?: number;
 
   /**
+   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+   */
+  tenantCode?: string;
+
+  /**
+   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+   */
+  companyCode?: string;
+
+  /**
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+   */
+  cultureCode?: string;
+
+  /**
    * 扩展字段JSON
    */
   extField?: string;
@@ -547,7 +559,18 @@ export interface AccountTitleTemplate {
    */
   remark?: string;
 
+  /**
+   * 创建人ID(非空;无当前用户时仓储填 900001)
+   */
+  createdBy?: string;
+
+  /**
+   * 创建时间(非空)
+   */
+  createdAt?: string;
+
 }
+
 
 /**
  * AccountTitle 导入 DTO（独立实现，不继承 TemplateDto）
@@ -556,27 +579,12 @@ export interface AccountTitleTemplate {
  */
 export interface AccountTitleImport {
   /**
-   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-   */
-  tenantCode?: string;
-
-  /**
-   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-   */
-  companyCode?: string;
-
-  /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-   */
-  cultureCode?: string;
-
-  /**
    * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
    */
   plantCode?: string;
 
   /**
-   * 科目编码
+   * 科目编码（前端表单选择编码规则后自动通过 TaktNumbering 科目编码规则生成并展示，非手输；单据类型菜单：会计科目）
    */
   accountTitleCode?: string;
 
@@ -651,6 +659,21 @@ export interface AccountTitleImport {
   accountTitleStatus?: number;
 
   /**
+   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+   */
+  tenantCode?: string;
+
+  /**
+   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+   */
+  companyCode?: string;
+
+  /**
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+   */
+  cultureCode?: string;
+
+  /**
    * 扩展字段JSON
    */
   extField?: string;
@@ -660,7 +683,18 @@ export interface AccountTitleImport {
    */
   remark?: string;
 
+  /**
+   * 创建人ID(非空;无当前用户时仓储填 900001)
+   */
+  createdBy?: string;
+
+  /**
+   * 创建时间(非空)
+   */
+  createdAt?: string;
+
 }
+
 
 /**
  * AccountTitle 导出 DTO（独立实现，不继承响应 Dto）
@@ -689,7 +723,7 @@ export interface AccountTitleExport {
   cultureCode: string;
 
   /**
-   * 科目编码
+   * 科目编码（前端表单选择编码规则后自动通过 TaktNumbering 科目编码规则生成并展示，非手输；单据类型菜单：会计科目）
    */
   accountTitleCode: string;
 

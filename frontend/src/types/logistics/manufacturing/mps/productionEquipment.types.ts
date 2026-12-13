@@ -126,7 +126,7 @@ export interface ProductionEquipment extends CompanyDtoBase {
   /**
    * 换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）
    */
-  moldChangeMinutes: number;
+  toolingChangeMinutes: number;
 
   /**
    * 换料时间（分钟；注塑料筒清洗等）
@@ -179,24 +179,24 @@ export interface ProductionEquipment extends CompanyDtoBase {
   maxDimensionalTolerance?: number;
 
   /**
-   * 最大模具尺寸（L×W×H）
+   * 最大模具装备尺寸（L×W×H）
    */
-  maxMoldDimension?: string;
+  maxToolingDimension?: string;
 
   /**
-   * 最小模具尺寸（L×W×H）
+   * 最小模具装备尺寸（L×W×H）
    */
-  minMoldDimension?: string;
+  minToolingDimension?: string;
 
   /**
-   * 模具重量上限（ton）
+   * 模具装备重量上限（ton）
    */
-  maxMoldWeightTon?: number;
+  maxToolingWeightTon?: number;
 
   /**
-   * 模具厚度范围（冲压闭合高度/注塑模板间距）
+   * 模具装备厚度范围（冲压闭合高度/注塑模板间距）
    */
-  moldHeightRange?: string;
+  toolingHeightRange?: string;
 
   /**
    * 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
@@ -216,12 +216,12 @@ export interface ProductionEquipment extends CompanyDtoBase {
   /**
    * 快速换模（字典 sys_yes_no）
    */
-  quickMoldChange: number;
+  quickToolingChange: number;
 
   /**
-   * 模具编码（模具主数据关联）
+   * 模具装备编码（模具装备主数据关联）
    */
-  moldCode?: string;
+  toolingCode?: string;
 
   /**
    * 额定吨位（ton；冲压）
@@ -501,7 +501,7 @@ export interface ProductionEquipmentQuery extends TaktPagedQuery {
   /**
    * 换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）
    */
-  moldChangeMinutes?: number;
+  toolingChangeMinutes?: number;
 
   /**
    * 换料时间（分钟；注塑料筒清洗等）
@@ -554,24 +554,24 @@ export interface ProductionEquipmentQuery extends TaktPagedQuery {
   maxDimensionalTolerance?: number;
 
   /**
-   * 最大模具尺寸（L×W×H）
+   * 最大模具装备尺寸（L×W×H）
    */
-  maxMoldDimension?: string;
+  maxToolingDimension?: string;
 
   /**
-   * 最小模具尺寸（L×W×H）
+   * 最小模具装备尺寸（L×W×H）
    */
-  minMoldDimension?: string;
+  minToolingDimension?: string;
 
   /**
-   * 模具重量上限（ton）
+   * 模具装备重量上限（ton）
    */
-  maxMoldWeightTon?: number;
+  maxToolingWeightTon?: number;
 
   /**
-   * 模具厚度范围（冲压闭合高度/注塑模板间距）
+   * 模具装备厚度范围（冲压闭合高度/注塑模板间距）
    */
-  moldHeightRange?: string;
+  toolingHeightRange?: string;
 
   /**
    * 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
@@ -591,12 +591,12 @@ export interface ProductionEquipmentQuery extends TaktPagedQuery {
   /**
    * 快速换模（字典 sys_yes_no）
    */
-  quickMoldChange?: number;
+  quickToolingChange?: number;
 
   /**
-   * 模具编码（模具主数据关联）
+   * 模具装备编码（模具装备主数据关联）
    */
-  moldCode?: string;
+  toolingCode?: string;
 
   /**
    * 额定吨位（ton；冲压）
@@ -910,7 +910,7 @@ export interface ProductionEquipmentCreate {
   /**
    * 换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）
    */
-  moldChangeMinutes: number;
+  toolingChangeMinutes: number;
 
   /**
    * 换料时间（分钟；注塑料筒清洗等）
@@ -963,24 +963,24 @@ export interface ProductionEquipmentCreate {
   maxDimensionalTolerance?: number;
 
   /**
-   * 最大模具尺寸（L×W×H）
+   * 最大模具装备尺寸（L×W×H）
    */
-  maxMoldDimension?: string;
+  maxToolingDimension?: string;
 
   /**
-   * 最小模具尺寸（L×W×H）
+   * 最小模具装备尺寸（L×W×H）
    */
-  minMoldDimension?: string;
+  minToolingDimension?: string;
 
   /**
-   * 模具重量上限（ton）
+   * 模具装备重量上限（ton）
    */
-  maxMoldWeightTon?: number;
+  maxToolingWeightTon?: number;
 
   /**
-   * 模具厚度范围（冲压闭合高度/注塑模板间距）
+   * 模具装备厚度范围（冲压闭合高度/注塑模板间距）
    */
-  moldHeightRange?: string;
+  toolingHeightRange?: string;
 
   /**
    * 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
@@ -1000,12 +1000,12 @@ export interface ProductionEquipmentCreate {
   /**
    * 快速换模（字典 sys_yes_no）
    */
-  quickMoldChange: number;
+  quickToolingChange: number;
 
   /**
-   * 模具编码（模具主数据关联）
+   * 模具装备编码（模具装备主数据关联）
    */
-  moldCode?: string;
+  toolingCode?: string;
 
   /**
    * 额定吨位（ton；冲压）
@@ -1337,7 +1337,7 @@ export interface ProductionEquipmentTemplate {
   /**
    * 换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）
    */
-  moldChangeMinutes?: number;
+  toolingChangeMinutes?: number;
 
   /**
    * 换料时间（分钟；注塑料筒清洗等）
@@ -1390,24 +1390,24 @@ export interface ProductionEquipmentTemplate {
   maxDimensionalTolerance?: number;
 
   /**
-   * 最大模具尺寸（L×W×H）
+   * 最大模具装备尺寸（L×W×H）
    */
-  maxMoldDimension?: string;
+  maxToolingDimension?: string;
 
   /**
-   * 最小模具尺寸（L×W×H）
+   * 最小模具装备尺寸（L×W×H）
    */
-  minMoldDimension?: string;
+  minToolingDimension?: string;
 
   /**
-   * 模具重量上限（ton）
+   * 模具装备重量上限（ton）
    */
-  maxMoldWeightTon?: number;
+  maxToolingWeightTon?: number;
 
   /**
-   * 模具厚度范围（冲压闭合高度/注塑模板间距）
+   * 模具装备厚度范围（冲压闭合高度/注塑模板间距）
    */
-  moldHeightRange?: string;
+  toolingHeightRange?: string;
 
   /**
    * 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
@@ -1427,12 +1427,12 @@ export interface ProductionEquipmentTemplate {
   /**
    * 快速换模（字典 sys_yes_no）
    */
-  quickMoldChange?: number;
+  quickToolingChange?: number;
 
   /**
-   * 模具编码（模具主数据关联）
+   * 模具装备编码（模具装备主数据关联）
    */
-  moldCode?: string;
+  toolingCode?: string;
 
   /**
    * 额定吨位（ton；冲压）
@@ -1711,7 +1711,7 @@ export interface ProductionEquipmentImport {
   /**
    * 换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）
    */
-  moldChangeMinutes?: number;
+  toolingChangeMinutes?: number;
 
   /**
    * 换料时间（分钟；注塑料筒清洗等）
@@ -1764,24 +1764,24 @@ export interface ProductionEquipmentImport {
   maxDimensionalTolerance?: number;
 
   /**
-   * 最大模具尺寸（L×W×H）
+   * 最大模具装备尺寸（L×W×H）
    */
-  maxMoldDimension?: string;
+  maxToolingDimension?: string;
 
   /**
-   * 最小模具尺寸（L×W×H）
+   * 最小模具装备尺寸（L×W×H）
    */
-  minMoldDimension?: string;
+  minToolingDimension?: string;
 
   /**
-   * 模具重量上限（ton）
+   * 模具装备重量上限（ton）
    */
-  maxMoldWeightTon?: number;
+  maxToolingWeightTon?: number;
 
   /**
-   * 模具厚度范围（冲压闭合高度/注塑模板间距）
+   * 模具装备厚度范围（冲压闭合高度/注塑模板间距）
    */
-  moldHeightRange?: string;
+  toolingHeightRange?: string;
 
   /**
    * 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
@@ -1801,12 +1801,12 @@ export interface ProductionEquipmentImport {
   /**
    * 快速换模（字典 sys_yes_no）
    */
-  quickMoldChange?: number;
+  quickToolingChange?: number;
 
   /**
-   * 模具编码（模具主数据关联）
+   * 模具装备编码（模具装备主数据关联）
    */
-  moldCode?: string;
+  toolingCode?: string;
 
   /**
    * 额定吨位（ton；冲压）
@@ -2085,7 +2085,7 @@ export interface ProductionEquipmentExport {
   /**
    * 换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）
    */
-  moldChangeMinutes: number;
+  toolingChangeMinutes: number;
 
   /**
    * 换料时间（分钟；注塑料筒清洗等）
@@ -2138,24 +2138,24 @@ export interface ProductionEquipmentExport {
   maxDimensionalTolerance?: number;
 
   /**
-   * 最大模具尺寸（L×W×H）
+   * 最大模具装备尺寸（L×W×H）
    */
-  maxMoldDimension?: string;
+  maxToolingDimension?: string;
 
   /**
-   * 最小模具尺寸（L×W×H）
+   * 最小模具装备尺寸（L×W×H）
    */
-  minMoldDimension?: string;
+  minToolingDimension?: string;
 
   /**
-   * 模具重量上限（ton）
+   * 模具装备重量上限（ton）
    */
-  maxMoldWeightTon?: number;
+  maxToolingWeightTon?: number;
 
   /**
-   * 模具厚度范围（冲压闭合高度/注塑模板间距）
+   * 模具装备厚度范围（冲压闭合高度/注塑模板间距）
    */
-  moldHeightRange?: string;
+  toolingHeightRange?: string;
 
   /**
    * 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
@@ -2175,12 +2175,12 @@ export interface ProductionEquipmentExport {
   /**
    * 快速换模（字典 sys_yes_no）
    */
-  quickMoldChange: number;
+  quickToolingChange: number;
 
   /**
-   * 模具编码（模具主数据关联）
+   * 模具装备编码（模具装备主数据关联）
    */
-  moldCode?: string;
+  toolingCode?: string;
 
   /**
    * 额定吨位（ton；冲压）

@@ -66,7 +66,12 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
         _analysisBuilder = analysisBuilder;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 推移查询栏工厂选项：仅当前公司 RelatedPlant，且须存在于采购发票明细 PlantCode
+    /// </summary>
+    /// <param name="plantCode">工厂代码（可选）</param>
+    /// <param name="keyword">搜索关键字（可选）</param>
+    /// <returns>下拉选项</returns>
     public async Task<List<TaktSelectOption>> GetPurchaseActualTrendPlantOptionsAsync(string? plantCode = null, string? keyword = null)
     {
         EnsureThreeLayerContext();
@@ -113,7 +118,12 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 推移查询栏：按工厂去重供应商
+    /// </summary>
+    /// <param name="plantCode">工厂代码</param>
+    /// <param name="keyword">搜索关键字（可选）</param>
+    /// <returns>下拉选项</returns>
     public async Task<List<TaktSelectOption>> GetPurchaseActualTrendSupplierOptionsAsync(string? plantCode = null, string? keyword = null)
     {
         EnsureThreeLayerContext();
@@ -156,7 +166,13 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
             .ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 推移查询栏：按工厂去重物料（供应商可选）
+    /// </summary>
+    /// <param name="plantCode">工厂代码</param>
+    /// <param name="keyword">搜索关键字（可选）</param>
+    /// <param name="supplierCode">供应商编码（可选）</param>
+    /// <returns>下拉选项</returns>
     public async Task<List<TaktSelectOption>> GetPurchaseActualTrendMaterialOptionsAsync(string? plantCode = null, string? keyword = null, string? supplierCode = null)
     {
         EnsureThreeLayerContext();
@@ -185,7 +201,11 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
             .ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 采购实绩推移转置分析（工厂×物料；列=期间各月；金额浮动=单价差×当月数量）
+    /// </summary>
+    /// <param name="queryDto">查询条件</param>
+    /// <returns>转置分析结果</returns>
     public async Task<TaktPurchasePriceTrendResultDto> GetPurchaseActualTrendAnalysisAsync(
         TaktPurchasePriceTrendQueryDto queryDto)
     {
@@ -214,7 +234,13 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导出采购实绩推移转置分析（全量）
+    /// </summary>
+    /// <param name="query">查询条件</param>
+    /// <param name="sheetName">工作表名称</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>Excel 文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportPurchaseActualTrendAnalysisAsync(
         TaktPurchasePriceTrendQueryDto query,
         string? sheetName = null,
@@ -282,7 +308,11 @@ public class TaktPurchaseActualTrendService : TaktServiceBase, ITaktPurchaseActu
             fileName ?? TaktNamingHelper.PlantPrefixedTrendExportBase(query.PlantCode, "采购实绩推移"));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 采购发票金额统计（数据看板；按过帐日期）
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>采购发票统计</returns>
     public async Task<TaktPurchaseInvoiceHeaderStatDto> GetPurchaseActualTrendInvoiceStatAsync(TaktProcurementStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);

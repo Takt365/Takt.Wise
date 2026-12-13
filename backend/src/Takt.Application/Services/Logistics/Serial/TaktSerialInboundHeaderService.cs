@@ -217,7 +217,7 @@ public class TaktSerialInboundHeaderService : TaktServiceBase, ITaktSerialInboun
     public async Task<(string fileName, byte[] content)> GetSerialInboundHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSerialInboundHeaderTemplateDto>(
-            sheetName ?? "序列号入库导入模板",
+            sheetName ?? "SerialInboundHeaderTpl",
             fileName ?? "序列号入库导入模板.xlsx");
     }
 
@@ -232,7 +232,7 @@ public class TaktSerialInboundHeaderService : TaktServiceBase, ITaktSerialInboun
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSerialInboundHeaderImportDto>(fileStream, sheetName ?? "序列号入库导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSerialInboundHeaderImportDto>(fileStream, sheetName ?? "SerialInboundHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -283,7 +283,7 @@ public class TaktSerialInboundHeaderService : TaktServiceBase, ITaktSerialInboun
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSerialInboundHeaderExportDto>(),
-                sheetName ?? "序列号入库数据",
+                sheetName ?? "SerialInboundHeader",
                 fileName ?? "序列号入库导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -292,13 +292,13 @@ public class TaktSerialInboundHeaderService : TaktServiceBase, ITaktSerialInboun
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSerialInboundHeaderExportDto>(),
-                sheetName ?? "序列号入库数据",
+                sheetName ?? "SerialInboundHeader",
                 fileName ?? "序列号入库导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSerialInboundHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "序列号入库数据",
+            sheetName ?? "SerialInboundHeader",
             fileName ?? "序列号入库导出.xlsx");
     }
 

@@ -13,17 +13,20 @@ import type { IqcOrderLine } from '@/types/logistics/quality/operation/iqcOrderL
 export interface IqcOrderLineMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<IqcOrderLine | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const iqcOrderLineMasterContextKey: InjectionKey<IqcOrderLineMasterContext> = Symbol('iqc-order-itemMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {IqcOrderLineMasterContext} 主表上下文
  */
-export function provideIqcOrderLineMasterContext(): IqcOrderLineMasterContext {
+export function provideIqcOrderLineMasterContext(listPeriodRange?: Ref<[string, string] | null>): IqcOrderLineMasterContext {
   const selecmedMasterRow = ref<IqcOrderLine | null>(null)
-  const ctx: IqcOrderLineMasterContext = { selecmedMasterRow }
+  const ctx: IqcOrderLineMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(iqcOrderLineMasterContextKey, ctx)
   return ctx
 }

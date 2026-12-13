@@ -290,7 +290,7 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
     public async Task<(string fileName, byte[] content)> GetSalesOrderLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSalesOrderLineTemplateDto>(
-            sheetName ?? "销售订单明细导入模板",
+            sheetName ?? "SalesOrderLineTpl",
             fileName ?? "销售订单明细导入模板.xlsx");
     }
 
@@ -305,7 +305,7 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSalesOrderLineImportDto>(fileStream, sheetName ?? "销售订单明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSalesOrderLineImportDto>(fileStream, sheetName ?? "SalesOrderLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -367,7 +367,7 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesOrderLineExportDto>(),
-                sheetName ?? "销售订单明细数据",
+                sheetName ?? "SalesOrderLine",
                 fileName ?? "销售订单明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -376,13 +376,13 @@ public class TaktSalesOrderLineService : TaktServiceBase, ITaktSalesOrderLineSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesOrderLineExportDto>(),
-                sheetName ?? "销售订单明细数据",
+                sheetName ?? "SalesOrderLine",
                 fileName ?? "销售订单明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSalesOrderLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "销售订单明细数据",
+            sheetName ?? "SalesOrderLine",
             fileName ?? "销售订单明细导出.xlsx");
     }
 

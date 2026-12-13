@@ -222,7 +222,7 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
     public async Task<(string fileName, byte[] content)> GetSourceOfSupplyTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSourceOfSupplyTemplateDto>(
-            sheetName ?? "货源清单导入模板",
+            sheetName ?? "SourceOfSupplyTpl",
             fileName ?? "货源清单导入模板.xlsx");
     }
 
@@ -237,7 +237,7 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSourceOfSupplyImportDto>(fileStream, sheetName ?? "货源清单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSourceOfSupplyImportDto>(fileStream, sheetName ?? "SourceOfSupplyTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -297,7 +297,7 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSourceOfSupplyExportDto>(),
-                sheetName ?? "货源清单数据",
+                sheetName ?? "SourceOfSupply",
                 fileName ?? "货源清单导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -306,13 +306,13 @@ public class TaktSourceOfSupplyService : TaktServiceBase, ITaktSourceOfSupplySer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSourceOfSupplyExportDto>(),
-                sheetName ?? "货源清单数据",
+                sheetName ?? "SourceOfSupply",
                 fileName ?? "货源清单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSourceOfSupplyExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "货源清单数据",
+            sheetName ?? "SourceOfSupply",
             fileName ?? "货源清单导出.xlsx");
     }
 

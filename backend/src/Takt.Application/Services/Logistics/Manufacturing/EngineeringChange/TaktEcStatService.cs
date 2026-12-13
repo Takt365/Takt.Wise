@@ -53,19 +53,34 @@ public class TaktEcStatService : TaktServiceBase, ITaktEcStatService
         _db = db;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 当前部门页签的工厂
+    /// </summary>
+    /// <param name="statTab">部门页签</param>
+    /// <param name="keyword">关键字</param>
+    /// <returns>选项</returns>
     public Task<List<TaktSelectOption>> GetEcStatPlantOptionsAsync(string? statTab, string? keyword = null)
     {
         return DistinctAsync(statTab, null, keyword, ecCodes: false);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 当前部门页签的设变单号
+    /// </summary>
+    /// <param name="statTab">部门页签</param>
+    /// <param name="plantCode">工厂</param>
+    /// <param name="keyword">关键字</param>
+    /// <returns>选项</returns>
     public Task<List<TaktSelectOption>> GetEcStatEcOptionsAsync(string? statTab, string? plantCode, string? keyword = null)
     {
         return DistinctAsync(statTab, plantCode, keyword, ecCodes: true);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 设变统计列表
+    /// </summary>
+    /// <param name="queryDto">查询</param>
+    /// <returns>分页行</returns>
     public async Task<TaktEcDeptReportResultDto> GetEcStatListAsync(TaktEcDeptReportQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
@@ -80,7 +95,13 @@ public class TaktEcStatService : TaktServiceBase, ITaktEcStatService
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导出设变统计
+    /// </summary>
+    /// <param name="query">查询</param>
+    /// <param name="sheetName">工作表</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>文件名与内容</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportEcStatAsync(
         TaktEcDeptReportQueryDto query,
         string? sheetName = null,

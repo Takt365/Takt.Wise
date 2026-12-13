@@ -19,20 +19,6 @@
       <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
-                :label="t('common.page.entity.tenantcode')"
-                name="tenantCode"
-              >
-                <a-input
-                  v-model:value="formState.tenantCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('common.page.entity.tenantcode') })"
-                  show-count
-                  :maxlength="20"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="24">
-              <a-form-item
                 :label="t('entity.vocabulary.wordtext')"
                 name="wordText"
               >
@@ -92,6 +78,20 @@
                   v-model:value="formState.status"
                   dict-type="sys_normal_disable"
                   :placeholder="t('common.page.form.placeholder.select', { field: t('entity.vocabulary.status') })"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="t('common.page.entity.tenantcode')"
+                name="tenantCode"
+              >
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('common.page.entity.tenantcode') })"
+                  show-count
+                  :maxlength="20"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -183,7 +183,7 @@ function applyScopeDefaults(target: Record<string, unknown>, force = false) {
 
 }
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","wordText","wordCategory","filterLevel","replaceText","status","extField","remark"]
+const formFields = ["wordText","wordCategory","filterLevel","replaceText","status","tenantCode","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -228,7 +228,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -337,7 +336,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.vocabularyId)
+  if (!props.formData?.vocabularyId) {
+    applyScopeDefaults(formState, true)
+  }
 
   formRef.value?.clearValidate()
 }

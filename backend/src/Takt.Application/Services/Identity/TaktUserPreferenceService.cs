@@ -222,7 +222,7 @@ public class TaktUserPreferenceService : TaktServiceBase, ITaktUserPreferenceSer
     public async Task<(string fileName, byte[] content)> GetUserPreferenceTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktUserPreferenceTemplateDto>(
-            sheetName ?? "用户个人偏好导入模板",
+            sheetName ?? "UserPreferenceTpl",
             fileName ?? "用户个人偏好导入模板.xlsx");
     }
 
@@ -237,7 +237,7 @@ public class TaktUserPreferenceService : TaktServiceBase, ITaktUserPreferenceSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktUserPreferenceImportDto>(fileStream, sheetName ?? "用户个人偏好导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktUserPreferenceImportDto>(fileStream, sheetName ?? "UserPreferenceTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -287,7 +287,7 @@ public class TaktUserPreferenceService : TaktServiceBase, ITaktUserPreferenceSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktUserPreferenceExportDto>(),
-                sheetName ?? "用户个人偏好数据",
+                sheetName ?? "UserPreference",
                 fileName ?? "用户个人偏好导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -296,13 +296,13 @@ public class TaktUserPreferenceService : TaktServiceBase, ITaktUserPreferenceSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktUserPreferenceExportDto>(),
-                sheetName ?? "用户个人偏好数据",
+                sheetName ?? "UserPreference",
                 fileName ?? "用户个人偏好导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktUserPreferenceExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "用户个人偏好数据",
+            sheetName ?? "UserPreference",
             fileName ?? "用户个人偏好导出.xlsx");
     }
 

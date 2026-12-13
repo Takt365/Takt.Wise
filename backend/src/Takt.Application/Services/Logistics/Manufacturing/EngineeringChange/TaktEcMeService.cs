@@ -278,7 +278,7 @@ public class TaktEcMeService : TaktServiceBase, ITaktEcMeService
     public async Task<(string fileName, byte[] content)> GetEcMeTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEcMeTemplateDto>(
-            sheetName ?? "设变制技执行导入模板",
+            sheetName ?? "EcMeTpl",
             fileName ?? "设变制技执行导入模板.xlsx");
     }
 
@@ -293,7 +293,7 @@ public class TaktEcMeService : TaktServiceBase, ITaktEcMeService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEcMeImportDto>(fileStream, sheetName ?? "设变制技执行导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEcMeImportDto>(fileStream, sheetName ?? "EcMeTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -353,13 +353,13 @@ public class TaktEcMeService : TaktServiceBase, ITaktEcMeService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEcMeExportDto>(),
-                sheetName ?? "设变制技执行数据",
+                sheetName ?? "EcMe",
                 fileName ?? "设变制技执行导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEcMeExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "设变制技执行数据",
+            sheetName ?? "EcMe",
             fileName ?? "设变制技执行导出.xlsx");
     }
 

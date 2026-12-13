@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Manufacturing.Mds
 // 文件名称：TaktSalesForecastLineDtos.cs
-// 创建时间：2026-11-09
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：SalesForecastLine 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktSalesForecastLine 生成，请按需审阅）
 // 
@@ -22,7 +22,7 @@ namespace Takt.Application.Dtos.Logistics.Manufacturing.Mds;
 // ========================================
 
 /// <summary>
-/// Takt销售预测明细（一行 = 主表物料在某财年某月的一个版本；版本号 1～20；产品/类别/利润中心/机种/物料在主表）
+/// 销售预测明细。一行一个物料的预测数量。财年、计划月份与计划版本在主表。
 /// 对应前端 TaktSalesForecastLineDto
 /// 继承 TaktCompanyDtoBase
 /// </summary>
@@ -47,7 +47,7 @@ public class TaktSalesForecastLineDto : TaktCompanyDtoBase
     public string? SalesForecastHeaderName { get; set; }
 
     /// <summary>
-    /// 销售预测编码（冗余：按对应 Id 取主数据名称联动）
+    /// 销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）
     /// </summary>
     public string SalesForecastCode { get; set; } = string.Empty;
 
@@ -57,44 +57,39 @@ public class TaktSalesForecastLineDto : TaktCompanyDtoBase
     public int LineNumber { get; set; } = 0;
 
     /// <summary>
-    /// 财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）
     /// </summary>
-    public string FiscalYear { get; set; } = string.Empty;
+    public string ProductCategoryCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 计划月份（1～12）
+    /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
     /// </summary>
-    public int PlanMonth { get; set; } = 0;
+    public string ProfitCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）
+    /// 机种编码
     /// </summary>
-    public int VersionNo { get; set; } = 0;
+    public string ModelCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 计划数量（本版本）
+    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）
+    /// </summary>
+    public string MaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）
+    /// </summary>
+    public string MaterialDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 预测数量（本主表财年、计划月份下的销售数量）
     /// </summary>
     public decimal PlanQuantity { get; set; }
 
     /// <summary>
-    /// 计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）
+    /// 预测增减（本版本数量减上一版本同物料数量）
     /// </summary>
     public decimal PlanQuantityDelta { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售数量（基本单位数量）
-    /// </summary>
-    public decimal ConvertedQuantity { get; set; }
-
-    /// <summary>
-    /// 预计单价
-    /// </summary>
-    public decimal EstimatedUnitPrice { get; set; }
-
-    /// <summary>
-    /// 预计金额
-    /// </summary>
-    public decimal EstimatedAmount { get; set; }
 
     /// <summary>
     /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -140,7 +135,7 @@ public class TaktSalesForecastLineQueryDto : TaktPagedQuery
     public long? SalesForecastHeaderId { get; set; }
 
     /// <summary>
-    /// 销售预测编码（冗余：按对应 Id 取主数据名称联动）
+    /// 销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）
     /// </summary>
     public string? SalesForecastCode { get; set; } = string.Empty;
 
@@ -150,44 +145,39 @@ public class TaktSalesForecastLineQueryDto : TaktPagedQuery
     public int? LineNumber { get; set; }
 
     /// <summary>
-    /// 财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）
     /// </summary>
-    public string? FiscalYear { get; set; } = string.Empty;
+    public string? ProductCategoryCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 计划月份（1～12）
+    /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
     /// </summary>
-    public int? PlanMonth { get; set; }
+    public string? ProfitCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）
+    /// 机种编码
     /// </summary>
-    public int? VersionNo { get; set; }
+    public string? ModelCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 计划数量（本版本）
+    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）
+    /// </summary>
+    public string? MaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）
+    /// </summary>
+    public string? MaterialDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 预测数量（本主表财年、计划月份下的销售数量）
     /// </summary>
     public decimal? PlanQuantity { get; set; }
 
     /// <summary>
-    /// 计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）
+    /// 预测增减（本版本数量减上一版本同物料数量）
     /// </summary>
     public decimal? PlanQuantityDelta { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售数量（基本单位数量）
-    /// </summary>
-    public decimal? ConvertedQuantity { get; set; }
-
-    /// <summary>
-    /// 预计单价
-    /// </summary>
-    public decimal? EstimatedUnitPrice { get; set; }
-
-    /// <summary>
-    /// 预计金额
-    /// </summary>
-    public decimal? EstimatedAmount { get; set; }
 
     /// <summary>
     /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -251,9 +241,9 @@ public class TaktSalesForecastLineCreateDto
     public long SalesForecastHeaderId { get; set; }
 
     /// <summary>
-    /// 销售预测编码（冗余：按对应 Id 取主数据名称联动）
+    /// 销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）
     /// </summary>
-    [Required(ErrorMessage = "销售预测编码（冗余：按对应 Id 取主数据名称联动）不能为空")]
+    [Required(ErrorMessage = "销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）不能为空")]
     public string SalesForecastCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -262,45 +252,44 @@ public class TaktSalesForecastLineCreateDto
     public int LineNumber { get; set; } = 0;
 
     /// <summary>
-    /// 财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）
     /// </summary>
-    [Required(ErrorMessage = "财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）不能为空")]
-    public string FiscalYear { get; set; } = string.Empty;
+    [Required(ErrorMessage = "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）不能为空")]
+    public string ProductCategoryCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 计划月份（1～12）
+    /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
     /// </summary>
-    public int PlanMonth { get; set; } = 0;
+    [Required(ErrorMessage = "利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）不能为空")]
+    public string ProfitCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）
+    /// 机种编码
     /// </summary>
-    public int VersionNo { get; set; } = 0;
+    [Required(ErrorMessage = "机种编码不能为空")]
+    public string ModelCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 计划数量（本版本）
+    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）
+    /// </summary>
+    [Required(ErrorMessage = "物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）不能为空")]
+    public string MaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）
+    /// </summary>
+    [Required(ErrorMessage = "物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）不能为空")]
+    public string MaterialDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 预测数量（本主表财年、计划月份下的销售数量）
     /// </summary>
     public decimal PlanQuantity { get; set; }
 
     /// <summary>
-    /// 计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）
+    /// 预测增减（本版本数量减上一版本同物料数量）
     /// </summary>
     public decimal PlanQuantityDelta { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售数量（基本单位数量）
-    /// </summary>
-    public decimal ConvertedQuantity { get; set; }
-
-    /// <summary>
-    /// 预计单价
-    /// </summary>
-    public decimal EstimatedUnitPrice { get; set; }
-
-    /// <summary>
-    /// 预计金额
-    /// </summary>
-    public decimal EstimatedAmount { get; set; }
 
     /// <summary>
     /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -372,6 +361,67 @@ public class TaktSalesForecastLineObsoleteDto
 public class TaktSalesForecastLineTemplateDto
 {
     /// <summary>
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
+    /// </summary>
+    public string? PlantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 销售预测ID（主子表关系，序列化为 string 以避免 Javascript 精度问题）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? SalesForecastHeaderId { get; set; }
+
+    /// <summary>
+    /// 销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）
+    /// </summary>
+    public string? SalesForecastCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 行号（固定步长=10）
+    /// </summary>
+    public int? LineNumber { get; set; }
+
+    /// <summary>
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）
+    /// </summary>
+    public string? ProductCategoryCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
+    /// </summary>
+    public string? ProfitCenterCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 机种编码
+    /// </summary>
+    public string? ModelCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）
+    /// </summary>
+    public string? MaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）
+    /// </summary>
+    public string? MaterialDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 预测数量（本主表财年、计划月份下的销售数量）
+    /// </summary>
+    public decimal? PlanQuantity { get; set; }
+
+    /// <summary>
+    /// 预测增减（本版本数量减上一版本同物料数量）
+    /// </summary>
+    public decimal? PlanQuantityDelta { get; set; }
+
+    /// <summary>
+    /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
+    /// </summary>
+    public int? IsObsolete { get; set; }
+
+    /// <summary>
     /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
     /// </summary>
     public string? TenantCode { get; set; } = string.Empty;
@@ -387,72 +437,6 @@ public class TaktSalesForecastLineTemplateDto
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
-    /// </summary>
-    public string? PlantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 销售预测ID（主子表关系，序列化为 string 以避免 Javascript 精度问题）
-    /// </summary>
-    [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesForecastHeaderId { get; set; }
-
-    /// <summary>
-    /// 销售预测编码（冗余：按对应 Id 取主数据名称联动）
-    /// </summary>
-    public string? SalesForecastCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 行号（固定步长=10）
-    /// </summary>
-    public int? LineNumber { get; set; }
-
-    /// <summary>
-    /// 财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）
-    /// </summary>
-    public string? FiscalYear { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划月份（1～12）
-    /// </summary>
-    public int? PlanMonth { get; set; }
-
-    /// <summary>
-    /// 版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）
-    /// </summary>
-    public int? VersionNo { get; set; }
-
-    /// <summary>
-    /// 计划数量（本版本）
-    /// </summary>
-    public decimal? PlanQuantity { get; set; }
-
-    /// <summary>
-    /// 计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）
-    /// </summary>
-    public decimal? PlanQuantityDelta { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售数量（基本单位数量）
-    /// </summary>
-    public decimal? ConvertedQuantity { get; set; }
-
-    /// <summary>
-    /// 预计单价
-    /// </summary>
-    public decimal? EstimatedUnitPrice { get; set; }
-
-    /// <summary>
-    /// 预计金额
-    /// </summary>
-    public decimal? EstimatedAmount { get; set; }
-
-    /// <summary>
-    /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
-    /// </summary>
-    public int? IsObsolete { get; set; }
-
-    /// <summary>
     /// 扩展字段JSON
     /// </summary>
     public string? ExtField { get; set; }
@@ -462,6 +446,16 @@ public class TaktSalesForecastLineTemplateDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 /// <summary>
@@ -470,6 +464,67 @@ public class TaktSalesForecastLineTemplateDto
 public class TaktSalesForecastLineImportDto
 {
     /// <summary>
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
+    /// </summary>
+    public string? PlantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 销售预测ID（主子表关系，序列化为 string 以避免 Javascript 精度问题）
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? SalesForecastHeaderId { get; set; }
+
+    /// <summary>
+    /// 销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）
+    /// </summary>
+    public string? SalesForecastCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 行号（固定步长=10）
+    /// </summary>
+    public int? LineNumber { get; set; }
+
+    /// <summary>
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）
+    /// </summary>
+    public string? ProductCategoryCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
+    /// </summary>
+    public string? ProfitCenterCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 机种编码
+    /// </summary>
+    public string? ModelCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）
+    /// </summary>
+    public string? MaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）
+    /// </summary>
+    public string? MaterialDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 预测数量（本主表财年、计划月份下的销售数量）
+    /// </summary>
+    public decimal? PlanQuantity { get; set; }
+
+    /// <summary>
+    /// 预测增减（本版本数量减上一版本同物料数量）
+    /// </summary>
+    public decimal? PlanQuantityDelta { get; set; }
+
+    /// <summary>
+    /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
+    /// </summary>
+    public int? IsObsolete { get; set; }
+
+    /// <summary>
     /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
     /// </summary>
     public string? TenantCode { get; set; } = string.Empty;
@@ -485,72 +540,6 @@ public class TaktSalesForecastLineImportDto
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
-    /// </summary>
-    public string? PlantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 销售预测ID（主子表关系，序列化为 string 以避免 Javascript 精度问题）
-    /// </summary>
-    [JsonConverter(typeof(ValueToStringConverter))]
-    public long? SalesForecastHeaderId { get; set; }
-
-    /// <summary>
-    /// 销售预测编码（冗余：按对应 Id 取主数据名称联动）
-    /// </summary>
-    public string? SalesForecastCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 行号（固定步长=10）
-    /// </summary>
-    public int? LineNumber { get; set; }
-
-    /// <summary>
-    /// 财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）
-    /// </summary>
-    public string? FiscalYear { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划月份（1～12）
-    /// </summary>
-    public int? PlanMonth { get; set; }
-
-    /// <summary>
-    /// 版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）
-    /// </summary>
-    public int? VersionNo { get; set; }
-
-    /// <summary>
-    /// 计划数量（本版本）
-    /// </summary>
-    public decimal? PlanQuantity { get; set; }
-
-    /// <summary>
-    /// 计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）
-    /// </summary>
-    public decimal? PlanQuantityDelta { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售数量（基本单位数量）
-    /// </summary>
-    public decimal? ConvertedQuantity { get; set; }
-
-    /// <summary>
-    /// 预计单价
-    /// </summary>
-    public decimal? EstimatedUnitPrice { get; set; }
-
-    /// <summary>
-    /// 预计金额
-    /// </summary>
-    public decimal? EstimatedAmount { get; set; }
-
-    /// <summary>
-    /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
-    /// </summary>
-    public int? IsObsolete { get; set; }
-
-    /// <summary>
     /// 扩展字段JSON
     /// </summary>
     public string? ExtField { get; set; }
@@ -560,6 +549,16 @@ public class TaktSalesForecastLineImportDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 // ========================================
@@ -600,7 +599,7 @@ public class TaktSalesForecastLineExportDto
     public long SalesForecastHeaderId { get; set; }
 
     /// <summary>
-    /// 销售预测编码（冗余：按对应 Id 取主数据名称联动）
+    /// 销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）
     /// </summary>
     public string SalesForecastCode { get; set; } = string.Empty;
 
@@ -610,44 +609,39 @@ public class TaktSalesForecastLineExportDto
     public int LineNumber { get; set; } = 0;
 
     /// <summary>
-    /// 财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）
     /// </summary>
-    public string FiscalYear { get; set; } = string.Empty;
+    public string ProductCategoryCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 计划月份（1～12）
+    /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
     /// </summary>
-    public int PlanMonth { get; set; } = 0;
+    public string ProfitCenterCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）
+    /// 机种编码
     /// </summary>
-    public int VersionNo { get; set; } = 0;
+    public string ModelCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 计划数量（本版本）
+    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）
+    /// </summary>
+    public string MaterialCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）
+    /// </summary>
+    public string MaterialDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 预测数量（本主表财年、计划月份下的销售数量）
     /// </summary>
     public decimal PlanQuantity { get; set; }
 
     /// <summary>
-    /// 计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）
+    /// 预测增减（本版本数量减上一版本同物料数量）
     /// </summary>
     public decimal PlanQuantityDelta { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售数量（基本单位数量）
-    /// </summary>
-    public decimal ConvertedQuantity { get; set; }
-
-    /// <summary>
-    /// 预计单价
-    /// </summary>
-    public decimal EstimatedUnitPrice { get; set; }
-
-    /// <summary>
-    /// 预计金额
-    /// </summary>
-    public decimal EstimatedAmount { get; set; }
 
     /// <summary>
     /// 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）

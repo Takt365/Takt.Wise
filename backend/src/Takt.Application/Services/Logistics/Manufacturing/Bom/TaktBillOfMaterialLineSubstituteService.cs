@@ -257,7 +257,7 @@ public class TaktBillOfMaterialLineSubstituteService : TaktServiceBase, ITaktBil
     public async Task<(string fileName, byte[] content)> GetBillOfMaterialLineSubstituteTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktBillOfMaterialLineSubstituteTemplateDto>(
-            sheetName ?? "BOM替代料导入模板",
+            sheetName ?? "BillOfMaterialLineSubstituteTpl",
             fileName ?? "BOM替代料导入模板.xlsx");
     }
 
@@ -272,7 +272,7 @@ public class TaktBillOfMaterialLineSubstituteService : TaktServiceBase, ITaktBil
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktBillOfMaterialLineSubstituteImportDto>(fileStream, sheetName ?? "BOM替代料导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktBillOfMaterialLineSubstituteImportDto>(fileStream, sheetName ?? "BillOfMaterialLineSubstituteTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -334,7 +334,7 @@ public class TaktBillOfMaterialLineSubstituteService : TaktServiceBase, ITaktBil
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktBillOfMaterialLineSubstituteExportDto>(),
-                sheetName ?? "BOM替代料数据",
+                sheetName ?? "BillOfMaterialLineSubstitute",
                 fileName ?? "BOM替代料导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -343,13 +343,13 @@ public class TaktBillOfMaterialLineSubstituteService : TaktServiceBase, ITaktBil
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktBillOfMaterialLineSubstituteExportDto>(),
-                sheetName ?? "BOM替代料数据",
+                sheetName ?? "BillOfMaterialLineSubstitute",
                 fileName ?? "BOM替代料导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktBillOfMaterialLineSubstituteExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "BOM替代料数据",
+            sheetName ?? "BillOfMaterialLineSubstitute",
             fileName ?? "BOM替代料导出.xlsx");
     }
 

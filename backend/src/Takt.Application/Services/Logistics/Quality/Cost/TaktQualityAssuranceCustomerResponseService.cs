@@ -250,7 +250,7 @@ public class TaktQualityAssuranceCustomerResponseService : TaktServiceBase, ITak
     public async Task<(string fileName, byte[] content)> GetQualityAssuranceCustomerResponseTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktQualityAssuranceCustomerResponseTemplateDto>(
-            sheetName ?? "品质业务顾客品质要求对应费用明细导入模板",
+            sheetName ?? "QualityAssuranceCustomerRespons",
             fileName ?? "品质业务顾客品质要求对应费用明细导入模板.xlsx");
     }
 
@@ -265,7 +265,7 @@ public class TaktQualityAssuranceCustomerResponseService : TaktServiceBase, ITak
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktQualityAssuranceCustomerResponseImportDto>(fileStream, sheetName ?? "品质业务顾客品质要求对应费用明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktQualityAssuranceCustomerResponseImportDto>(fileStream, sheetName ?? "QualityAssuranceCustomerRespons");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -326,7 +326,7 @@ public class TaktQualityAssuranceCustomerResponseService : TaktServiceBase, ITak
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityAssuranceCustomerResponseExportDto>(),
-                sheetName ?? "品质业务顾客品质要求对应费用明细数据",
+                sheetName ?? "QualityAssuranceCustomerRespons",
                 fileName ?? "品质业务顾客品质要求对应费用明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -335,13 +335,13 @@ public class TaktQualityAssuranceCustomerResponseService : TaktServiceBase, ITak
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityAssuranceCustomerResponseExportDto>(),
-                sheetName ?? "品质业务顾客品质要求对应费用明细数据",
+                sheetName ?? "QualityAssuranceCustomerRespons",
                 fileName ?? "品质业务顾客品质要求对应费用明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktQualityAssuranceCustomerResponseExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "品质业务顾客品质要求对应费用明细数据",
+            sheetName ?? "QualityAssuranceCustomerRespons",
             fileName ?? "品质业务顾客品质要求对应费用明细导出.xlsx");
     }
 

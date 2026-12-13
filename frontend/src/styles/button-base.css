@@ -4,7 +4,7 @@
  * 文件名称：button-base.css
  * 创建时间：2026-05-26
  * 创建人：Takt365(Cursor AI)
- * 功能描述： 自定义按钮（takt-button-*）；按 action 配色 + 通用交互（对照原 button.less，纯 CSS）
+ * 功能描述：自定义按钮（takt-button-*）按 action 配色；浅底用 fg-on-light、深底用 fg-solid；plain/下拉对比度见 button-interaction-base --takt-btn-ink
  *
  * 版权信息：Copyright (c) 2025 Takt  All rights reserved.
  * 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -31,13 +31,13 @@
 }
 
 /* @takt-generated variants-begin */
-/* 共 143 个 .takt-button-{action}；每类仅注入 --takt-btn-*，交互见 button-interaction-base.css */
+/* 共 146 个 .takt-button-{action}；各 action 色值唯一；配色 token 见 color-base；交互见 button-interaction-base.css */
 
-/* query · var(--takt-cn-qunqing) · fg var(--takt-btn-fg-solid) */
+/* query · var(--takt-cn-qunqing) · fg var(--takt-btn-fg-on-light) */
 .takt-button-query {
   --takt-btn-bg: var(--takt-cn-qunqing);
   --takt-btn-border: var(--takt-cn-qunqing);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-qunqing);
 }
 
@@ -49,36 +49,36 @@
   --takt-btn-tone: var(--takt-cn-baolan);
 }
 
-/* update · var(--takt-cn-chengqian) · fg var(--takt-btn-fg-solid) */
+/* update · var(--takt-cn-chengqian) · fg var(--takt-btn-fg-on-light) */
 .takt-button-update {
   --takt-btn-bg: var(--takt-cn-chengqian);
   --takt-btn-border: var(--takt-cn-chengqian);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-chengqian);
 }
 
-/* delete · var(--takt-jp-shoujou) · fg var(--takt-btn-fg-solid) */
+/* delete · var(--takt-jp-shoujou) · fg var(--takt-btn-fg-on-light) */
 .takt-button-delete {
   --takt-btn-bg: var(--takt-jp-shoujou);
   --takt-btn-border: var(--takt-jp-shoujou);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-shoujou);
 }
 
-/* detail · var(--takt-cn-qingse) · fg var(--takt-btn-fg-solid) */
+/* detail · var(--takt-vandyke-brown) · fg var(--takt-btn-fg-solid) */
 .takt-button-detail {
-  --takt-btn-bg: var(--takt-cn-qingse);
-  --takt-btn-border: var(--takt-cn-qingse);
+  --takt-btn-bg: var(--takt-vandyke-brown);
+  --takt-btn-border: var(--takt-vandyke-brown);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-qingse);
+  --takt-btn-tone: var(--takt-vandyke-brown);
 }
 
-/* unlock · var(--takt-cn-zhusha) · fg var(--takt-btn-fg-solid) */
+/* unlock · var(--takt-unique-044) · fg var(--takt-btn-fg-solid) */
 .takt-button-unlock {
-  --takt-btn-bg: var(--takt-cn-zhusha);
-  --takt-btn-border: var(--takt-cn-zhusha);
+  --takt-btn-bg: var(--takt-unique-044);
+  --takt-btn-border: var(--takt-unique-044);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-zhusha);
+  --takt-btn-tone: var(--takt-unique-044);
 }
 
 /* preview · var(--takt-cn-weilan) · fg var(--takt-btn-fg-on-light) */
@@ -89,12 +89,12 @@
   --takt-btn-tone: var(--takt-cn-weilan);
 }
 
-/* print · var(--takt-cn-chengqian) · fg var(--takt-btn-fg-solid) */
+/* print · var(--takt-unique-014) · fg var(--takt-btn-fg-on-light) */
 .takt-button-print {
-  --takt-btn-bg: var(--takt-cn-chengqian);
-  --takt-btn-border: var(--takt-cn-chengqian);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-chengqian);
+  --takt-btn-bg: var(--takt-unique-014);
+  --takt-btn-border: var(--takt-unique-014);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-014);
 }
 
 /* import · var(--takt-cn-qinglian) · fg var(--takt-btn-fg-solid) */
@@ -105,92 +105,92 @@
   --takt-btn-tone: var(--takt-cn-qinglian);
 }
 
-/* source · var(--takt-cn-lanqing) · fg var(--takt-btn-fg-solid) */
+/* source · var(--takt-unique-026) · fg var(--takt-btn-fg-on-light) */
 .takt-button-source {
-  --takt-btn-bg: var(--takt-cn-lanqing);
-  --takt-btn-border: var(--takt-cn-lanqing);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-lanqing);
+  --takt-btn-bg: var(--takt-unique-026);
+  --takt-btn-border: var(--takt-unique-026);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-026);
 }
 
-/* export · var(--takt-jp-iroha) · fg var(--takt-btn-fg-solid) */
+/* export · var(--takt-jp-iroha) · fg var(--takt-btn-fg-on-light) */
 .takt-button-export {
   --takt-btn-bg: var(--takt-jp-iroha);
   --takt-btn-border: var(--takt-jp-iroha);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-iroha);
 }
 
-/* template · var(--takt-cn-lanqing) · fg var(--takt-btn-fg-solid) */
+/* template · var(--takt-unique-033) · fg var(--takt-btn-fg-solid) */
 .takt-button-template {
-  --takt-btn-bg: var(--takt-cn-lanqing);
-  --takt-btn-border: var(--takt-cn-lanqing);
+  --takt-btn-bg: var(--takt-unique-033);
+  --takt-btn-border: var(--takt-unique-033);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-lanqing);
+  --takt-btn-tone: var(--takt-unique-033);
 }
 
-/* approve · var(--takt-cn-zhusha) · fg var(--takt-btn-fg-solid) */
+/* approve · var(--takt-cn-zhusha) · fg var(--takt-btn-fg-on-light) */
 .takt-button-approve {
   --takt-btn-bg: var(--takt-cn-zhusha);
   --takt-btn-border: var(--takt-cn-zhusha);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-zhusha);
-}
-
-/* pass · var(--takt-cn-zhusha) · fg var(--takt-btn-fg-solid) */
-.takt-button-pass {
-  --takt-btn-bg: var(--takt-cn-zhusha);
-  --takt-btn-border: var(--takt-cn-zhusha);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-zhusha);
-}
-
-/* reject · var(--takt-jp-shoujou) · fg var(--takt-btn-fg-solid) */
-.takt-button-reject {
-  --takt-btn-bg: var(--takt-jp-shoujou);
-  --takt-btn-border: var(--takt-jp-shoujou);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-shoujou);
-}
-
-/* refuse · var(--takt-jp-shoujou) · fg var(--takt-btn-fg-solid) */
-.takt-button-refuse {
-  --takt-btn-bg: var(--takt-jp-shoujou);
-  --takt-btn-border: var(--takt-jp-shoujou);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-shoujou);
-}
-
-/* specialaccept · var(--takt-cn-juhuang) · fg var(--takt-btn-fg-on-light) */
-.takt-button-specialaccept {
-  --takt-btn-bg: var(--takt-cn-juhuang);
-  --takt-btn-border: var(--takt-cn-juhuang);
   --takt-btn-fg: var(--takt-btn-fg-on-light);
-  --takt-btn-tone: var(--takt-cn-juhuang);
+  --takt-btn-tone: var(--takt-cn-zhusha);
 }
 
-/* revoke · var(--takt-cn-fenhong) · fg var(--takt-btn-fg-solid) */
+/* pass · var(--takt-unique-011) · fg var(--takt-btn-fg-on-light) */
+.takt-button-pass {
+  --takt-btn-bg: var(--takt-unique-011);
+  --takt-btn-border: var(--takt-unique-011);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-011);
+}
+
+/* reject · var(--takt-jp-kouji) · fg var(--takt-btn-fg-on-light) */
+.takt-button-reject {
+  --takt-btn-bg: var(--takt-jp-kouji);
+  --takt-btn-border: var(--takt-jp-kouji);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-jp-kouji);
+}
+
+/* refuse · var(--takt-unique-018) · fg var(--takt-btn-fg-solid) */
+.takt-button-refuse {
+  --takt-btn-bg: var(--takt-unique-018);
+  --takt-btn-border: var(--takt-unique-018);
+  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-tone: var(--takt-unique-018);
+}
+
+/* specialaccept · var(--takt-unique-027) · fg var(--takt-btn-fg-solid) */
+.takt-button-specialaccept {
+  --takt-btn-bg: var(--takt-unique-027);
+  --takt-btn-border: var(--takt-unique-027);
+  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-tone: var(--takt-unique-027);
+}
+
+/* revoke · var(--takt-cn-fenhong) · fg var(--takt-btn-fg-on-light) */
 .takt-button-revoke {
   --takt-btn-bg: var(--takt-cn-fenhong);
   --takt-btn-border: var(--takt-cn-fenhong);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-fenhong);
 }
 
-/* copy · var(--takt-jp-gunjyo) · fg var(--takt-btn-fg-solid) */
+/* copy · var(--takt-jp-gunjyo) · fg var(--takt-btn-fg-on-light) */
 .takt-button-copy {
   --takt-btn-bg: var(--takt-jp-gunjyo);
   --takt-btn-border: var(--takt-jp-gunjyo);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-gunjyo);
 }
 
-/* insert · var(--takt-jp-gunjyo) · fg var(--takt-btn-fg-solid) */
+/* insert · var(--takt-unique-008) · fg var(--takt-btn-fg-on-light) */
 .takt-button-insert {
-  --takt-btn-bg: var(--takt-jp-gunjyo);
-  --takt-btn-border: var(--takt-jp-gunjyo);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-gunjyo);
+  --takt-btn-bg: var(--takt-unique-008);
+  --takt-btn-border: var(--takt-unique-008);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-008);
 }
 
 /* clone · var(--takt-jp-murasaki) · fg var(--takt-btn-fg-solid) */
@@ -201,108 +201,108 @@
   --takt-btn-tone: var(--takt-jp-murasaki);
 }
 
-/* suspend · var(--takt-cn-zhujiao) · fg var(--takt-btn-fg-solid) */
+/* suspend · var(--takt-unique-030) · fg var(--takt-btn-fg-solid) */
 .takt-button-suspend {
-  --takt-btn-bg: var(--takt-cn-zhujiao);
-  --takt-btn-border: var(--takt-cn-zhujiao);
+  --takt-btn-bg: var(--takt-unique-030);
+  --takt-btn-border: var(--takt-unique-030);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-zhujiao);
+  --takt-btn-tone: var(--takt-unique-030);
 }
 
-/* resume · var(--takt-cn-lvse) · fg var(--takt-btn-fg-solid) */
+/* resume · var(--takt-unique-022) · fg var(--takt-btn-fg-solid) */
 .takt-button-resume {
-  --takt-btn-bg: var(--takt-cn-lvse);
-  --takt-btn-border: var(--takt-cn-lvse);
+  --takt-btn-bg: var(--takt-unique-022);
+  --takt-btn-border: var(--takt-unique-022);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-lvse);
+  --takt-btn-tone: var(--takt-unique-022);
 }
 
-/* submit · var(--takt-cn-zhusha) · fg var(--takt-btn-fg-solid) */
+/* submit · var(--takt-jp-kogane) · fg var(--takt-btn-fg-on-light) */
 .takt-button-submit {
-  --takt-btn-bg: var(--takt-cn-zhusha);
-  --takt-btn-border: var(--takt-cn-zhusha);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-zhusha);
+  --takt-btn-bg: var(--takt-jp-kogane);
+  --takt-btn-border: var(--takt-jp-kogane);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-jp-kogane);
 }
 
-/* withdraw · var(--takt-cn-juhong) · fg var(--takt-btn-fg-solid) */
+/* withdraw · var(--takt-unique-047) · fg var(--takt-btn-fg-on-light) */
 .takt-button-withdraw {
-  --takt-btn-bg: var(--takt-cn-juhong);
-  --takt-btn-border: var(--takt-cn-juhong);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-juhong);
+  --takt-btn-bg: var(--takt-unique-047);
+  --takt-btn-border: var(--takt-unique-047);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-047);
 }
 
-/* transfer · var(--takt-cn-feise) · fg var(--takt-btn-fg-solid) */
+/* transfer · var(--takt-unique-038) · fg var(--takt-btn-fg-solid) */
 .takt-button-transfer {
-  --takt-btn-bg: var(--takt-cn-feise);
-  --takt-btn-border: var(--takt-cn-feise);
+  --takt-btn-bg: var(--takt-unique-038);
+  --takt-btn-border: var(--takt-unique-038);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-feise);
+  --takt-btn-tone: var(--takt-unique-038);
 }
 
-/* delegate · var(--takt-cn-taohong) · fg var(--takt-btn-fg-solid) */
+/* delegate · var(--takt-cn-taohong) · fg var(--takt-btn-fg-on-light) */
 .takt-button-delegate {
   --takt-btn-bg: var(--takt-cn-taohong);
   --takt-btn-border: var(--takt-cn-taohong);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-taohong);
 }
 
-/* return · var(--takt-jp-momo) · fg var(--takt-btn-fg-solid) */
+/* return · var(--takt-jp-momo) · fg var(--takt-btn-fg-on-light) */
 .takt-button-return {
   --takt-btn-bg: var(--takt-jp-momo);
   --takt-btn-border: var(--takt-jp-momo);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-momo);
 }
 
-/* urge · var(--takt-jp-beni) · fg var(--takt-btn-fg-solid) */
+/* urge · var(--takt-unique-045) · fg var(--takt-btn-fg-solid) */
 .takt-button-urge {
-  --takt-btn-bg: var(--takt-jp-beni);
-  --takt-btn-border: var(--takt-jp-beni);
+  --takt-btn-bg: var(--takt-unique-045);
+  --takt-btn-border: var(--takt-unique-045);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-beni);
+  --takt-btn-tone: var(--takt-unique-045);
 }
 
-/* addsign · var(--takt-jp-momoji) · fg var(--takt-btn-fg-solid) */
+/* addsign · var(--takt-jp-momoji) · fg var(--takt-btn-fg-on-light) */
 .takt-button-addsign {
   --takt-btn-bg: var(--takt-jp-momoji);
   --takt-btn-border: var(--takt-jp-momoji);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-momoji);
 }
 
-/* reducesign · var(--takt-jp-kurenai) · fg var(--takt-btn-fg-solid) */
+/* reducesign · var(--takt-unique-016) · fg var(--takt-btn-fg-on-light) */
 .takt-button-reducesign {
-  --takt-btn-bg: var(--takt-jp-kurenai);
-  --takt-btn-border: var(--takt-jp-kurenai);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-kurenai);
+  --takt-btn-bg: var(--takt-unique-016);
+  --takt-btn-border: var(--takt-unique-016);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-016);
 }
 
-/* subsign · var(--takt-jp-kurenai) · fg var(--takt-btn-fg-solid) */
+/* subsign · var(--takt-unique-029) · fg var(--takt-btn-fg-solid) */
 .takt-button-subsign {
-  --takt-btn-bg: var(--takt-jp-kurenai);
-  --takt-btn-border: var(--takt-jp-kurenai);
+  --takt-btn-bg: var(--takt-unique-029);
+  --takt-btn-border: var(--takt-unique-029);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-kurenai);
+  --takt-btn-tone: var(--takt-unique-029);
 }
 
-/* progress · var(--takt-cn-dianqing) · fg var(--takt-btn-fg-solid) */
+/* progress · var(--takt-unique-015) · fg var(--takt-btn-fg-solid) */
 .takt-button-progress {
-  --takt-btn-bg: var(--takt-cn-dianqing);
-  --takt-btn-border: var(--takt-cn-dianqing);
+  --takt-btn-bg: var(--takt-unique-015);
+  --takt-btn-border: var(--takt-unique-015);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-dianqing);
+  --takt-btn-tone: var(--takt-unique-015);
 }
 
-/* history · var(--takt-cn-qingbi) · fg var(--takt-btn-fg-solid) */
+/* history · var(--takt-unique-005) · fg var(--takt-btn-fg-solid) */
 .takt-button-history {
-  --takt-btn-bg: var(--takt-cn-qingbi);
-  --takt-btn-border: var(--takt-cn-qingbi);
+  --takt-btn-bg: var(--takt-unique-005);
+  --takt-btn-border: var(--takt-unique-005);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-qingbi);
+  --takt-btn-tone: var(--takt-unique-005);
 }
 
 /* publish · var(--takt-cn-zangqing) · fg var(--takt-btn-fg-solid) */
@@ -313,35 +313,35 @@
   --takt-btn-tone: var(--takt-cn-zangqing);
 }
 
-/* disable · var(--takt-memorial-gray) · fg var(--takt-btn-fg-solid) */
+/* disable · var(--takt-memorial-gray) · fg var(--takt-btn-fg-on-light) */
 .takt-button-disable {
   --takt-btn-bg: var(--takt-memorial-gray);
   --takt-btn-border: var(--takt-memorial-gray);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-memorial-gray);
 }
 
-/* enable · var(--takt-cn-lvse) · fg var(--takt-btn-fg-solid) */
+/* enable · var(--takt-sennelier-yellow) · fg var(--takt-btn-fg-on-light) */
 .takt-button-enable {
-  --takt-btn-bg: var(--takt-cn-lvse);
-  --takt-btn-border: var(--takt-cn-lvse);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-lvse);
+  --takt-btn-bg: var(--takt-sennelier-yellow);
+  --takt-btn-border: var(--takt-sennelier-yellow);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-sennelier-yellow);
 }
 
-/* discontinue · 停产 · var(--takt-cn-zhusha) · fg var(--takt-btn-fg-solid) */
+/* discontinue · 停产 · var(--takt-unique-049) · fg var(--takt-btn-fg-solid) */
 .takt-button-discontinue {
-  --takt-btn-bg: var(--takt-cn-zhusha);
-  --takt-btn-border: var(--takt-cn-zhusha);
+  --takt-btn-bg: var(--takt-unique-049);
+  --takt-btn-border: var(--takt-unique-049);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-zhusha);
+  --takt-btn-tone: var(--takt-unique-049);
 }
 
-/* inproduction · 在产 · var(--takt-cn-lvse) · fg var(--takt-btn-fg-solid) */
+/* inproduction · 在产 · var(--takt-cn-lvse) · fg var(--takt-btn-fg-on-light) */
 .takt-button-inproduction {
   --takt-btn-bg: var(--takt-cn-lvse);
   --takt-btn-border: var(--takt-cn-lvse);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-lvse);
 }
 
@@ -353,35 +353,35 @@
   --takt-btn-tone: var(--takt-cn-zitan);
 }
 
-/* room · var(--takt-cn-qingse) · fg var(--takt-btn-fg-solid) */
+/* room · var(--takt-unique-023) · fg var(--takt-btn-fg-solid) */
 .takt-button-room {
-  --takt-btn-bg: var(--takt-cn-qingse);
-  --takt-btn-border: var(--takt-cn-qingse);
+  --takt-btn-bg: var(--takt-unique-023);
+  --takt-btn-border: var(--takt-unique-023);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-qingse);
+  --takt-btn-tone: var(--takt-unique-023);
 }
 
-/* agenda · var(--takt-cn-zangqing) · fg var(--takt-btn-fg-solid) */
+/* minutes · var(--takt-unique-048) · fg var(--takt-btn-fg-solid) */
 .takt-button-minutes {
-  --takt-btn-bg: var(--takt-cn-zangqing);
-  --takt-btn-border: var(--takt-cn-zangqing);
+  --takt-btn-bg: var(--takt-unique-048);
+  --takt-btn-border: var(--takt-unique-048);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-zangqing);
+  --takt-btn-tone: var(--takt-unique-048);
 }
 
-/* attendee · var(--takt-cn-lvse) · fg var(--takt-btn-fg-solid) */
+/* attendee · var(--takt-unique-050) · fg var(--takt-btn-fg-solid) */
 .takt-button-attendee {
-  --takt-btn-bg: var(--takt-cn-lvse);
-  --takt-btn-border: var(--takt-cn-lvse);
+  --takt-btn-bg: var(--takt-unique-050);
+  --takt-btn-border: var(--takt-unique-050);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-lvse);
+  --takt-btn-tone: var(--takt-unique-050);
 }
 
-/* design · var(--takt-cn-qingse) · fg var(--takt-btn-fg-solid) */
+/* design · var(--takt-cn-qingse) · fg var(--takt-btn-fg-on-light) */
 .takt-button-design {
   --takt-btn-bg: var(--takt-cn-qingse);
   --takt-btn-border: var(--takt-cn-qingse);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-qingse);
 }
 
@@ -393,52 +393,60 @@
   --takt-btn-tone: var(--takt-cn-zijiang);
 }
 
-/* validate · var(--takt-cn-qinglian) · fg var(--takt-btn-fg-solid) */
+/* validate · var(--takt-unique-046) · fg var(--takt-btn-fg-solid) */
 .takt-button-validate {
-  --takt-btn-bg: var(--takt-cn-qinglian);
-  --takt-btn-border: var(--takt-cn-qinglian);
+  --takt-btn-bg: var(--takt-unique-046);
+  --takt-btn-border: var(--takt-unique-046);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-qinglian);
+  --takt-btn-tone: var(--takt-unique-046);
 }
 
-/* start · var(--takt-cn-qunqing) · fg var(--takt-btn-fg-solid) */
+/* start · var(--takt-cn-lanse) · fg var(--takt-btn-fg-on-light) */
 .takt-button-start {
-  --takt-btn-bg: var(--takt-cn-qunqing);
-  --takt-btn-border: var(--takt-cn-qunqing);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-qunqing);
+  --takt-btn-bg: var(--takt-cn-lanse);
+  --takt-btn-border: var(--takt-cn-lanse);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-cn-lanse);
 }
 
-/* startflow · var(--takt-cn-feicui) · fg var(--takt-btn-fg-solid) */
+/* execute · var(--takt-jp-ao) · fg var(--takt-btn-fg-solid) */
+.takt-button-execute {
+  --takt-btn-bg: var(--takt-jp-ao);
+  --takt-btn-border: var(--takt-jp-ao);
+  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-tone: var(--takt-jp-ao);
+}
+
+/* startflow · var(--takt-unique-028) · fg var(--takt-btn-fg-solid) */
 .takt-button-startflow {
-  --takt-btn-bg: var(--takt-cn-feicui);
-  --takt-btn-border: var(--takt-cn-feicui);
+  --takt-btn-bg: var(--takt-unique-028);
+  --takt-btn-border: var(--takt-unique-028);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-feicui);
+  --takt-btn-tone: var(--takt-unique-028);
 }
 
-/* terminate · var(--takt-cn-jiangzi) · fg var(--takt-btn-fg-solid) */
+/* terminate · var(--takt-unique-034) · fg var(--takt-btn-fg-on-light) */
 .takt-button-terminate {
-  --takt-btn-bg: var(--takt-cn-jiangzi);
-  --takt-btn-border: var(--takt-cn-jiangzi);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-jiangzi);
+  --takt-btn-bg: var(--takt-unique-034);
+  --takt-btn-border: var(--takt-unique-034);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-034);
 }
 
-/* claim · var(--takt-cn-lanqing) · fg var(--takt-btn-fg-solid) */
+/* claim · var(--takt-cn-lanqing) · fg var(--takt-btn-fg-on-light) */
 .takt-button-claim {
   --takt-btn-bg: var(--takt-cn-lanqing);
   --takt-btn-border: var(--takt-cn-lanqing);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-lanqing);
 }
 
-/* complete · var(--takt-cn-zhusha) · fg var(--takt-btn-fg-solid) */
+/* complete · var(--takt-chinese-red) · fg var(--takt-btn-fg-solid) */
 .takt-button-complete {
-  --takt-btn-bg: var(--takt-cn-zhusha);
-  --takt-btn-border: var(--takt-cn-zhusha);
+  --takt-btn-bg: var(--takt-chinese-red);
+  --takt-btn-border: var(--takt-chinese-red);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-zhusha);
+  --takt-btn-tone: var(--takt-chinese-red);
 }
 
 /* cc · var(--takt-cn-zise) · fg var(--takt-btn-fg-solid) */
@@ -449,52 +457,52 @@
   --takt-btn-tone: var(--takt-cn-zise);
 }
 
-/* jump · var(--takt-jp-gunjyo) · fg var(--takt-btn-fg-solid) */
+/* jump · var(--takt-unique-009) · fg var(--takt-btn-fg-solid) */
 .takt-button-jump {
-  --takt-btn-bg: var(--takt-jp-gunjyo);
-  --takt-btn-border: var(--takt-jp-gunjyo);
+  --takt-btn-bg: var(--takt-unique-009);
+  --takt-btn-border: var(--takt-unique-009);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-gunjyo);
+  --takt-btn-tone: var(--takt-unique-009);
 }
 
-/* tracestart · var(--takt-cn-qingse) · fg var(--takt-btn-fg-solid) */
+/* tracestart · var(--takt-unique-037) · fg var(--takt-btn-fg-solid) */
 .takt-button-tracestart {
-  --takt-btn-bg: var(--takt-cn-qingse);
-  --takt-btn-border: var(--takt-cn-qingse);
+  --takt-btn-bg: var(--takt-unique-037);
+  --takt-btn-border: var(--takt-unique-037);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-qingse);
+  --takt-btn-tone: var(--takt-unique-037);
 }
 
-/* trace · var(--takt-cn-qingse) · fg var(--takt-btn-fg-solid) */
+/* trace · var(--takt-unique-036) · fg var(--takt-btn-fg-solid) */
 .takt-button-trace {
-  --takt-btn-bg: var(--takt-cn-qingse);
-  --takt-btn-border: var(--takt-cn-qingse);
+  --takt-btn-bg: var(--takt-unique-036);
+  --takt-btn-border: var(--takt-unique-036);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-qingse);
+  --takt-btn-tone: var(--takt-unique-036);
 }
 
-/* release · var(--takt-cn-baolan) · fg var(--takt-btn-fg-solid) */
+/* release · var(--takt-unique-020) · fg var(--takt-btn-fg-solid) */
 .takt-button-release {
-  --takt-btn-bg: var(--takt-cn-baolan);
-  --takt-btn-border: var(--takt-cn-baolan);
+  --takt-btn-bg: var(--takt-unique-020);
+  --takt-btn-border: var(--takt-unique-020);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-baolan);
+  --takt-btn-tone: var(--takt-unique-020);
 }
 
-/* initiator · var(--takt-cn-chengqian) · fg var(--takt-btn-fg-solid) */
+/* initiator · var(--takt-unique-007) · fg var(--takt-btn-fg-solid) */
 .takt-button-initiator {
-  --takt-btn-bg: var(--takt-cn-chengqian);
-  --takt-btn-border: var(--takt-cn-chengqian);
+  --takt-btn-bg: var(--takt-unique-007);
+  --takt-btn-border: var(--takt-unique-007);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-chengqian);
+  --takt-btn-tone: var(--takt-unique-007);
 }
 
-/* toggle · var(--takt-cn-zhujiao) · fg var(--takt-btn-fg-solid) */
+/* toggle · var(--takt-unique-035) · fg var(--takt-btn-fg-on-light) */
 .takt-button-toggle {
-  --takt-btn-bg: var(--takt-cn-zhujiao);
-  --takt-btn-border: var(--takt-cn-zhujiao);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-zhujiao);
+  --takt-btn-bg: var(--takt-unique-035);
+  --takt-btn-border: var(--takt-unique-035);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-035);
 }
 
 /* deploy · var(--takt-klein-blue) · fg var(--takt-btn-fg-solid) */
@@ -513,12 +521,12 @@
   --takt-btn-tone: var(--takt-cn-xueqing);
 }
 
-/* permission · var(--takt-jp-murasaki) · fg var(--takt-btn-fg-on-light) */
+/* permission · var(--takt-unique-013) · fg var(--takt-btn-fg-solid) */
 .takt-button-permission {
-  --takt-btn-bg: var(--takt-jp-murasaki);
-  --takt-btn-border: var(--takt-jp-murasaki);
-  --takt-btn-fg: var(--takt-btn-fg-on-light);
-  --takt-btn-tone: var(--takt-jp-murasaki);
+  --takt-btn-bg: var(--takt-unique-013);
+  --takt-btn-border: var(--takt-unique-013);
+  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-tone: var(--takt-unique-013);
 }
 
 /* datasource · var(--takt-jp-usumurasaki) · fg var(--takt-btn-fg-on-light) */
@@ -537,11 +545,11 @@
   --takt-btn-tone: var(--takt-jp-wakamurasaki);
 }
 
-/* data · var(--takt-cn-huohong) · fg var(--takt-btn-fg-solid) */
+/* data · var(--takt-cn-huohong) · fg var(--takt-btn-fg-on-light) */
 .takt-button-data {
   --takt-btn-bg: var(--takt-cn-huohong);
   --takt-btn-border: var(--takt-cn-huohong);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-huohong);
 }
 
@@ -553,36 +561,36 @@
   --takt-btn-tone: var(--takt-cn-jujube);
 }
 
-/* clean · var(--takt-cn-zhujiao) · fg var(--takt-btn-fg-solid) */
+/* clean · var(--takt-cn-zhujiao) · fg var(--takt-btn-fg-on-light) */
 .takt-button-clean {
   --takt-btn-bg: var(--takt-cn-zhujiao);
   --takt-btn-border: var(--takt-cn-zhujiao);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-zhujiao);
 }
 
-/* draft · var(--takt-cn-juhuang) · fg var(--takt-btn-fg-solid) */
+/* draft · var(--takt-prussian-blue) · fg var(--takt-btn-fg-solid) */
 .takt-button-draft {
-  --takt-btn-bg: var(--takt-cn-juhuang);
-  --takt-btn-border: var(--takt-cn-juhuang);
+  --takt-btn-bg: var(--takt-prussian-blue);
+  --takt-btn-border: var(--takt-prussian-blue);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-juhuang);
+  --takt-btn-tone: var(--takt-prussian-blue);
 }
 
-/* deletedraft · var(--takt-jp-youkan) · fg var(--takt-btn-fg-solid) */
+/* deletedraft · var(--takt-jp-youkan) · fg var(--takt-btn-fg-on-light) */
 .takt-button-deletedraft {
   --takt-btn-bg: var(--takt-jp-youkan);
   --takt-btn-border: var(--takt-jp-youkan);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-youkan);
 }
 
-/* send · var(--takt-cn-honggan) · fg var(--takt-btn-fg-solid) */
+/* send · var(--takt-unique-024) · fg var(--takt-btn-fg-solid) */
 .takt-button-send {
-  --takt-btn-bg: var(--takt-cn-honggan);
-  --takt-btn-border: var(--takt-cn-honggan);
+  --takt-btn-bg: var(--takt-unique-024);
+  --takt-btn-border: var(--takt-unique-024);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-honggan);
+  --takt-btn-tone: var(--takt-unique-024);
 }
 
 /* forward · var(--takt-cn-hong) · fg var(--takt-btn-fg-solid) */
@@ -593,12 +601,12 @@
   --takt-btn-tone: var(--takt-cn-hong);
 }
 
-/* reply · var(--takt-jp-fujimurasaki) · fg var(--takt-btn-fg-solid) */
+/* reply · var(--takt-unique-021) · fg var(--takt-btn-fg-solid) */
 .takt-button-reply {
-  --takt-btn-bg: var(--takt-jp-fujimurasaki);
-  --takt-btn-border: var(--takt-jp-fujimurasaki);
+  --takt-btn-bg: var(--takt-unique-021);
+  --takt-btn-border: var(--takt-unique-021);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-fujimurasaki);
+  --takt-btn-tone: var(--takt-unique-021);
 }
 
 /* read · var(--takt-cn-honggan) · fg var(--takt-btn-fg-solid) */
@@ -617,60 +625,60 @@
   --takt-btn-tone: var(--takt-jp-chairo);
 }
 
-/* circulate · var(--takt-jp-sakura) · fg var(--takt-btn-fg-solid) */
+/* circulate · var(--takt-jp-sakura) · fg var(--takt-btn-fg-on-light) */
 .takt-button-circulate {
   --takt-btn-bg: var(--takt-jp-sakura);
   --takt-btn-border: var(--takt-jp-sakura);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-sakura);
 }
 
-/* sign · var(--takt-cn-jujube) · fg var(--takt-btn-fg-solid) */
+/* sign · var(--takt-unique-025) · fg var(--takt-btn-fg-on-light) */
 .takt-button-sign {
-  --takt-btn-bg: var(--takt-cn-jujube);
-  --takt-btn-border: var(--takt-cn-jujube);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-jujube);
+  --takt-btn-bg: var(--takt-unique-025);
+  --takt-btn-border: var(--takt-unique-025);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-025);
 }
 
-/* confirm · var(--takt-jp-kurenai) · fg var(--takt-btn-fg-solid) */
+/* confirm · var(--takt-titian-red) · fg var(--takt-btn-fg-solid) */
 .takt-button-confirm {
-  --takt-btn-bg: var(--takt-jp-kurenai);
-  --takt-btn-border: var(--takt-jp-kurenai);
+  --takt-btn-bg: var(--takt-titian-red);
+  --takt-btn-border: var(--takt-titian-red);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-kurenai);
+  --takt-btn-tone: var(--takt-titian-red);
 }
 
-/* like · var(--takt-jp-shoujou) · fg var(--takt-btn-fg-solid) */
+/* like · var(--takt-unique-010) · fg var(--takt-btn-fg-on-light) */
 .takt-button-like {
-  --takt-btn-bg: var(--takt-jp-shoujou);
-  --takt-btn-border: var(--takt-jp-shoujou);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-shoujou);
+  --takt-btn-bg: var(--takt-unique-010);
+  --takt-btn-border: var(--takt-unique-010);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-010);
 }
 
-/* unlike · var(--takt-jp-beni) · fg var(--takt-btn-fg-solid) */
+/* unlike · var(--takt-jp-beni) · fg var(--takt-btn-fg-on-light) */
 .takt-button-unlike {
   --takt-btn-bg: var(--takt-jp-beni);
   --takt-btn-border: var(--takt-jp-beni);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-beni);
 }
 
-/* favorite · var(--takt-jp-kurenai) · fg var(--takt-btn-fg-solid) */
+/* favorite · var(--takt-unique-002) · fg var(--takt-btn-fg-on-light) */
 .takt-button-favorite {
-  --takt-btn-bg: var(--takt-jp-kurenai);
-  --takt-btn-border: var(--takt-jp-kurenai);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-kurenai);
+  --takt-btn-bg: var(--takt-unique-002);
+  --takt-btn-border: var(--takt-unique-002);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-002);
 }
 
-/* unfavorite · var(--takt-cn-lvse) · fg var(--takt-btn-fg-solid) */
+/* unfavorite · var(--takt-unique-043) · fg var(--takt-btn-fg-solid) */
 .takt-button-unfavorite {
-  --takt-btn-bg: var(--takt-cn-lvse);
-  --takt-btn-border: var(--takt-cn-lvse);
+  --takt-btn-bg: var(--takt-unique-043);
+  --takt-btn-border: var(--takt-unique-043);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-lvse);
+  --takt-btn-tone: var(--takt-unique-043);
 }
 
 /* share · var(--takt-jp-shoubuiro) · fg var(--takt-btn-fg-solid) */
@@ -745,59 +753,67 @@
   --takt-btn-tone: var(--takt-cn-cuiqing);
 }
 
-/* download · var(--takt-cn-youlv) · fg var(--takt-btn-fg-solid) */
+/* download · var(--takt-cn-youlv) · fg var(--takt-btn-fg-on-light) */
 .takt-button-download {
   --takt-btn-bg: var(--takt-cn-youlv);
   --takt-btn-border: var(--takt-cn-youlv);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-youlv);
 }
 
-/* destroy · var(--takt-cn-chengqian) · fg var(--takt-btn-fg-solid) */
+/* destroy · var(--takt-bordeaux-red) · fg var(--takt-btn-fg-solid) */
 .takt-button-destroy {
-  --takt-btn-bg: var(--takt-cn-chengqian);
-  --takt-btn-border: var(--takt-cn-chengqian);
+  --takt-btn-bg: var(--takt-bordeaux-red);
+  --takt-btn-border: var(--takt-bordeaux-red);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-chengqian);
+  --takt-btn-tone: var(--takt-bordeaux-red);
 }
 
-/* run · var(--takt-cn-qingbi) · fg var(--takt-btn-fg-solid) */
+/* run · var(--takt-cn-qingbi) · fg var(--takt-btn-fg-on-light) */
 .takt-button-run {
   --takt-btn-bg: var(--takt-cn-qingbi);
   --takt-btn-border: var(--takt-cn-qingbi);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-qingbi);
 }
 
-/* stop · var(--takt-cn-bise) · fg var(--takt-btn-fg-solid) */
+/* pause · var(--takt-jp-yamaume) · fg var(--takt-btn-fg-on-light) */
+.takt-button-pause {
+  --takt-btn-bg: var(--takt-jp-yamaume);
+  --takt-btn-border: var(--takt-jp-yamaume);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-jp-yamaume);
+}
+
+/* stop · var(--takt-cn-bise) · fg var(--takt-btn-fg-on-light) */
 .takt-button-stop {
   --takt-btn-bg: var(--takt-cn-bise);
   --takt-btn-border: var(--takt-cn-bise);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-bise);
 }
 
-/* restart · var(--takt-cn-songbeilv) · fg var(--takt-btn-fg-solid) */
+/* restart · var(--takt-cn-songbeilv) · fg var(--takt-btn-fg-on-light) */
 .takt-button-restart {
   --takt-btn-bg: var(--takt-cn-songbeilv);
   --takt-btn-border: var(--takt-cn-songbeilv);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-songbeilv);
 }
 
-/* refresh · var(--takt-jp-midori) · fg var(--takt-btn-fg-solid) */
+/* refresh · var(--takt-unique-017) · fg var(--takt-btn-fg-on-light) */
 .takt-button-refresh {
-  --takt-btn-bg: var(--takt-jp-midori);
-  --takt-btn-border: var(--takt-jp-midori);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-midori);
+  --takt-btn-bg: var(--takt-unique-017);
+  --takt-btn-border: var(--takt-unique-017);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-017);
 }
 
-/* reset · var(--takt-jp-nezumi) · fg var(--takt-btn-fg-solid) */
+/* reset · var(--takt-jp-nezumi) · fg var(--takt-btn-fg-on-light) */
 .takt-button-reset {
   --takt-btn-bg: var(--takt-jp-nezumi);
   --takt-btn-border: var(--takt-jp-nezumi);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-nezumi);
 }
 
@@ -809,60 +825,68 @@
   --takt-btn-tone: var(--takt-jp-mizu);
 }
 
-/* authorize · var(--takt-jp-koubai) · fg var(--takt-btn-fg-solid) */
+/* authorize · var(--takt-jp-koubai) · fg var(--takt-btn-fg-on-light) */
 .takt-button-authorize {
   --takt-btn-bg: var(--takt-jp-koubai);
   --takt-btn-border: var(--takt-jp-koubai);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-koubai);
 }
 
-/* allocate · var(--takt-jp-fujimurasaki) · fg var(--takt-btn-fg-solid) */
+/* allocate · var(--takt-jp-fujimurasaki) · fg var(--takt-btn-fg-on-light) */
 .takt-button-allocate {
   --takt-btn-bg: var(--takt-jp-fujimurasaki);
   --takt-btn-border: var(--takt-jp-fujimurasaki);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-fujimurasaki);
 }
 
-/* allocate-user-role · var(--takt-cn-chengqian) · fg var(--takt-btn-fg-solid) */
+/* allocate-user-role · var(--takt-jp-kogecha) · fg var(--takt-btn-fg-on-light) */
 .takt-button-allocate-user-role {
-  --takt-btn-bg: var(--takt-cn-chengqian);
-  --takt-btn-border: var(--takt-cn-chengqian);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-chengqian);
+  --takt-btn-bg: var(--takt-jp-kogecha);
+  --takt-btn-border: var(--takt-jp-kogecha);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-jp-kogecha);
 }
 
-/* allocate-role-menu · var(--takt-cn-qingbi) · fg var(--takt-btn-fg-solid) */
+/* allocate-role-menu · var(--takt-jp-seigaiha) · fg var(--takt-btn-fg-solid) */
 .takt-button-allocate-role-menu {
-  --takt-btn-bg: var(--takt-cn-qingbi);
-  --takt-btn-border: var(--takt-cn-qingbi);
+  --takt-btn-bg: var(--takt-jp-seigaiha);
+  --takt-btn-border: var(--takt-jp-seigaiha);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-qingbi);
+  --takt-btn-tone: var(--takt-jp-seigaiha);
 }
 
-/* allocate-dept-role · var(--takt-cn-bise) · fg var(--takt-btn-fg-solid) */
+/* allocate-dept-role · var(--takt-jp-uji) · fg var(--takt-btn-fg-on-light) */
 .takt-button-allocate-dept-role {
-  --takt-btn-bg: var(--takt-cn-bise);
-  --takt-btn-border: var(--takt-cn-bise);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-bise);
+  --takt-btn-bg: var(--takt-jp-uji);
+  --takt-btn-border: var(--takt-jp-uji);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-jp-uji);
 }
 
-/* allocate-dept-user · var(--takt-cn-songbeilv) · fg var(--takt-btn-fg-solid) */
+/* allocate-dept-user · var(--takt-jp-hiwamochi) · fg var(--takt-btn-fg-on-light) */
 .takt-button-allocate-dept-user {
-  --takt-btn-bg: var(--takt-cn-songbeilv);
-  --takt-btn-border: var(--takt-cn-songbeilv);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-songbeilv);
+  --takt-btn-bg: var(--takt-jp-hiwamochi);
+  --takt-btn-border: var(--takt-jp-hiwamochi);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-jp-hiwamochi);
 }
 
-/* allocate-post-user · var(--takt-jp-midori) · fg var(--takt-btn-fg-solid) */
+/* allocate-post-user · var(--takt-jp-midori) · fg var(--takt-btn-fg-on-light) */
 .takt-button-allocate-post-user {
   --takt-btn-bg: var(--takt-jp-midori);
   --takt-btn-border: var(--takt-jp-midori);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-midori);
+}
+
+/* allocate-employee-post · var(--takt-cn-dianqing) · fg var(--takt-btn-fg-solid) */
+.takt-button-allocate-employee-post {
+  --takt-btn-bg: var(--takt-cn-dianqing);
+  --takt-btn-border: var(--takt-cn-dianqing);
+  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-tone: var(--takt-cn-dianqing);
 }
 
 /* allocate-tenant-user · var(--takt-jp-moegi) · fg var(--takt-btn-fg-solid) */
@@ -873,28 +897,28 @@
   --takt-btn-tone: var(--takt-jp-moegi);
 }
 
-/* allocate-user-tenant · var(--takt-jp-moegi) · fg var(--takt-btn-fg-solid) */
+/* allocate-user-tenant · var(--takt-mars-green) · fg var(--takt-btn-fg-on-light) */
 .takt-button-allocate-user-tenant {
-  --takt-btn-bg: var(--takt-jp-moegi);
-  --takt-btn-border: var(--takt-jp-moegi);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-moegi);
+  --takt-btn-bg: var(--takt-mars-green);
+  --takt-btn-border: var(--takt-mars-green);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-mars-green);
 }
 
-/* allocate-user-company · var(--takt-cn-baolan) · fg var(--takt-btn-fg-solid) */
+/* allocate-user-company · var(--takt-jp-mizuasagi) · fg var(--takt-btn-fg-on-light) */
 .takt-button-allocate-user-company {
-  --takt-btn-bg: var(--takt-cn-baolan);
-  --takt-btn-border: var(--takt-cn-baolan);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-baolan);
+  --takt-btn-bg: var(--takt-jp-mizuasagi);
+  --takt-btn-border: var(--takt-jp-mizuasagi);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-jp-mizuasagi);
 }
 
-/* allocate-role-company · var(--takt-cn-bise) · fg var(--takt-btn-fg-solid) */
+/* allocate-role-company · var(--takt-jp-wakatake) · fg var(--takt-btn-fg-solid) */
 .takt-button-allocate-role-company {
-  --takt-btn-bg: var(--takt-cn-bise);
-  --takt-btn-border: var(--takt-cn-bise);
+  --takt-btn-bg: var(--takt-jp-wakatake);
+  --takt-btn-border: var(--takt-jp-wakatake);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-bise);
+  --takt-btn-tone: var(--takt-jp-wakatake);
 }
 
 /* resetpwd · var(--takt-cn-juhong) · fg var(--takt-btn-fg-solid) */
@@ -921,11 +945,11 @@
   --takt-btn-tone: var(--takt-jp-asagi);
 }
 
-/* truncate · var(--takt-jp-warabi) · fg var(--takt-btn-fg-solid) */
+/* truncate · var(--takt-jp-warabi) · fg var(--takt-btn-fg-on-light) */
 .takt-button-truncate {
   --takt-btn-bg: var(--takt-jp-warabi);
   --takt-btn-border: var(--takt-jp-warabi);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-warabi);
 }
 
@@ -937,28 +961,28 @@
   --takt-btn-tone: var(--takt-jp-kurenai);
 }
 
-/* fullscreen · var(--takt-jp-gunjyo) · fg var(--takt-btn-fg-solid) */
+/* fullscreen · var(--takt-unique-003) · fg var(--takt-btn-fg-solid) */
 .takt-button-fullscreen {
-  --takt-btn-bg: var(--takt-jp-gunjyo);
-  --takt-btn-border: var(--takt-jp-gunjyo);
+  --takt-btn-bg: var(--takt-unique-003);
+  --takt-btn-border: var(--takt-unique-003);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-gunjyo);
+  --takt-btn-tone: var(--takt-unique-003);
 }
 
-/* expand · var(--takt-jp-kon) · fg var(--takt-btn-fg-solid) */
+/* expand · var(--takt-cn-yuebai) · fg var(--takt-btn-fg-on-light) */
 .takt-button-expand {
+  --takt-btn-bg: var(--takt-cn-yuebai);
+  --takt-btn-border: var(--takt-cn-yuebai);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-cn-yuebai);
+}
+
+/* more · var(--takt-jp-kon) · fg var(--takt-btn-fg-solid) */
+.takt-button-more {
   --takt-btn-bg: var(--takt-jp-kon);
   --takt-btn-border: var(--takt-jp-kon);
   --takt-btn-fg: var(--takt-btn-fg-solid);
   --takt-btn-tone: var(--takt-jp-kon);
-}
-
-/* more · var(--takt-jp-gunjyo) · fg var(--takt-btn-fg-solid) */
-.takt-button-more {
-  --takt-btn-bg: var(--takt-jp-gunjyo);
-  --takt-btn-border: var(--takt-jp-gunjyo);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-gunjyo);
 }
 
 /* transpose · var(--takt-jp-sora) · fg var(--takt-btn-fg-on-light) */
@@ -969,27 +993,27 @@
   --takt-btn-tone: var(--takt-jp-sora);
 }
 
-/* create-row · var(--takt-jp-moegi) · fg var(--takt-btn-fg-solid) */
+/* create-row · var(--takt-burgundy-red) · fg var(--takt-btn-fg-solid) */
 .takt-button-create-row {
-  --takt-btn-bg: var(--takt-jp-moegi);
-  --takt-btn-border: var(--takt-jp-moegi);
+  --takt-btn-bg: var(--takt-burgundy-red);
+  --takt-btn-border: var(--takt-burgundy-red);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-moegi);
+  --takt-btn-tone: var(--takt-burgundy-red);
 }
 
-/* delete-row · var(--takt-cn-feise) · fg var(--takt-btn-fg-solid) */
+/* delete-row · var(--takt-cn-feise) · fg var(--takt-btn-fg-on-light) */
 .takt-button-delete-row {
   --takt-btn-bg: var(--takt-cn-feise);
   --takt-btn-border: var(--takt-cn-feise);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-feise);
 }
 
-/* book · var(--takt-cn-chengse) · fg var(--takt-btn-fg-solid) */
+/* book · var(--takt-cn-chengse) · fg var(--takt-btn-fg-on-light) */
 .takt-button-book {
   --takt-btn-bg: var(--takt-cn-chengse);
   --takt-btn-border: var(--takt-cn-chengse);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-chengse);
 }
 
@@ -1009,12 +1033,12 @@
   --takt-btn-tone: var(--takt-cn-tangerine);
 }
 
-/* payment · var(--takt-cn-huangse) · fg var(--takt-btn-fg-on-light) */
+/* payment · var(--takt-unique-012) · fg var(--takt-btn-fg-solid) */
 .takt-button-payment {
-  --takt-btn-bg: var(--takt-cn-huangse);
-  --takt-btn-border: var(--takt-cn-huangse);
-  --takt-btn-fg: var(--takt-btn-fg-on-light);
-  --takt-btn-tone: var(--takt-cn-huangse);
+  --takt-btn-bg: var(--takt-unique-012);
+  --takt-btn-border: var(--takt-unique-012);
+  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-tone: var(--takt-unique-012);
 }
 
 /* depreciation · var(--takt-cn-yahuang) · fg var(--takt-btn-fg-on-light) */
@@ -1025,12 +1049,12 @@
   --takt-btn-tone: var(--takt-cn-yahuang);
 }
 
-/* reimburse · var(--takt-cn-tangerine) · fg var(--takt-btn-fg-on-light) */
+/* reimburse · var(--takt-unique-019) · fg var(--takt-btn-fg-on-light) */
 .takt-button-reimburse {
-  --takt-btn-bg: var(--takt-cn-tangerine);
-  --takt-btn-border: var(--takt-cn-tangerine);
+  --takt-btn-bg: var(--takt-unique-019);
+  --takt-btn-border: var(--takt-unique-019);
   --takt-btn-fg: var(--takt-btn-fg-on-light);
-  --takt-btn-tone: var(--takt-cn-tangerine);
+  --takt-btn-tone: var(--takt-unique-019);
 }
 
 /* reversal · var(--takt-cn-jianghuang) · fg var(--takt-btn-fg-on-light) */
@@ -1041,19 +1065,19 @@
   --takt-btn-tone: var(--takt-cn-jianghuang);
 }
 
-/* accrual · var(--takt-cn-kuxiang) · fg var(--takt-btn-fg-solid) */
+/* accrual · var(--takt-cn-kuxiang) · fg var(--takt-btn-fg-on-light) */
 .takt-button-accrual {
   --takt-btn-bg: var(--takt-cn-kuxiang);
   --takt-btn-border: var(--takt-cn-kuxiang);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-kuxiang);
 }
 
-/* period · var(--takt-cn-feicui) · fg var(--takt-btn-fg-solid) */
+/* period · var(--takt-cn-feicui) · fg var(--takt-btn-fg-on-light) */
 .takt-button-period {
   --takt-btn-bg: var(--takt-cn-feicui);
   --takt-btn-border: var(--takt-cn-feicui);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-feicui);
 }
 
@@ -1065,60 +1089,60 @@
   --takt-btn-tone: var(--takt-cn-yunu);
 }
 
-/* cancel · var(--takt-cn-haikese) · fg var(--takt-btn-fg-solid) */
+/* cancel · var(--takt-cn-haikese) · fg var(--takt-btn-fg-on-light) */
 .takt-button-cancel {
   --takt-btn-bg: var(--takt-cn-haikese);
   --takt-btn-border: var(--takt-cn-haikese);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-cn-haikese);
 }
 
-/* generate · var(--takt-klein-blue) · fg var(--takt-btn-fg-solid) */
+/* generate · var(--takt-unique-004) · fg var(--takt-btn-fg-on-light) */
 .takt-button-generate {
-  --takt-btn-bg: var(--takt-klein-blue);
-  --takt-btn-border: var(--takt-klein-blue);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-klein-blue);
+  --takt-btn-bg: var(--takt-unique-004);
+  --takt-btn-border: var(--takt-unique-004);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-004);
 }
 
-/* sync · var(--takt-cn-jujube) · fg var(--takt-btn-fg-solid) */
+/* sync · var(--takt-unique-031) · fg var(--takt-btn-fg-solid) */
 .takt-button-sync {
-  --takt-btn-bg: var(--takt-cn-jujube);
-  --takt-btn-border: var(--takt-cn-jujube);
+  --takt-btn-bg: var(--takt-unique-031);
+  --takt-btn-border: var(--takt-unique-031);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-jujube);
+  --takt-btn-tone: var(--takt-unique-031);
 }
 
-/* columns · var(--takt-cn-zise) · fg var(--takt-btn-fg-solid) */
+/* columns · var(--takt-tiffany-blue) · fg var(--takt-btn-fg-on-light) */
 .takt-button-columns {
-  --takt-btn-bg: var(--takt-cn-zise);
-  --takt-btn-border: var(--takt-cn-zise);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-zise);
+  --takt-btn-bg: var(--takt-tiffany-blue);
+  --takt-btn-border: var(--takt-tiffany-blue);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-tiffany-blue);
 }
 
-/* tables · var(--takt-jp-kaki) · fg var(--takt-btn-fg-solid) */
+/* tables · var(--takt-unique-032) · fg var(--takt-btn-fg-on-light) */
 .takt-button-tables {
-  --takt-btn-bg: var(--takt-jp-kaki);
-  --takt-btn-border: var(--takt-jp-kaki);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-kaki);
+  --takt-btn-bg: var(--takt-unique-032);
+  --takt-btn-border: var(--takt-unique-032);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-032);
 }
 
-/* databases · var(--takt-jp-mame) · fg var(--takt-btn-fg-solid) */
+/* databases · var(--takt-jp-mame) · fg var(--takt-btn-fg-on-light) */
 .takt-button-databases {
   --takt-btn-bg: var(--takt-jp-mame);
   --takt-btn-border: var(--takt-jp-mame);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
   --takt-btn-tone: var(--takt-jp-mame);
 }
 
-/* initialize · var(--takt-memorial-gray) · fg var(--takt-btn-fg-solid) */
+/* initialize · var(--takt-unique-006) · fg var(--takt-btn-fg-solid) */
 .takt-button-initialize {
-  --takt-btn-bg: var(--takt-memorial-gray);
-  --takt-btn-border: var(--takt-memorial-gray);
+  --takt-btn-bg: var(--takt-unique-006);
+  --takt-btn-border: var(--takt-unique-006);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-memorial-gray);
+  --takt-btn-tone: var(--takt-unique-006);
 }
 
 /* kick · var(--takt-jp-kaki) · fg var(--takt-btn-fg-solid) */
@@ -1137,43 +1161,43 @@
   --takt-btn-tone: var(--takt-cn-jiangzi);
 }
 
-/* exit · var(--takt-cn-bise) · fg var(--takt-btn-fg-solid) */
+/* exit · var(--takt-unique-001) · fg var(--takt-btn-fg-on-light) */
 .takt-button-exit {
-  --takt-btn-bg: var(--takt-cn-bise);
-  --takt-btn-border: var(--takt-cn-bise);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-bise);
+  --takt-btn-bg: var(--takt-unique-001);
+  --takt-btn-border: var(--takt-unique-001);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-001);
 }
 
-/* trend-all · var(--takt-cn-qunqing) · fg var(--takt-btn-fg-solid) · 涨跌筛选·全部 */
+/* trend-all · var(--takt-unique-039) · fg var(--takt-btn-fg-solid) */
 .takt-button-trend-all {
-  --takt-btn-bg: var(--takt-cn-qunqing);
-  --takt-btn-border: var(--takt-cn-qunqing);
+  --takt-btn-bg: var(--takt-unique-039);
+  --takt-btn-border: var(--takt-unique-039);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-qunqing);
+  --takt-btn-tone: var(--takt-unique-039);
 }
 
-/* trend-changed · var(--takt-cn-chengqian) · fg var(--takt-btn-fg-solid) · 涨跌筛选·仅涨跌 */
+/* trend-changed · var(--takt-unique-040) · fg var(--takt-btn-fg-on-light) */
 .takt-button-trend-changed {
-  --takt-btn-bg: var(--takt-cn-chengqian);
-  --takt-btn-border: var(--takt-cn-chengqian);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-chengqian);
+  --takt-btn-bg: var(--takt-unique-040);
+  --takt-btn-border: var(--takt-unique-040);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-040);
 }
 
-/* trend-up · var(--takt-jp-shoujou) · fg var(--takt-btn-fg-solid) · 涨跌筛选·涨（红涨） */
+/* trend-up · var(--takt-unique-042) · fg var(--takt-btn-fg-solid) */
 .takt-button-trend-up {
-  --takt-btn-bg: var(--takt-jp-shoujou);
-  --takt-btn-border: var(--takt-jp-shoujou);
+  --takt-btn-bg: var(--takt-unique-042);
+  --takt-btn-border: var(--takt-unique-042);
   --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-jp-shoujou);
+  --takt-btn-tone: var(--takt-unique-042);
 }
 
-/* trend-down · var(--takt-cn-songbeilv) · fg var(--takt-btn-fg-solid) · 涨跌筛选·跌（绿跌） */
+/* trend-down · var(--takt-unique-041) · fg var(--takt-btn-fg-on-light) */
 .takt-button-trend-down {
-  --takt-btn-bg: var(--takt-cn-songbeilv);
-  --takt-btn-border: var(--takt-cn-songbeilv);
-  --takt-btn-fg: var(--takt-btn-fg-solid);
-  --takt-btn-tone: var(--takt-cn-songbeilv);
+  --takt-btn-bg: var(--takt-unique-041);
+  --takt-btn-border: var(--takt-unique-041);
+  --takt-btn-fg: var(--takt-btn-fg-on-light);
+  --takt-btn-tone: var(--takt-unique-041);
 }
 /* @takt-generated variants-end */

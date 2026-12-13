@@ -266,7 +266,7 @@ public class TaktBillOfMaterialHeaderService : TaktServiceBase, ITaktBillOfMater
     public async Task<(string fileName, byte[] content)> GetBillOfMaterialHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktBillOfMaterialHeaderTemplateDto>(
-            sheetName ?? "物料清单导入模板",
+            sheetName ?? "BillOfMaterialHeaderTpl",
             fileName ?? "物料清单导入模板.xlsx");
     }
 
@@ -281,7 +281,7 @@ public class TaktBillOfMaterialHeaderService : TaktServiceBase, ITaktBillOfMater
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktBillOfMaterialHeaderImportDto>(fileStream, sheetName ?? "物料清单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktBillOfMaterialHeaderImportDto>(fileStream, sheetName ?? "BillOfMaterialHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -342,7 +342,7 @@ public class TaktBillOfMaterialHeaderService : TaktServiceBase, ITaktBillOfMater
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktBillOfMaterialHeaderExportDto>(),
-                sheetName ?? "物料清单数据",
+                sheetName ?? "BillOfMaterialHeader",
                 fileName ?? "物料清单导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -351,13 +351,13 @@ public class TaktBillOfMaterialHeaderService : TaktServiceBase, ITaktBillOfMater
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktBillOfMaterialHeaderExportDto>(),
-                sheetName ?? "物料清单数据",
+                sheetName ?? "BillOfMaterialHeader",
                 fileName ?? "物料清单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktBillOfMaterialHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "物料清单数据",
+            sheetName ?? "BillOfMaterialHeader",
             fileName ?? "物料清单导出.xlsx");
     }
 

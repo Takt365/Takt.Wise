@@ -25,6 +25,7 @@ import { initTaktIdleSession } from '@/bootstrap/taktIdleSession';
 import { initTaktTokenSession } from '@/bootstrap/taktTokenSession';
 import { initTaktClientPerformanceMonitor } from '@/bootstrap/taktClientPerformanceMonitor';
 import { ensureTaktPaginationConfigAsync } from '@/config/taktPagination';
+import { loadAppSystemPropertiesAsync } from '@/bootstrap/taktAppProperty';
 import { registerPermissionDirective } from '@/directives/permission';
 import { useLocaleStore } from '@/stores/foundation/useLocaleStore';
 import { useSettingStore } from '@/stores/common/useSettingStore';
@@ -91,6 +92,7 @@ if (userStore.isLoggedIn) {
 }
 if (tenantStore.tenantCode?.trim()) {
   await ensureTaktPaginationConfigAsync();
+  await loadAppSystemPropertiesAsync().catch(() => undefined);
 }
 
 const isLoginEntryPath =

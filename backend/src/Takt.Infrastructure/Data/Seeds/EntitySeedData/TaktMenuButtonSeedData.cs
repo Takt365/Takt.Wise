@@ -240,7 +240,8 @@ public class TaktMenuButtonSeedData
         "对账", "支付",
         "报销",
         "折旧", "报废",
-        "冲销", "作废"
+        "冲销", "作废",
+        "提交审批"
     };
 
     /// <summary>
@@ -253,7 +254,8 @@ public class TaktMenuButtonSeedData
         "reconcile", "payment",
         "reimburse",
         "depreciation", "scrap",
-        "reverse", "void"
+        "reverse", "void",
+        "submit"
     };
 
     /// <summary>
@@ -313,7 +315,8 @@ public class TaktMenuButtonSeedData
     /// </summary>
     private static readonly string[] HumanResourceExtraNames =
     {
-        "入职", "转正", "调转", "晋升", "离职", "返聘"
+        "入职", "转正", "调转", "晋升", "离职", "返聘",
+        "提交审批"
     };
 
     /// <summary>
@@ -321,7 +324,8 @@ public class TaktMenuButtonSeedData
     /// </summary>
     private static readonly string[] HumanResourceExtraPerms =
     {
-        "onboard", "regularize", "transfer", "promote", "terminate", "rehire"
+        "onboard", "regularize", "transfer", "promote", "terminate", "rehire",
+        "submit"
     };
 
     /// <summary>

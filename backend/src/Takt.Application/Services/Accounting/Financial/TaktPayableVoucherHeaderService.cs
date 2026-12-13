@@ -230,7 +230,7 @@ public class TaktPayableVoucherHeaderService : TaktServiceBase, ITaktPayableVouc
     public async Task<(string fileName, byte[] content)> GetPayableVoucherHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPayableVoucherHeaderTemplateDto>(
-            sheetName ?? "应付凭证导入模板",
+            sheetName ?? "PayableVoucherHeaderTpl",
             fileName ?? "应付凭证导入模板.xlsx");
     }
 
@@ -245,7 +245,7 @@ public class TaktPayableVoucherHeaderService : TaktServiceBase, ITaktPayableVouc
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPayableVoucherHeaderImportDto>(fileStream, sheetName ?? "应付凭证导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPayableVoucherHeaderImportDto>(fileStream, sheetName ?? "PayableVoucherHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -303,7 +303,7 @@ public class TaktPayableVoucherHeaderService : TaktServiceBase, ITaktPayableVouc
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPayableVoucherHeaderExportDto>(),
-                sheetName ?? "应付凭证数据",
+                sheetName ?? "PayableVoucherHeader",
                 fileName ?? "应付凭证导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -312,13 +312,13 @@ public class TaktPayableVoucherHeaderService : TaktServiceBase, ITaktPayableVouc
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPayableVoucherHeaderExportDto>(),
-                sheetName ?? "应付凭证数据",
+                sheetName ?? "PayableVoucherHeader",
                 fileName ?? "应付凭证导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPayableVoucherHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "应付凭证数据",
+            sheetName ?? "PayableVoucherHeader",
             fileName ?? "应付凭证导出.xlsx");
     }
 

@@ -184,7 +184,7 @@ public class TaktEcHandoffMailService
                     {
                         try
                         {
-                            await TaktMailHelper.SendEmailAsync(_configuration, email, subject, body, false);
+                            await TaktMailHelper.SendEmailAsync(_configuration, email, subject, body, false, TaktEmailProfiles.EngineeringChange);
                             sentCount++;
                         }
                         catch (Exception ex)
@@ -274,7 +274,7 @@ public class TaktEcHandoffMailService
             {
                 try
                 {
-                    await TaktMailHelper.SendEmailAsync(_configuration, email, step.Subject, step.Body, false);
+                    await TaktMailHelper.SendEmailAsync(_configuration, email, step.Subject, step.Body, false, TaktEmailProfiles.EngineeringChange);
                 }
                 catch (Exception ex)
                 {

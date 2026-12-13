@@ -191,7 +191,7 @@ public class TaktMaterialDescriptionService : TaktServiceBase, ITaktMaterialDesc
     public async Task<(string fileName, byte[] content)> GetMaterialDescriptionTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMaterialDescriptionTemplateDto>(
-            sheetName ?? "物料描述导入模板",
+            sheetName ?? "MaterialDescriptionTpl",
             fileName ?? "物料描述导入模板.xlsx");
     }
 
@@ -206,7 +206,7 @@ public class TaktMaterialDescriptionService : TaktServiceBase, ITaktMaterialDesc
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMaterialDescriptionImportDto>(fileStream, sheetName ?? "物料描述导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMaterialDescriptionImportDto>(fileStream, sheetName ?? "MaterialDescriptionTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -258,13 +258,13 @@ public class TaktMaterialDescriptionService : TaktServiceBase, ITaktMaterialDesc
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaterialDescriptionExportDto>(),
-                sheetName ?? "物料描述数据",
+                sheetName ?? "MaterialDescription",
                 fileName ?? "物料描述导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMaterialDescriptionExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "物料描述数据",
+            sheetName ?? "MaterialDescription",
             fileName ?? "物料描述导出.xlsx");
     }
 

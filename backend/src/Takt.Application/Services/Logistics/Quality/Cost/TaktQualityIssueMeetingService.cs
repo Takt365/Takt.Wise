@@ -250,7 +250,7 @@ public class TaktQualityIssueMeetingService : TaktServiceBase, ITaktQualityIssue
     public async Task<(string fileName, byte[] content)> GetQualityIssueMeetingTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktQualityIssueMeetingTemplateDto>(
-            sheetName ?? "质量问题会议调查试验费用明细导入模板",
+            sheetName ?? "QualityIssueMeetingTpl",
             fileName ?? "质量问题会议调查试验费用明细导入模板.xlsx");
     }
 
@@ -265,7 +265,7 @@ public class TaktQualityIssueMeetingService : TaktServiceBase, ITaktQualityIssue
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktQualityIssueMeetingImportDto>(fileStream, sheetName ?? "质量问题会议调查试验费用明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktQualityIssueMeetingImportDto>(fileStream, sheetName ?? "QualityIssueMeetingTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -326,7 +326,7 @@ public class TaktQualityIssueMeetingService : TaktServiceBase, ITaktQualityIssue
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityIssueMeetingExportDto>(),
-                sheetName ?? "质量问题会议调查试验费用明细数据",
+                sheetName ?? "QualityIssueMeeting",
                 fileName ?? "质量问题会议调查试验费用明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -335,13 +335,13 @@ public class TaktQualityIssueMeetingService : TaktServiceBase, ITaktQualityIssue
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityIssueMeetingExportDto>(),
-                sheetName ?? "质量问题会议调查试验费用明细数据",
+                sheetName ?? "QualityIssueMeeting",
                 fileName ?? "质量问题会议调查试验费用明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktQualityIssueMeetingExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "质量问题会议调查试验费用明细数据",
+            sheetName ?? "QualityIssueMeeting",
             fileName ?? "质量问题会议调查试验费用明细导出.xlsx");
     }
 

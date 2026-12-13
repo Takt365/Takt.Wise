@@ -50,7 +50,34 @@
       @advanced-query="handleAdvancedQuery"
       @column-setting="handleColumnSetting"
       @refresh="handleRefresh"
-    />
+    >
+      <template #before-import>
+        <a-button
+          v-permission="'human:resource:attendance:leave:submit'"
+          class="takt-button-submit"
+          :disabled="!canSubmitApproval"
+          :loading="submitApprovalLoading"
+          @click="handleSubmitApproval"
+        >
+          <template #icon>
+            <RiSendPlane2Line class="takt-remix-icon" />
+          </template>
+          {{ t('human-resource.attendance.leave.page.submitApproval') }}
+        </a-button>
+        <a-button
+          v-permission="'human:resource:attendance:leave:withdraw'"
+          class="takt-button-withdraw"
+          :disabled="!canWithdrawApproval"
+          :loading="withdrawApprovalLoading"
+          @click="handleWithdrawApproval"
+        >
+          <template #icon>
+            <RiArrowGoBackLine class="takt-remix-icon" />
+          </template>
+          {{ t('human-resource.attendance.leave.page.withdrawApproval') }}
+        </a-button>
+      </template>
+    </TaktToolsBar>
 
     <!-- 表格 -->
     <TaktSingleTable
@@ -294,12 +321,63 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('extField')">
+      <a-form-item
+        name="extField"
+        class="takt-form-item-ext-field"
+        :label-col="{ style: { width: 'auto', maxWidth: 'none', flex: '0 0 auto' } }"
+        :wrapper-col="{ style: { flex: '1 1 0', minWidth: 0 } }"
+      >
+        <template #label>
+          <span class="takt-form-ext-field-label">
+            <a-tooltip
+              :title="t('common.page.entity.extfieldhint')"
+              placement="top"
+            >
+              <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+            </a-tooltip>
+            <span>{{ t('common.page.entity.extfield') }}</span>
+          </span>
+        </template>
+        <a-textarea
+          v-model:value="advancedQueryForm.extField"
+          :placeholder="t('common.page.form.placeholder.extfield')"
+            :rows="4"
+            show-count
+            :maxlength="400"
+            allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('remark')">
+      <a-form-item :label="t('common.page.entity.remark')">
+        <a-textarea
+          v-model:value="advancedQueryForm.remark"
+          :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.remark') })"
+            :rows="4"
+            show-count
+            :maxlength="400"
+            allow-clear
+        />
+      </a-form-item>
+      </div>
       <div v-show="isFieldVisible('approvalStatus')">
       <a-form-item :label="t('entity.leave.approvalstatus')">
         <TaktSelect
           v-model:value="advancedQueryForm.approvalStatus"
           dict-type="sys_approval_status"
           :placeholder="t('common.page.form.placeholder.select', { field: t('entity.leave.approvalstatus') })"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('flowInstanceId')">
+      <a-form-item :label="t('entity.leave.flowinstanceid')">
+        <a-input
+          v-model:value="advancedQueryForm.flowInstanceId"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.leave.flowinstanceid') })"
+          show-count
+          :maxlength="20"
           allow-clear
         />
       </a-form-item>
@@ -368,17 +446,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('flowInstanceId')">
-      <a-form-item :label="t('entity.leave.flowinstanceid')">
-        <a-input
-          v-model:value="advancedQueryForm.flowInstanceId"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('entity.leave.flowinstanceid') })"
-          show-count
-          :maxlength="20"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('createdAtStart')">
       <a-form-item :label="t('common.page.entity.createdatstart')">
         <a-date-picker
@@ -398,46 +465,6 @@
           value-format="YYYY-MM-DD HH:mm:ss"
             show-time
           style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('extField')">
-      <a-form-item
-        name="extField"
-        class="takt-form-item-ext-field"
-        :label-col="{ style: { width: 'auto', maxWidth: 'none', flex: '0 0 auto' } }"
-        :wrapper-col="{ style: { flex: '1 1 0', minWidth: 0 } }"
-      >
-        <template #label>
-          <span class="takt-form-ext-field-label">
-            <a-tooltip
-              :title="t('common.page.entity.extfieldhint')"
-              placement="top"
-            >
-              <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
-            </a-tooltip>
-            <span>{{ t('common.page.entity.extfield') }}</span>
-          </span>
-        </template>
-        <a-textarea
-          v-model:value="advancedQueryForm.extField"
-          :placeholder="t('common.page.form.placeholder.extfield')"
-            :rows="4"
-            show-count
-            :maxlength="400"
-            allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('remark')">
-      <a-form-item :label="t('common.page.entity.remark')">
-        <a-textarea
-          v-model:value="advancedQueryForm.remark"
-          :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.remark') })"
-            :rows="4"
-            show-count
-            :maxlength="400"
-            allow-clear
         />
       </a-form-item>
       </div>
@@ -493,12 +520,12 @@ import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import LeaveForm from './components/LeaveForm.vue'
-import { getLeaveList, getLeaveById, createLeave, updateLeave, deleteLeaveById, deleteLeaveBatch, getLeaveTemplate, importLeave, exportLeave, updateLeaveStatus } from '@/api/human-resource/attendance/leave.api'
+import { getLeaveList, getLeaveById, createLeave, updateLeave, deleteLeaveById, deleteLeaveBatch, getLeaveTemplate, importLeave, exportLeave, updateLeaveStatus, submitLeaveForApproval, withdrawLeave } from '@/api/human-resource/attendance/leave.api'
 import type { Leave, LeaveQuery } from '@/types/human-resource/attendance/leave.types'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
-import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
+import { RiEditLine, RiDeleteBinLine, RiQuestionLine, RiSendPlane2Line, RiArrowGoBackLine } from '@remixicon/vue'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
@@ -616,7 +643,86 @@ const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
 const entityIdName = 'leaveId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
-const updateDisabled = computed(() => selecmedRows.value.length !== 1)
+/** 审批中/已通过不可编辑；其余单选可编辑 */
+const updateDisabled = computed(() => {
+  if (selecmedRows.value.length !== 1) return true
+  const status = Number((selecmedRows.value[0] as Leave)?.leaveStatus ?? (selecmedRows.value[0] as Leave)?.approvalStatus)
+  return status === 1 || status === 2
+})
+
+/** 提交审批 loading */
+const submitApprovalLoading = ref(false)
+/** 撤回审批 loading */
+const withdrawApprovalLoading = ref(false)
+
+/** 待审批/已驳回可提交 */
+const canSubmitApproval = computed(() => {
+  if (selecmedRows.value.length !== 1) return false
+  const status = Number((selecmedRows.value[0] as Leave)?.leaveStatus ?? (selecmedRows.value[0] as Leave)?.approvalStatus ?? 0)
+  return status === 0 || status === 3
+})
+
+/** 审批中可撤回 */
+const canWithdrawApproval = computed(() => {
+  if (selecmedRows.value.length !== 1) return false
+  const row = selecmedRows.value[0] as Leave
+  const status = Number(row?.leaveStatus ?? row?.approvalStatus)
+  return status === 1 && !!row?.flowInstanceId
+})
+
+/**
+ * 提交选中请假审批
+ * @returns {Promise<void>}
+ */
+async function handleSubmitApproval(): Promise<void> {
+  const id = String(selecmedRowKeys.value[0] ?? '')
+  if (!id || !canSubmitApproval.value) {
+    return
+  }
+  Modal.confirm({
+    title: t('human-resource.attendance.leave.page.submitApproval'),
+    content: t('human-resource.attendance.leave.page.submitApprovalConfirm'),
+    onOk: async () => {
+      submitApprovalLoading.value = true
+      try {
+        await submitLeaveForApproval(id)
+        message.success(t('human-resource.attendance.leave.page.submitApprovalSuccess'))
+        await loadData()
+      } catch (error: unknown) {
+        message.error(readErrorMessage(error, t('common.feedback.failed')))
+      } finally {
+        submitApprovalLoading.value = false
+      }
+    },
+  })
+}
+
+/**
+ * 撤回选中请假为草稿
+ * @returns {Promise<void>}
+ */
+async function handleWithdrawApproval(): Promise<void> {
+  const id = String(selecmedRowKeys.value[0] ?? '')
+  if (!id || !canWithdrawApproval.value) {
+    return
+  }
+  Modal.confirm({
+    title: t('human-resource.attendance.leave.page.withdrawApproval'),
+    content: t('human-resource.attendance.leave.page.withdrawApprovalConfirm'),
+    onOk: async () => {
+      withdrawApprovalLoading.value = true
+      try {
+        await withdrawLeave(id)
+        message.success(t('human-resource.attendance.leave.page.withdrawApprovalSuccess'))
+        await loadData()
+      } catch (error: unknown) {
+        message.error(readErrorMessage(error, t('common.feedback.failed')))
+      } finally {
+        withdrawApprovalLoading.value = false
+      }
+    },
+  })
+}
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 

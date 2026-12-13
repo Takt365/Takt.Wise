@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Procurement
 // 文件名称：TaktPurchaseForecastHeaderI18nSeedData.cs
-// 创建时间：2026-12-04
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：TaktPurchaseForecastHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
@@ -136,13 +136,13 @@ public class TaktPurchaseForecastHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.purchaseforecastheader.salesproduct", "zh-HK", "产品_hk", "产品（四阶第 1 层；仅允许固定字面量 Product，长度固定 7；服务层写入强制覆盖）"),
 
             // entity.purchaseforecastheader.productcategorycode
-            new CultureLineSeedItem("entity.purchaseforecastheader.productcategorycode", "en-US", "产品类别_us", "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）"),
+            new CultureLineSeedItem("entity.purchaseforecastheader.productcategorycode", "en-US", "产品类别_us", "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS；四阶第 2 层）"),
             // entity.purchaseforecastheader.productcategorycode
-            new CultureLineSeedItem("entity.purchaseforecastheader.productcategorycode", "ja-JP", "产品类别_jp", "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）"),
+            new CultureLineSeedItem("entity.purchaseforecastheader.productcategorycode", "ja-JP", "产品类别_jp", "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS；四阶第 2 层）"),
             // entity.purchaseforecastheader.productcategorycode
-            new CultureLineSeedItem("entity.purchaseforecastheader.productcategorycode", "zh-CN", "产品类别", "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）"),
+            new CultureLineSeedItem("entity.purchaseforecastheader.productcategorycode", "zh-CN", "产品类别", "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS；四阶第 2 层）"),
             // entity.purchaseforecastheader.productcategorycode
-            new CultureLineSeedItem("entity.purchaseforecastheader.productcategorycode", "zh-HK", "产品类别_hk", "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）"),
+            new CultureLineSeedItem("entity.purchaseforecastheader.productcategorycode", "zh-HK", "产品类别_hk", "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS；四阶第 2 层）"),
 
             // entity.purchaseforecastheader.profitcentercode
             new CultureLineSeedItem("entity.purchaseforecastheader.profitcentercode", "en-US", "利润中心_us", "利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；四阶第 3 层）"),

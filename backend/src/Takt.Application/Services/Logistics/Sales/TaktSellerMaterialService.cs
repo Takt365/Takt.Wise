@@ -199,7 +199,7 @@ public class TaktSellerMaterialService : TaktServiceBase, ITaktSellerMaterialSer
     public async Task<(string fileName, byte[] content)> GetSellerMaterialTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSellerMaterialTemplateDto>(
-            sheetName ?? "销售商物料导入模板",
+            sheetName ?? "SellerMaterialTpl",
             fileName ?? "销售商物料导入模板.xlsx");
     }
 
@@ -214,7 +214,7 @@ public class TaktSellerMaterialService : TaktServiceBase, ITaktSellerMaterialSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSellerMaterialImportDto>(fileStream, sheetName ?? "销售商物料导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSellerMaterialImportDto>(fileStream, sheetName ?? "SellerMaterialTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -265,7 +265,7 @@ public class TaktSellerMaterialService : TaktServiceBase, ITaktSellerMaterialSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSellerMaterialExportDto>(),
-                sheetName ?? "销售商物料数据",
+                sheetName ?? "SellerMaterial",
                 fileName ?? "销售商物料导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -274,13 +274,13 @@ public class TaktSellerMaterialService : TaktServiceBase, ITaktSellerMaterialSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSellerMaterialExportDto>(),
-                sheetName ?? "销售商物料数据",
+                sheetName ?? "SellerMaterial",
                 fileName ?? "销售商物料导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSellerMaterialExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "销售商物料数据",
+            sheetName ?? "SellerMaterial",
             fileName ?? "销售商物料导出.xlsx");
     }
 

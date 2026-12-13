@@ -2,7 +2,7 @@
 // 项目名称：节拍智控 · TaktWise (TDF)
 // 命名空间：@/views/logistics/manufacturing/mds/sales-forecast/composables
 // 文件名称：useSalesForecastHeaderMasterContext.ts
-// 功能描述：销售预测实体主表选中行上下文（供右侧明细面板读取）
+// 功能描述：销售预测主表主表选中行上下文（供右侧明细面板读取）
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // ========================================
 
@@ -16,17 +16,20 @@ export type SalesForecastHeaderRowRecord = SalesForecastHeader | Record<string, 
 export interface SalesForecastHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<SalesForecastHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const salesForecastHeaderMasterContextKey: InjectionKey<SalesForecastHeaderMasterContext> = Symbol('sales-forecastMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {SalesForecastHeaderMasterContext} 主表上下文
  */
-export function provideSalesForecastHeaderMasterContext(): SalesForecastHeaderMasterContext {
+export function provideSalesForecastHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): SalesForecastHeaderMasterContext {
   const selecmedMasterRow = ref<SalesForecastHeaderRowRecord | null>(null)
-  const ctx: SalesForecastHeaderMasterContext = { selecmedMasterRow }
+  const ctx: SalesForecastHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(salesForecastHeaderMasterContextKey, ctx)
   return ctx
 }

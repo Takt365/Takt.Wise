@@ -139,12 +139,14 @@
       />
     </TaktModal>
 
-    <!-- 立即执行：核算月份 + 目标库（BOM / PCB SECT） -->
+    <!-- 立即执行：核算月份或会计期间 + 目标库 -->
     <TaktModal
       v-model:open="executeMonthVisible"
       :title="executeMonthPicksSource
         ? t('foundation.quartz-task.page.executeMonth.sourceModalTitle')
-        : t('foundation.quartz-task.page.executeMonth.modalTitle')"
+        : executeMonthUsesAccountingPeriod
+          ? t('foundation.quartz-task.page.executeMonth.targetPeriodModalTitle')
+          : t('foundation.quartz-task.page.executeMonth.modalTitle')"
       :use-viewport-size="false"
       width="25vw"
       :confirm-loading="executeSubmitting"
@@ -152,7 +154,7 @@
       @cancel="handleExecuteMonthCancel"
     >
       <a-form class="takt-generated-form" layout="horizontal" label-align="right">
-        <a-typography-text v-if="executeScopeText" type="secondary" class="mb-3 block">
+        <a-typography-text v-if="executeScopeText && !executeMonthUsesAccountingPeriod" type="secondary" class="mb-3 block">
           {{ executeScopeText }}
         </a-typography-text>
         <a-form-item
@@ -174,7 +176,7 @@
           />
         </a-form-item>
         <a-form-item
-          :label="executeMonthPicksSource
+          :label="executeMonthPicksSource || executeMonthUsesAccountingPeriod
             ? t('foundation.quartz-task.page.executeMonth.accountingPeriod')
             : t('foundation.quartz-task.page.executeMonth.costingMonth')"
           required
@@ -185,7 +187,7 @@
             format="YYYY-MM"
             value-format="YYYY-MM"
             class="w-full"
-            :placeholder="executeMonthPicksSource
+            :placeholder="executeMonthPicksSource || executeMonthUsesAccountingPeriod
               ? t('foundation.quartz-task.page.executeMonth.accountingPeriodPlaceholder')
               : t('foundation.quartz-task.page.executeMonth.costingMonthPlaceholder')"
           />
@@ -194,7 +196,9 @@
           {{
             executeMonthPicksSource
               ? t('foundation.quartz-task.page.executeMonth.sourceHint')
-              : t('foundation.quartz-task.page.executeMonth.hint')
+              : executeMonthUsesAccountingPeriod
+                ? t('foundation.quartz-task.page.executeMonth.targetPeriodHint')
+                : t('foundation.quartz-task.page.executeMonth.hint')
           }}
         </a-typography-text>
       </a-form>
@@ -240,11 +244,25 @@
             :placeholder="t('foundation.quartz-task.page.executeDb.targetDatabase')"
           />
         </a-form-item>
+        <a-form-item
+          v-if="executeNeedsSalesForecastCode"
+          :label="t('foundation.quartz-task.page.executeDb.salesForecastCode')"
+          required
+        >
+          <a-input
+            v-model:value="executeSalesForecastCode"
+            :maxlength="20"
+            allow-clear
+            :placeholder="t('foundation.quartz-task.page.executeDb.salesForecastCodePlaceholder')"
+          />
+        </a-form-item>
         <a-typography-text type="secondary">
           {{
-            executeDbNeedsSource
-              ? t('foundation.quartz-task.page.executeDb.hintSourceTarget')
-              : t('foundation.quartz-task.page.executeDb.hintTargetOnly')
+            executeNeedsSalesForecastCode
+              ? t('foundation.quartz-task.page.executeDb.hintSalesForecast')
+              : executeDbNeedsSource
+                ? t('foundation.quartz-task.page.executeDb.hintSourceTarget')
+                : t('foundation.quartz-task.page.executeDb.hintTargetOnly')
           }}
         </a-typography-text>
       </a-form>
@@ -261,16 +279,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('taskCode')">
       <a-form-item :label="pi.queryLabel('taskCode')">
         <a-input
@@ -535,25 +543,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -594,6 +590,28 @@
             show-count
             :maxlength="400"
             allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -705,11 +723,16 @@ import {
   DEFAULT_STAGING_SOURCE_DATABASE,
   buildBomDbAndMonthExecuteParams,
   buildMaterialCostBackfillExecuteParams,
+  buildSalesForecastExecuteParams,
   buildSyncExecuteParams,
   needsBomDbAndMonthPicker,
   needsMaterialCostSourcePeriodPicker,
+  needsProfitCenterVoucherPeriodPicker,
+  needsSalesForecastCodePicker,
   needsSyncSourceTargetPicker,
   needsSyncTargetOnlyFromTask,
+  parseSalesForecastCode,
+  parseSyncCostingPeriod,
   parseSyncExecuteDatabaseParams,
 } from './utils/quartzSyncDbFields'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine, RiPlayLine, RiPauseLine, RiFlashlightLine } from '@remixicon/vue'
@@ -801,12 +824,18 @@ const executeScopeText = computed(() => {
 const executeMonthVisible = ref(false)
 /** 核算月份弹窗改选源库与会计期间（按期间新增材料费） */
 const executeMonthPicksSource = ref(false)
+/** 目标库弹窗改用会计期间（利润中心凭证绝对值回填） */
+const executeMonthUsesAccountingPeriod = ref(false)
 /** 核算月份 YYYY-MM */
 const executeCostingMonth = ref<string | undefined>(undefined)
 /** 同步库弹窗 */
 const executeDbVisible = ref(false)
 /** 是否需选源库 */
 const executeDbNeedsSource = ref(false)
+/** 销售预测任务：再填销售预测编码 */
+const executeNeedsSalesForecastCode = ref(false)
+/** 销售预测编码 */
+const executeSalesForecastCode = ref('')
 /** 源库 displayName */
 const executeSourceDatabase = ref<string | undefined>(undefined)
 /** 目标库 displayName */
@@ -1088,11 +1117,16 @@ async function handleRelationExport(): Promise<void> {
   try {
     const exportMeta = await exportQuartzRelationIssue(relationScript.value, relationSourceDatabase.value)
     const download = readExportDownload(exportMeta)
+    const fileName = resolveExportDownloadFileName({
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
+      fallbackBase: `${relationScript.value.replace(/\.sql$/i, '')}_relation`,
+    })
     const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `${relationScript.value.replace(/\.sql$/i, '')}_relation.csv`
+    link.download = fileName
     link.style.display = 'none'
     document.body.appendChild(link)
     link.click()
@@ -1107,22 +1141,25 @@ async function handleRelationExport(): Promise<void> {
   }
 }
 
+/** 列表中随剩余宽度自适应的列（不设固定 width） */
+const QUARTZ_TASK_ADAPTIVE_WIDTH_KEYS = new Set(['taskCode', 'taskName', 'jobName'])
+
 /**
  * 构建列表标准文本列
  * @param key 列 key / dataIndex
  * @param title 列标题
- * @param options 宽度与固定列
+ * @param options 宽度与固定列；adaptive 时不写死 width，由表格分配剩余空间
  */
 function buildQuartzTaskListColumn(
   key: string,
   title: string,
-  options?: { width?: number; fixed?: 'left' },
+  options?: { width?: number; fixed?: 'left'; adaptive?: boolean },
 ) {
   return {
     title,
     dataIndex: key,
     key,
-    width: options?.width ?? 120,
+    ...(options?.adaptive ? {} : { width: options?.width ?? 120 }),
     resizable: true,
     ellipsis: true,
     ...(options?.fixed ? { fixed: options.fixed } : {}),
@@ -1132,7 +1169,13 @@ function buildQuartzTaskListColumn(
 /** 表格列定义（i18n 随 locale 变化） */
 const columns = computed<TableColumnsType>(() => [
   buildQuartzTaskListColumn('quartzTaskId', t('common.page.entity.id'), { width: 80, fixed: 'left' }),
-  ...QUARTZTASK_LIST_FIELDS.map((key) => buildQuartzTaskListColumn(key, pi.label(key))),
+  ...QUARTZTASK_LIST_FIELDS.map((key) =>
+    buildQuartzTaskListColumn(
+      key,
+      pi.label(key),
+      QUARTZ_TASK_ADAPTIVE_WIDTH_KEYS.has(key) ? { adaptive: true } : undefined,
+    ),
+  ),
   CreateActionColumn({
     width: 168,
     actions: [
@@ -1141,7 +1184,6 @@ const columns = computed<TableColumnsType>(() => [
         label: t('common.page.button.execute'),
         shape: 'plain',
         icon: RiFlashlightLine,
-        buttonClass: 'takt-button-run',
         permission: 'foundation:quartz:task:execute',
         loadingFn: (record: QuartzTaskRowRecord) =>
           executeLoadingId.value === getQuartzTaskId(record),
@@ -1338,6 +1380,7 @@ async function handleExecuteNow(record: QuartzTaskRowRecord): Promise<void> {
   executeTargetTask.value = task
   if (needsMaterialCostSourcePeriodPicker(task)) {
     executeMonthPicksSource.value = true
+    executeMonthUsesAccountingPeriod.value = false
     executeCostingMonth.value = buildPreviousCostingMonth()
     const parsed = parseSyncExecuteDatabaseParams(task.executeParams)
     try {
@@ -1349,8 +1392,23 @@ async function handleExecuteNow(record: QuartzTaskRowRecord): Promise<void> {
     executeMonthVisible.value = true
     return
   }
+  if (needsProfitCenterVoucherPeriodPicker(task)) {
+    executeMonthPicksSource.value = false
+    executeMonthUsesAccountingPeriod.value = true
+    executeCostingMonth.value = parseSyncCostingPeriod(task.executeParams) || buildPreviousCostingMonth()
+    const parsed = parseSyncExecuteDatabaseParams(task.executeParams)
+    try {
+      await loadDatabaseInfoList()
+    } catch {
+      // catalog 失败时仍打开弹窗，由用户重试
+    }
+    executeTargetDatabase.value = parsed.targetDatabase
+    executeMonthVisible.value = true
+    return
+  }
   if (needsBomCostingMonthPicker(task)) {
     executeMonthPicksSource.value = false
+    executeMonthUsesAccountingPeriod.value = false
     executeCostingMonth.value = buildPreviousCostingMonth()
     const parsed = parseSyncExecuteDatabaseParams(task.executeParams)
     try {
@@ -1362,6 +1420,22 @@ async function handleExecuteNow(record: QuartzTaskRowRecord): Promise<void> {
     executeMonthVisible.value = true
     return
   }
+  if (needsSalesForecastCodePicker(task)) {
+    executeNeedsSalesForecastCode.value = true
+    executeDbNeedsSource.value = false
+    const parsed = parseSyncExecuteDatabaseParams(task.executeParams)
+    try {
+      await loadDatabaseInfoList()
+    } catch {
+      // catalog 失败时仍打开弹窗，由用户重试
+    }
+    executeSourceDatabase.value = undefined
+    executeTargetDatabase.value = parsed.targetDatabase
+    executeSalesForecastCode.value = parseSalesForecastCode(task.executeParams)
+    executeDbVisible.value = true
+    return
+  }
+  executeNeedsSalesForecastCode.value = false
   if (needsSyncTargetOnlyFromTask(task) || needsSyncSourceTargetPicker(task.sqlScript)) {
     executeDbNeedsSource.value =
       !needsSyncTargetOnlyFromTask(task) && needsSyncSourceTargetPicker(task.sqlScript)
@@ -1424,7 +1498,7 @@ async function handleExecuteMonthSubmit(): Promise<void> {
     return
   }
   if (!month) {
-    message.warning(t(executeMonthPicksSource.value
+    message.warning(t(executeMonthPicksSource.value || executeMonthUsesAccountingPeriod.value
       ? 'foundation.quartz-task.page.executeMonth.accountingPeriodRequired'
       : 'foundation.quartz-task.page.executeMonth.costingMonthRequired'))
     return
@@ -1457,10 +1531,20 @@ async function handleExecuteDbSubmit(): Promise<void> {
     message.warning(t('foundation.quartz-task.page.executeDb.targetRequired'))
     return
   }
-  const params = buildSyncExecuteParams({
-    sourceDatabase: executeDbNeedsSource.value ? executeSourceDatabase.value : undefined,
-    targetDatabase: executeTargetDatabase.value,
-  })
+  const salesForecastCode = executeSalesForecastCode.value.trim()
+  if (executeNeedsSalesForecastCode.value && !/^[A-Za-z0-9]{1,20}$/.test(salesForecastCode)) {
+    message.warning(t('foundation.quartz-task.page.executeDb.salesForecastCodeRequired'))
+    return
+  }
+  const params = executeNeedsSalesForecastCode.value
+    ? buildSalesForecastExecuteParams({
+        targetDatabase: executeTargetDatabase.value,
+        salesForecastCode,
+      })
+    : buildSyncExecuteParams({
+        sourceDatabase: executeDbNeedsSource.value ? executeSourceDatabase.value : undefined,
+        targetDatabase: executeTargetDatabase.value,
+      })
   executeDbVisible.value = false
   await submitExecuteNow(id, params)
   executeTargetTask.value = null
@@ -1469,6 +1553,7 @@ async function handleExecuteDbSubmit(): Promise<void> {
 /** 关闭同步库弹窗 */
 function handleExecuteDbCancel(): void {
   executeDbVisible.value = false
+  executeNeedsSalesForecastCode.value = false
   executeTargetTask.value = null
 }
 

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Validators.Logistics.Manufacturing.Aps
 // 文件名称：TaktApsResourceLoadValidators.cs
-// 创建时间：2026-12-04
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：ApsResourceLoad 模块 FluentValidation 验证器（由 generate-validators-from-entity.cjs 根据 TaktApsResourceLoad 生成，请按需审阅）
 // 

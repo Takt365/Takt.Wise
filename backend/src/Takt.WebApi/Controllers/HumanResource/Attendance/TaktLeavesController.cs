@@ -268,4 +268,44 @@ public class TaktLeavesController : TaktControllerBase
             return HandleException(ex);
         }
     }
+
+    /// <summary>
+    /// 提交请假审批
+    /// </summary>
+    /// <param name="id">请假主键</param>
+    /// <returns>提交结果</returns>
+    [TaktPermission("human:resource:attendance:leave:submit", "提交请假审批")]
+    [HttpPost("{id}/submit")]
+    public async Task<IActionResult> SubmitLeaveForApprovalAsync(long id)
+    {
+        try
+        {
+            var result = await _leaveService.SubmitLeaveForApprovalAsync(id);
+            return Success(result, "提交成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
+    /// <summary>
+    /// 撤回请假审批
+    /// </summary>
+    /// <param name="id">请假主键</param>
+    /// <returns>撤回结果</returns>
+    [TaktPermission("human:resource:attendance:leave:withdraw", "撤回请假审批")]
+    [HttpPost("{id}/withdraw")]
+    public async Task<IActionResult> WithdrawLeaveAsync(long id)
+    {
+        try
+        {
+            var result = await _leaveService.WithdrawLeaveAsync(id);
+            return Success(result, "已撤回为草稿");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
 }

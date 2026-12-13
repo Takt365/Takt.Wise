@@ -16,17 +16,20 @@ export type SalesBillingHeaderRowRecord = SalesBillingHeader | Record<string, un
 export interface SalesBillingHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<SalesBillingHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const salesBillingHeaderMasterContextKey: InjectionKey<SalesBillingHeaderMasterContext> = Symbol('billingMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {SalesBillingHeaderMasterContext} 主表上下文
  */
-export function provideSalesBillingHeaderMasterContext(): SalesBillingHeaderMasterContext {
+export function provideSalesBillingHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): SalesBillingHeaderMasterContext {
   const selecmedMasterRow = ref<SalesBillingHeaderRowRecord | null>(null)
-  const ctx: SalesBillingHeaderMasterContext = { selecmedMasterRow }
+  const ctx: SalesBillingHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(salesBillingHeaderMasterContextKey, ctx)
   return ctx
 }

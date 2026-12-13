@@ -50,7 +50,11 @@ public class TaktPcbaDefectBoardStatService : TaktServiceBase, ITaktPcbaDefectBo
         _pcbaRepairLineRepository = pcbaRepairLineRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 获取 PCBA 不良看板统计（检查：明细当日完成数量；修理：明细不良数量）
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>PCBA 不良看板统计</returns>
     public async Task<TaktPcbaDefectBoardStatDto> GetPcbaDefectBoardStatAsync(TaktDefectStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);

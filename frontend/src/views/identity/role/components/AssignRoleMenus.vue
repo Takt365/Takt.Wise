@@ -8,12 +8,10 @@
 <!-- ======================================== -->
 
 <template>
-  <a-modal
+  <TaktModal
     v-model:open="visible"
     :title="t('common.dialog.title.allocate', { entity: t('entity.rolemenu._self') })"
-    :width="'50vw'"
     :confirm-loading="loading"
-    :centered="true"
     @ok="handleSubmit"
     @cancel="handleCancel"
   >
@@ -44,13 +42,13 @@
               hide-select-all
               :show-search="false"
             >
-              <template #children="{ direction, selecmedKeys, onItemSelect }">
+              <template #children="{ direction, selectedKeys, onItemSelect }">
                 <a-tree
                   v-if="direction === 'left'"
                   block-node
                   checkable
                   check-strictly
-                  :checked-keys="asCheckedKeys(selecmedKeys)"
+                  :checked-keys="asCheckedKeys(selectedKeys)"
                   :tree-data="leftTreeData"
                   :load-data="handleLeftLoadData"
                   :field-names="{ title: 'title', key: 'key', children: 'children' }"
@@ -60,7 +58,7 @@
                   <template #title="node">
                     <span
                       :class="{ 'opacity-50': node.disableCheckbox }"
-                      @click.stop="onNodeClick(node, selecmedKeys, onItemSelect)"
+                      @click.stop="onNodeClick(node, selectedKeys, onItemSelect)"
                       @dblclick.stop="onNodeDblClick(node, 'left')"
                     >{{ node.title }}</span>
                   </template>
@@ -70,7 +68,7 @@
                   block-node
                   checkable
                   check-strictly
-                  :checked-keys="asCheckedKeys(selecmedKeys)"
+                  :checked-keys="asCheckedKeys(selectedKeys)"
                   :tree-data="rightTreeData"
                   :field-names="{ title: 'title', key: 'key', children: 'children' }"
                   :height="360"
@@ -79,7 +77,7 @@
                   <template #title="node">
                     <span
                       :class="{ 'opacity-50': node.disableCheckbox }"
-                      @click.stop="onNodeClick(node, selecmedKeys, onItemSelect)"
+                      @click.stop="onNodeClick(node, selectedKeys, onItemSelect)"
                       @dblclick.stop="onNodeDblClick(node, 'right')"
                     >{{ node.title }}</span>
                   </template>
@@ -90,7 +88,7 @@
         </a-col>
       </a-row>
     </a-form>
-  </a-modal>
+  </TaktModal>
 </template>
 
 <script setup lang="ts">
@@ -454,11 +452,12 @@ function applyLeftDisable(list: MenuTreeNode[]): void {
 
 /**
  * 勾选 keys
- * @param selecmedKeys Transfer 勾选
+ * @param selectedKeys Transfer 勾选
  */
-function asCheckedKeys(selecmedKeys: readonly (string | number)[]) {
+function asCheckedKeys(selectedKeys: readonly (string | number)[] | undefined) {
+  const keys = Array.isArray(selectedKeys) ? selectedKeys : []
   return {
-    checked: selecmedKeys.map((k) => String(k)),
+    checked: keys.map((k) => String(k)),
     halfChecked: [] as string[],
   }
 }
@@ -490,16 +489,17 @@ function syncTreeCheck(
 /**
  * 单击
  * @param node 节点
- * @param selecmedKeys 勾选
+ * @param selectedKeys 勾选
  * @param onItemSelect 回调
  */
 function onNodeClick(
   node: MenuTreeNode,
-  selecmedKeys: readonly (string | number)[],
-  onItemSelect: (itemKey: string, selecmed: boolean) => void,
+  selectedKeys: readonly (string | number)[] | undefined,
+  onItemSelect: (itemKey: string, selected: boolean) => void,
 ): void {
   if (node.disableCheckbox) return
-  taktAssignTransferHandleItemClick(String(node.key), selecmedKeys, onItemSelect)
+  const keys = Array.isArray(selectedKeys) ? selectedKeys : []
+  taktAssignTransferHandleItemClick(String(node.key), keys, onItemSelect)
 }
 
 /**

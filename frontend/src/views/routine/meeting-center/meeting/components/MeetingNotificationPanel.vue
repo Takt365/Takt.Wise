@@ -41,7 +41,7 @@
       <TaktSingleTable
         class="h-full min-h-0"
         :columns="columns"
-        entity-scope="approval"
+        entity-scope="company"
         :data-source="dataSource"
         :loading="loading"
         :stripe="true"
@@ -68,7 +68,7 @@
       :checked-keys="visibleColumnKeys"
       id-column-key="meetingNotificationId"
       action-column-key="action"
-      entity-scope="approval"
+      entity-scope="company"
       table-mode="masterDetailDetail"
       @update:checked-keys="handleColumnKeysChange"
       @reset="handleColumnSettingReset"

@@ -85,6 +85,11 @@ public static class TaktQuartzConstants
     public const string ExecutedMessageGroup = "reminder";
 
     /// <summary>
+    /// 密码到期提醒扫描处理器键（与 TaktQuartzTask.ClassName 一致）
+    /// </summary>
+    public const string HandlerPasswordExpiryScan = "TaktPasswordExpiryScanJobHandler";
+
+    /// <summary>
     /// 无触发用户时的系统发送者登录名（与种子 admin / SystemAuditUser 对齐）
     /// </summary>
     public const string SystemSenderUserName = "admin";

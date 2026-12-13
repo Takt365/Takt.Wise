@@ -13,17 +13,20 @@ import type { StandardOperationTime } from '@/types/logistics/manufacturing/bom/
 export interface StandardOperationTimeMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<StandardOperationTime | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const standardOperationTimeMasterContextKey: InjectionKey<StandardOperationTimeMasterContext> = Symbol('standard-operation-timeMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {StandardOperationTimeMasterContext} 主表上下文
  */
-export function provideStandardOperationTimeMasterContext(): StandardOperationTimeMasterContext {
+export function provideStandardOperationTimeMasterContext(listPeriodRange?: Ref<[string, string] | null>): StandardOperationTimeMasterContext {
   const selecmedMasterRow = ref<StandardOperationTime | null>(null)
-  const ctx: StandardOperationTimeMasterContext = { selecmedMasterRow }
+  const ctx: StandardOperationTimeMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(standardOperationTimeMasterContextKey, ctx)
   return ctx
 }

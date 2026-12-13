@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/logistics/procurement
 // 文件名称：purchaseGroup.api.ts
-// 创建时间：2026-08-06
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/procurement 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -36,7 +36,7 @@ const PURCHASE_GROUP_API_BASE = 'TaktPurchaseGroups';
 
 /**
  * 获取采购组主数据列表（分页）
- * @param {any} queryDto 查询DTO
+ * @param {PurchaseGroupQuery} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseGroup>>} 分页结果
  */
 export function getPurchaseGroupList(queryDto: PurchaseGroupQuery): Promise<TaktPagedResult<PurchaseGroup>> {
@@ -54,8 +54,11 @@ export function getPurchaseGroupList(queryDto: PurchaseGroupQuery): Promise<Takt
  */
 export function getPurchaseGroupById(id: string): Promise<PurchaseGroup> {
   return request<PurchaseGroup>({
-    url: `${PURCHASE_GROUP_API_BASE}/${id}`,
+    url: `${PURCHASE_GROUP_API_BASE}/{id:long}`,
     method: 'get',
+    params: {
+      id
+    },
   });
 }
 
@@ -143,21 +146,17 @@ export function updatePurchaseGroupSort(dto: PurchaseGroupSort): Promise<Purchas
 
 /**
  * 获取采购组主数据选项列表
+ * @param {string} plantCode 工厂代码（可选，用于按工厂过滤）
+ * @param {string} keyword 搜索关键字（可选，模糊匹配）
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
-export function getPurchaseGroupOptions(
-  plantCode?: string,
-  keyword?: string
-): Promise<TaktSelectOption[]> {
-  const plant = plantCode?.trim()
-  const kw = keyword?.trim()
+export function getPurchaseGroupOptions(plantCode?: string, keyword?: string): Promise<TaktSelectOption[]> {
   return request<TaktSelectOption[]>({
     url: `${PURCHASE_GROUP_API_BASE}/options`,
     method: 'get',
     params: {
-      
-      ...(plant ? { plantCode: plant } : {}),
-      ...(kw ? { keyword: kw } : {}),
+      plantCode,
+      keyword
     },
   });
 }
@@ -209,7 +208,7 @@ export function importPurchaseGroup(file: globalThis.File, sheetName?: string): 
 
 /**
  * 导出采购组主数据
- * @param {any} query query
+ * @param {PurchaseGroupQuery} query query
  * @param {string} sheetName sheetName
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件

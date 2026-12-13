@@ -260,7 +260,7 @@ public class TaktVendorService : TaktServiceBase, ITaktVendorService
     public async Task<(string fileName, byte[] content)> GetVendorTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktVendorTemplateDto>(
-            sheetName ?? "经销商信息导入模板",
+            sheetName ?? "VendorTpl",
             fileName ?? "经销商信息导入模板.xlsx");
     }
 
@@ -275,7 +275,7 @@ public class TaktVendorService : TaktServiceBase, ITaktVendorService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktVendorImportDto>(fileStream, sheetName ?? "经销商信息导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktVendorImportDto>(fileStream, sheetName ?? "VendorTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -334,7 +334,7 @@ public class TaktVendorService : TaktServiceBase, ITaktVendorService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktVendorExportDto>(),
-                sheetName ?? "经销商信息数据",
+                sheetName ?? "Vendor",
                 fileName ?? "经销商信息导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -343,13 +343,13 @@ public class TaktVendorService : TaktServiceBase, ITaktVendorService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktVendorExportDto>(),
-                sheetName ?? "经销商信息数据",
+                sheetName ?? "Vendor",
                 fileName ?? "经销商信息导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktVendorExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "经销商信息数据",
+            sheetName ?? "Vendor",
             fileName ?? "经销商信息导出.xlsx");
     }
 

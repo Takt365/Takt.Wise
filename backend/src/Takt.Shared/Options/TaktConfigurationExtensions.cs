@@ -237,13 +237,31 @@ public static class TaktConfigurationExtensions
     }
 
     /// <summary>
-    /// 绑定并校验 <c>Email</c> 节（SMTP 发信参数）
+    /// 绑定并校验 <c>Email</c> 下指定场景的发信参数：先绑定 <c>Email:General</c>，再用 <c>Email:{profile}</c> 覆盖（未写的项继承通用配置）
     /// </summary>
     /// <param name="configuration">应用配置</param>
-    /// <returns>邮件配置</returns>
-    public static TaktEmailOptions RequireEmail(this IConfiguration configuration)
+    /// <param name="profile">场景名（见 TaktEmailProfiles）；为空取通用配置</param>
+    /// <returns>合并并校验后的邮件配置</returns>
+    /// <exception cref="InvalidOperationException">Email:General 未配置，或合并后校验不通过</exception>
+    public static TaktEmailOptions RequireEmail(this IConfiguration configuration, string? profile = null)
     {
-        var options = configuration.RequireOptions<TaktEmailOptions>(TaktEmailOptions.SectionName);
+        ArgumentNullException.ThrowIfNull(configuration);
+        var name = string.IsNullOrWhiteSpace(profile) ? Constants.TaktEmailProfiles.General : profile.Trim();
+        var root = configuration.GetSection(TaktEmailOptions.SectionName);
+        var general = root.GetSection(Constants.TaktEmailProfiles.General);
+        if (!general.Exists())
+        {
+            throw new InvalidOperationException($"{TaktEmailOptions.SectionName}:{Constants.TaktEmailProfiles.General} 未配置");
+        }
+
+        var options = new TaktEmailOptions();
+        general.Bind(options);
+        if (!string.Equals(name, Constants.TaktEmailProfiles.General, StringComparison.Ordinal))
+        {
+            // 场景节可缺省：缺省即完全沿用通用配置
+            root.GetSection(name).Bind(options);
+        }
+
         options.Validate();
         return options;
     }

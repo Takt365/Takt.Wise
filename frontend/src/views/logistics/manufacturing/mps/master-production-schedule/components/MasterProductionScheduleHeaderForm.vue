@@ -19,6 +19,148 @@
     <div :class="formContentClass">
       <a-row :gutter="24">
 
+              <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.plantcode')" name="plantCode">
+            <a-input
+              v-model:value="formState.plantCode"
+              :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.plantcode') })"
+              disabled
+            />
+          </a-form-item>
+        </a-col>
+              <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.tenantcode')" name="tenantCode">
+            <a-input
+              v-model:value="formState.tenantCode"
+              :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.tenantcode') })"
+              disabled
+            />
+          </a-form-item>
+        </a-col>
+              <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.companycode')" name="companyCode">
+            <TaktSelect
+              v-model:value="formState.companyCode"
+              api-url="TaktCompanies/options"
+              :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.companycode') })"
+              disabled
+            />
+          </a-form-item>
+        </a-col>
+              <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.culturecode')" name="cultureCode">
+            <TaktSelect
+              v-model:value="formState.cultureCode"
+              dict-type="sys_culture_code"
+              :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.culturecode') })"
+              disabled
+            />
+          </a-form-item>
+        </a-col>
+              <a-col :span="24">
+          <a-form-item name="extField" class="takt-form-item-ext-field">
+            <template #label>
+              <span class="takt-form-ext-field-label">
+                <a-tooltip :title="t('common.page.entity.extfieldhint')" placement="top">
+                  <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+                </a-tooltip>
+                <span>{{ t('common.page.entity.extfield') }}</span>
+              </span>
+            </template>
+            <a-textarea
+              v-model:value="formState.extField"
+              :placeholder="t('common.page.form.placeholder.extfield')"
+              :rows="4"
+              show-count
+              :maxlength="400"
+              allow-clear
+            />
+          </a-form-item>
+        </a-col>
+              <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.remark')" name="remark">
+            <a-textarea
+              v-model:value="formState.remark"
+              :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.remark') })"
+              :rows="4"
+              show-count
+              :maxlength="500"
+              allow-clear
+            />
+          </a-form-item>
+        </a-col>
+              <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.approvalstatus')" name="approvalStatus">
+            <TaktSelect
+              v-model:value="formState.approvalStatus"
+              dict-type="sys_approval_status"
+              :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.approvalstatus') })"
+              disabled
+            />
+          </a-form-item>
+        </a-col>
+              <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.flowinstanceid')" name="flowInstanceId">
+            <a-input
+              v-model:value="formState.flowInstanceId"
+              :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.flowinstanceid') })"
+              disabled
+            />
+          </a-form-item>
+        </a-col>
+              <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.initiatorid')" name="initiatorId">
+            <a-input
+              v-model:value="formState.initiatorId"
+              :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.initiatorid') })"
+              disabled
+            />
+          </a-form-item>
+        </a-col>
+              <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.initiatedat')" name="initiatedAt">
+            <a-date-picker
+              v-model:value="formState.initiatedAt"
+              class="w-full"
+              show-time
+              value-format="YYYY-MM-DD HH:mm:ss"
+              disabled
+            />
+          </a-form-item>
+        </a-col>
+              <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.approvalopinion')" name="approvalOpinion">
+            <a-textarea
+              v-model:value="formState.approvalOpinion"
+              :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.approvalopinion') })"
+              :rows="4"
+              show-count
+              :maxlength="500"
+              allow-clear
+              disabled
+            />
+          </a-form-item>
+        </a-col>
+              <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.approvedby')" name="approvedBy">
+            <a-input
+              v-model:value="formState.approvedBy"
+              :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.approvedby') })"
+              disabled
+            />
+          </a-form-item>
+        </a-col>
+              <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.approvedat')" name="approvedAt">
+            <a-date-picker
+              v-model:value="formState.approvedAt"
+              class="w-full"
+              show-time
+              value-format="YYYY-MM-DD HH:mm:ss"
+              disabled
+            />
+          </a-form-item>
+        </a-col>
       </a-row>
     </div>
     <!-- 下：子表 lines -->
@@ -39,6 +181,9 @@
 </template>
 
 <script setup lang="ts">
+import { useTenantStore } from '@/stores/identity/useTenantStore'
+import { useUserStore } from '@/stores/identity/useUserStore'
+import { RiQuestionLine } from '@remixicon/vue'
 /**
  * 主生产计划 MPS 头表维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/mps/master-production-schedule/components
@@ -120,8 +265,20 @@ const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
+const tenantStore = useTenantStore()
+const userStore = useUserStore()
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  if (!target.tenantCode) target.tenantCode = tenantStore.tenantCode
+  if (!target.companyCode) target.companyCode = tenantStore.companyCode
+  if (!target.cultureCode) target.cultureCode = userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? ''
+  if (!target.plantCode) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.plantCode = nextPlant
+  }
+  if (!target.relatedPlant) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.relatedPlant = nextPlant
+  }
 }
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 masterProductionScheduleHeaderId 才视为编辑） */
@@ -132,7 +289,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
     delete next.lines
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
@@ -179,7 +335,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.masterProductionScheduleHeaderId)
+  if (!props.formData?.masterProductionScheduleHeaderId) {
+    applyScopeDefaults(formState, true)
+  }
   childMasterProductionScheduleLineRows.value = []
   masterProductionScheduleLineTableRef.value?.resetRows?.()
   formRef.value?.clearValidate()

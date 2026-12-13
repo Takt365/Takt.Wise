@@ -13,6 +13,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Takt.Application.Dtos.HumanResource.Organization;
 using Takt.Application.Services.HumanResource.Organization;
+using Takt.Application.Services.HumanResource.Personnel;
 using Takt.Shared.Constants;
 
 namespace Takt.WebApi.Controllers.HumanResource.Organization;
@@ -26,14 +27,17 @@ namespace Takt.WebApi.Controllers.HumanResource.Organization;
 public class TaktDeptsController : TaktControllerBase
 {
     private readonly ITaktDeptService _deptService;
+    private readonly ITaktEmployeeHeaderService _employeeHeaderService;
 
     /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="deptService">部门服务</param>
-    public TaktDeptsController(ITaktDeptService deptService)
+    /// <param name="employeeHeaderService">员工主档服务（部门分配员工选项）</param>
+    public TaktDeptsController(ITaktDeptService deptService, ITaktEmployeeHeaderService employeeHeaderService)
     {
         _deptService = deptService;
+        _employeeHeaderService = employeeHeaderService;
     }
 
     /// <summary>
@@ -108,11 +112,37 @@ public class TaktDeptsController : TaktControllerBase
     /// <returns>下拉选项</returns>
     [TaktPermission("human:resource:organization:dept:query", "部门选项")]
     [HttpGet("options")]
-    public async Task<IActionResult> GetDeptOptionsAsync([FromQuery] string? plantCode = null, [FromQuery] string? keyword = null)
+    public async Task<IActionResult> GetDeptOptionsAsync(
+        [FromQuery] string? plantCode = null,
+        [FromQuery] string? keyword = null,
+        [FromQuery] string? valueField = null)
     {
         try
         {
-            var result = await _deptService.GetDeptOptionsAsync(plantCode, keyword);
+            var result = await _deptService.GetDeptOptionsAsync(plantCode, keyword, valueField);
+            return Success(result, "查询成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
+    /// <summary>
+    /// 部门分配用员工选项（权限与分配按钮一致：dept:update；避免跨模块依赖 employee:query）
+    /// </summary>
+    /// <param name="plantCode">工厂代码（可选，员工主档忽略）</param>
+    /// <param name="keyword">关键字（可选）</param>
+    /// <returns>员工下拉选项（DictValue=Id）</returns>
+    [TaktPermission("human:resource:organization:dept:update", "部门分配员工选项")]
+    [HttpGet("employee-options")]
+    public async Task<IActionResult> GetDeptAssignableEmployeeOptionsAsync(
+        [FromQuery] string? plantCode = null,
+        [FromQuery] string? keyword = null)
+    {
+        try
+        {
+            var result = await _employeeHeaderService.GetEmployeeHeaderOptionsAsync(plantCode, keyword);
             return Success(result, "查询成功");
         }
         catch (Exception ex)

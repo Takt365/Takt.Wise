@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/logistics/procurement
 // 文件名称：purchaseOrderHeader.api.ts
-// 创建时间：2026-11-12
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/procurement 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -35,7 +35,7 @@ const PURCHASE_ORDER_HEADER_API_BASE = 'TaktPurchaseOrderHeaders';
 
 /**
  * 获取采购订单列表（分页）
- * @param {any} queryDto 查询DTO
+ * @param {PurchaseOrderHeaderQuery} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseOrderHeader>>} 分页结果
  */
 export function getPurchaseOrderHeaderList(queryDto: PurchaseOrderHeaderQuery): Promise<TaktPagedResult<PurchaseOrderHeader>> {
@@ -193,59 +193,8 @@ export function importPurchaseOrderHeader(file: globalThis.File, sheetName?: str
 }
 
 /**
- * 采购订单金额计算入参
- */
-export interface PurchaseOrderRoundingRequest {
-  /** 税码。为空时按 purchaseOrderHeaderId 读取主表税码 */
-  taxCode?: string
-  /** 采购订单主键 */
-  purchaseOrderHeaderId?: string
-  /** 明细数量、单价、价格单位 */
-  lines: Array<{
-    orderQuantity: number
-    purchasePerUnit: number
-    purchaseUnitPrice: number
-    isObsolete?: number
-  }>
-}
-
-/**
- * 采购订单金额计算结果
- */
-export interface PurchaseOrderRoundingResult {
-  /** 订单总数量 */
-  totalQuantity: number
-  /** 订单总金额 */
-  totalAmount: number
-  /** 税费总金额 */
-  taxAmount: number
-  /** 实付金额（订单总金额 + 税费总金额） */
-  actualAmount: number
-  /** 明细金额，顺序与入参一致 */
-  lines: Array<{
-    untaxedAmount: number
-    taxAmount: number
-    taxIncludedAmount: number
-    purchaseAmount: number
-  }>
-}
-
-/**
- * 计算采购订单总数量、总金额、税费总金额及明细金额
- * @param {PurchaseOrderRoundingRequest} dto 税码与明细数量、单价、价格单位
- * @returns {Promise<PurchaseOrderRoundingResult>} 计算结果
- */
-export function calculatePurchaseOrderRounding(dto: PurchaseOrderRoundingRequest): Promise<PurchaseOrderRoundingResult> {
-  return request<PurchaseOrderRoundingResult>({
-    url: 'TaktProcurements/purchase-order',
-    method: 'post',
-    data: dto,
-  });
-}
-
-/**
  * 导出采购订单
- * @param {any} query query
+ * @param {PurchaseOrderHeaderQuery} query query
  * @param {string} sheetName sheetName
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件

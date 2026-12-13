@@ -213,9 +213,9 @@ public class TaktSalesQuotationHeaderDto : TaktCompanyDtoBase
     public List<TaktSalesQuotationOperationDto>? Operations { get; set; }
 
     /// <summary>
-    /// 模具明细（子表 TaktSalesQuotationMold；挂成品行）
+    /// 模具装备明细（子表 TaktSalesQuotationTooling；挂成品行）
     /// </summary>
-    public List<TaktSalesQuotationMoldDto>? Molds { get; set; }
+    public List<TaktSalesQuotationToolingDto>? Toolings { get; set; }
 
 }
 
@@ -578,14 +578,14 @@ public class TaktSalesQuotationHeaderCreateDto
     public List<TaktSalesQuotationProductCreateDto>? Items { get; set; }
 
     /// <summary>
-    /// 模具明细（按成品行号归属；数量固定为 1）
+    /// 模具装备明细（按成品行号归属；数量固定为 1）
     /// </summary>
-    public List<TaktSalesQuotationMoldSubmitDto>? Molds { get; set; }
+    public List<TaktSalesQuotationToolingSubmitDto>? Toolings { get; set; }
 
     /// <summary>
-    /// 已维护模具清单的成品行号（含删空；这些行重算时不再按 BOM 补回）
+    /// 已维护模具装备清单的成品行号（含删空；这些行重算时不再按 BOM 补回）
     /// </summary>
-    public List<int>? SubmittedMoldLineNumbers { get; set; }
+    public List<int>? SubmittedToolingLineNumbers { get; set; }
 
     /// <summary>
     /// 扩展字段JSON
@@ -786,6 +786,16 @@ public class TaktSalesQuotationHeaderTemplateDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 /// <summary>
@@ -922,6 +932,16 @@ public class TaktSalesQuotationHeaderImportDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 // ========================================
@@ -1123,7 +1143,7 @@ public class TaktSalesQuotationConvertToOrderDto
 }
 
 /// <summary>
-/// 选中工厂物料后的当期 BOM / 标准工时 / 模具预览（不落库）
+/// 选中工厂物料后的当期 BOM / 标准工时 / 模具装备预览（不落库）
 /// </summary>
 public class TaktSalesQuotationMaterialBreakdownDto
 {
@@ -1169,12 +1189,12 @@ public class TaktSalesQuotationMaterialBreakdownDto
     /// <summary>当前有效标准工时</summary>
     public List<TaktSalesQuotationOperationDto> Operations { get; set; } = new();
 
-    /// <summary>模具清单（组件编码 M/3M/B/E90 开头，批量空、生产相关 X、PCB SECT 空、采购类型 F，按组件编码去重）</summary>
-    public List<TaktSalesQuotationMoldDto> Molds { get; set; } = new();
+    /// <summary>模具装备清单（组件编码 M/3M/B/E90 开头，批量空、生产相关 X、PCB SECT 空、采购类型 F，按组件编码去重）</summary>
+    public List<TaktSalesQuotationToolingDto> Toolings { get; set; } = new();
 }
 
 /// <summary>
-/// 按机种展开上月成品/半成品、各自 BOM、工序和去重后的模具（不落库）
+/// 按机种展开上月成品/半成品、各自 BOM、工序和去重后的模具装备（不落库）
 /// </summary>
 public class TaktSalesQuotationModelBreakdownDto
 {
@@ -1199,6 +1219,6 @@ public class TaktSalesQuotationModelBreakdownDto
     /// <summary>各成品工序，有几行保留几行</summary>
     public List<TaktSalesQuotationOperationDto> Operations { get; set; } = new();
 
-    /// <summary>模具（跨成品按模具编码去重）</summary>
-    public List<TaktSalesQuotationMoldDto> Molds { get; set; } = new();
+    /// <summary>模具装备（跨成品按模具装备编码去重）</summary>
+    public List<TaktSalesQuotationToolingDto> Toolings { get; set; } = new();
 }

@@ -745,7 +745,12 @@ public class TaktPurchaseActualTrendAnalysisBuilder : TaktServiceBase, ITaktPurc
         /// </summary>
         public static PurchaseActualTrendRowKeyComparer Instance { get; } = new();
 
-        /// <inheritdoc />
+        /// <summary>
+        /// 比较两个行键是否相同（工厂、物料、供应商忽略大小写）
+        /// </summary>
+        /// <param name="x">行键 x</param>
+        /// <param name="y">行键 y</param>
+        /// <returns>两者均非空且各字段相同为 true</returns>
         public bool Equals(PurchaseActualTrendRowKey? x, PurchaseActualTrendRowKey? y)
         {
             if (x is null || y is null)
@@ -757,7 +762,11 @@ public class TaktPurchaseActualTrendAnalysisBuilder : TaktServiceBase, ITaktPurc
                 && string.Equals(x.SupplierCode, y.SupplierCode, StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <inheritdoc />
+        /// <summary>
+        /// 计算行键哈希（与 Equals 一致，忽略大小写）
+        /// </summary>
+        /// <param name="obj">行键</param>
+        /// <returns>哈希值</returns>
         public int GetHashCode(PurchaseActualTrendRowKey obj) =>
             HashCode.Combine(
                 StringComparer.OrdinalIgnoreCase.GetHashCode(obj.PlantCode),

@@ -234,7 +234,7 @@ public class TaktApsOrderService : TaktServiceBase, ITaktApsOrderService
     public async Task<(string fileName, byte[] content)> GetApsOrderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktApsOrderTemplateDto>(
-            sheetName ?? "APS排程订单导入模板",
+            sheetName ?? "ApsOrderTpl",
             fileName ?? "APS排程订单导入模板.xlsx");
     }
 
@@ -249,7 +249,7 @@ public class TaktApsOrderService : TaktServiceBase, ITaktApsOrderService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktApsOrderImportDto>(fileStream, sheetName ?? "APS排程订单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktApsOrderImportDto>(fileStream, sheetName ?? "ApsOrderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -300,7 +300,7 @@ public class TaktApsOrderService : TaktServiceBase, ITaktApsOrderService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsOrderExportDto>(),
-                sheetName ?? "APS排程订单数据",
+                sheetName ?? "ApsOrder",
                 fileName ?? "APS排程订单导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -309,13 +309,13 @@ public class TaktApsOrderService : TaktServiceBase, ITaktApsOrderService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsOrderExportDto>(),
-                sheetName ?? "APS排程订单数据",
+                sheetName ?? "ApsOrder",
                 fileName ?? "APS排程订单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktApsOrderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "APS排程订单数据",
+            sheetName ?? "ApsOrder",
             fileName ?? "APS排程订单导出.xlsx");
     }
 

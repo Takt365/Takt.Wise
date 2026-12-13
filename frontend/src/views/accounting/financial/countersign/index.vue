@@ -428,12 +428,63 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('extField')">
+      <a-form-item
+        name="extField"
+        class="takt-form-item-ext-field"
+        :label-col="{ style: { width: 'auto', maxWidth: 'none', flex: '0 0 auto' } }"
+        :wrapper-col="{ style: { flex: '1 1 0', minWidth: 0 } }"
+      >
+        <template #label>
+          <span class="takt-form-ext-field-label">
+            <a-tooltip
+              :title="t('common.page.entity.extfieldhint')"
+              placement="top"
+            >
+              <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+            </a-tooltip>
+            <span>{{ pi.queryLabel('extField') }}</span>
+          </span>
+        </template>
+        <a-textarea
+          v-model:value="advancedQueryForm.extField"
+          :placeholder="t('common.page.form.placeholder.extfield')"
+            :rows="4"
+            show-count
+            :maxlength="400"
+            allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('remark')">
+      <a-form-item :label="pi.queryLabel('remark')">
+        <a-textarea
+          v-model:value="advancedQueryForm.remark"
+          :placeholder="pi.queryPh('remark', 'optional')"
+            :rows="4"
+            show-count
+            :maxlength="400"
+            allow-clear
+        />
+      </a-form-item>
+      </div>
       <div v-show="isFieldVisible('approvalStatus')">
       <a-form-item :label="pi.queryLabel('approvalStatus')">
         <TaktSelect
           v-model:value="advancedQueryForm.approvalStatus"
           dict-type="sys_approval_status"
           :placeholder="pi.queryPh('approvalStatus', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('flowInstanceId')">
+      <a-form-item :label="pi.queryLabel('flowInstanceId')">
+        <a-input
+          v-model:value="advancedQueryForm.flowInstanceId"
+          :placeholder="pi.queryPh('flowInstanceId', 'required')"
+          show-count
+          :maxlength="20"
           allow-clear
         />
       </a-form-item>
@@ -502,17 +553,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('flowInstanceId')">
-      <a-form-item :label="pi.queryLabel('flowInstanceId')">
-        <a-input
-          v-model:value="advancedQueryForm.flowInstanceId"
-          :placeholder="pi.queryPh('flowInstanceId', 'required')"
-          show-count
-          :maxlength="20"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('createdAtStart')">
       <a-form-item :label="pi.queryLabel('createdAtStart')">
         <a-date-picker
@@ -535,46 +575,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('extField')">
-      <a-form-item
-        name="extField"
-        class="takt-form-item-ext-field"
-        :label-col="{ style: { width: 'auto', maxWidth: 'none', flex: '0 0 auto' } }"
-        :wrapper-col="{ style: { flex: '1 1 0', minWidth: 0 } }"
-      >
-        <template #label>
-          <span class="takt-form-ext-field-label">
-            <a-tooltip
-              :title="t('common.page.entity.extfieldhint')"
-              placement="top"
-            >
-              <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
-            </a-tooltip>
-            <span>{{ pi.queryLabel('extField') }}</span>
-          </span>
-        </template>
-        <a-textarea
-          v-model:value="advancedQueryForm.extField"
-          :placeholder="t('common.page.form.placeholder.extfield')"
-            :rows="4"
-            show-count
-            :maxlength="400"
-            allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('remark')">
-      <a-form-item :label="pi.queryLabel('remark')">
-        <a-textarea
-          v-model:value="advancedQueryForm.remark"
-          :placeholder="pi.queryPh('remark', 'optional')"
-            :rows="4"
-            show-count
-            :maxlength="400"
-            allow-clear
-        />
-      </a-form-item>
-      </div>
       </template>
     </TaktQueryDrawer>
 
@@ -591,8 +591,8 @@
         v-if="importVisible"
         :entity-i18n-key="COUNTERSIGN_SELF_I18N_KEY"
         file-type="xlsx"
-        :sheet-name="excelNames.sheet"
-        :template-file-name="excelNames.fileBase"
+        :sheet-name="workbookNames.templateSheet"
+        :template-file-name="workbookNames.fileBase"
         :download-template="handleDownloadTemplate"
         :import-file="handleImportFile"
         :max-size="10"
@@ -633,7 +633,7 @@ import { provideCountersignHeaderMasterContext, type CountersignHeaderRowRecord 
 import { getCountersignHeaderList, getCountersignHeaderById, createCountersignHeader, updateCountersignHeader, deleteCountersignHeaderById, deleteCountersignHeaderBatch, getCountersignHeaderTemplate, importCountersignHeader, exportCountersignHeader, updateCountersignStatus } from '@/api/accounting/financial/countersignHeader.api'
 import type { CountersignHeader, CountersignHeaderQuery } from '@/types/accounting/financial/countersignHeader.types'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
-import { taktExcelEntityNames } from '@/utils/naming'
+import { taktExcelEntityNames, taktHeaderLineWorkbookNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -653,6 +653,8 @@ const pi = useCountersignHeaderI18n()
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktCountersignHeader')
+/** 主子表工作簿：文件名去掉 Header；模板主表 sheet 带 Tpl */
+const workbookNames = taktHeaderLineWorkbookNames('TaktCountersignHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -1374,11 +1376,11 @@ async function handleExport() {
     const exportMeta = await exportCountersignHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      workbookNames.exportFileBase
     )
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const fallbackBase = `${workbookNames.exportFileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
     const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
       contentDisposition: download.contentDisposition,

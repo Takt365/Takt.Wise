@@ -50,15 +50,15 @@ export type TaktEntityScope =
   | 'company'
   | 'approval';
 
-/** 单表 / 树表 / 主子表左右布局默认可见业务字段数（不含 id、plant、action、其余基类字段） */
+/** 单表 / 树表 / 主子表左右布局默认可见业务字段数（不含主键、plant、action、其余基类字段；主键默认不显示） */
 export type TaktTableLayoutMode = 'single' | 'tree' | 'masterDetailMaster' | 'masterDetailDetail';
 
 export const DEFAULT_VISIBLE_BUSINESS_FIELD_COUNT: Record<TaktTableLayoutMode, number> = {
   single: 8,
   tree: 4,
-  /** 主子表左表：id + plant + 2 业务列（不含操作列） */
+  /** 主子表左表：plant + 2 业务列（不含主键、不含操作列） */
   masterDetailMaster: 2,
-  /** 主子表右表/子 panel：id + plant + 4 业务列（不含操作列） */
+  /** 主子表右表/子 panel：plant + 4 业务列（不含主键、不含操作列） */
   masterDetailDetail: 4,
 };
 
@@ -135,12 +135,12 @@ export const ENTITY_BASE_FIELDS = {
     'extField',
     'remark',
     'approvalStatus',
+    'flowInstanceId',
     'initiatorId',
     'initiatedAt',
     'approvalOpinion',
     'approvedBy',
     'approvedAt',
-    'flowInstanceId',
     'createdBy',
     'createdAt',
     'updatedBy',
@@ -350,7 +350,7 @@ function resolveAlternatePlantFieldKey(
 
 /**
  * 业务列 + 基类列合并（同 key 以业务列为准）
- * 列序强制：id → plant(plantCode|relatedPlant) → 其余业务列 → 其余基类列 → 操作列
+ * 列序对齐数据表：plant(plantCode|relatedPlant) → 业务列 → 当前基类继承列 → 操作列。主键列保留在列设置中，默认不显示。
  * @param userColumns 页面业务列
  * @param t 翻译函数
  * @param includeAuditFields 是否含审计字段
@@ -406,19 +406,48 @@ export function mergeDefaultColumns(
       body.push(col);
     }
   }
+  const baseKeySet = new Set<string>(resolveEntityScopeBaseFieldKeys(entityScope));
+  const userBaseByKey = new Map<string, ColumnItem>();
+  const business: TableColumnsType = [];
+  for (const col of body) {
+    const key = getTableColumnKey(col as ColumnItem);
+    if (key && baseKeySet.has(key)) {
+      userBaseByKey.set(key, col as ColumnItem);
+    } else {
+      business.push(col);
+    }
+  }
+  const generatedByKey = new Map<string, ColumnItem>();
+  for (const col of baseColumns) {
+    const key = getTableColumnKey(col as ColumnItem);
+    if (key) {
+      generatedByKey.set(key, col as ColumnItem);
+    }
+  }
   const basePlantCols =
     !plantKey || hasAnyPlant
       ? []
-      : baseColumns.filter((col) => getTableColumnKey(col as ColumnItem) === plantKey);
-  const baseRestCols = baseColumns.filter((col) => {
-    const key = getTableColumnKey(col as ColumnItem);
-    return key !== plantKey;
-  });
-  return [...idCols, ...plantCols, ...basePlantCols, ...body, ...baseRestCols, ...actions];
+      : [generatedByKey.get(plantKey)].filter((col): col is ColumnItem => col != null);
+  const baseRestCols: TableColumnsType = [];
+  for (const field of resolveEntityScopeBaseFieldKeys(entityScope)) {
+    if (field === plantKey) {
+      continue;
+    }
+    const userCol = userBaseByKey.get(field);
+    if (userCol) {
+      baseRestCols.push(userCol);
+      continue;
+    }
+    const generated = generatedByKey.get(field);
+    if (generated) {
+      baseRestCols.push(generated);
+    }
+  }
+  return [...idCols, ...plantCols, ...basePlantCols, ...business, ...baseRestCols, ...actions];
 }
 
 /**
- * 按可见列键过滤（输出顺序与 visibleKeys 一致：保证 id、plant 可排在前两位）
+ * 按可见列键过滤（输出顺序与 visibleKeys 一致）
  * @param mergedColumns 已合并列
  * @param visibleKeys 可见键
  * @param fallbackColumns 空 keys 时的回退
@@ -512,7 +541,7 @@ export function resolveVisiblePlantColumnKey(
 }
 
 /**
- * 默认可见列：ID + 工厂 + 前 N 个业务字段 + 操作列
+ * 默认可见列：工厂 + 前 N 个业务字段 + 操作列。主键默认不显示。
  */
 export function resolveDefaultVisibleColumnKeys(
   userColumns: TableColumnsType,
@@ -530,7 +559,7 @@ export function resolveDefaultVisibleColumnKeys(
   const plantKey = resolveVisiblePlantColumnKey(userColumns, entityScope);
   const count = DEFAULT_VISIBLE_BUSINESS_FIELD_COUNT[tableMode];
   const businessKeys = extractBusinessColumnKeys(userColumns, idKey, actionKey, entityScope);
-  const keys = [idKey];
+  const keys: string[] = [];
   if (plantKey) {
     keys.push(plantKey);
   }

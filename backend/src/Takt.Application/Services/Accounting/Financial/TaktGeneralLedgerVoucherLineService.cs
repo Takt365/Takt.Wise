@@ -258,7 +258,7 @@ public class TaktGeneralLedgerVoucherLineService : TaktServiceBase, ITaktGeneral
     public async Task<(string fileName, byte[] content)> GetGeneralLedgerVoucherLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktGeneralLedgerVoucherLineTemplateDto>(
-            sheetName ?? "总账凭证明细导入模板",
+            sheetName ?? "GeneralLedgerVoucherLineTpl",
             fileName ?? "总账凭证明细导入模板.xlsx");
     }
 
@@ -273,7 +273,7 @@ public class TaktGeneralLedgerVoucherLineService : TaktServiceBase, ITaktGeneral
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktGeneralLedgerVoucherLineImportDto>(fileStream, sheetName ?? "总账凭证明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktGeneralLedgerVoucherLineImportDto>(fileStream, sheetName ?? "GeneralLedgerVoucherLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -334,7 +334,7 @@ public class TaktGeneralLedgerVoucherLineService : TaktServiceBase, ITaktGeneral
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktGeneralLedgerVoucherLineExportDto>(),
-                sheetName ?? "总账凭证明细数据",
+                sheetName ?? "GeneralLedgerVoucherLine",
                 fileName ?? "总账凭证明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -343,13 +343,13 @@ public class TaktGeneralLedgerVoucherLineService : TaktServiceBase, ITaktGeneral
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktGeneralLedgerVoucherLineExportDto>(),
-                sheetName ?? "总账凭证明细数据",
+                sheetName ?? "GeneralLedgerVoucherLine",
                 fileName ?? "总账凭证明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktGeneralLedgerVoucherLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "总账凭证明细数据",
+            sheetName ?? "GeneralLedgerVoucherLine",
             fileName ?? "总账凭证明细导出.xlsx");
     }
 

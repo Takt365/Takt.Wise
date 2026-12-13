@@ -13,17 +13,20 @@ import type { SopDocRevision } from '@/types/logistics/manufacturing/sop/revisio
 export interface SopRevisionMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<SopDocRevision | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const sopRevisionMasterContextKey: InjectionKey<SopRevisionMasterContext> = Symbol('revisionMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {SopRevisionMasterContext} 主表上下文
  */
-export function provideSopRevisionMasterContext(): SopRevisionMasterContext {
+export function provideSopRevisionMasterContext(listPeriodRange?: Ref<[string, string] | null>): SopRevisionMasterContext {
   const selecmedMasterRow = ref<SopDocRevision | null>(null)
-  const ctx: SopRevisionMasterContext = { selecmedMasterRow }
+  const ctx: SopRevisionMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(sopRevisionMasterContextKey, ctx)
   return ctx
 }

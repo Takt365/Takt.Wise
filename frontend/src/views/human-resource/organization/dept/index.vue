@@ -155,6 +155,12 @@
         :loading="formLoading"
       />
     </TaktModal>
+    <!-- 分配部门用户（员工） -->
+    <AssignDeptEmployees
+      v-model:open="assignDeptEmployeesVisible"
+      :dept="currentAssignDept"
+      @success="handleAssignDeptEmployeesSuccess"
+    />
     <!-- 高级查询抽屉 -->
     <TaktQueryDrawer
       v-model:open="advancedQueryVisible"
@@ -166,16 +172,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('deptCode')">
       <a-form-item :label="pi.queryLabel('deptCode')">
         <a-input
@@ -375,25 +371,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -434,6 +418,28 @@
             show-count
             :maxlength="400"
             allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -505,6 +511,7 @@ import {
   type TaktLazyTreeNode,
 } from '@/composables/useLazyTree'
 import DeptForm from './components/DeptForm.vue'
+import AssignDeptEmployees from './components/AssignDeptEmployees.vue'
 import { getDeptTree, getDeptById, createDept, updateDept, deleteDeptById, deleteDeptBatch, getDeptTemplate, importDept, exportDept, updateDeptStatus, updateDeptSort } from '@/api/human-resource/organization/dept.api'
 import type { Dept, DeptTree, DeptUpdate } from '@/types/human-resource/organization/dept.types'
 import type { TreeDropPayload } from '@/components/business/TaktTreeLeftTable/index.vue'
@@ -512,7 +519,7 @@ import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
-import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
+import { RiEditLine, RiDeleteBinLine, RiQuestionLine, RiUserAddLine } from '@remixicon/vue'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
 import {
@@ -564,6 +571,10 @@ const tableTreeData = ref<Record<string, unknown>[]>([])
 const selecmedTreeKeys = ref<(string | number)[]>([])
 /** 工具栏单选时当前行（编辑/删除） */
 const selecmedRow = ref<DeptRowRecord | null>(null)
+/** 分配部门用户弹窗 */
+const assignDeptEmployeesVisible = ref(false)
+/** 当前分配目标部门 */
+const currentAssignDept = ref<Dept | null>(null)
 /** 表格多选行 */
 const selecmedRows = ref<DeptRowRecord[]>([])
 /** 表格多选 row-key 集合 */
@@ -1365,6 +1376,14 @@ watchEffect(() => {
         onClick: (record: DeptRowRecord) => handleEdit(record)
       },
       {
+        key: 'allocate-dept-user',
+        label: t('common.page.button.allocatedeptuser'),
+        shape: 'plain',
+        icon: RiUserAddLine,
+        permission: 'human:resource:organization:dept:update',
+        onClick: (record: DeptRowRecord) => handleAssignDeptEmployees(record)
+      },
+      {
         key: 'delete',
         label: t('common.page.button.delete'),
         shape: 'plain',
@@ -1470,6 +1489,25 @@ function handleCreate() {
 }
 
 /** 打开编辑弹窗 */
+/**
+ * 打开分配部门用户弹窗（对照角色分配：先赋记录再开窗）
+ * @param record 部门行
+ */
+function handleAssignDeptEmployees(record: DeptRowRecord) {
+  const id = getDeptId(record)
+  currentAssignDept.value = {
+    ...(record as Dept),
+    deptId: id || (record as Dept).deptId,
+  }
+  assignDeptEmployeesVisible.value = true
+}
+
+/** 分配部门用户成功回调 */
+function handleAssignDeptEmployeesSuccess() {
+  // 与角色分配一致：仅关窗；关联已持久化无需重拉树
+  assignDeptEmployeesVisible.value = false
+}
+
 function handleEdit(record: DeptRowRecord) {
   formTitle.value = t('common.dialog.title.edit', { entity: pi.self() })
   formData.value = { ...record }

@@ -27,18 +27,6 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
-              <a-col :span="12">
-                <a-form-item
-                  :label="t('common.page.entity.culturecode')"
-                  name="cultureCode"
-                >
-                  <a-input
-                    v-model:value="formState.cultureCode"
-                    disabled
-                    :placeholder="t('common.page.form.placeholder.input')"
-                  />
-                </a-form-item>
-              </a-col>
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.sopdocheader.sopcode')"
@@ -147,6 +135,18 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+                <a-form-item
+                  :label="t('common.page.entity.culturecode')"
+                  name="cultureCode"
+                >
+                  <a-input
+                    v-model:value="formState.cultureCode"
+                    disabled
+                    :placeholder="t('common.page.form.placeholder.input')"
+                  />
+                </a-form-item>
+              </a-col>
             <a-col :span="24">
               <a-form-item
                 name="extField"
@@ -250,7 +250,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","sopCode","sopName","materialCode","routingLineId","workstationId","currentSopDocRevisionId","sopStatus","extField","remark"]
+const formFields = ["sopCode","sopName","materialCode","routingLineId","workstationId","currentSopDocRevisionId","sopStatus","tenantCode","companyCode","cultureCode","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 
@@ -382,7 +382,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
     delete next.revisions
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
@@ -487,7 +486,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.sopDocHeaderId)
+  if (!props.formData?.sopDocHeaderId) {
+    applyScopeDefaults(formState, true)
+  }
   childSopRevisionRows.value = []
   sopRevisionTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

@@ -603,13 +603,13 @@ public class TaktDatabaseBackupService : TaktServiceBase, ITaktDatabaseBackupSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktDatabaseBackupExportDto>(),
-                sheetName ?? "数据库备份数据",
+                sheetName ?? "DatabaseBackup",
                 fileName ?? "数据库备份导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktDatabaseBackupExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "数据库备份数据",
+            sheetName ?? "DatabaseBackup",
             fileName ?? "数据库备份导出.xlsx");
     }
 

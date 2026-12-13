@@ -58,7 +58,7 @@ CREATE TABLE #source_main (
   [source_information_release] NVARCHAR(MAX),
   [source_cost_change] NVARCHAR(MAX),
   [source_unit_cost] DECIMAL(18,2),
-  [source_mold_modification_cost] DECIMAL(18,2),
+  [source_tooling_modification_cost] DECIMAL(18,2),
   [source_related_drawing] NVARCHAR(MAX),
   [source_ec_content] NVARCHAR(MAX),
   [created_at] DATETIME
@@ -363,7 +363,7 @@ WHEN MATCHED AND (
   OR LTRIM(RTRIM(ISNULL(T.[source_information_release], N''))) <> LTRIM(RTRIM(ISNULL(S.[source_information_release], N'')))
   OR LTRIM(RTRIM(ISNULL(T.[source_cost_change], N''))) <> LTRIM(RTRIM(ISNULL(S.[source_cost_change], N'')))
   OR ROUND(T.[source_unit_cost], 2) <> ROUND(S.[source_unit_cost], 2)
-  OR ROUND(T.[source_mold_modification_cost], 2) <> ROUND(S.[source_mold_modification_cost], 2)
+  OR ROUND(T.[source_tooling_modification_cost], 2) <> ROUND(S.[source_tooling_modification_cost], 2)
   OR LTRIM(RTRIM(ISNULL(T.[source_related_drawing], N''))) <> LTRIM(RTRIM(ISNULL(S.[source_related_drawing], N'')))
   OR ISNULL(CAST(T.[source_ec_content] AS NVARCHAR(MAX)), N'') <> ISNULL(S.[source_ec_content], N'')
   OR ISNULL(T.[created_at], @now) <> ISNULL(S.[created_at], @now)
@@ -392,7 +392,7 @@ WHEN MATCHED AND (
   T.[source_information_release]=S.[source_information_release],
   T.[source_cost_change]=S.[source_cost_change],
   T.[source_unit_cost]=S.[source_unit_cost],
-  T.[source_mold_modification_cost]=S.[source_mold_modification_cost],
+  T.[source_tooling_modification_cost]=S.[source_tooling_modification_cost],
   T.[source_related_drawing]=S.[source_related_drawing],
   T.[source_ec_content]=S.[source_ec_content],
   T.[created_at]=COALESCE(S.[created_at], T.[created_at]),
@@ -437,7 +437,7 @@ WHEN MATCHED AND (
       CASE WHEN LTRIM(RTRIM(ISNULL(T.[source_information_release], N''))) <> LTRIM(RTRIM(ISNULL(S.[source_information_release], N''))) THEN CONCAT(N',"source_information_release":{"o":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(T.[source_information_release], N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'","n":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(S.[source_information_release], N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'"}') ELSE N'' END,
       CASE WHEN LTRIM(RTRIM(ISNULL(T.[source_cost_change], N''))) <> LTRIM(RTRIM(ISNULL(S.[source_cost_change], N''))) THEN CONCAT(N',"source_cost_change":{"o":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(T.[source_cost_change], N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'","n":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(S.[source_cost_change], N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'"}') ELSE N'' END,
       CASE WHEN ROUND(T.[source_unit_cost], 2) <> ROUND(S.[source_unit_cost], 2) THEN CONCAT(N',"source_unit_cost":{"o":', CONVERT(VARCHAR(40), ROUND(T.[source_unit_cost], 2)), N',"n":', CONVERT(VARCHAR(40), ROUND(S.[source_unit_cost], 2)), N'}') ELSE N'' END,
-      CASE WHEN ROUND(T.[source_mold_modification_cost], 2) <> ROUND(S.[source_mold_modification_cost], 2) THEN CONCAT(N',"source_mold_modification_cost":{"o":', CONVERT(VARCHAR(40), ROUND(T.[source_mold_modification_cost], 2)), N',"n":', CONVERT(VARCHAR(40), ROUND(S.[source_mold_modification_cost], 2)), N'}') ELSE N'' END,
+      CASE WHEN ROUND(T.[source_tooling_modification_cost], 2) <> ROUND(S.[source_tooling_modification_cost], 2) THEN CONCAT(N',"source_tooling_modification_cost":{"o":', CONVERT(VARCHAR(40), ROUND(T.[source_tooling_modification_cost], 2)), N',"n":', CONVERT(VARCHAR(40), ROUND(S.[source_tooling_modification_cost], 2)), N'}') ELSE N'' END,
       CASE WHEN LTRIM(RTRIM(ISNULL(T.[source_related_drawing], N''))) <> LTRIM(RTRIM(ISNULL(S.[source_related_drawing], N''))) THEN CONCAT(N',"source_related_drawing":{"o":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(T.[source_related_drawing], N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'","n":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(S.[source_related_drawing], N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'"}') ELSE N'' END,
       CASE WHEN ISNULL(CAST(T.[source_ec_content] AS NVARCHAR(MAX)), N'') <> ISNULL(S.[source_ec_content], N'') THEN CONCAT(N',"source_ec_content":{"o":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(CAST(T.[source_ec_content] AS NVARCHAR(MAX)), N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'","n":"', REPLACE(REPLACE(ISNULL(LEFT(LTRIM(RTRIM(ISNULL(S.[source_ec_content], N''))), 80), N''), N'\', N'\\'), N'"', N'\"'), N'"}') ELSE N'' END,
       CASE WHEN ISNULL(T.[created_at], @now) <> ISNULL(S.[created_at], @now) THEN CONCAT(N',"created_at":{"o":"', ISNULL(CONVERT(VARCHAR(19), T.[created_at], 126), N''), N'","n":"', ISNULL(CONVERT(VARCHAR(19), S.[created_at], 126), N''), N'"}') ELSE N'' END,
@@ -456,7 +456,7 @@ WHEN NOT MATCHED THEN
     [source_user_manual_revision],[source_promotion_manual_revision],
     [source_standard_document_revision],[source_information_release],
     [source_cost_change],[source_unit_cost],
-    [source_mold_modification_cost],[source_related_drawing],
+    [source_tooling_modification_cost],[source_related_drawing],
     [source_ec_content],[tenant_code],[company_code],[plant_code],[culture_code],
     [created_by],[created_at],[updated_by],[updated_at],[is_deleted]
   )
@@ -471,7 +471,7 @@ WHEN NOT MATCHED THEN
     S.[source_user_manual_revision],S.[source_promotion_manual_revision],
     S.[source_standard_document_revision],S.[source_information_release],
     S.[source_cost_change],S.[source_unit_cost],
-    S.[source_mold_modification_cost],S.[source_related_drawing],
+    S.[source_tooling_modification_cost],S.[source_related_drawing],
     S.[source_ec_content],@tenant_code,@company_code,@plant_code,@culture_code,
     @sync_user_id,COALESCE(S.[created_at], @now),@sync_user_id,@now,0
   )

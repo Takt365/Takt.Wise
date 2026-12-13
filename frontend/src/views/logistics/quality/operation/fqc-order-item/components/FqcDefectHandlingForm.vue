@@ -320,6 +320,76 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('plantCode')" name="plantCode">
+                <a-input
+                  v-model:value="formState.plantCode"
+                  :placeholder="pi.ph('plantCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('tenantCode')" name="tenantCode">
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="pi.ph('tenantCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('companyCode')" name="companyCode">
+                <TaktSelect
+                  v-model:value="formState.companyCode"
+                  api-url="TaktCompanies/options"
+                  :placeholder="pi.ph('companyCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('cultureCode')" name="cultureCode">
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item name="extField" class="takt-form-item-ext-field">
+                <template #label>
+                  <span class="takt-form-ext-field-label">
+                    <a-tooltip :title="t('common.page.entity.extfieldhint')" placement="top">
+                      <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+                    </a-tooltip>
+                    <span>{{ pi.label('extField') }}</span>
+                  </span>
+                </template>
+                <a-textarea
+                  v-model:value="formState.extField"
+                  :placeholder="t('common.page.form.placeholder.extfield')"
+                  :rows="4"
+                  show-count
+                  :maxlength="400"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('remark')" name="remark">
+                <a-textarea
+                  v-model:value="formState.remark"
+                  :placeholder="pi.ph('remark')"
+                  :rows="4"
+                  show-count
+                  :maxlength="500"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
           </a-row>
         </div>
       </a-tab-pane>
@@ -328,6 +398,7 @@
 </template>
 
 <script setup lang="ts">
+import { RiQuestionLine } from '@remixicon/vue'
 /**
  * FQC出货检验单明细实体子表 fqcDefectHandling 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/quality/operation/fqc-order-item/components
@@ -351,7 +422,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["fqcDefectHandlingCode","fqcOrderCode","lineNumber","defectType","defectCode","defectDescription","defectQuantity","handlingMethod","handlingDescription","responsibleDept","responsibleGroupCode","handlerGroupCode","handlingAt","verifyDeptId","qualityOwnerGroupCode","verifyAt","verifyStatus","correctiveAction","defectImages","attachments","handlingStatus","isObsolete"]
+const formFields = ["fqcDefectHandlingCode","fqcOrderCode","lineNumber","defectType","defectCode","defectDescription","defectQuantity","handlingMethod","handlingDescription","responsibleDept","responsibleGroupCode","handlerGroupCode","handlingAt","verifyDeptId","qualityOwnerGroupCode","verifyAt","verifyStatus","correctiveAction","defectImages","attachments","handlingStatus","isObsolete","plantCode","tenantCode","companyCode","cultureCode","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {

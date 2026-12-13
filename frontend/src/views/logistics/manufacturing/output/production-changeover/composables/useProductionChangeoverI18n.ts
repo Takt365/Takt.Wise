@@ -46,7 +46,7 @@ export const PRODUCTIONCHANGEOVER_PLACEHOLDER = {
   companyCode: 'optional',
   companyDefaultCulture: 'optional',
   plantCode: 'required',
-  prodCategory: 'optional',
+  prodCategory: 'select',
   changeoverCategory: 'select',
   prodDate: 'select',
   TeamCode: 'optional',
@@ -104,6 +104,22 @@ export const PRODUCTIONCHANGEOVER_QUERY_FIELDS: readonly ProductionChangeoverQue
   'totalLearningTime',
   'totalSopTime',
 ]
+
+/**
+ * 切换类别对应的班组分类
+ * @param changeoverCategory 字典 logistics_manufacturing_changeover_category（ASSY=组立，PCBA=PCBA）
+ * @returns {string} 班组分类 A 或 P；未选择或未知时返回空串
+ */
+export function teamCategoryForChangeover(changeoverCategory: unknown): string {
+  const category = String(changeoverCategory ?? '').trim()
+  if (category === 'ASSY') {
+    return 'A'
+  }
+  if (category === 'PCBA') {
+    return 'P'
+  }
+  return ''
+}
 
 /**
  * 生产切换记录实体字段 i18n：index / production-changeover-form 统一入口

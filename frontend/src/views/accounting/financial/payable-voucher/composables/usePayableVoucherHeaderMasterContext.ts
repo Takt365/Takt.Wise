@@ -16,17 +16,20 @@ export type PayableVoucherHeaderRowRecord = PayableVoucherHeader | Record<string
 export interface PayableVoucherHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<PayableVoucherHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const payableVoucherHeaderMasterContextKey: InjectionKey<PayableVoucherHeaderMasterContext> = Symbol('payable-voucherMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {PayableVoucherHeaderMasterContext} 主表上下文
  */
-export function providePayableVoucherHeaderMasterContext(): PayableVoucherHeaderMasterContext {
+export function providePayableVoucherHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): PayableVoucherHeaderMasterContext {
   const selecmedMasterRow = ref<PayableVoucherHeaderRowRecord | null>(null)
-  const ctx: PayableVoucherHeaderMasterContext = { selecmedMasterRow }
+  const ctx: PayableVoucherHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(payableVoucherHeaderMasterContextKey, ctx)
   return ctx
 }

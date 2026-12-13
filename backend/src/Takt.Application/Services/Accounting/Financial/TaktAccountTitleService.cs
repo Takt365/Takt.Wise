@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Accounting.Financial
 // 文件名称：TaktAccountTitleService.cs
-// 创建时间：2026-08-21
+// 创建时间：2026-12-09
 // 创建人：Takt365(Cursor AI)
 // 功能描述：会计科目应用服务实现
 // 
@@ -97,43 +97,6 @@ public class TaktAccountTitleService : TaktServiceBase, ITaktAccountTitleService
     }
 
     /// <summary>
-    /// 获取会计科目平铺选项（DictValue=AccountTitleCode；供统驭科目等业务字段下拉）。
-    /// </summary>
-    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
-    /// <param name="keyword">搜索关键字（可选，模糊匹配编码/名称）</param>
-    /// <param name="reconciliationOnly">为 true 时仅辅助核算科目（IsAuxiliary=1）</param>
-    /// <param name="auxiliaryType">辅助核算类型（可选；D=客户 K=供应商 等）</param>
-    /// <returns>下拉选项（有上限，禁止全表）</returns>
-    public async Task<List<TaktSelectOption>> GetAccountTitleOptionsAsync(string? plantCode = null, string? keyword = null, bool reconciliationOnly = false, string? auxiliaryType = null)
-    {
-        EnsureThreeLayerContext();
-        var normalizedPlantCode = plantCode?.Trim();
-        var normalizedKeyword = keyword?.Trim();
-        var normalizedAuxiliaryType = auxiliaryType?.Trim();
-        var predicate = Expressionable.Create<TaktAccountTitle>()
-            .And(x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.AccountTitleStatus == 1)
-            .AndIF(!string.IsNullOrEmpty(normalizedPlantCode), x => x.PlantCode == normalizedPlantCode)
-            .AndIF(reconciliationOnly, x => x.IsAuxiliary == 1)
-            .AndIF(!string.IsNullOrEmpty(normalizedAuxiliaryType), x => x.AuxiliaryType == normalizedAuxiliaryType)
-            .AndIF(!string.IsNullOrEmpty(normalizedKeyword), x =>
-                (x.AccountTitleCode != null && x.AccountTitleCode.Contains(normalizedKeyword!))
-                || (x.AccountTitleName != null && x.AccountTitleName.Contains(normalizedKeyword!)))
-            .ToExpression();
-        var list = await _accountTitleRepository.GetListForExportAsync(predicate, 500);
-        return list
-            .OrderBy(x => x.SortOrder)
-            .ThenBy(x => x.AccountTitleCode)
-            .Select(e => new TaktSelectOption
-            {
-                DictValue = e.AccountTitleCode,
-                DictLabel = string.IsNullOrWhiteSpace(e.AccountTitleName) ? e.AccountTitleCode : e.AccountTitleName,
-                ExtLabel = e.AccountTitleCode,
-                SortOrder = e.SortOrder,
-            })
-            .ToList();
-    }
-
-    /// <summary>
     /// 获取会计科目树形选项列表（懒加载：仅 parentId 直接子级一层；DictValue 为 AccountTitleCode）
     /// </summary>
     /// <param name="parentId">父级ID（0=根）</param>
@@ -184,7 +147,7 @@ public class TaktAccountTitleService : TaktServiceBase, ITaktAccountTitleService
             .Select(item =>
             {
                 var treeDto = item.Adapt<TaktAccountTitleTreeDto>();
-                treeDto.Children = new List<TaktAccountTitleTreeDto>();
+                treeDto.Children = null;
                 return treeDto;
             })
             .ToList();
@@ -323,7 +286,7 @@ public class TaktAccountTitleService : TaktServiceBase, ITaktAccountTitleService
     public async Task<(string fileName, byte[] content)> GetAccountTitleTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktAccountTitleTemplateDto>(
-            sheetName ?? "会计科目导入模板",
+            sheetName ?? "AccountTitleTpl",
             fileName ?? "会计科目导入模板.xlsx");
     }
 
@@ -338,7 +301,7 @@ public class TaktAccountTitleService : TaktServiceBase, ITaktAccountTitleService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktAccountTitleImportDto>(fileStream, sheetName ?? "会计科目导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktAccountTitleImportDto>(fileStream, sheetName ?? "AccountTitleTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -395,7 +358,7 @@ public class TaktAccountTitleService : TaktServiceBase, ITaktAccountTitleService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAccountTitleExportDto>(),
-                sheetName ?? "会计科目数据",
+                sheetName ?? "AccountTitle",
                 fileName ?? "会计科目导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -404,13 +367,13 @@ public class TaktAccountTitleService : TaktServiceBase, ITaktAccountTitleService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAccountTitleExportDto>(),
-                sheetName ?? "会计科目数据",
+                sheetName ?? "AccountTitle",
                 fileName ?? "会计科目导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktAccountTitleExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "会计科目数据",
+            sheetName ?? "AccountTitle",
             fileName ?? "会计科目导出.xlsx");
     }
 

@@ -156,9 +156,9 @@ public class TaktSourceEcHeaderDto : TaktCompanyDtoBase
     public decimal SourceUnitCost { get; set; }
 
     /// <summary>
-    /// 模具改修费
+    /// 模具装备改修费
     /// </summary>
-    public decimal SourceMoldModificationCost { get; set; }
+    public decimal SourceToolingModificationCost { get; set; }
 
     /// <summary>
     /// 相关图纸
@@ -334,9 +334,9 @@ public class TaktSourceEcHeaderQueryDto : TaktPagedQuery
     public decimal? SourceUnitCost { get; set; }
 
     /// <summary>
-    /// 模具改修费
+    /// 模具装备改修费
     /// </summary>
-    public decimal? SourceMoldModificationCost { get; set; }
+    public decimal? SourceToolingModificationCost { get; set; }
 
     /// <summary>
     /// 相关图纸
@@ -523,9 +523,9 @@ public class TaktSourceEcHeaderCreateDto
     public decimal SourceUnitCost { get; set; }
 
     /// <summary>
-    /// 模具改修费
+    /// 模具装备改修费
     /// </summary>
-    public decimal SourceMoldModificationCost { get; set; }
+    public decimal SourceToolingModificationCost { get; set; }
 
     /// <summary>
     /// 相关图纸
@@ -754,9 +754,9 @@ public class TaktSourceEcHeaderTemplateDto
     public decimal? SourceUnitCost { get; set; }
 
     /// <summary>
-    /// 模具改修费
+    /// 模具装备改修费
     /// </summary>
-    public decimal? SourceMoldModificationCost { get; set; }
+    public decimal? SourceToolingModificationCost { get; set; }
 
     /// <summary>
     /// 相关图纸
@@ -783,6 +783,16 @@ public class TaktSourceEcHeaderTemplateDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 /// <summary>
@@ -931,9 +941,9 @@ public class TaktSourceEcHeaderImportDto
     public decimal? SourceUnitCost { get; set; }
 
     /// <summary>
-    /// 模具改修费
+    /// 模具装备改修费
     /// </summary>
-    public decimal? SourceMoldModificationCost { get; set; }
+    public decimal? SourceToolingModificationCost { get; set; }
 
     /// <summary>
     /// 相关图纸
@@ -960,6 +970,16 @@ public class TaktSourceEcHeaderImportDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 // ========================================
@@ -1114,9 +1134,9 @@ public class TaktSourceEcHeaderExportDto
     public decimal SourceUnitCost { get; set; }
 
     /// <summary>
-    /// 模具改修费
+    /// 模具装备改修费
     /// </summary>
-    public decimal SourceMoldModificationCost { get; set; }
+    public decimal SourceToolingModificationCost { get; set; }
 
     /// <summary>
     /// 相关图纸

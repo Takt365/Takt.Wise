@@ -41,19 +41,6 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="pi.label('lineNumber')"
                 name="lineNumber"
               >
@@ -265,12 +252,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('moldCost')"
-                name="moldCost"
+                :label="pi.label('toolingCost')"
+                name="toolingCost"
               >
                 <a-input-number
-                  v-model:value="formState.moldCost"
-                  :placeholder="pi.ph('moldCost')"
+                  v-model:value="formState.toolingCost"
+                  :placeholder="pi.ph('toolingCost')"
                   :min="0"
                   :precision="5"
                   disabled
@@ -647,6 +634,19 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
           </a-row>
         </div>
       </a-tab-pane>
@@ -682,7 +682,7 @@ const tenantStore = useTenantStore()
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；只读）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -708,7 +708,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","lineNumber","modelCode","materialCode","materialDescription","materialSpecification","hsCode","salesUnit","quotationQuantity","salesPerUnit","quotationUnitPrice","quotationUnitPriceMoving","quotationUnitPriceStandard","quotationUnitPricePurchase","stdMinutes","stdShorts","materialCostMoving","materialCostStandard","materialCostPurchase","laborCost","manufacturingCost","packagingCost","transportationCost","customsCost","moldCost","developmentCost","managementCost","riskCost","unitCostMoving","unitCostStandard","unitCostPurchase","profitRate","profitAmountMoving","profitAmountStandard","profitAmountPurchase","suggestedUnitPriceMoving","suggestedUnitPriceStandard","suggestedUnitPricePurchase","costingDate","isPriceOverridden","discountRate","discountAmount","taxCode","taxIncludedAmount","untaxedAmount","taxAmount","quotationAmountMoving","quotationAmountStandard","quotationAmountPurchase","grossWeight","netWeight","weightUnit","volume","volumeUnit","profitCenterCode","isObsolete"]
+const formFields = ["plantCode","lineNumber","modelCode","materialCode","materialDescription","materialSpecification","hsCode","salesUnit","quotationQuantity","salesPerUnit","quotationUnitPrice","quotationUnitPriceMoving","quotationUnitPriceStandard","quotationUnitPricePurchase","stdMinutes","stdShorts","materialCostMoving","materialCostStandard","materialCostPurchase","laborCost","manufacturingCost","packagingCost","transportationCost","customsCost","toolingCost","developmentCost","managementCost","riskCost","unitCostMoving","unitCostStandard","unitCostPurchase","profitRate","profitAmountMoving","profitAmountStandard","profitAmountPurchase","suggestedUnitPriceMoving","suggestedUnitPriceStandard","suggestedUnitPricePurchase","costingDate","isPriceOverridden","discountRate","discountAmount","taxCode","taxIncludedAmount","untaxedAmount","taxAmount","quotationAmountMoving","quotationAmountStandard","quotationAmountPurchase","grossWeight","netWeight","weightUnit","volume","volumeUnit","profitCenterCode","isObsolete","tenantCode","companyCode","cultureCode"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -740,7 +740,7 @@ const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   packagingCost: 0,
   transportationCost: 0,
   customsCost: 0,
-  moldCost: 0,
+  toolingCost: 0,
   developmentCost: 0,
   managementCost: 0,
   riskCost: 0,
@@ -859,7 +859,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -1355,7 +1354,9 @@ function resetFields() {
   if (!props.formData?.salesQuotationProductId) {
     applyProductLineDefaults(formState)
   }
-  applyScopeDefaults(formState, !props.formData?.salesQuotationProductId)
+  if (!props.formData?.salesQuotationProductId) {
+    applyScopeDefaults(formState, true)
+  }
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/logistics/procurement
 // 文件名称：purchaseOrderHeader.types.ts
-// 创建时间：2026-11-12
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/procurement 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -14,7 +14,6 @@ import type {
   CompanyDtoBase,
   TaktPagedQuery
 } from '@/types/common.types';
-import type { PurchaseOrderLineUpdate } from '@/types/logistics/procurement/purchaseOrderLine.types';
 
 /**
  * Takt采购订单实体
@@ -30,7 +29,7 @@ export interface PurchaseOrderHeader extends CompanyDtoBase {
   purchaseOrderHeaderId: string;
 
   /**
-   * 采购订单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购订单编码规则生成并展示，非手输；单据类型菜单：采购订单）
+   * 采购订单编码（前缀 43 + 8 位序号 00000001～99999999，共 10 位，按自然年重置；创建时由规则 LG-PUR-ORD 生成）
    */
   purchaseOrderCode: string;
 
@@ -48,8 +47,6 @@ export interface PurchaseOrderHeader extends CompanyDtoBase {
    * 订单日期
    */
   orderDate: string;
-
-  minOrderQuantity?: number;
 
   /**
    * 采购组编码（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
@@ -72,12 +69,12 @@ export interface PurchaseOrderHeader extends CompanyDtoBase {
   pricingProcedure?: string;
 
   /**
-   * 订单总数量（基本单位数量）
+   * 订单总数量（未作废明细订购数量合计，小数 4 位，保存时回填）
    */
   totalQuantity: number;
 
   /**
-   * 订单总金额（精确到分，存储为整数，单位为分）
+   * 订单总金额（未作废明细采购金额合计，小数 2 位，保存时回填）
    */
   totalAmount: number;
 
@@ -92,12 +89,12 @@ export interface PurchaseOrderHeader extends CompanyDtoBase {
   exchangeRate: number;
 
   /**
-   * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+   * 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
    */
-  taxCode?: string;
+  taxCode: string;
 
   /**
-   * 税费（精确到分，存储为整数，单位为分）
+   * 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
    */
   taxAmount: number;
 
@@ -138,6 +135,7 @@ export interface PurchaseOrderHeader extends CompanyDtoBase {
 
 }
 
+
 /**
  * PurchaseOrderHeader 分页查询 DTO
  * 继承 TaktPagedQuery
@@ -166,7 +164,7 @@ export interface PurchaseOrderHeaderQuery extends TaktPagedQuery {
   plantCode?: string;
 
   /**
-   * 采购订单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购订单编码规则生成并展示，非手输；单据类型菜单：采购订单）
+   * 采购订单编码（前缀 43 + 8 位序号 00000001～99999999，共 10 位，按自然年重置；创建时由规则 LG-PUR-ORD 生成）
    */
   purchaseOrderCode?: string;
 
@@ -190,8 +188,6 @@ export interface PurchaseOrderHeaderQuery extends TaktPagedQuery {
    */
   orderDateEnd?: string;
 
-  minOrderQuantity?: number;
-
   /**
    * 采购组编码（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
    */
@@ -213,12 +209,12 @@ export interface PurchaseOrderHeaderQuery extends TaktPagedQuery {
   pricingProcedure?: string;
 
   /**
-   * 订单总数量（基本单位数量）
+   * 订单总数量（未作废明细订购数量合计，小数 4 位，保存时回填）
    */
   totalQuantity?: number;
 
   /**
-   * 订单总金额（精确到分，存储为整数，单位为分）
+   * 订单总金额（未作废明细采购金额合计，小数 2 位，保存时回填）
    */
   totalAmount?: number;
 
@@ -233,12 +229,12 @@ export interface PurchaseOrderHeaderQuery extends TaktPagedQuery {
   exchangeRate?: number;
 
   /**
-   * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+   * 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
    */
   taxCode?: string;
 
   /**
-   * 税费（精确到分，存储为整数，单位为分）
+   * 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
    */
   taxAmount?: number;
 
@@ -294,6 +290,7 @@ export interface PurchaseOrderHeaderQuery extends TaktPagedQuery {
 
 }
 
+
 /**
  * 创建PurchaseOrderHeader DTO
  * 对应前端 PurchaseOrderHeaderCreate
@@ -321,14 +318,9 @@ export interface PurchaseOrderHeaderCreate {
   plantCode: string;
 
   /**
-   * 采购订单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购订单编码规则生成并展示，非手输；单据类型菜单：采购订单）
+   * 采购订单编码（前缀 43 + 8 位序号 00000001～99999999，共 10 位，按自然年重置；创建时由规则 LG-PUR-ORD 生成）
    */
   purchaseOrderCode: string;
-
-  /**
-   * 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
-   */
-  numberingRuleCode?: string;
 
   /**
    * 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
@@ -344,8 +336,6 @@ export interface PurchaseOrderHeaderCreate {
    * 订单日期
    */
   orderDate: string;
-
-  minOrderQuantity?: number;
 
   /**
    * 采购组编码（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
@@ -368,12 +358,12 @@ export interface PurchaseOrderHeaderCreate {
   pricingProcedure?: string;
 
   /**
-   * 订单总数量（基本单位数量）
+   * 订单总数量（未作废明细订购数量合计，小数 4 位，保存时回填）
    */
   totalQuantity: number;
 
   /**
-   * 订单总金额（精确到分，存储为整数，单位为分）
+   * 订单总金额（未作废明细采购金额合计，小数 2 位，保存时回填）
    */
   totalAmount: number;
 
@@ -388,12 +378,12 @@ export interface PurchaseOrderHeaderCreate {
   exchangeRate: number;
 
   /**
-   * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+   * 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
    */
-  taxCode?: string;
+  taxCode: string;
 
   /**
-   * 税费（精确到分，存储为整数，单位为分）
+   * 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
    */
   taxAmount: number;
 
@@ -444,6 +434,7 @@ export interface PurchaseOrderHeaderCreate {
 
 }
 
+
 /**
  * 更新PurchaseOrderHeader DTO
  * 继承 TaktPurchaseOrderHeaderCreateDto，添加 PurchaseOrderHeaderId 字段
@@ -463,6 +454,7 @@ export interface PurchaseOrderHeaderUpdate extends PurchaseOrderHeaderCreate {
 
 }
 
+
 /**
  * PurchaseOrderHeader 状态更新 DTO
  * 对应前端 PurchaseOrderHeaderStatus
@@ -481,6 +473,7 @@ export interface PurchaseOrderHeaderStatus {
 
 }
 
+
 /**
  * PurchaseOrderHeader 导入模板行 DTO
  * 对应前端 PurchaseOrderHeaderTemplate
@@ -488,27 +481,12 @@ export interface PurchaseOrderHeaderStatus {
  */
 export interface PurchaseOrderHeaderTemplate {
   /**
-   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-   */
-  tenantCode?: string;
-
-  /**
-   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-   */
-  companyCode?: string;
-
-  /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-   */
-  cultureCode?: string;
-
-  /**
    * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
    */
   plantCode?: string;
 
   /**
-   * 采购订单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购订单编码规则生成并展示，非手输；单据类型菜单：采购订单）
+   * 采购订单编码（前缀 43 + 8 位序号 00000001～99999999，共 10 位，按自然年重置；创建时由规则 LG-PUR-ORD 生成）
    */
   purchaseOrderCode?: string;
 
@@ -526,8 +504,6 @@ export interface PurchaseOrderHeaderTemplate {
    * 订单日期
    */
   orderDate?: string;
-
-  minOrderQuantity?: number;
 
   /**
    * 采购组编码（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
@@ -550,12 +526,12 @@ export interface PurchaseOrderHeaderTemplate {
   pricingProcedure?: string;
 
   /**
-   * 订单总数量（基本单位数量）
+   * 订单总数量（未作废明细订购数量合计，小数 4 位，保存时回填）
    */
   totalQuantity?: number;
 
   /**
-   * 订单总金额（精确到分，存储为整数，单位为分）
+   * 订单总金额（未作废明细采购金额合计，小数 2 位，保存时回填）
    */
   totalAmount?: number;
 
@@ -570,12 +546,12 @@ export interface PurchaseOrderHeaderTemplate {
   exchangeRate?: number;
 
   /**
-   * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+   * 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
    */
   taxCode?: string;
 
   /**
-   * 税费（精确到分，存储为整数，单位为分）
+   * 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
    */
   taxAmount?: number;
 
@@ -610,9 +586,19 @@ export interface PurchaseOrderHeaderTemplate {
   deliveryStatus?: number;
 
   /**
-   * 订单明细列表（主子表关系，一个订单可以有多个明细）（子表，级联保存）
+   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
-  lines?: PurchaseOrderLineCreate[];
+  tenantCode?: string;
+
+  /**
+   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+   */
+  companyCode?: string;
+
+  /**
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+   */
+  cultureCode?: string;
 
   /**
    * 扩展字段JSON
@@ -624,7 +610,18 @@ export interface PurchaseOrderHeaderTemplate {
    */
   remark?: string;
 
+  /**
+   * 创建人ID(非空;无当前用户时仓储填 900001)
+   */
+  createdBy?: string;
+
+  /**
+   * 创建时间(非空)
+   */
+  createdAt?: string;
+
 }
+
 
 /**
  * PurchaseOrderHeader 导入 DTO（独立实现，不继承 TemplateDto）
@@ -633,27 +630,12 @@ export interface PurchaseOrderHeaderTemplate {
  */
 export interface PurchaseOrderHeaderImport {
   /**
-   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-   */
-  tenantCode?: string;
-
-  /**
-   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-   */
-  companyCode?: string;
-
-  /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-   */
-  cultureCode?: string;
-
-  /**
    * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
    */
   plantCode?: string;
 
   /**
-   * 采购订单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购订单编码规则生成并展示，非手输；单据类型菜单：采购订单）
+   * 采购订单编码（前缀 43 + 8 位序号 00000001～99999999，共 10 位，按自然年重置；创建时由规则 LG-PUR-ORD 生成）
    */
   purchaseOrderCode?: string;
 
@@ -671,8 +653,6 @@ export interface PurchaseOrderHeaderImport {
    * 订单日期
    */
   orderDate?: string;
-
-  minOrderQuantity?: number;
 
   /**
    * 采购组编码（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
@@ -695,12 +675,12 @@ export interface PurchaseOrderHeaderImport {
   pricingProcedure?: string;
 
   /**
-   * 订单总数量（基本单位数量）
+   * 订单总数量（未作废明细订购数量合计，小数 4 位，保存时回填）
    */
   totalQuantity?: number;
 
   /**
-   * 订单总金额（精确到分，存储为整数，单位为分）
+   * 订单总金额（未作废明细采购金额合计，小数 2 位，保存时回填）
    */
   totalAmount?: number;
 
@@ -715,12 +695,12 @@ export interface PurchaseOrderHeaderImport {
   exchangeRate?: number;
 
   /**
-   * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+   * 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
    */
   taxCode?: string;
 
   /**
-   * 税费（精确到分，存储为整数，单位为分）
+   * 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
    */
   taxAmount?: number;
 
@@ -755,9 +735,19 @@ export interface PurchaseOrderHeaderImport {
   deliveryStatus?: number;
 
   /**
-   * 订单明细列表（主子表关系，一个订单可以有多个明细）（子表，级联保存）
+   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
-  lines?: PurchaseOrderLineCreate[];
+  tenantCode?: string;
+
+  /**
+   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+   */
+  companyCode?: string;
+
+  /**
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+   */
+  cultureCode?: string;
 
   /**
    * 扩展字段JSON
@@ -769,7 +759,18 @@ export interface PurchaseOrderHeaderImport {
    */
   remark?: string;
 
+  /**
+   * 创建人ID(非空;无当前用户时仓储填 900001)
+   */
+  createdBy?: string;
+
+  /**
+   * 创建时间(非空)
+   */
+  createdAt?: string;
+
 }
+
 
 /**
  * PurchaseOrderHeader 导出 DTO（独立实现，不继承响应 Dto）
@@ -798,7 +799,7 @@ export interface PurchaseOrderHeaderExport {
   cultureCode: string;
 
   /**
-   * 采购订单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购订单编码规则生成并展示，非手输；单据类型菜单：采购订单）
+   * 采购订单编码（前缀 43 + 8 位序号 00000001～99999999，共 10 位，按自然年重置；创建时由规则 LG-PUR-ORD 生成）
    */
   purchaseOrderCode: string;
 
@@ -816,8 +817,6 @@ export interface PurchaseOrderHeaderExport {
    * 订单日期
    */
   orderDate: string;
-
-  minOrderQuantity?: number;
 
   /**
    * 采购组编码（选项 TaktPurchaseGroups/options；DictValue=PurchaseGroupCode）
@@ -840,12 +839,12 @@ export interface PurchaseOrderHeaderExport {
   pricingProcedure?: string;
 
   /**
-   * 订单总数量（基本单位数量）
+   * 订单总数量（未作废明细订购数量合计，小数 4 位，保存时回填）
    */
   totalQuantity: number;
 
   /**
-   * 订单总金额（精确到分，存储为整数，单位为分）
+   * 订单总金额（未作废明细采购金额合计，小数 2 位，保存时回填）
    */
   totalAmount: number;
 
@@ -860,12 +859,12 @@ export interface PurchaseOrderHeaderExport {
   exchangeRate: number;
 
   /**
-   * 税码（选项 TaktTaxCodes/options；DictValue=TaxCode）
+   * 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
    */
-  taxCode?: string;
+  taxCode: string;
 
   /**
-   * 税费（精确到分，存储为整数，单位为分）
+   * 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
    */
   taxAmount: number;
 

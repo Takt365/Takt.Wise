@@ -150,9 +150,9 @@ export interface SourceEcHeader extends CompanyDtoBase {
   sourceUnitCost: number;
 
   /**
-   * 模具改修费
+   * 模具装备改修费
    */
-  sourceMoldModificationCost: number;
+  sourceToolingModificationCost: number;
 
   /**
    * 相关图纸
@@ -324,9 +324,9 @@ export interface SourceEcHeaderQuery extends TaktPagedQuery {
   sourceUnitCost?: number;
 
   /**
-   * 模具改修费
+   * 模具装备改修费
    */
-  sourceMoldModificationCost?: number;
+  sourceToolingModificationCost?: number;
 
   /**
    * 相关图纸
@@ -507,9 +507,9 @@ export interface SourceEcHeaderCreate {
   sourceUnitCost: number;
 
   /**
-   * 模具改修费
+   * 模具装备改修费
    */
-  sourceMoldModificationCost: number;
+  sourceToolingModificationCost: number;
 
   /**
    * 相关图纸
@@ -722,9 +722,9 @@ export interface SourceEcHeaderTemplate {
   sourceUnitCost?: number;
 
   /**
-   * 模具改修费
+   * 模具装备改修费
    */
-  sourceMoldModificationCost?: number;
+  sourceToolingModificationCost?: number;
 
   /**
    * 相关图纸
@@ -900,9 +900,9 @@ export interface SourceEcHeaderImport {
   sourceUnitCost?: number;
 
   /**
-   * 模具改修费
+   * 模具装备改修费
    */
-  sourceMoldModificationCost?: number;
+  sourceToolingModificationCost?: number;
 
   /**
    * 相关图纸
@@ -1078,9 +1078,9 @@ export interface SourceEcHeaderExport {
   sourceUnitCost: number;
 
   /**
-   * 模具改修费
+   * 模具装备改修费
    */
-  sourceMoldModificationCost: number;
+  sourceToolingModificationCost: number;
 
   /**
    * 相关图纸

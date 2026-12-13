@@ -142,21 +142,42 @@ export function updatePostSort(dto: PostSort): Promise<Post> {
 // ========================================
 
 /**
- * 获取岗位选项列表
+ * 获取岗位选项列表（默认 DictValue=PostCode；valueField=id 时 DictValue=实体 Id）
+ * @param {string} [plantCode] 工厂编码（可选；岗位实体无工厂列，保留参数对齐部门 options）
+ * @param {string} [keyword] 关键字（可选）
+ * @param {string} [valueField] 值字段：空/code=PostCode；id=实体 Id（分配 Transfer）
  * @returns {Promise<TaktSelectOption[]>} 下拉选项
  */
 export function getPostOptions(
   plantCode?: string,
-  keyword?: string
+  keyword?: string,
+  valueField?: string
 ): Promise<TaktSelectOption[]> {
   const plant = plantCode?.trim()
   const kw = keyword?.trim()
+  const value = valueField?.trim()
   return request<TaktSelectOption[]>({
     url: `${POST_API_BASE}/options`,
     method: 'get',
     params: {
-      
       ...(plant ? { plantCode: plant } : {}),
+      ...(kw ? { keyword: kw } : {}),
+      ...(value ? { valueField: value } : {}),
+    },
+  });
+}
+
+/**
+ * 岗位分配用员工选项（权限 post:update；DictValue=员工 Id）
+ * @param {string} [keyword] 关键字（可选）
+ * @returns {Promise<TaktSelectOption[]>} 员工选项
+ */
+export function getPostAssignableEmployeeOptions(keyword?: string): Promise<TaktSelectOption[]> {
+  const kw = keyword?.trim()
+  return request<TaktSelectOption[]>({
+    url: `${POST_API_BASE}/employee-options`,
+    method: 'get',
+    params: {
       ...(kw ? { keyword: kw } : {}),
     },
   });

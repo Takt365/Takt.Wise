@@ -283,6 +283,47 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.tenantcode')" name="tenantCode">
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.tenantcode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item name="extField" class="takt-form-item-ext-field">
+                <template #label>
+                  <span class="takt-form-ext-field-label">
+                    <a-tooltip :title="t('common.page.entity.extfieldhint')" placement="top">
+                      <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+                    </a-tooltip>
+                    <span>{{ t('common.page.entity.extfield') }}</span>
+                  </span>
+                </template>
+                <a-textarea
+                  v-model:value="formState.extField"
+                  :placeholder="t('common.page.form.placeholder.extfield')"
+                  :rows="4"
+                  show-count
+                  :maxlength="400"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.remark')" name="remark">
+                <a-textarea
+                  v-model:value="formState.remark"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.remark') })"
+                  :rows="4"
+                  show-count
+                  :maxlength="500"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
           </a-row>
         </div>
       </a-tab-pane>
@@ -292,10 +333,13 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { RiQuestionLine } from '@remixicon/vue'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { Menu, MenuCreate } from '@/types/identity/menu.types'
+import { useTenantStore } from '@/stores/identity/useTenantStore'
 
 const { t } = useI18n()
+const tenantStore = useTenantStore()
 
 interface Props {
   /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
@@ -317,8 +361,10 @@ const activeTab = ref('basic')
 const formContentClass = computed(() => 'takt-form-content-rows-5')
 
 /** 表单状态（字段名与 Menu / MenuCreate 一致；parentId 兼容树选择组件 string | number） */
-interface FormState extends Omit<MenuCreate, 'parentId' | 'remark'> {
+interface FormState extends Omit<MenuCreate, 'parentId' | 'remark' | 'extField'> {
   parentId: string | number
+  remark: string
+  extField: string
 }
 
 /**
@@ -343,7 +389,10 @@ function createEmptyFormState(): FormState {
     isExternal: 0,
     externalUrl: '',
     isBuiltIn: 0,
-    description: ''
+    description: '',
+    tenantCode: tenantStore.tenantCode || '',
+    extField: '',
+    remark: ''
   }
 }
 
@@ -376,7 +425,10 @@ watch(() => props.formData, (newData) => {
       isExternal: newData.isExternal ?? 0,
       externalUrl: newData.externalUrl ?? '',
       isBuiltIn: newData.isBuiltIn ?? 0,
-      description: newData.description ?? ''
+      description: newData.description ?? '',
+      tenantCode: newData.tenantCode ?? tenantStore.tenantCode ?? '',
+      extField: newData.extField ?? '',
+      remark: newData.remark ?? ''
     })
   } else {
     Object.assign(formState, createEmptyFormState())
@@ -416,7 +468,10 @@ const getValues = (): MenuCreate => {
     isVisible: formState.isVisible,
     menuStatus: formState.menuStatus,
     isBuiltIn: formState.isBuiltIn,
-    description: formState.description
+    description: formState.description,
+    tenantCode: formState.tenantCode || tenantStore.tenantCode || '',
+    extField: formState.extField || undefined,
+    remark: formState.remark || undefined
   }
 }
 

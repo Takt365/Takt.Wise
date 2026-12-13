@@ -1138,6 +1138,138 @@ function parseOneToManyNavigations(entityFile) {
 }
 
 /**
+ * Excel 工作表名：去掉非法字符，最长 31。
+ * @param {string} name
+ * @returns {string}
+ */
+function toExcelSheetName(name) {
+  const cleaned = String(name || 'Data')
+    .replace(/[\\/?*[\]:]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const sheet = cleaned || 'Data';
+  return sheet.length > 31 ? sheet.slice(0, 31) : sheet;
+}
+
+/**
+ * C# 普通字符串字面量（不含引号）。
+ * @param {string} value
+ * @returns {string}
+ */
+function toCSharpStringLiteral(value) {
+  return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+/**
+ * 导入模板工作表名：实体短名 + Tpl，例如 PurchaseOrderHeaderTpl。最长 31。
+ * @param {string} entityShort
+ * @returns {string}
+ */
+function entityTemplateSheetName(entityShort) {
+  return toExcelSheetName(`${entityShort}Tpl`);
+}
+
+/**
+ * 导出工作表名：实体短名，例如 PurchaseOrderHeader、PurchaseOrderLine。最长 31。
+ * @param {string} entityShort
+ * @returns {string}
+ */
+function entityExportSheetName(entityShort) {
+  return toExcelSheetName(entityShort);
+}
+
+/**
+ * 主子表导入模板 sheet：第 1 张主表（可被 sheetName 覆盖），其后每个有 TemplateDto 的子表一张。
+ * 工作表名统一为实体短名 + Tpl（PurchaseOrderHeaderTpl / PurchaseOrderLineTpl）。
+ * 子表本身不生成导入入口；列结构只出现在主表下载的模板里。
+ * @param {string} entityFile
+ * @param {string} headerTemplateDto
+ * @param {string} headerShort
+ * @returns {Array<{ typeName: string, sheetName: string, sheetExpr: string, dtoNamespace: string|null }>}
+ */
+function collectHeaderLineImportTemplateSheets(entityFile, headerTemplateDto, headerShort) {
+  const headerSheet = entityTemplateSheetName(headerShort);
+  const sheets = [{
+    typeName: headerTemplateDto,
+    sheetName: headerSheet,
+    sheetExpr: `sheetName ?? "${toCSharpStringLiteral(headerSheet)}"`,
+    dtoNamespace: null,
+  }];
+  const used = new Set([headerSheet]);
+  const children = parseOneToManyNavigations(entityFile).filter(
+    (nav) => !isRbacJunctionEntity(nav.childShort) && !isStandaloneChildVueEntity(nav.childShort),
+  );
+  for (const child of children) {
+    const childDtoFile = findDtoFileByEntity(child.childEntity);
+    if (!childDtoFile) {
+      continue;
+    }
+    const childDtoContent = readUtf8(childDtoFile);
+    const typeName = `Takt${child.childShort}TemplateDto`;
+    if (!new RegExp(`\\bclass\\s+${typeName}\\b`).test(childDtoContent)) {
+      continue;
+    }
+    const nsMatch = childDtoContent.match(/namespace\s+([\w.]+)\s*;/);
+    let sheet = entityTemplateSheetName(child.childShort);
+    if (used.has(sheet)) {
+      const suffix = `_${used.size + 1}`;
+      const stem = sheet.slice(0, Math.max(1, 31 - suffix.length));
+      sheet = `${stem}${suffix}`;
+    }
+    used.add(sheet);
+    sheets.push({
+      typeName,
+      sheetName: sheet,
+      sheetExpr: `"${toCSharpStringLiteral(sheet)}"`,
+      dtoNamespace: nsMatch ? nsMatch[1] : null,
+    });
+  }
+  return sheets;
+}
+
+/**
+ * 主表配套导出的子表 sheet。子表自己的 Export 仍是单表，不走这里。
+ * @param {object|null|undefined} masterDetail
+ * @returns {Array<{ typeName: string, sheetLiteral: string, entityName: string, repoField: string, foreignKey: string, rowsVar: string, exportVar: string, obsoleteFilter: boolean }>}
+ */
+function collectHeaderLineExportChildren(masterDetail) {
+  if (!masterDetail?.children?.length) {
+    return [];
+  }
+  const used = new Set();
+  const sheets = [];
+  for (const child of masterDetail.children) {
+    const dtoFile = findDtoFileByEntity(child.childEntity);
+    if (!dtoFile) {
+      continue;
+    }
+    const dtoContent = readUtf8(dtoFile);
+    const typeName = `Takt${child.childShort}ExportDto`;
+    if (!new RegExp(`\\bclass\\s+${typeName}\\b`).test(dtoContent)) {
+      continue;
+    }
+    let sheet = entityExportSheetName(child.childShort);
+    if (used.has(sheet)) {
+      const suffix = `_${used.size + 1}`;
+      sheet = `${sheet.slice(0, Math.max(1, 31 - suffix.length))}${suffix}`;
+    }
+    used.add(sheet);
+    const camel = `${child.childShort.charAt(0).toLowerCase()}${child.childShort.slice(1)}`;
+    sheets.push({
+      typeName,
+      sheetLiteral: toCSharpStringLiteral(sheet),
+      entityName: child.childEntity,
+      repoField: child.childRepoField,
+      foreignKey: child.foreignKeyOnChild,
+      rowsVar: `${camel}Rows`,
+      exportVar: `${camel}Export`,
+      obsoleteFilter: child.childHasIsObsolete === true,
+    });
+  }
+  return sheets;
+}
+
+/**
  * 子表从主表回填的字段映射（隔离列 + 同名冗余码/名 + FK 前缀冗余）
  * 全库主子表通用（不限人事）：同名字符串属性 + `{FkPrefix}Code/Name` ← `{MasterShort}Code/Name`
  * 隔离列按子表实体基类写入（禁止给 TenantCulture 子表 Stamp CompanyCode/PlantCode）
@@ -3678,6 +3810,11 @@ function generateServiceImplementation(
     : null;
   const transposedGen = omitDuplicateTransposedCtorExtras(manyToOneMaster, transposedGenRaw, entityShort);
   const templateDto = dtoInfo.template;
+  const headerLineTemplateSheets = templateDto
+    ? collectHeaderLineImportTemplateSheets(entityFile, templateDto, entityShort)
+    : [];
+  const defaultTemplateSheetName = entityTemplateSheetName(entityShort);
+  const defaultExportSheetName = entityExportSheetName(entityShort);
   const importDto = dtoInfo.import;
   const exportDto = dtoInfo.export || dtoInfo.base;
   const hasIsObsolete = entityFileHasIsObsolete(entityFile);
@@ -3737,6 +3874,7 @@ function generateServiceImplementation(
     ...(rbacDelegation?.extraUsings ?? []),
     ...(masterDetail?.extraUsings ?? []),
     ...(manyToOneMaster?.extraUsings ?? []),
+    ...headerLineTemplateSheets.map((sheet) => sheet.dtoNamespace).filter(Boolean),
   ].map((ns) => ns.replace(/^\s*using\s+/, '').replace(/;\s*$/, '').trim()).filter(Boolean));
   extraUsingNs.forEach((ns) => {
     if (ns !== dtoNs && ns !== serviceNs && ns !== entityNs) {
@@ -4265,9 +4403,20 @@ function generateServiceImplementation(
     });
     content += `    public async Task<(string fileName, byte[] content)> Get${entityShort}TemplateAsync(string? sheetName = null, string? fileName = null)\n`;
     content += '    {\n';
-    content += `        return await TaktExcelHelper.GenerateTemplateAsync<${templateDto}>(\n`;
-    content += `            sheetName ?? "${desc}导入模板",\n`;
-    content += `            fileName ?? "${desc}导入模板.xlsx");\n`;
+    if (headerLineTemplateSheets.length > 1) {
+      content += '        return await TaktExcelHelper.GenerateTemplateSheetsAsync(\n';
+      content += '            new (Type TemplateType, string SheetName)[]\n';
+      content += '            {\n';
+      for (const sheet of headerLineTemplateSheets) {
+        content += `                (typeof(${sheet.typeName}), ${sheet.sheetExpr}),\n`;
+      }
+      content += '            },\n';
+      content += `            fileName ?? "${desc}导入模板.xlsx");\n`;
+    } else {
+      content += `        return await TaktExcelHelper.GenerateTemplateAsync<${templateDto}>(\n`;
+      content += `            sheetName ?? "${toCSharpStringLiteral(defaultTemplateSheetName)}",\n`;
+      content += `            fileName ?? "${desc}导入模板.xlsx");\n`;
+    }
     content += '    }\n\n';
   }
 
@@ -4285,7 +4434,7 @@ function generateServiceImplementation(
     content += '        var errors = new List<string>();\n';
     content += '        var success = 0;\n';
     content += '        var fail = 0;\n';
-    content += `        var rows = await TaktExcelHelper.ImportAsync<${importDto}>(fileStream, sheetName ?? "${desc}导入模板");\n`;
+    content += `        var rows = await TaktExcelHelper.ImportAsync<${importDto}>(fileStream, sheetName ?? "${toCSharpStringLiteral(defaultTemplateSheetName)}");\n`;
     content += '        if (rows == null || rows.Count == 0)\n';
     content += '        {\n';
     content += '            errors.Add("Excel文件中没有数据");\n';
@@ -4361,28 +4510,76 @@ function generateServiceImplementation(
   });
   content += `    public async Task<(string fileName, byte[] fileContent)> Export${entityShort}Async(${dtoInfo.query}? query = null, string? sheetName = null, string? fileName = null)\n`;
   content += '    {\n';
-  content += `        var queryDto = query ?? new ${dtoInfo.query}();\n`;
-  content += '        if (!HasAnyListQueryFilter(queryDto))\n';
-  content += '        {\n';
-  content += `            return await TaktExcelHelper.ExportAsync(\n`;
-  content += `                new List<${exportDto}>(),\n`;
-  content += `                sheetName ?? "${desc}数据",\n`;
-  content += `                fileName ?? "${desc}导出.xlsx");\n`;
-  content += '        }\n';
-  content += '        var predicate = QueryExpression(queryDto);\n';
-  content += `        var list = await ${repoField}.GetListAsync(predicate);\n`;
-  content += '        if (list == null || list.Count == 0)\n';
-  content += '        {\n';
-  content += `            return await TaktExcelHelper.ExportAsync(\n`;
-  content += `                new List<${exportDto}>(),\n`;
-  content += `                sheetName ?? "${desc}数据",\n`;
-  content += `                fileName ?? "${desc}导出.xlsx");\n`;
-  content += '        }\n';
-  content += `        var exportData = list.Adapt<List<${exportDto}>>();\n`;
-  content += '        return await TaktExcelHelper.ExportAsync(\n';
-  content += '            exportData,\n';
-  content += `            sheetName ?? "${desc}数据",\n`;
-  content += `            fileName ?? "${desc}导出.xlsx");\n`;
+  const headerLineExportChildren = collectHeaderLineExportChildren(masterDetail);
+  if (headerLineExportChildren.length > 0) {
+    const emptyChildSheets = headerLineExportChildren
+      .map((child) => `                new TaktExcelExportSheet("${child.sheetLiteral}", new List<${child.typeName}>()),`)
+      .join('\n');
+    const filledChildSheets = headerLineExportChildren
+      .map((child) => `                new TaktExcelExportSheet("${child.sheetLiteral}", ${child.exportVar}),`)
+      .join('\n');
+    content += `        var queryDto = query ?? new ${dtoInfo.query}();\n`;
+    content += `        var headerSheetName = sheetName ?? "${toCSharpStringLiteral(defaultExportSheetName)}";\n`;
+    content += '        if (!HasAnyListQueryFilter(queryDto))\n';
+    content += '        {\n';
+    content += '            return await TaktExcelHelper.ExportSheetsAsync(\n';
+    content += '                new TaktExcelExportSheet[]\n';
+    content += '                {\n';
+    content += `                    new TaktExcelExportSheet(headerSheetName, new List<${exportDto}>()),\n`;
+    content += `${emptyChildSheets}\n`;
+    content += '                },\n';
+    content += `                fileName ?? "${desc}导出.xlsx");\n`;
+    content += '        }\n';
+    content += '        var predicate = QueryExpression(queryDto);\n';
+    content += `        var list = await ${repoField}.GetListAsync(predicate) ?? new List<${entityName}>();\n`;
+    content += `        var exportData = list.Adapt<List<${exportDto}>>();\n`;
+    content += '        var headerIds = list.Select(x => x.Id).ToList();\n';
+    content += '        const int headerIdChunkSize = 500;\n';
+    for (const child of headerLineExportChildren) {
+      const obsoleteAnd = child.obsoleteFilter ? ' && x.IsObsolete == 0' : '';
+      content += `        var ${child.rowsVar} = new List<${child.entityName}>();\n`;
+      content += '        for (var headerIdOffset = 0; headerIdOffset < headerIds.Count; headerIdOffset += headerIdChunkSize)\n';
+      content += '        {\n';
+      content += '            var headerIdChunk = headerIds.Skip(headerIdOffset).Take(headerIdChunkSize).ToList();\n';
+      content += `            var part = await ${child.repoField}.GetListAsync(x => headerIdChunk.Contains(x.${child.foreignKey})${obsoleteAnd});\n`;
+      content += '            if (part is { Count: > 0 })\n';
+      content += '            {\n';
+      content += `                ${child.rowsVar}.AddRange(part);\n`;
+      content += '            }\n';
+      content += '        }\n';
+      content += `        var ${child.exportVar} = ${child.rowsVar}.Adapt<List<${child.typeName}>>();\n`;
+    }
+    content += '        return await TaktExcelHelper.ExportSheetsAsync(\n';
+    content += '            new TaktExcelExportSheet[]\n';
+    content += '            {\n';
+    content += '                new TaktExcelExportSheet(headerSheetName, exportData),\n';
+    content += `${filledChildSheets}\n`;
+    content += '            },\n';
+    content += `            fileName ?? "${desc}导出.xlsx");\n`;
+  } else {
+    content += `        var queryDto = query ?? new ${dtoInfo.query}();\n`;
+    content += '        if (!HasAnyListQueryFilter(queryDto))\n';
+    content += '        {\n';
+    content += `            return await TaktExcelHelper.ExportAsync(\n`;
+    content += `                new List<${exportDto}>(),\n`;
+    content += `                sheetName ?? "${toCSharpStringLiteral(defaultExportSheetName)}",\n`;
+    content += `                fileName ?? "${desc}导出.xlsx");\n`;
+    content += '        }\n';
+    content += '        var predicate = QueryExpression(queryDto);\n';
+    content += `        var list = await ${repoField}.GetListAsync(predicate);\n`;
+    content += '        if (list == null || list.Count == 0)\n';
+    content += '        {\n';
+    content += `            return await TaktExcelHelper.ExportAsync(\n`;
+    content += `                new List<${exportDto}>(),\n`;
+    content += `                sheetName ?? "${toCSharpStringLiteral(defaultExportSheetName)}",\n`;
+    content += `                fileName ?? "${desc}导出.xlsx");\n`;
+    content += '        }\n';
+    content += `        var exportData = list.Adapt<List<${exportDto}>>();\n`;
+    content += '        return await TaktExcelHelper.ExportAsync(\n';
+    content += '            exportData,\n';
+    content += `            sheetName ?? "${toCSharpStringLiteral(defaultExportSheetName)}",\n`;
+    content += `            fileName ?? "${desc}导出.xlsx");\n`;
+  }
   content += '    }\n\n';
 
   const preservedExtraImpl = extractPreservedExtraServiceMethods(

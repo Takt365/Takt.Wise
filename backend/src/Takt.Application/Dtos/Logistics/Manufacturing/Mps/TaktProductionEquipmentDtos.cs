@@ -133,7 +133,7 @@ public class TaktProductionEquipmentDto : TaktCompanyDtoBase
     /// <summary>
     /// 换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）
     /// </summary>
-    public decimal MoldChangeMinutes { get; set; }
+    public decimal ToolingChangeMinutes { get; set; }
 
     /// <summary>
     /// 换料时间（分钟；注塑料筒清洗等）
@@ -186,24 +186,24 @@ public class TaktProductionEquipmentDto : TaktCompanyDtoBase
     public decimal? MaxDimensionalTolerance { get; set; }
 
     /// <summary>
-    /// 最大模具尺寸（L×W×H）
+    /// 最大模具装备尺寸（L×W×H）
     /// </summary>
-    public string? MaxMoldDimension { get; set; } = string.Empty;
+    public string? MaxToolingDimension { get; set; } = string.Empty;
 
     /// <summary>
-    /// 最小模具尺寸（L×W×H）
+    /// 最小模具装备尺寸（L×W×H）
     /// </summary>
-    public string? MinMoldDimension { get; set; } = string.Empty;
+    public string? MinToolingDimension { get; set; } = string.Empty;
 
     /// <summary>
-    /// 模具重量上限（ton）
+    /// 模具装备重量上限（ton）
     /// </summary>
-    public decimal? MaxMoldWeightTon { get; set; }
+    public decimal? MaxToolingWeightTon { get; set; }
 
     /// <summary>
-    /// 模具厚度范围（冲压闭合高度/注塑模板间距）
+    /// 模具装备厚度范围（冲压闭合高度/注塑模板间距）
     /// </summary>
-    public string? MoldHeightRange { get; set; } = string.Empty;
+    public string? ToolingHeightRange { get; set; } = string.Empty;
 
     /// <summary>
     /// 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
@@ -223,12 +223,12 @@ public class TaktProductionEquipmentDto : TaktCompanyDtoBase
     /// <summary>
     /// 快速换模（字典 sys_yes_no）
     /// </summary>
-    public int QuickMoldChange { get; set; } = 0;
+    public int QuickToolingChange { get; set; } = 0;
 
     /// <summary>
-    /// 模具编码（模具主数据关联）
+    /// 模具装备编码（模具装备主数据关联）
     /// </summary>
-    public string? MoldCode { get; set; } = string.Empty;
+    public string? ToolingCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 额定吨位（ton；冲压）
@@ -511,7 +511,7 @@ public class TaktProductionEquipmentQueryDto : TaktPagedQuery
     /// <summary>
     /// 换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）
     /// </summary>
-    public decimal? MoldChangeMinutes { get; set; }
+    public decimal? ToolingChangeMinutes { get; set; }
 
     /// <summary>
     /// 换料时间（分钟；注塑料筒清洗等）
@@ -564,24 +564,24 @@ public class TaktProductionEquipmentQueryDto : TaktPagedQuery
     public decimal? MaxDimensionalTolerance { get; set; }
 
     /// <summary>
-    /// 最大模具尺寸（L×W×H）
+    /// 最大模具装备尺寸（L×W×H）
     /// </summary>
-    public string? MaxMoldDimension { get; set; } = string.Empty;
+    public string? MaxToolingDimension { get; set; } = string.Empty;
 
     /// <summary>
-    /// 最小模具尺寸（L×W×H）
+    /// 最小模具装备尺寸（L×W×H）
     /// </summary>
-    public string? MinMoldDimension { get; set; } = string.Empty;
+    public string? MinToolingDimension { get; set; } = string.Empty;
 
     /// <summary>
-    /// 模具重量上限（ton）
+    /// 模具装备重量上限（ton）
     /// </summary>
-    public decimal? MaxMoldWeightTon { get; set; }
+    public decimal? MaxToolingWeightTon { get; set; }
 
     /// <summary>
-    /// 模具厚度范围（冲压闭合高度/注塑模板间距）
+    /// 模具装备厚度范围（冲压闭合高度/注塑模板间距）
     /// </summary>
-    public string? MoldHeightRange { get; set; } = string.Empty;
+    public string? ToolingHeightRange { get; set; } = string.Empty;
 
     /// <summary>
     /// 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
@@ -601,12 +601,12 @@ public class TaktProductionEquipmentQueryDto : TaktPagedQuery
     /// <summary>
     /// 快速换模（字典 sys_yes_no）
     /// </summary>
-    public int? QuickMoldChange { get; set; }
+    public int? QuickToolingChange { get; set; }
 
     /// <summary>
-    /// 模具编码（模具主数据关联）
+    /// 模具装备编码（模具装备主数据关联）
     /// </summary>
-    public string? MoldCode { get; set; } = string.Empty;
+    public string? ToolingCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 额定吨位（ton；冲压）
@@ -925,7 +925,7 @@ public class TaktProductionEquipmentCreateDto
     /// <summary>
     /// 换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）
     /// </summary>
-    public decimal MoldChangeMinutes { get; set; }
+    public decimal ToolingChangeMinutes { get; set; }
 
     /// <summary>
     /// 换料时间（分钟；注塑料筒清洗等）
@@ -978,24 +978,24 @@ public class TaktProductionEquipmentCreateDto
     public decimal? MaxDimensionalTolerance { get; set; }
 
     /// <summary>
-    /// 最大模具尺寸（L×W×H）
+    /// 最大模具装备尺寸（L×W×H）
     /// </summary>
-    public string? MaxMoldDimension { get; set; } = string.Empty;
+    public string? MaxToolingDimension { get; set; } = string.Empty;
 
     /// <summary>
-    /// 最小模具尺寸（L×W×H）
+    /// 最小模具装备尺寸（L×W×H）
     /// </summary>
-    public string? MinMoldDimension { get; set; } = string.Empty;
+    public string? MinToolingDimension { get; set; } = string.Empty;
 
     /// <summary>
-    /// 模具重量上限（ton）
+    /// 模具装备重量上限（ton）
     /// </summary>
-    public decimal? MaxMoldWeightTon { get; set; }
+    public decimal? MaxToolingWeightTon { get; set; }
 
     /// <summary>
-    /// 模具厚度范围（冲压闭合高度/注塑模板间距）
+    /// 模具装备厚度范围（冲压闭合高度/注塑模板间距）
     /// </summary>
-    public string? MoldHeightRange { get; set; } = string.Empty;
+    public string? ToolingHeightRange { get; set; } = string.Empty;
 
     /// <summary>
     /// 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
@@ -1015,12 +1015,12 @@ public class TaktProductionEquipmentCreateDto
     /// <summary>
     /// 快速换模（字典 sys_yes_no）
     /// </summary>
-    public int QuickMoldChange { get; set; } = 0;
+    public int QuickToolingChange { get; set; } = 0;
 
     /// <summary>
-    /// 模具编码（模具主数据关联）
+    /// 模具装备编码（模具装备主数据关联）
     /// </summary>
-    public string? MoldCode { get; set; } = string.Empty;
+    public string? ToolingCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 额定吨位（ton；冲压）
@@ -1371,7 +1371,7 @@ public class TaktProductionEquipmentTemplateDto
     /// <summary>
     /// 换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）
     /// </summary>
-    public decimal? MoldChangeMinutes { get; set; }
+    public decimal? ToolingChangeMinutes { get; set; }
 
     /// <summary>
     /// 换料时间（分钟；注塑料筒清洗等）
@@ -1424,24 +1424,24 @@ public class TaktProductionEquipmentTemplateDto
     public decimal? MaxDimensionalTolerance { get; set; }
 
     /// <summary>
-    /// 最大模具尺寸（L×W×H）
+    /// 最大模具装备尺寸（L×W×H）
     /// </summary>
-    public string? MaxMoldDimension { get; set; } = string.Empty;
+    public string? MaxToolingDimension { get; set; } = string.Empty;
 
     /// <summary>
-    /// 最小模具尺寸（L×W×H）
+    /// 最小模具装备尺寸（L×W×H）
     /// </summary>
-    public string? MinMoldDimension { get; set; } = string.Empty;
+    public string? MinToolingDimension { get; set; } = string.Empty;
 
     /// <summary>
-    /// 模具重量上限（ton）
+    /// 模具装备重量上限（ton）
     /// </summary>
-    public decimal? MaxMoldWeightTon { get; set; }
+    public decimal? MaxToolingWeightTon { get; set; }
 
     /// <summary>
-    /// 模具厚度范围（冲压闭合高度/注塑模板间距）
+    /// 模具装备厚度范围（冲压闭合高度/注塑模板间距）
     /// </summary>
-    public string? MoldHeightRange { get; set; } = string.Empty;
+    public string? ToolingHeightRange { get; set; } = string.Empty;
 
     /// <summary>
     /// 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
@@ -1461,12 +1461,12 @@ public class TaktProductionEquipmentTemplateDto
     /// <summary>
     /// 快速换模（字典 sys_yes_no）
     /// </summary>
-    public int? QuickMoldChange { get; set; }
+    public int? QuickToolingChange { get; set; }
 
     /// <summary>
-    /// 模具编码（模具主数据关联）
+    /// 模具装备编码（模具装备主数据关联）
     /// </summary>
-    public string? MoldCode { get; set; } = string.Empty;
+    public string? ToolingCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 额定吨位（ton；冲压）
@@ -1619,6 +1619,16 @@ public class TaktProductionEquipmentTemplateDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 /// <summary>
@@ -1744,7 +1754,7 @@ public class TaktProductionEquipmentImportDto
     /// <summary>
     /// 换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）
     /// </summary>
-    public decimal? MoldChangeMinutes { get; set; }
+    public decimal? ToolingChangeMinutes { get; set; }
 
     /// <summary>
     /// 换料时间（分钟；注塑料筒清洗等）
@@ -1797,24 +1807,24 @@ public class TaktProductionEquipmentImportDto
     public decimal? MaxDimensionalTolerance { get; set; }
 
     /// <summary>
-    /// 最大模具尺寸（L×W×H）
+    /// 最大模具装备尺寸（L×W×H）
     /// </summary>
-    public string? MaxMoldDimension { get; set; } = string.Empty;
+    public string? MaxToolingDimension { get; set; } = string.Empty;
 
     /// <summary>
-    /// 最小模具尺寸（L×W×H）
+    /// 最小模具装备尺寸（L×W×H）
     /// </summary>
-    public string? MinMoldDimension { get; set; } = string.Empty;
+    public string? MinToolingDimension { get; set; } = string.Empty;
 
     /// <summary>
-    /// 模具重量上限（ton）
+    /// 模具装备重量上限（ton）
     /// </summary>
-    public decimal? MaxMoldWeightTon { get; set; }
+    public decimal? MaxToolingWeightTon { get; set; }
 
     /// <summary>
-    /// 模具厚度范围（冲压闭合高度/注塑模板间距）
+    /// 模具装备厚度范围（冲压闭合高度/注塑模板间距）
     /// </summary>
-    public string? MoldHeightRange { get; set; } = string.Empty;
+    public string? ToolingHeightRange { get; set; } = string.Empty;
 
     /// <summary>
     /// 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
@@ -1834,12 +1844,12 @@ public class TaktProductionEquipmentImportDto
     /// <summary>
     /// 快速换模（字典 sys_yes_no）
     /// </summary>
-    public int? QuickMoldChange { get; set; }
+    public int? QuickToolingChange { get; set; }
 
     /// <summary>
-    /// 模具编码（模具主数据关联）
+    /// 模具装备编码（模具装备主数据关联）
     /// </summary>
-    public string? MoldCode { get; set; } = string.Empty;
+    public string? ToolingCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 额定吨位（ton；冲压）
@@ -1992,6 +2002,16 @@ public class TaktProductionEquipmentImportDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 // ========================================
@@ -2123,7 +2143,7 @@ public class TaktProductionEquipmentExportDto
     /// <summary>
     /// 换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）
     /// </summary>
-    public decimal MoldChangeMinutes { get; set; }
+    public decimal ToolingChangeMinutes { get; set; }
 
     /// <summary>
     /// 换料时间（分钟；注塑料筒清洗等）
@@ -2176,24 +2196,24 @@ public class TaktProductionEquipmentExportDto
     public decimal? MaxDimensionalTolerance { get; set; }
 
     /// <summary>
-    /// 最大模具尺寸（L×W×H）
+    /// 最大模具装备尺寸（L×W×H）
     /// </summary>
-    public string? MaxMoldDimension { get; set; } = string.Empty;
+    public string? MaxToolingDimension { get; set; } = string.Empty;
 
     /// <summary>
-    /// 最小模具尺寸（L×W×H）
+    /// 最小模具装备尺寸（L×W×H）
     /// </summary>
-    public string? MinMoldDimension { get; set; } = string.Empty;
+    public string? MinToolingDimension { get; set; } = string.Empty;
 
     /// <summary>
-    /// 模具重量上限（ton）
+    /// 模具装备重量上限（ton）
     /// </summary>
-    public decimal? MaxMoldWeightTon { get; set; }
+    public decimal? MaxToolingWeightTon { get; set; }
 
     /// <summary>
-    /// 模具厚度范围（冲压闭合高度/注塑模板间距）
+    /// 模具装备厚度范围（冲压闭合高度/注塑模板间距）
     /// </summary>
-    public string? MoldHeightRange { get; set; } = string.Empty;
+    public string? ToolingHeightRange { get; set; } = string.Empty;
 
     /// <summary>
     /// 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
@@ -2213,12 +2233,12 @@ public class TaktProductionEquipmentExportDto
     /// <summary>
     /// 快速换模（字典 sys_yes_no）
     /// </summary>
-    public int QuickMoldChange { get; set; } = 0;
+    public int QuickToolingChange { get; set; } = 0;
 
     /// <summary>
-    /// 模具编码（模具主数据关联）
+    /// 模具装备编码（模具装备主数据关联）
     /// </summary>
-    public string? MoldCode { get; set; } = string.Empty;
+    public string? ToolingCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 额定吨位（ton；冲压）

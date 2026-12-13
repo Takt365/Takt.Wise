@@ -267,7 +267,7 @@ public class TaktCustomerComplaintLineService : TaktServiceBase, ITaktCustomerCo
     public async Task<(string fileName, byte[] content)> GetCustomerComplaintLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktCustomerComplaintLineTemplateDto>(
-            sheetName ?? "客诉明细导入模板",
+            sheetName ?? "CustomerComplaintLineTpl",
             fileName ?? "客诉明细导入模板.xlsx");
     }
 
@@ -282,7 +282,7 @@ public class TaktCustomerComplaintLineService : TaktServiceBase, ITaktCustomerCo
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktCustomerComplaintLineImportDto>(fileStream, sheetName ?? "客诉明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktCustomerComplaintLineImportDto>(fileStream, sheetName ?? "CustomerComplaintLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -343,7 +343,7 @@ public class TaktCustomerComplaintLineService : TaktServiceBase, ITaktCustomerCo
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCustomerComplaintLineExportDto>(),
-                sheetName ?? "客诉明细数据",
+                sheetName ?? "CustomerComplaintLine",
                 fileName ?? "客诉明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -352,13 +352,13 @@ public class TaktCustomerComplaintLineService : TaktServiceBase, ITaktCustomerCo
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCustomerComplaintLineExportDto>(),
-                sheetName ?? "客诉明细数据",
+                sheetName ?? "CustomerComplaintLine",
                 fileName ?? "客诉明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktCustomerComplaintLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "客诉明细数据",
+            sheetName ?? "CustomerComplaintLine",
             fileName ?? "客诉明细导出.xlsx");
     }
 

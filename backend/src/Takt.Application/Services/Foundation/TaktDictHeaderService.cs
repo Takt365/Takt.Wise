@@ -295,7 +295,7 @@ public class TaktDictHeaderService : TaktServiceBase, ITaktDictHeaderService
     public async Task<(string fileName, byte[] content)> GetDictHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktDictHeaderTemplateDto>(
-            sheetName ?? "字典类型导入模板",
+            sheetName ?? "DictHeaderTpl",
             fileName ?? "字典类型导入模板.xlsx");
     }
 
@@ -310,7 +310,7 @@ public class TaktDictHeaderService : TaktServiceBase, ITaktDictHeaderService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktDictHeaderImportDto>(fileStream, sheetName ?? "字典类型导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktDictHeaderImportDto>(fileStream, sheetName ?? "DictHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -369,7 +369,7 @@ public class TaktDictHeaderService : TaktServiceBase, ITaktDictHeaderService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktDictHeaderExportDto>(),
-                sheetName ?? "字典类型数据",
+                sheetName ?? "DictHeader",
                 fileName ?? "字典类型导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -378,13 +378,13 @@ public class TaktDictHeaderService : TaktServiceBase, ITaktDictHeaderService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktDictHeaderExportDto>(),
-                sheetName ?? "字典类型数据",
+                sheetName ?? "DictHeader",
                 fileName ?? "字典类型导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktDictHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "字典类型数据",
+            sheetName ?? "DictHeader",
             fileName ?? "字典类型导出.xlsx");
     }
 

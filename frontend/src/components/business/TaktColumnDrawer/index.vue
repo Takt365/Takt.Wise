@@ -221,7 +221,7 @@ const validColumns = computed(() => {
   })
 })
 
-/** 默认可见列：ID + 按 columns 顺序的前 N 个业务字段 + 操作列（不从 merge 审计列猜测） */
+/** 默认可见列：工厂 + 前 N 个业务字段 + 操作列（主键默认不显示） */
 const getDefaultCheckedKeys = (): string[] => {
   return resolveDefaultVisibleColumnKeys(userColumns.value, {
     idColumnKey: props.idColumnKey,

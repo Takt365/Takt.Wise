@@ -151,6 +151,16 @@ public static class TaktFlowFormBindingHelper
         }
         switch (instanceStatus)
         {
+            case TaktFlowInstanceStatus.Draft:
+                if (business.StatusDraft.HasValue)
+                {
+                    return business.StatusDraft;
+                }
+                if (business.SubmitAllowedBusinessStatuses is { Count: > 0 })
+                {
+                    return business.SubmitAllowedBusinessStatuses[0];
+                }
+                return null;
             case TaktFlowInstanceStatus.Completed:
                 return business.StatusApproved;
             case TaktFlowInstanceStatus.Rejected:

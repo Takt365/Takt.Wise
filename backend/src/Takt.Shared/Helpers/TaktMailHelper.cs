@@ -29,6 +29,51 @@ namespace Takt.Shared.Helpers;
 public static class TaktMailHelper
 {
     /// <summary>
+    /// 给主题加配置的固定前缀（Email:General:SubjectPrefix；为空不加，已带前缀不重复添加）
+    /// </summary>
+    /// <param name="subject">原主题</param>
+    /// <param name="email">邮件配置</param>
+    /// <returns>带前缀的主题</returns>
+    private static string ApplySubjectPrefix(string subject, TaktEmailOptions email)
+    {
+        var prefix = email.SubjectPrefix?.Trim();
+        if (string.IsNullOrEmpty(prefix) || subject.TrimStart().StartsWith(prefix, StringComparison.Ordinal))
+            return subject;
+        return prefix + " " + subject;
+    }
+
+    /// <summary>
+    /// 设置邮件正文：统一转成 HTML 并内嵌 PNG Logo（wwwroot/logo/takt.png）；纯文本邮件另附文本备选正文
+    /// </summary>
+    /// <param name="bodyBuilder">正文构建器</param>
+    /// <param name="body">邮件正文</param>
+    /// <param name="isHtml">正文是否为 HTML</param>
+    /// <param name="email">邮件配置（取模板目录以定位 Logo）</param>
+    private static void ApplyBodyWithLogo(BodyBuilder bodyBuilder, string body, bool isHtml, TaktEmailOptions email)
+    {
+        var logoPath = string.IsNullOrWhiteSpace(email.TemplatesPath)
+            ? string.Empty
+            : TaktEmailTemplateHelper.ResolveLogoPngPath(email.TemplatesPath);
+        var hasLogo = logoPath.Length > 0 && File.Exists(logoPath);
+        if (!hasLogo)
+        {
+            TaktLogger.Warning("[TaktMailHelper] 未找到邮件 Logo 图片，邮件将不含 Logo: {FilePath}", logoPath);
+        }
+
+        bodyBuilder.HtmlBody = TaktEmailTemplateHelper.ToHtmlWithLogo(body, isHtml, hasLogo);
+        if (!isHtml)
+        {
+            bodyBuilder.TextBody = TaktEmailTemplateHelper.StripLogoMarker(body);
+        }
+
+        if (hasLogo)
+        {
+            var logoResource = bodyBuilder.LinkedResources.Add(logoPath);
+            logoResource.ContentId = TaktEmailTemplateHelper.LogoContentId;
+        }
+    }
+
+    /// <summary>
     /// 发送邮件
     /// </summary>
     /// <param name="configuration">配置</param>
@@ -36,19 +81,21 @@ public static class TaktMailHelper
     /// <param name="subject">邮件主题</param>
     /// <param name="body">邮件内容（支持HTML）</param>
     /// <param name="isHtml">是否为HTML格式，默认为true</param>
+    /// <param name="profile">邮件配置场景（见 TaktEmailProfiles），为空取通用配置</param>
     /// <returns>任务</returns>
     public static async Task SendEmailAsync(
         IConfiguration configuration,
         string to,
         string subject,
         string body,
-        bool isHtml = true)
+        bool isHtml = true,
+        string? profile = null)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentException.ThrowIfNullOrWhiteSpace(to);
         ArgumentException.ThrowIfNullOrWhiteSpace(subject);
         ArgumentNullException.ThrowIfNull(body);
-        await SendEmailAsync(configuration, new List<string> { to }, subject, body, null, null, isHtml);
+        await SendEmailAsync(configuration, new List<string> { to }, subject, body, null, null, isHtml, profile);
     }
 
     /// <summary>
@@ -59,13 +106,15 @@ public static class TaktMailHelper
     /// <param name="subject">邮件主题</param>
     /// <param name="body">邮件内容（支持HTML）</param>
     /// <param name="isHtml">是否为HTML格式，默认为true</param>
+    /// <param name="profile">邮件配置场景（见 TaktEmailProfiles），为空取通用配置</param>
     /// <returns>任务</returns>
     public static async Task SendEmailAsync(
         IConfiguration configuration,
         List<string> to,
         string subject,
         string body,
-        bool isHtml = true)
+        bool isHtml = true,
+        string? profile = null)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(to);
@@ -75,7 +124,7 @@ public static class TaktMailHelper
         }
         ArgumentException.ThrowIfNullOrWhiteSpace(subject);
         ArgumentNullException.ThrowIfNull(body);
-        await SendEmailAsync(configuration, to, subject, body, null, null, isHtml);
+        await SendEmailAsync(configuration, to, subject, body, null, null, isHtml, profile);
     }
 
     /// <summary>
@@ -88,6 +137,7 @@ public static class TaktMailHelper
     /// <param name="cc">抄送人邮箱列表（可选）</param>
     /// <param name="bcc">密送人邮箱列表（可选）</param>
     /// <param name="isHtml">是否为HTML格式，默认为true</param>
+    /// <param name="profile">邮件配置场景（见 TaktEmailProfiles），为空取通用配置</param>
     /// <returns>任务</returns>
     public static async Task SendEmailAsync(
         IConfiguration configuration,
@@ -96,7 +146,8 @@ public static class TaktMailHelper
         string body,
         List<string>? cc,
         List<string>? bcc,
-        bool isHtml = true)
+        bool isHtml = true,
+        string? profile = null)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(to);
@@ -110,7 +161,7 @@ public static class TaktMailHelper
 
         try
         {
-            var email = BindEmailOptions(configuration);
+            var email = BindEmailOptions(configuration, profile);
             EnsureEmailReadyForSend(email);
 
             // 创建邮件消息
@@ -150,18 +201,11 @@ public static class TaktMailHelper
                 }
             }
 
-            message.Subject = subject;
+            message.Subject = ApplySubjectPrefix(subject, email);
 
             // 设置邮件正文
             var bodyBuilder = new BodyBuilder();
-            if (isHtml)
-            {
-                bodyBuilder.HtmlBody = body;
-            }
-            else
-            {
-                bodyBuilder.TextBody = body;
-            }
+            ApplyBodyWithLogo(bodyBuilder, body, isHtml, email);
             message.Body = bodyBuilder.ToMessageBody();
 
             // 发送邮件
@@ -191,6 +235,7 @@ public static class TaktMailHelper
     /// <param name="body">邮件内容（支持HTML）</param>
     /// <param name="attachments">附件路径列表（可选）</param>
     /// <param name="isHtml">是否为HTML格式，默认为true</param>
+    /// <param name="profile">邮件配置场景（见 TaktEmailProfiles），为空取通用配置</param>
     /// <returns>任务</returns>
     public static async Task SendEmailAsync(
         IConfiguration configuration,
@@ -198,9 +243,10 @@ public static class TaktMailHelper
         string subject,
         string body,
         List<string>? attachments,
-        bool isHtml = true)
+        bool isHtml = true,
+        string? profile = null)
     {
-        await SendEmailAsync(configuration, new List<string> { to }, subject, body, null, null, attachments, null, null, MessagePriority.Normal, isHtml);
+        await SendEmailAsync(configuration, new List<string> { to }, subject, body, null, null, attachments, null, null, MessagePriority.Normal, isHtml, profile);
     }
 
     /// <summary>
@@ -217,6 +263,7 @@ public static class TaktMailHelper
     /// <param name="fromEmail">自定义发件人邮箱（可选，默认从配置读取）</param>
     /// <param name="priority">邮件优先级，默认为Normal</param>
     /// <param name="isHtml">是否为HTML格式，默认为true</param>
+    /// <param name="profile">邮件配置场景（见 TaktEmailProfiles），为空取通用配置</param>
     /// <returns>任务</returns>
     public static async Task SendEmailAsync(
         IConfiguration configuration,
@@ -229,7 +276,8 @@ public static class TaktMailHelper
         string? replyTo,
         string? fromEmail,
         MessagePriority priority = MessagePriority.Normal,
-        bool isHtml = true)
+        bool isHtml = true,
+        string? profile = null)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(to);
@@ -243,7 +291,7 @@ public static class TaktMailHelper
 
         try
         {
-            var email = BindEmailOptions(configuration);
+            var email = BindEmailOptions(configuration, profile);
             EnsureEmailReadyForSend(email);
 
             // 使用自定义发件人邮箱或配置中的邮箱
@@ -295,18 +343,11 @@ public static class TaktMailHelper
                 }
             }
 
-            message.Subject = subject;
+            message.Subject = ApplySubjectPrefix(subject, email);
 
             // 设置邮件正文
             var bodyBuilder = new BodyBuilder();
-            if (isHtml)
-            {
-                bodyBuilder.HtmlBody = body;
-            }
-            else
-            {
-                bodyBuilder.TextBody = body;
-            }
+            ApplyBodyWithLogo(bodyBuilder, body, isHtml, email);
 
             var maxAttachmentSizeBytes = (long)email.MaxAttachmentSizeMB * 1024 * 1024;
             var maxEmailSizeBytes = (long)email.MaxEmailSizeMB * 1024 * 1024;
@@ -321,7 +362,7 @@ public static class TaktMailHelper
                 if (!email.EnableAttachments)
                 {
                     TaktLogger.Warning("[TaktMailHelper] 附件功能已禁用，跳过所有附件");
-                    throw new InvalidOperationException("附件功能已禁用，请检查 appsettings.json 中的 Email:EnableAttachments 配置");
+                    throw new InvalidOperationException("附件功能已禁用，请检查 appsettings.json 中的 Email:General:EnableAttachments 配置");
                 }
 
                 foreach (var attachmentPath in attachments)
@@ -395,6 +436,7 @@ public static class TaktMailHelper
     /// <param name="htmlBody">HTML邮件内容（可以使用 &lt;img src="cid:图片ID"&gt; 引用内嵌图片）</param>
     /// <param name="embeddedImages">内嵌图片字典（Key: 图片ID, Value: 图片路径）</param>
     /// <param name="attachments">附件路径列表（可选）</param>
+    /// <param name="profile">邮件配置场景（见 TaktEmailProfiles），为空取通用配置</param>
     /// <returns>任务</returns>
     public static async Task SendEmailWithEmbeddedImagesAsync(
         IConfiguration configuration,
@@ -402,7 +444,8 @@ public static class TaktMailHelper
         string subject,
         string htmlBody,
         Dictionary<string, string>? embeddedImages,
-        List<string>? attachments = null)
+        List<string>? attachments = null,
+        string? profile = null)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentException.ThrowIfNullOrWhiteSpace(to);
@@ -411,14 +454,14 @@ public static class TaktMailHelper
 
         try
         {
-            var email = BindEmailOptions(configuration);
+            var email = BindEmailOptions(configuration, profile);
             EnsureEmailReadyForSend(email);
 
             // 创建邮件消息
             var message = new MimeMessage();
             message.From.Add(new MailboxAddress(email.FromName, email.FromEmail));
             message.To.Add(MailboxAddress.Parse(to));
-            message.Subject = subject;
+            message.Subject = ApplySubjectPrefix(subject, email);
 
             var maxAttachmentSizeBytes = (long)email.MaxAttachmentSizeMB * 1024 * 1024;
             var maxEmailSizeBytes = (long)email.MaxEmailSizeMB * 1024 * 1024;
@@ -471,7 +514,7 @@ public static class TaktMailHelper
                 if (!email.EnableAttachments)
                 {
                     TaktLogger.Warning("[TaktMailHelper] 附件功能已禁用，跳过所有附件");
-                    throw new InvalidOperationException("附件功能已禁用，请检查 appsettings.json 中的 Email:EnableAttachments 配置");
+                    throw new InvalidOperationException("附件功能已禁用，请检查 appsettings.json 中的 Email:General:EnableAttachments 配置");
                 }
 
                 foreach (var attachmentPath in attachments)
@@ -541,12 +584,13 @@ public static class TaktMailHelper
     }
 
     /// <summary>
-    /// 从配置绑定 Email 节（启动期已校验；缺失或绑定失败时抛异常）
+    /// 绑定指定场景的邮件配置（Email:General 打底，Email:{profile} 覆盖；启动期已校验）
     /// </summary>
     /// <param name="configuration">应用配置</param>
+    /// <param name="profile">邮件配置场景（见 TaktEmailProfiles），为空取通用配置</param>
     /// <returns>邮件配置</returns>
-    private static TaktEmailOptions BindEmailOptions(IConfiguration configuration) =>
-        configuration.BindOptions<TaktEmailOptions>(TaktEmailOptions.SectionName);
+    private static TaktEmailOptions BindEmailOptions(IConfiguration configuration, string? profile) =>
+        configuration.RequireEmail(profile);
 
     /// <summary>
     /// 发信前校验 SMTP 凭据（启动期仅校验数值范围，凭据由运维在 appsettings 覆盖）
@@ -561,7 +605,7 @@ public static class TaktMailHelper
             || string.IsNullOrWhiteSpace(email.FromName))
         {
             throw new InvalidOperationException(
-                "邮件 SMTP 凭据不完整，请在 appsettings Email 节配置 SmtpHost/SmtpUserName/FromEmail/FromName");
+                "邮件 SMTP 凭据不完整，请在 appsettings Email:General（或对应场景节）配置 SmtpHost/SmtpUserName/FromEmail/FromName");
         }
     }
 }

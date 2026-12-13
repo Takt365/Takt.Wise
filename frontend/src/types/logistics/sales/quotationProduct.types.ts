@@ -127,8 +127,8 @@ export interface SalesQuotationProduct extends CompanyDtoBase {
   /** 报关费（单件） */
   customsCost: number;
 
-  /** 模具费（单件） */
-  moldCost: number;
+  /** 模具装备费（单件） */
+  toolingCost: number;
 
   /** 开发费（单件） */
   developmentCost: number;
@@ -564,8 +564,8 @@ export interface SalesQuotationProductCreate {
   /** 报关费（单件） */
   customsCost: number;
 
-  /** 模具费（单件） */
-  moldCost: number;
+  /** 模具装备费（单件） */
+  toolingCost: number;
 
   /** 开发费（单件） */
   developmentCost: number;
@@ -1199,8 +1199,8 @@ export interface SalesQuotationProductExport {
   /** 报关费（单件） */
   customsCost: number;
 
-  /** 模具费（单件） */
-  moldCost: number;
+  /** 模具装备费（单件） */
+  toolingCost: number;
 
   /** 开发费（单件） */
   developmentCost: number;

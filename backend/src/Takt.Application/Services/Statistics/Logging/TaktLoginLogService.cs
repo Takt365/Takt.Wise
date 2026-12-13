@@ -230,13 +230,13 @@ public class TaktLoginLogService : TaktServiceBase, ITaktLoginLogService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktLoginLogExportDto>(),
-                sheetName ?? "登录日志数据",
+                sheetName ?? "LoginLog",
                 fileName ?? "登录日志导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktLoginLogExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "登录日志数据",
+            sheetName ?? "LoginLog",
             fileName ?? "登录日志导出.xlsx");
     }
 

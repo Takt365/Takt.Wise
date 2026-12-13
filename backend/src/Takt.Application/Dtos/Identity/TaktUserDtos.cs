@@ -87,9 +87,9 @@ public class TaktUserDto : TaktTenantCultureDtoBase
     public int LoginCount { get; set; } = 0;
 
     /// <summary>
-    /// 密码过期天数（0=永不过期，30=30天后过期）
+    /// 密码过期天数（0=永不过期，默认180天）
     /// </summary>
-    public int PasswordExpireDays { get; set; } = 0;
+    public int PasswordExpireDays { get; set; } = 180;
 
     /// <summary>
     /// 失败登录次数
@@ -213,7 +213,7 @@ public class TaktUserQueryDto : TaktPagedQuery
     public int? LoginCount { get; set; }
 
     /// <summary>
-    /// 密码过期天数（0=永不过期，30=30天后过期）
+    /// 密码过期天数（0=永不过期，默认180天）
     /// </summary>
     public int? PasswordExpireDays { get; set; }
 
@@ -316,9 +316,9 @@ public class TaktUserCreateDto
     public int IsBuiltIn { get; set; } = 0;
 
     /// <summary>
-    /// 密码过期天数（0=永不过期，30=30天后过期）
+    /// 密码过期天数（0=永不过期，默认180天）
     /// </summary>
-    public int PasswordExpireDays { get; set; } = 0;
+    public int PasswordExpireDays { get; set; } = 180;
 
     /// <summary>
     /// 状态（字典 sys_normal_disable）
@@ -446,7 +446,7 @@ public class TaktUserTemplateDto
     public int? IsBuiltIn { get; set; }
 
     /// <summary>
-    /// 密码过期天数（0=永不过期，30=30天后过期）
+    /// 密码过期天数（0=永不过期，默认180天）
     /// </summary>
     public int? PasswordExpireDays { get; set; }
 
@@ -480,6 +480,16 @@ public class TaktUserTemplateDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 /// <summary>
@@ -543,7 +553,7 @@ public class TaktUserImportDto
     public int? IsBuiltIn { get; set; }
 
     /// <summary>
-    /// 密码过期天数（0=永不过期，30=30天后过期）
+    /// 密码过期天数（0=永不过期，默认180天）
     /// </summary>
     public int? PasswordExpireDays { get; set; }
 
@@ -577,6 +587,16 @@ public class TaktUserImportDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 // ========================================
@@ -667,9 +687,9 @@ public class TaktUserExportDto
     public int LoginCount { get; set; } = 0;
 
     /// <summary>
-    /// 密码过期天数（0=永不过期，30=30天后过期）
+    /// 密码过期天数（0=永不过期，默认180天）
     /// </summary>
-    public int PasswordExpireDays { get; set; } = 0;
+    public int PasswordExpireDays { get; set; } = 180;
 
     /// <summary>
     /// 失败登录次数

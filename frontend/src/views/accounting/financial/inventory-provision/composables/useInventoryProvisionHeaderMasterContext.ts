@@ -16,17 +16,20 @@ export type InventoryProvisionHeaderRowRecord = InventoryProvisionHeader | Recor
 export interface InventoryProvisionHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<InventoryProvisionHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const inventoryProvisionHeaderMasterContextKey: InjectionKey<InventoryProvisionHeaderMasterContext> = Symbol('inventory-provisionMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {InventoryProvisionHeaderMasterContext} 主表上下文
  */
-export function provideInventoryProvisionHeaderMasterContext(): InventoryProvisionHeaderMasterContext {
+export function provideInventoryProvisionHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): InventoryProvisionHeaderMasterContext {
   const selecmedMasterRow = ref<InventoryProvisionHeaderRowRecord | null>(null)
-  const ctx: InventoryProvisionHeaderMasterContext = { selecmedMasterRow }
+  const ctx: InventoryProvisionHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(inventoryProvisionHeaderMasterContextKey, ctx)
   return ctx
 }

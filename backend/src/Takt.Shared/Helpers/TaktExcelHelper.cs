@@ -27,6 +27,35 @@ using Takt.Shared.Options;
 namespace Takt.Shared.Helpers;
 
 /// <summary>
+/// 一张导出工作表：表名 + 行集合。行集合须为 <c>List&lt;T&gt;</c> 等可重复枚举的泛型序列，T 为导出 DTO。
+/// </summary>
+public sealed class TaktExcelExportSheet
+{
+    /// <summary>
+    /// 创建一张导出工作表
+    /// </summary>
+    /// <param name="sheetName">工作表名称</param>
+    /// <param name="rows">导出行；空列表仍写出表头</param>
+    public TaktExcelExportSheet(string sheetName, System.Collections.IEnumerable rows)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sheetName);
+        ArgumentNullException.ThrowIfNull(rows);
+        SheetName = sheetName;
+        Rows = rows;
+    }
+
+    /// <summary>
+    /// 工作表名称
+    /// </summary>
+    public string SheetName { get; }
+
+    /// <summary>
+    /// 导出行
+    /// </summary>
+    public System.Collections.IEnumerable Rows { get; }
+}
+
+/// <summary>
 /// Excel 导入导出帮助类（基于 EPPlus）。
 /// </summary>
 /// <remarks>
@@ -1038,6 +1067,141 @@ public static class TaktExcelHelper
     }
 
     /// <summary>
+    /// 导出多个不同类型的工作表到同一工作簿。主子表配套导出：第 1 张主表，其后各子表。
+    /// </summary>
+    /// <param name="sheets">至少一张。每张的行集合须为泛型列表（如 List&lt;导出DTO&gt;）</param>
+    /// <param name="fileName">文件名（仅名称；为空时用首张工作表名）</param>
+    /// <param name="excelOptions">可选显式工作簿元数据；为空时使用 Configure 注入的配置</param>
+    /// <returns>最终文件名与内容（fileName 已含时间戳与 .xlsx）</returns>
+    /// <exception cref="ArgumentNullException">sheets 为空引用</exception>
+    /// <exception cref="ArgumentException">sheets 为空，或某一张行集合不是泛型引用类型序列</exception>
+    public static async Task<(string fileName, byte[] content)> ExportSheetsAsync(
+        IReadOnlyList<TaktExcelExportSheet> sheets,
+        string? fileName = null,
+        TaktExcelOptions? excelOptions = null)
+    {
+        ArgumentNullException.ThrowIfNull(sheets);
+        if (sheets.Count == 0)
+        {
+            throw new ArgumentException("至少指定一个导出工作表", nameof(sheets));
+        }
+
+        var workbookOptions = ResolveExcelOptions(excelOptions);
+        var maxRowsPerSheet = ResolveMaxExportRowsPerSheet(excelOptions);
+        var firstSheetName = sheets[0].SheetName.Trim();
+        var baseName = string.IsNullOrWhiteSpace(fileName) ? firstSheetName : fileName.Trim();
+        var finalFileName = GenerateTimestampFileName(baseName);
+        using var package = new ExcelPackage();
+        SetWorkbookProperties(package.Workbook, workbookOptions, finalFileName, sheets.Select(sheet => sheet.SheetName).ToArray());
+        var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var totalRows = 0;
+        foreach (var sheet in sheets)
+        {
+            ArgumentNullException.ThrowIfNull(sheet);
+            var rowCount = CountExportRows(sheet.Rows);
+            if (rowCount > maxRowsPerSheet)
+            {
+                throw new TaktLocalizedException(
+                    ExportSheetRowLimitExceededKey,
+                    "Frontend",
+                    null,
+                    new Dictionary<string, string>(StringComparer.Ordinal)
+                    {
+                        ["sheet"] = sheet.SheetName,
+                        ["count"] = rowCount.ToString(CultureInfo.InvariantCulture),
+                        ["max"] = maxRowsPerSheet.ToString(CultureInfo.InvariantCulture),
+                    },
+                    null);
+            }
+
+            totalRows += rowCount;
+            var sheetName = AllocateUniqueSheetName(sheet.SheetName, usedNames);
+            ExportRowsToSheet(package, sheet.Rows, sheetName);
+        }
+
+        var content = await package.GetAsByteArrayAsync();
+        TaktLogger.Information(
+            "[TaktExcelHelper] 导出多类型 Sheet Excel成功，Sheet数量: {SheetCount}, 总数据行数: {RowCount}, 文件名: {FileName}",
+            sheets.Count,
+            totalRows,
+            finalFileName);
+        return (finalFileName, content);
+    }
+
+    /// <summary>
+    /// 按行集合的元素类型写入一张工作表
+    /// </summary>
+    /// <param name="package">目标工作簿</param>
+    /// <param name="rows">泛型行集合</param>
+    /// <param name="sheetName">已占用检查后的工作表名</param>
+    private static void ExportRowsToSheet(ExcelPackage package, System.Collections.IEnumerable rows, string sheetName)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sheetName);
+        var elementType = ResolveExportElementType(rows);
+        var method = typeof(TaktExcelHelper)
+            .GetMethods(BindingFlags.NonPublic | BindingFlags.Static)
+            .Single(candidate => candidate.Name == nameof(ExportToSheetAsync) && candidate.IsGenericMethodDefinition);
+        var generic = method.MakeGenericMethod(elementType);
+        try
+        {
+            generic.Invoke(null, new object[] { package, rows, sheetName });
+        }
+        catch (System.Reflection.TargetInvocationException ex) when (ex.InnerException != null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+        }
+    }
+
+    /// <summary>
+    /// 从 List&lt;T&gt; 等泛型序列解析元素类型
+    /// </summary>
+    /// <param name="rows">行集合</param>
+    /// <returns>引用类型元素</returns>
+    /// <exception cref="ArgumentException">无法解析为泛型引用类型序列</exception>
+    private static Type ResolveExportElementType(System.Collections.IEnumerable rows)
+    {
+        var type = rows.GetType();
+        foreach (var candidate in type.GetInterfaces().Prepend(type))
+        {
+            if (!candidate.IsGenericType || candidate.GetGenericTypeDefinition() != typeof(IEnumerable<>))
+            {
+                continue;
+            }
+
+            var elementType = candidate.GetGenericArguments()[0];
+            if (elementType.IsClass && elementType != typeof(string) && elementType != typeof(object))
+            {
+                return elementType;
+            }
+        }
+
+        throw new ArgumentException("导出行必须是引用类型元素的泛型序列", nameof(rows));
+    }
+
+    /// <summary>
+    /// 统计导出行数。List 走 Count，避免再枚举一遍。
+    /// </summary>
+    /// <param name="rows">行集合</param>
+    /// <returns>行数</returns>
+    private static int CountExportRows(System.Collections.IEnumerable rows)
+    {
+        if (rows is System.Collections.ICollection collection)
+        {
+            return collection.Count;
+        }
+
+        var count = 0;
+        foreach (var _ in rows)
+        {
+            count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>
     /// 导入Excel(多个Sheet)
     /// </summary>
     /// <typeparam name="T">要导入的数据类型</typeparam>
@@ -1122,29 +1286,88 @@ public static class TaktExcelHelper
     #region 模板导入导出
 
     /// <summary>
-    /// 生成Excel导入模板
+    /// 生成单工作表 Excel 导入模板
     /// </summary>
     /// <typeparam name="T">模板类型</typeparam>
     /// <param name="sheetName">工作表名称</param>
     /// <param name="fileName">文件名（仅名称，不含 .xlsx；为空时用 <paramref name="sheetName"/> + <c>Template</c> 作基础设施兜底，不含业务文案；业务下载应由应用层传入已本地化基名；后端自动拼接 名称_yyyyMMddHHmmss.xlsx）</param>
     /// <param name="excelOptions">可选显式工作簿元数据；为空时使用 Configure 注入的配置</param>
     /// <returns>最终文件名与内容（fileName 已含时间戳与 .xlsx）</returns>
-    public static async Task<(string fileName, byte[] content)> GenerateTemplateAsync<T>(
+    public static Task<(string fileName, byte[] content)> GenerateTemplateAsync<T>(
         string sheetName = "Data",
         string? fileName = null,
         TaktExcelOptions? excelOptions = null) where T : class, new()
     {
         ArgumentException.ThrowIfNullOrEmpty(sheetName);
-        var workbookOptions = ResolveExcelOptions(excelOptions);
-        var baseName = string.IsNullOrWhiteSpace(fileName) ? $"{sheetName}Template" : fileName.Trim();
-        var finalFileName = GenerateTimestampFileName(baseName);
+        return GenerateTemplateSheetsAsync(
+            new[] { (typeof(T), sheetName) },
+            fileName,
+            excelOptions);
+    }
 
+    /// <summary>
+    /// 生成多工作表 Excel 导入模板。主子表下载时第 1 张为主表，其后为各子表列结构；导入仍只读主表 sheet。
+    /// </summary>
+    /// <param name="sheets">模板类型与工作表名。工作表名最长 31，非法字符会被替换</param>
+    /// <param name="fileName">文件名（仅名称；为空时用首张工作表名 + Template）</param>
+    /// <param name="excelOptions">可选显式工作簿元数据；为空时使用 Configure 注入的配置</param>
+    /// <returns>最终文件名与内容（fileName 已含时间戳与 .xlsx）</returns>
+    /// <exception cref="ArgumentNullException">sheets 或其中的模板类型为空</exception>
+    /// <exception cref="ArgumentException">sheets 为空，或工作表名为空</exception>
+    public static async Task<(string fileName, byte[] content)> GenerateTemplateSheetsAsync(
+        IReadOnlyList<(Type TemplateType, string SheetName)> sheets,
+        string? fileName = null,
+        TaktExcelOptions? excelOptions = null)
+    {
+        ArgumentNullException.ThrowIfNull(sheets);
+        if (sheets.Count == 0)
+        {
+            throw new ArgumentException("至少指定一个模板工作表", nameof(sheets));
+        }
+
+        foreach (var sheet in sheets)
+        {
+            ArgumentNullException.ThrowIfNull(sheet.TemplateType);
+            ArgumentException.ThrowIfNullOrWhiteSpace(sheet.SheetName);
+        }
+
+        var workbookOptions = ResolveExcelOptions(excelOptions);
+        var firstSheetName = sheets[0].SheetName.Trim();
+        var baseName = string.IsNullOrWhiteSpace(fileName) ? $"{firstSheetName}Template" : fileName.Trim();
+        var finalFileName = GenerateTimestampFileName(baseName);
         using var package = new ExcelPackage();
-        SetWorkbookProperties(package.Workbook, workbookOptions, finalFileName, sheetName);
+        SetWorkbookProperties(package.Workbook, workbookOptions, finalFileName, firstSheetName);
+        var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var sheet in sheets)
+        {
+            var sheetName = AllocateUniqueSheetName(sheet.SheetName, usedNames);
+            AddTemplateWorksheet(package, sheet.TemplateType, sheetName);
+        }
+
+        var content = await package.GetAsByteArrayAsync();
+        TaktLogger.Information(
+            "[TaktExcelHelper] 生成Excel模板成功，Sheet数量: {SheetCount}, 数据类型: {TypeName}, 文件名: {FileName}",
+            sheets.Count,
+            sheets[0].TemplateType.Name,
+            finalFileName);
+        return (finalFileName, content);
+    }
+
+    /// <summary>
+    /// 按模板类型写入一张仅含表头的工作表
+    /// </summary>
+    /// <param name="package">目标工作簿</param>
+    /// <param name="templateType">模板 DTO 类型</param>
+    /// <param name="sheetName">已校验的工作表名</param>
+    private static void AddTemplateWorksheet(ExcelPackage package, Type templateType, string sheetName)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        ArgumentNullException.ThrowIfNull(templateType);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sheetName);
         var worksheet = package.Workbook.Worksheets.Add(sheetName);
 
         // 获取属性信息
-        var properties = typeof(T).GetProperties()
+        var properties = templateType.GetProperties()
             .Where(p => p.GetCustomAttribute<BrowsableAttribute>()?.Browsable != false && p.Name != "Id")
             .ToList();
 
@@ -1153,14 +1376,14 @@ public static class TaktExcelHelper
         string? xmlPath = null;
         try
         {
-            var asm = typeof(T).Assembly;
+            var asm = templateType.Assembly;
             xmlPath = Path.ChangeExtension(asm.Location, ".xml");
             if (File.Exists(xmlPath))
                 xmlDoc.Load(xmlPath);
         }
         catch (Exception ex)
         {
-            TaktLogger.Debug(ex, "[TaktExcelHelper] 加载类型 XML 注释失败，回退属性名: {TypeName}", typeof(T).Name);
+            TaktLogger.Debug(ex, "[TaktExcelHelper] 加载类型 XML 注释失败，回退属性名: {TypeName}", templateType.Name);
         }
 
         // 两行表头
@@ -1173,7 +1396,7 @@ public static class TaktExcelHelper
             string summary = properties[i].Name;
             if (xmlDoc.DocumentElement != null)
             {
-                var memberName = $"P:{typeof(T).FullName}.{properties[i].Name}";
+                var memberName = $"P:{templateType.FullName}.{properties[i].Name}";
                 var node = xmlDoc.SelectSingleNode($"//member[@name='{memberName}']/summary");
                 if (node != null && !string.IsNullOrWhiteSpace(node.InnerText))
                     summary = node.InnerText.Trim();
@@ -1255,10 +1478,46 @@ public static class TaktExcelHelper
 
         // 模板列宽：固定 Excel 标准列宽（不按内容 AutoFit）
         ApplyFixedStandardColumnWidths(worksheet, properties.Count);
+    }
 
-        var content = await package.GetAsByteArrayAsync();
-        TaktLogger.Information("[TaktExcelHelper] 生成Excel模板成功，Sheet: {SheetName}, 数据类型: {TypeName}, 文件名: {FileName}", sheetName, typeof(T).Name, finalFileName);
-        return (finalFileName, content);
+    /// <summary>
+    /// 工作表名去非法字符、截断到 31，并在同一工作簿内去重。
+    /// </summary>
+    /// <param name="rawName">调用方传入的工作表名</param>
+    /// <param name="usedNames">已占用名称（忽略大小写）</param>
+    /// <returns>可写入 Excel 的工作表名</returns>
+    private static string AllocateUniqueSheetName(string rawName, HashSet<string> usedNames)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(rawName);
+        ArgumentNullException.ThrowIfNull(usedNames);
+        var cleaned = rawName.Trim()
+            .Replace('\\', ' ')
+            .Replace('/', ' ')
+            .Replace('?', ' ')
+            .Replace('*', ' ')
+            .Replace('[', ' ')
+            .Replace(']', ' ')
+            .Replace(':', ' ')
+            .Trim();
+        if (cleaned.Length == 0)
+        {
+            cleaned = "Data";
+        }
+        if (cleaned.Length > 31)
+        {
+            cleaned = cleaned[..31];
+        }
+        var candidate = cleaned;
+        var sequence = 2;
+        while (!usedNames.Add(candidate))
+        {
+            var suffix = "_" + sequence.ToString(CultureInfo.InvariantCulture);
+            var stemLength = 31 - suffix.Length;
+            var stem = cleaned.Length <= stemLength ? cleaned : cleaned[..stemLength];
+            candidate = stem + suffix;
+            sequence++;
+        }
+        return candidate;
     }
 
     #endregion 模板导入导出

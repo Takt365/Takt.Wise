@@ -303,7 +303,7 @@ public class TaktCostGroupService : TaktServiceBase, ITaktCostGroupService
     public async Task<(string fileName, byte[] content)> GetCostGroupTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktCostGroupTemplateDto>(
-            sheetName ?? "成本组主数据导入模板",
+            sheetName ?? "CostGroupTpl",
             fileName ?? "成本组主数据导入模板.xlsx");
     }
 
@@ -318,7 +318,7 @@ public class TaktCostGroupService : TaktServiceBase, ITaktCostGroupService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktCostGroupImportDto>(fileStream, sheetName ?? "成本组主数据导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktCostGroupImportDto>(fileStream, sheetName ?? "CostGroupTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -379,7 +379,7 @@ public class TaktCostGroupService : TaktServiceBase, ITaktCostGroupService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCostGroupExportDto>(),
-                sheetName ?? "成本组主数据数据",
+                sheetName ?? "CostGroup",
                 fileName ?? "成本组主数据导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -388,13 +388,13 @@ public class TaktCostGroupService : TaktServiceBase, ITaktCostGroupService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCostGroupExportDto>(),
-                sheetName ?? "成本组主数据数据",
+                sheetName ?? "CostGroup",
                 fileName ?? "成本组主数据导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktCostGroupExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "成本组主数据数据",
+            sheetName ?? "CostGroup",
             fileName ?? "成本组主数据导出.xlsx");
     }
 

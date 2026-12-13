@@ -226,7 +226,7 @@ public class TaktApsParameterService : TaktServiceBase, ITaktApsParameterService
     public async Task<(string fileName, byte[] content)> GetApsParameterTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktApsParameterTemplateDto>(
-            sheetName ?? "APS参数设置导入模板",
+            sheetName ?? "ApsParameterTpl",
             fileName ?? "APS参数设置导入模板.xlsx");
     }
 
@@ -241,7 +241,7 @@ public class TaktApsParameterService : TaktServiceBase, ITaktApsParameterService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktApsParameterImportDto>(fileStream, sheetName ?? "APS参数设置导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktApsParameterImportDto>(fileStream, sheetName ?? "ApsParameterTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -292,7 +292,7 @@ public class TaktApsParameterService : TaktServiceBase, ITaktApsParameterService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsParameterExportDto>(),
-                sheetName ?? "APS参数设置数据",
+                sheetName ?? "ApsParameter",
                 fileName ?? "APS参数设置导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -301,13 +301,13 @@ public class TaktApsParameterService : TaktServiceBase, ITaktApsParameterService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsParameterExportDto>(),
-                sheetName ?? "APS参数设置数据",
+                sheetName ?? "ApsParameter",
                 fileName ?? "APS参数设置导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktApsParameterExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "APS参数设置数据",
+            sheetName ?? "ApsParameter",
             fileName ?? "APS参数设置导出.xlsx");
     }
 

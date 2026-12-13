@@ -213,7 +213,7 @@ public class TaktSopDocContentService : TaktServiceBase, ITaktSopDocContentServi
     public async Task<(string fileName, byte[] content)> GetSopContentTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSopDocContentTemplateDto>(
-            sheetName ?? "SOP多语言正文导入模板",
+            sheetName ?? "SopDocContentTpl",
             fileName ?? "SOP多语言正文导入模板.xlsx");
     }
 
@@ -228,7 +228,7 @@ public class TaktSopDocContentService : TaktServiceBase, ITaktSopDocContentServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSopDocContentImportDto>(fileStream, sheetName ?? "SOP多语言正文导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSopDocContentImportDto>(fileStream, sheetName ?? "SopDocContentTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -279,7 +279,7 @@ public class TaktSopDocContentService : TaktServiceBase, ITaktSopDocContentServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopDocContentExportDto>(),
-                sheetName ?? "SOP多语言正文数据",
+                sheetName ?? "SopDocContent",
                 fileName ?? "SOP多语言正文导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -288,13 +288,13 @@ public class TaktSopDocContentService : TaktServiceBase, ITaktSopDocContentServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopDocContentExportDto>(),
-                sheetName ?? "SOP多语言正文数据",
+                sheetName ?? "SopDocContent",
                 fileName ?? "SOP多语言正文导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSopDocContentExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "SOP多语言正文数据",
+            sheetName ?? "SopDocContent",
             fileName ?? "SOP多语言正文导出.xlsx");
     }
 

@@ -238,7 +238,7 @@ public class TaktPurchaseForecastHeaderService : TaktServiceBase, ITaktPurchaseF
     public async Task<(string fileName, byte[] content)> GetPurchaseForecastHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPurchaseForecastHeaderTemplateDto>(
-            sheetName ?? "采购预测导入模板",
+            sheetName ?? "PurchaseForecastHeaderTpl",
             fileName ?? "采购预测导入模板.xlsx");
     }
 
@@ -253,7 +253,7 @@ public class TaktPurchaseForecastHeaderService : TaktServiceBase, ITaktPurchaseF
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseForecastHeaderImportDto>(fileStream, sheetName ?? "采购预测导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseForecastHeaderImportDto>(fileStream, sheetName ?? "PurchaseForecastHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -305,7 +305,7 @@ public class TaktPurchaseForecastHeaderService : TaktServiceBase, ITaktPurchaseF
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseForecastHeaderExportDto>(),
-                sheetName ?? "采购预测数据",
+                sheetName ?? "PurchaseForecastHeader",
                 fileName ?? "采购预测导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -314,13 +314,13 @@ public class TaktPurchaseForecastHeaderService : TaktServiceBase, ITaktPurchaseF
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseForecastHeaderExportDto>(),
-                sheetName ?? "采购预测数据",
+                sheetName ?? "PurchaseForecastHeader",
                 fileName ?? "采购预测导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPurchaseForecastHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "采购预测数据",
+            sheetName ?? "PurchaseForecastHeader",
             fileName ?? "采购预测导出.xlsx");
     }
 

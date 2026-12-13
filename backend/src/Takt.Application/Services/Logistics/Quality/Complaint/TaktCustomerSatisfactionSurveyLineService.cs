@@ -267,7 +267,7 @@ public class TaktCustomerSatisfactionSurveyLineService : TaktServiceBase, ITaktC
     public async Task<(string fileName, byte[] content)> GetCustomerSatisfactionSurveyLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktCustomerSatisfactionSurveyLineTemplateDto>(
-            sheetName ?? "客户满意度调查项目明细导入模板",
+            sheetName ?? "CustomerSatisfactionSurveyLineT",
             fileName ?? "客户满意度调查项目明细导入模板.xlsx");
     }
 
@@ -282,7 +282,7 @@ public class TaktCustomerSatisfactionSurveyLineService : TaktServiceBase, ITaktC
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktCustomerSatisfactionSurveyLineImportDto>(fileStream, sheetName ?? "客户满意度调查项目明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktCustomerSatisfactionSurveyLineImportDto>(fileStream, sheetName ?? "CustomerSatisfactionSurveyLineT");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -343,7 +343,7 @@ public class TaktCustomerSatisfactionSurveyLineService : TaktServiceBase, ITaktC
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCustomerSatisfactionSurveyLineExportDto>(),
-                sheetName ?? "客户满意度调查项目明细数据",
+                sheetName ?? "CustomerSatisfactionSurveyLine",
                 fileName ?? "客户满意度调查项目明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -352,13 +352,13 @@ public class TaktCustomerSatisfactionSurveyLineService : TaktServiceBase, ITaktC
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCustomerSatisfactionSurveyLineExportDto>(),
-                sheetName ?? "客户满意度调查项目明细数据",
+                sheetName ?? "CustomerSatisfactionSurveyLine",
                 fileName ?? "客户满意度调查项目明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktCustomerSatisfactionSurveyLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "客户满意度调查项目明细数据",
+            sheetName ?? "CustomerSatisfactionSurveyLine",
             fileName ?? "客户满意度调查项目明细导出.xlsx");
     }
 

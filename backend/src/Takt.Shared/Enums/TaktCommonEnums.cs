@@ -119,7 +119,7 @@ public enum TaktApprovalStatus
     [Display(Name = "已驳回")]
     Rejected = 3,
     /// <summary>
-    /// 已撤销（申请人主动撤回）
+    /// 已撤销（历史兼容；发起人撤回现回 Draft，ApprovalStatus 用 Pending；本值多用于强制终止映射）
     /// </summary>
     [Display(Name = "已撤销")]
     Cancelled = 4,

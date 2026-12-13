@@ -282,7 +282,7 @@ public class TaktNewsCommentService : TaktServiceBase, ITaktNewsCommentService
     public async Task<(string fileName, byte[] content)> GetNewsCommentTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktNewsCommentTemplateDto>(
-            sheetName ?? "新闻中心评论导入模板",
+            sheetName ?? "NewsCommentTpl",
             fileName ?? "新闻中心评论导入模板.xlsx");
     }
 
@@ -297,7 +297,7 @@ public class TaktNewsCommentService : TaktServiceBase, ITaktNewsCommentService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktNewsCommentImportDto>(fileStream, sheetName ?? "新闻中心评论导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktNewsCommentImportDto>(fileStream, sheetName ?? "NewsCommentTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -342,7 +342,7 @@ public class TaktNewsCommentService : TaktServiceBase, ITaktNewsCommentService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktNewsCommentExportDto>(),
-                sheetName ?? "新闻中心评论数据",
+                sheetName ?? "NewsComment",
                 fileName ?? "新闻中心评论导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -351,13 +351,13 @@ public class TaktNewsCommentService : TaktServiceBase, ITaktNewsCommentService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktNewsCommentExportDto>(),
-                sheetName ?? "新闻中心评论数据",
+                sheetName ?? "NewsComment",
                 fileName ?? "新闻中心评论导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktNewsCommentExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "新闻中心评论数据",
+            sheetName ?? "NewsComment",
             fileName ?? "新闻中心评论导出.xlsx");
     }
 

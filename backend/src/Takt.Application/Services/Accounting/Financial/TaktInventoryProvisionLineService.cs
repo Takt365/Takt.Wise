@@ -257,7 +257,7 @@ public class TaktInventoryProvisionLineService : TaktServiceBase, ITaktInventory
     public async Task<(string fileName, byte[] content)> GetInventoryProvisionLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktInventoryProvisionLineTemplateDto>(
-            sheetName ?? "存货跌价准备明细导入模板",
+            sheetName ?? "InventoryProvisionLineTpl",
             fileName ?? "存货跌价准备明细导入模板.xlsx");
     }
 
@@ -272,7 +272,7 @@ public class TaktInventoryProvisionLineService : TaktServiceBase, ITaktInventory
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktInventoryProvisionLineImportDto>(fileStream, sheetName ?? "存货跌价准备明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktInventoryProvisionLineImportDto>(fileStream, sheetName ?? "InventoryProvisionLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -333,7 +333,7 @@ public class TaktInventoryProvisionLineService : TaktServiceBase, ITaktInventory
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktInventoryProvisionLineExportDto>(),
-                sheetName ?? "存货跌价准备明细数据",
+                sheetName ?? "InventoryProvisionLine",
                 fileName ?? "存货跌价准备明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -342,13 +342,13 @@ public class TaktInventoryProvisionLineService : TaktServiceBase, ITaktInventory
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktInventoryProvisionLineExportDto>(),
-                sheetName ?? "存货跌价准备明细数据",
+                sheetName ?? "InventoryProvisionLine",
                 fileName ?? "存货跌价准备明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktInventoryProvisionLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "存货跌价准备明细数据",
+            sheetName ?? "InventoryProvisionLine",
             fileName ?? "存货跌价准备明细导出.xlsx");
     }
 

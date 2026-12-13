@@ -30,6 +30,19 @@
         <div :class="formContentClass">
           <a-row :gutter="24">
             <a-col :span="12">
+              <a-form-item
+                :label="pi.label('plantCode')"
+                name="plantCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.plantCode"
+                  api-url="TaktPlants/options"
+                  :placeholder="pi.ph('plantCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
               <a-form-item :label="pi.label('plannedDeliveryTime')" name="plannedDeliveryTime">
                 <a-input-number
                   v-model:value="formState.plannedDeliveryTime"
@@ -48,32 +61,6 @@
                   :min="0"
                   :precision="0"
                   style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('plantCode')"
-                name="plantCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.plantCode"
-                  api-url="TaktPlants/options"
-                  :placeholder="pi.ph('plantCode')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
-                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -182,16 +169,6 @@
                 />
               </a-form-item>
             </a-col>
-          </a-row>
-        </div>
-      </a-tab-pane>
-      <a-tab-pane
-        key="tab-1"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (2/4)'"
-        force-render
-      >
-        <div :class="formContentClass">
-          <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
                 :label="pi.label('purchaseInquiryType')"
@@ -205,6 +182,16 @@
                 />
               </a-form-item>
             </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-1"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (2/4)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
                 :label="pi.label('pricingProcedure')"
@@ -308,16 +295,6 @@
                 />
               </a-form-item>
             </a-col>
-          </a-row>
-        </div>
-      </a-tab-pane>
-      <a-tab-pane
-        key="tab-2"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (3/4)'"
-        force-render
-      >
-        <div :class="formContentClass">
-          <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
                 :label="pi.label('totalAmount')"
@@ -331,6 +308,16 @@
                 />
               </a-form-item>
             </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-2"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (3/4)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
                 :label="pi.label('convertedQuantity')"
@@ -393,16 +380,6 @@
                 />
               </a-form-item>
             </a-col>
-          </a-row>
-        </div>
-      </a-tab-pane>
-      <a-tab-pane
-        key="tab-3"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (4/4)'"
-        force-render
-      >
-        <div :class="formContentClass">
-          <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
                 :label="pi.label('tenantCode')"
@@ -417,6 +394,16 @@
                 />
               </a-form-item>
             </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-3"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (4/4)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
                 :label="pi.label('companyCode')"
@@ -426,6 +413,19 @@
                   v-model:value="formState.companyCode"
                   api-url="TaktCompanies/options"
                   :placeholder="pi.ph('companyCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
                   disabled
                 />
               </a-form-item>
@@ -620,7 +620,7 @@ const tenantStore = useTenantStore()
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；只读）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -646,7 +646,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","numberingRuleCode","purchaseInquiryCode","inquiryDate","quoteDeadlineDate","inquiryEmployeeId","inquiryEmployeeName","supplierCode","supplierName1","purchaseInquiryType","pricingProcedure","pricingConditionCode","currencyCode","taxCode","taxAmount","paymentMode","chainScheme","totalQuantity","totalAmount","convertedQuantity","convertedAmount","inquiryReason","inquiryStatus","convertedStatus","extField","remark"]
+const formFields = ["plantCode","plannedDeliveryTime","minOrderQuantity","numberingRuleCode","purchaseInquiryCode","inquiryDate","quoteDeadlineDate","inquiryEmployeeId","inquiryEmployeeName","supplierCode","supplierName1","purchaseInquiryType","pricingProcedure","pricingConditionCode","currencyCode","taxCode","taxAmount","paymentMode","chainScheme","totalQuantity","totalAmount","convertedQuantity","convertedAmount","inquiryReason","inquiryStatus","convertedStatus","tenantCode","companyCode","cultureCode","extField","remark"]
 
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
@@ -1033,7 +1033,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
     delete next.lines
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
@@ -1342,7 +1341,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.purchaseInquiryHeaderId)
+  if (!props.formData?.purchaseInquiryHeaderId) {
+    applyScopeDefaults(formState, true)
+  }
   childPurchaseInquiryLineRows.value = []
   purchaseInquiryLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

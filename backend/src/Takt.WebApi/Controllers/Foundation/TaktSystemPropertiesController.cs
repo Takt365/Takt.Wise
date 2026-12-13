@@ -10,6 +10,7 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Takt.Application.Dtos.Foundation;
 using Takt.Application.Services.Foundation;
@@ -34,6 +35,25 @@ public class TaktSystemPropertiesController : TaktControllerBase
     public TaktSystemPropertiesController(ITaktSystemPropertyService systemPropertyService)
     {
         _systemPropertyService = systemPropertyService;
+    }
+
+    /// <summary>
+    /// 获取应用文案（common.page.app.*，多语言 JSON；登录页与已登录页共用，允许匿名）
+    /// </summary>
+    /// <returns>属性键与属性值</returns>
+    [AllowAnonymous]
+    [HttpGet("app")]
+    public async Task<IActionResult> GetAppSystemPropertiesAsync()
+    {
+        try
+        {
+            var result = await _systemPropertyService.GetAppSystemPropertiesAsync();
+            return Success(result, "查询成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
     /// <summary>

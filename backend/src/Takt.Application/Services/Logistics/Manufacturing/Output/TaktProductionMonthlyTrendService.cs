@@ -48,7 +48,12 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     _db = db;
   }
 
-  /// <inheritdoc />
+  /// <summary>
+  /// 当前页签产出表的工厂去重
+  /// </summary>
+  /// <param name="statTab">assy-team / assy-model / pcba-team / pcba-model</param>
+  /// <param name="keyword">关键字</param>
+  /// <returns>下拉选项</returns>
   public async Task<List<TaktSelectOption>> GetProductionMonthlyTrendPlantOptionsAsync(string? statTab, string? keyword = null)
   {
     EnsureThreeLayerContext();
@@ -80,7 +85,13 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     return ToCodeOptions(codes, keyword);
   }
 
-  /// <inheritdoc />
+  /// <summary>
+  /// 当前页签产出表的班组去重（组立主表；PCBA 明细）
+  /// </summary>
+  /// <param name="statTab">页签</param>
+  /// <param name="plantCode">工厂</param>
+  /// <param name="keyword">关键字</param>
+  /// <returns>下拉选项</returns>
   public async Task<List<TaktSelectOption>> GetProductionMonthlyTrendTeamOptionsAsync(string? statTab, string? plantCode, string? keyword = null)
   {
     EnsureThreeLayerContext();
@@ -114,13 +125,25 @@ public partial class TaktProductionMonthlyTrendService : TaktServiceBase, ITaktP
     return ToCodeOptions(codes, keyword);
   }
 
-  /// <inheritdoc />
+  /// <summary>
+  /// 当前页签产出表的机种去重
+  /// </summary>
+  /// <param name="statTab">页签</param>
+  /// <param name="plantCode">工厂</param>
+  /// <param name="keyword">关键字</param>
+  /// <returns>下拉选项</returns>
   public Task<List<TaktSelectOption>> GetProductionMonthlyTrendModelOptionsAsync(string? statTab, string? plantCode, string? keyword = null)
   {
     return DistinctHeaderCodesAsync(statTab, plantCode, keyword, model: true);
   }
 
-  /// <inheritdoc />
+  /// <summary>
+  /// 当前页签产出表的物料去重
+  /// </summary>
+  /// <param name="statTab">页签</param>
+  /// <param name="plantCode">工厂</param>
+  /// <param name="keyword">关键字</param>
+  /// <returns>下拉选项</returns>
   public Task<List<TaktSelectOption>> GetProductionMonthlyTrendMaterialOptionsAsync(string? statTab, string? plantCode, string? keyword = null)
   {
     return DistinctHeaderCodesAsync(statTab, plantCode, keyword, model: false);

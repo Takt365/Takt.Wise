@@ -16,17 +16,20 @@ export type ReceivableVoucherHeaderRowRecord = ReceivableVoucherHeader | Record<
 export interface ReceivableVoucherHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<ReceivableVoucherHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const receivableVoucherHeaderMasterContextKey: InjectionKey<ReceivableVoucherHeaderMasterContext> = Symbol('receivable-voucherMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {ReceivableVoucherHeaderMasterContext} 主表上下文
  */
-export function provideReceivableVoucherHeaderMasterContext(): ReceivableVoucherHeaderMasterContext {
+export function provideReceivableVoucherHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): ReceivableVoucherHeaderMasterContext {
   const selecmedMasterRow = ref<ReceivableVoucherHeaderRowRecord | null>(null)
-  const ctx: ReceivableVoucherHeaderMasterContext = { selecmedMasterRow }
+  const ctx: ReceivableVoucherHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(receivableVoucherHeaderMasterContextKey, ctx)
   return ctx
 }

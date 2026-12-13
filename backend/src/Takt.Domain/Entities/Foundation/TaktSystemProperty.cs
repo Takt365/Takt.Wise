@@ -32,7 +32,7 @@ public class TaktSystemProperty : TaktCompanyEntityBase
     public string SystemPropertyKey { get; set; } = string.Empty;
 
     /// <summary>
-    /// 属性值（字符串形式，复杂对象用JSON；超长配置用 ntext）
+    /// 属性值（应用文案为多语言 JSON，键为 zh-CN、zh-HK、en-US、ja-JP；其它配置仍为字符串）
     /// </summary>
     [SugarColumn(ColumnName = "system_property_value", ColumnDescription = "属性值", ColumnDataType = "ntext", IsNullable = true)]
     public string? SystemPropertyValue { get; set; }

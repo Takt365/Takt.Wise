@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Manufacturing.Mds
 // 文件名称：TaktSalesForecastHeaderDtos.cs
-// 创建时间：2026-11-09
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：SalesForecastHeader 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktSalesForecastHeader 生成，请按需审阅）
 // 
@@ -22,7 +22,7 @@ namespace Takt.Application.Dtos.Logistics.Manufacturing.Mds;
 // ========================================
 
 /// <summary>
-/// Takt销售预测实体（公司级；客户发给我方的销售预测，可进 MDS；同编码多版靠接收版本号）
+/// 销售预测主表（公司级）。一张主表对应一个计划版本、一个财年、一个计划月份。 本位货币与采购供应商在主表。产品类别、利润中心、机种、物料在明细。
 /// 对应前端 TaktSalesForecastHeaderDto
 /// 继承 TaktApprovalDtoBase
 /// </summary>
@@ -36,114 +36,59 @@ public class TaktSalesForecastHeaderDto : TaktApprovalDtoBase
     public long SalesForecastHeaderId { get; set; }
 
     /// <summary>
-    /// 销售预测编码（租户+公司+工厂内与接收版本号组合业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测）
+    /// 销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；同一周不同供应商使用不同编码：自然年+两位年内周次+两位月内周次+两位序号，月内周次取该周周四：1～7日为01、8～14日为02、15～21日为03、22～28日为04、29～31日为05；如 2026 年第 48 周、11 月 24 日所在周为月内第 4 周、序号 01：2026480401）
     /// </summary>
     public string SalesForecastCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 计划编制日期（客户侧业务计划日；与接收日期分离）
+    /// 计划编制日期（与接收日期分离）
     /// </summary>
     public DateTime PlanDate { get; set; }
 
     /// <summary>
-    /// 接收日期（我方收到该版客户销售预测的日期）
+    /// 接收日期（收到该版销售预测的日期）
     /// </summary>
     public DateTime ReceiveDate { get; set; }
 
     /// <summary>
-    /// 接收版本号（同工厂+预测编码下递增；从 1 起）
+    /// 财年（如 FY2027。与计划月份一起标识本张主表）
     /// </summary>
-    public int ReceiveVersionNo { get; set; } = 0;
+    public string FiscalYear { get; set; } = string.Empty;
 
     /// <summary>
-    /// 产品（四阶第 1 层；仅允许固定字面量 Product，长度固定 7；服务层写入强制覆盖）
+    /// 计划月份（会计月 1～12。同一工厂+供应商+计划版本+财年下，一个月一张主表）
+    /// </summary>
+    public int PlanMonth { get; set; } = 0;
+
+    /// <summary>
+    /// 本位货币（字典 accounting_financial_currency_code；ISO 4217；默认 CNY）
+    /// </summary>
+    public string CurrencyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 供应商编码（选项 TaktSuppliers/options；预测销售数量的采购来源，DictValue=SupplierCode）
+    /// </summary>
+    public string SupplierCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 供应商名称（冗余：按 SupplierCode 取 TaktSupplier.SupplierName1 联动）
+    /// </summary>
+    public string SupplierName1 { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划版本编码（字典 logistics_manufacturing_mds_plan_version；001=4月计划 002=5月计划 003=6月计划 004=7月计划 005=8月计划 006=9月计划 007=10月计划 008=11月计划 009=12月计划 010=1月计划 011=2月计划 012=3月计划。各财年编码不变）
+    /// </summary>
+    public string PlanVersionCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划版本名称（冗余：按 PlanVersionCode 取字典 logistics_manufacturing_mds_plan_version 的标签）
+    /// </summary>
+    public string PlanVersionName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 销售产品
     /// </summary>
     public string SalesProduct { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）
-    /// </summary>
-    public string ProductCategoryCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；四阶第 3 层）
-    /// </summary>
-    public string? ProfitCenterCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 机种编码（关联 TaktModelDestination.ModelCode；四阶第 4 层）
-    /// </summary>
-    public string? ModelCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；具体 SKU）
-    /// </summary>
-    public string MaterialCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
-    /// </summary>
-    public string MaterialDescription { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划批次（转入 MDS 后沿计划链下传，正式工单写入 ProdBatch）
-    /// </summary>
-    public string? PlannedBatch { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 客户编码（选项 TaktCustomers/options；汇总计划时可为空，DictValue=Id）
-    /// </summary>
-    public string? CustomerCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 客户名称1（冗余，与 TaktCustomer.CustomerName1 对齐）
-    /// </summary>
-    public string? CustomerName1 { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划组编码（选项 TaktApsGroups/options?apsGroupCategory=1；DictValue=ApsGroupCode）
-    /// </summary>
-    public string? PlannerGroupCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划组名称（冗余：按 PlannerGroupCode 取 TaktApsGroups.ApsGroupName 联动）
-    /// </summary>
-    public string? PlannerGroupName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划总数量（各月最新版本数量之和）
-    /// </summary>
-    public decimal TotalQuantity { get; set; }
-
-    /// <summary>
-    /// 计划总金额
-    /// </summary>
-    public decimal TotalAmount { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售数量（基本单位数量）
-    /// </summary>
-    public decimal ConvertedQuantity { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售金额
-    /// </summary>
-    public decimal ConvertedAmount { get; set; }
-
-    /// <summary>
-    /// 计划生产时间（天数，整数）
-    /// </summary>
-    public int PlannedProductionTime { get; set; } = 0;
-
-    /// <summary>
-    /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
-    /// </summary>
-    public int PlanStatus { get; set; } = 0;
-
-    /// <summary>
-    /// 转单状态（字典 sys_convert_status；0=未转换，1=部分转换，2=全部转换）
-    /// </summary>
-    public int ConvertedStatus { get; set; } = 0;
 
     /// <summary>
     /// 计划说明
@@ -151,7 +96,12 @@ public class TaktSalesForecastHeaderDto : TaktApprovalDtoBase
     public string? PlanDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 销售预测明细列表（主子表；一行=财年×月×版本，版本号 1～20；维度在主表）
+    /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
+    /// </summary>
+    public int PlanStatus { get; set; } = 0;
+
+    /// <summary>
+    /// 销售预测明细（一行 = 一个物料在本主表财年、月份下的预测数量）
     /// （子表：TaktSalesForecastLine）
     /// </summary>
     public List<TaktSalesForecastLineDto>? Lines { get; set; }
@@ -189,129 +139,79 @@ public class TaktSalesForecastHeaderQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 销售预测编码（租户+公司+工厂内与接收版本号组合业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测）
+    /// 销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；同一周不同供应商使用不同编码：自然年+两位年内周次+两位月内周次+两位序号，月内周次取该周周四：1～7日为01、8～14日为02、15～21日为03、22～28日为04、29～31日为05；如 2026 年第 48 周、11 月 24 日所在周为月内第 4 周、序号 01：2026480401）
     /// </summary>
     public string? SalesForecastCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 计划编制日期（客户侧业务计划日；与接收日期分离）（范围查询-开始）
+    /// 计划编制日期（与接收日期分离）（范围查询-开始）
     /// </summary>
     public DateTime? PlanDateStart { get; set; }
 
     /// <summary>
-    /// 计划编制日期（客户侧业务计划日；与接收日期分离）（范围查询-结束）
+    /// 计划编制日期（与接收日期分离）（范围查询-结束）
     /// </summary>
     public DateTime? PlanDateEnd { get; set; }
 
     /// <summary>
-    /// 接收日期（我方收到该版客户销售预测的日期）（范围查询-开始）
+    /// 接收日期（收到该版销售预测的日期）（范围查询-开始）
     /// </summary>
     public DateTime? ReceiveDateStart { get; set; }
 
     /// <summary>
-    /// 接收日期（我方收到该版客户销售预测的日期）（范围查询-结束）
+    /// 接收日期（收到该版销售预测的日期）（范围查询-结束）
     /// </summary>
     public DateTime? ReceiveDateEnd { get; set; }
 
     /// <summary>
-    /// 接收版本号（同工厂+预测编码下递增；从 1 起）
+    /// 财年（如 FY2027。与计划月份一起标识本张主表）
     /// </summary>
-    public int? ReceiveVersionNo { get; set; }
+    public string? FiscalYear { get; set; } = string.Empty;
 
     /// <summary>
-    /// 产品（四阶第 1 层；仅允许固定字面量 Product，长度固定 7；服务层写入强制覆盖）
+    /// 计划月份（会计月 1～12。同一工厂+供应商+计划版本+财年下，一个月一张主表）
+    /// </summary>
+    public int? PlanMonth { get; set; }
+
+    /// <summary>
+    /// 本位货币（字典 accounting_financial_currency_code；ISO 4217；默认 CNY）
+    /// </summary>
+    public string? CurrencyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 供应商编码（选项 TaktSuppliers/options；预测销售数量的采购来源，DictValue=SupplierCode）
+    /// </summary>
+    public string? SupplierCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 供应商名称（冗余：按 SupplierCode 取 TaktSupplier.SupplierName1 联动）
+    /// </summary>
+    public string? SupplierName1 { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划版本编码（字典 logistics_manufacturing_mds_plan_version；001=4月计划 002=5月计划 003=6月计划 004=7月计划 005=8月计划 006=9月计划 007=10月计划 008=11月计划 009=12月计划 010=1月计划 011=2月计划 012=3月计划。各财年编码不变）
+    /// </summary>
+    public string? PlanVersionCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划版本名称（冗余：按 PlanVersionCode 取字典 logistics_manufacturing_mds_plan_version 的标签）
+    /// </summary>
+    public string? PlanVersionName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 销售产品
     /// </summary>
     public string? SalesProduct { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）
-    /// </summary>
-    public string? ProductCategoryCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；四阶第 3 层）
-    /// </summary>
-    public string? ProfitCenterCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 机种编码（关联 TaktModelDestination.ModelCode；四阶第 4 层）
-    /// </summary>
-    public string? ModelCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；具体 SKU）
-    /// </summary>
-    public string? MaterialCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
-    /// </summary>
-    public string? MaterialDescription { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划批次（转入 MDS 后沿计划链下传，正式工单写入 ProdBatch）
-    /// </summary>
-    public string? PlannedBatch { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 客户编码（选项 TaktCustomers/options；汇总计划时可为空，DictValue=Id）
-    /// </summary>
-    public string? CustomerCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 客户名称1（冗余，与 TaktCustomer.CustomerName1 对齐）
-    /// </summary>
-    public string? CustomerName1 { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划组编码（选项 TaktApsGroups/options?apsGroupCategory=1；DictValue=ApsGroupCode）
-    /// </summary>
-    public string? PlannerGroupCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划组名称（冗余：按 PlannerGroupCode 取 TaktApsGroups.ApsGroupName 联动）
-    /// </summary>
-    public string? PlannerGroupName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划总数量（各月最新版本数量之和）
-    /// </summary>
-    public decimal? TotalQuantity { get; set; }
-
-    /// <summary>
-    /// 计划总金额
-    /// </summary>
-    public decimal? TotalAmount { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售数量（基本单位数量）
-    /// </summary>
-    public decimal? ConvertedQuantity { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售金额
-    /// </summary>
-    public decimal? ConvertedAmount { get; set; }
-
-    /// <summary>
-    /// 计划生产时间（天数，整数）
-    /// </summary>
-    public int? PlannedProductionTime { get; set; }
-
-    /// <summary>
-    /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
-    /// </summary>
-    public int? PlanStatus { get; set; }
-
-    /// <summary>
-    /// 转单状态（字典 sys_convert_status；0=未转换，1=部分转换，2=全部转换）
-    /// </summary>
-    public int? ConvertedStatus { get; set; }
 
     /// <summary>
     /// 计划说明
     /// </summary>
     public string? PlanDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
+    /// </summary>
+    public int? PlanStatus { get; set; }
 
     /// <summary>
     /// 审批状态（字典 sys_approval_status；与 TaktApprovalEntityBase.ApprovalStatus 一致）
@@ -407,9 +307,9 @@ public class TaktSalesForecastHeaderCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 销售预测编码（租户+公司+工厂内与接收版本号组合业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测）
+    /// 销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；同一周不同供应商使用不同编码：自然年+两位年内周次+两位月内周次+两位序号，月内周次取该周周四：1～7日为01、8～14日为02、15～21日为03、22～28日为04、29～31日为05；如 2026 年第 48 周、11 月 24 日所在周为月内第 4 周、序号 01：2026480401）
     /// </summary>
-    [Required(ErrorMessage = "销售预测编码（租户+公司+工厂内与接收版本号组合业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测）不能为空")]
+    [Required(ErrorMessage = "销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；同一周不同供应商使用不同编码：自然年+两位年内周次+两位月内周次+两位序号，月内周次取该周周四：1～7日为01、8～14日为02、15～21日为03、22～28日为04、29～31日为05；如 2026 年第 48 周、11 月 24 日所在周为月内第 4 周、序号 01：2026480401）不能为空")]
     public string SalesForecastCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -418,113 +318,61 @@ public class TaktSalesForecastHeaderCreateDto
     public string? NumberingRuleCode { get; set; }
 
     /// <summary>
-    /// 计划编制日期（客户侧业务计划日；与接收日期分离）
+    /// 计划编制日期（与接收日期分离）
     /// </summary>
     public DateTime PlanDate { get; set; }
 
     /// <summary>
-    /// 接收日期（我方收到该版客户销售预测的日期）
+    /// 接收日期（收到该版销售预测的日期）
     /// </summary>
     public DateTime ReceiveDate { get; set; }
 
     /// <summary>
-    /// 接收版本号（同工厂+预测编码下递增；从 1 起）
+    /// 财年（如 FY2027。与计划月份一起标识本张主表）
     /// </summary>
-    public int ReceiveVersionNo { get; set; } = 0;
+    [Required(ErrorMessage = "财年（如 FY2027。与计划月份一起标识本张主表）不能为空")]
+    public string FiscalYear { get; set; } = string.Empty;
 
     /// <summary>
-    /// 产品（四阶第 1 层；仅允许固定字面量 Product，长度固定 7；服务层写入强制覆盖）
+    /// 计划月份（会计月 1～12。同一工厂+供应商+计划版本+财年下，一个月一张主表）
     /// </summary>
-    [Required(ErrorMessage = "产品（四阶第 1 层；仅允许固定字面量 Product，长度固定 7；服务层写入强制覆盖）不能为空")]
+    public int PlanMonth { get; set; } = 0;
+
+    /// <summary>
+    /// 本位货币（字典 accounting_financial_currency_code；ISO 4217；默认 CNY）
+    /// </summary>
+    [Required(ErrorMessage = "本位货币（字典 accounting_financial_currency_code；ISO 4217；默认 CNY）不能为空")]
+    public string CurrencyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 供应商编码（选项 TaktSuppliers/options；预测销售数量的采购来源，DictValue=SupplierCode）
+    /// </summary>
+    [Required(ErrorMessage = "供应商编码（选项 TaktSuppliers/options；预测销售数量的采购来源，DictValue=SupplierCode）不能为空")]
+    public string SupplierCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 供应商名称（冗余：按 SupplierCode 取 TaktSupplier.SupplierName1 联动）
+    /// </summary>
+    [Required(ErrorMessage = "供应商名称（冗余：按 SupplierCode 取 TaktSupplier.SupplierName1 联动）不能为空")]
+    public string SupplierName1 { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划版本编码（字典 logistics_manufacturing_mds_plan_version；001=4月计划 002=5月计划 003=6月计划 004=7月计划 005=8月计划 006=9月计划 007=10月计划 008=11月计划 009=12月计划 010=1月计划 011=2月计划 012=3月计划。各财年编码不变）
+    /// </summary>
+    [Required(ErrorMessage = "计划版本编码（字典 logistics_manufacturing_mds_plan_version；001=4月计划 002=5月计划 003=6月计划 004=7月计划 005=8月计划 006=9月计划 007=10月计划 008=11月计划 009=12月计划 010=1月计划 011=2月计划 012=3月计划。各财年编码不变）不能为空")]
+    public string PlanVersionCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划版本名称（冗余：按 PlanVersionCode 取字典 logistics_manufacturing_mds_plan_version 的标签）
+    /// </summary>
+    [Required(ErrorMessage = "计划版本名称（冗余：按 PlanVersionCode 取字典 logistics_manufacturing_mds_plan_version 的标签）不能为空")]
+    public string PlanVersionName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 销售产品
+    /// </summary>
+    [Required(ErrorMessage = "销售产品不能为空")]
     public string SalesProduct { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）
-    /// </summary>
-    [Required(ErrorMessage = "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）不能为空")]
-    public string ProductCategoryCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；四阶第 3 层）
-    /// </summary>
-    public string? ProfitCenterCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 机种编码（关联 TaktModelDestination.ModelCode；四阶第 4 层）
-    /// </summary>
-    public string? ModelCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；具体 SKU）
-    /// </summary>
-    [Required(ErrorMessage = "物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；具体 SKU）不能为空")]
-    public string MaterialCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
-    /// </summary>
-    [Required(ErrorMessage = "物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）不能为空")]
-    public string MaterialDescription { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划批次（转入 MDS 后沿计划链下传，正式工单写入 ProdBatch）
-    /// </summary>
-    public string? PlannedBatch { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 客户编码（选项 TaktCustomers/options；汇总计划时可为空，DictValue=Id）
-    /// </summary>
-    public string? CustomerCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 客户名称1（冗余，与 TaktCustomer.CustomerName1 对齐）
-    /// </summary>
-    public string? CustomerName1 { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划组编码（选项 TaktApsGroups/options?apsGroupCategory=1；DictValue=ApsGroupCode）
-    /// </summary>
-    public string? PlannerGroupCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划组名称（冗余：按 PlannerGroupCode 取 TaktApsGroups.ApsGroupName 联动）
-    /// </summary>
-    public string? PlannerGroupName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划总数量（各月最新版本数量之和）
-    /// </summary>
-    public decimal TotalQuantity { get; set; }
-
-    /// <summary>
-    /// 计划总金额
-    /// </summary>
-    public decimal TotalAmount { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售数量（基本单位数量）
-    /// </summary>
-    public decimal ConvertedQuantity { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售金额
-    /// </summary>
-    public decimal ConvertedAmount { get; set; }
-
-    /// <summary>
-    /// 计划生产时间（天数，整数）
-    /// </summary>
-    public int PlannedProductionTime { get; set; } = 0;
-
-    /// <summary>
-    /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
-    /// </summary>
-    public int PlanStatus { get; set; } = 0;
-
-    /// <summary>
-    /// 转单状态（字典 sys_convert_status；0=未转换，1=部分转换，2=全部转换）
-    /// </summary>
-    public int ConvertedStatus { get; set; } = 0;
 
     /// <summary>
     /// 计划说明
@@ -532,7 +380,12 @@ public class TaktSalesForecastHeaderCreateDto
     public string? PlanDescription { get; set; } = string.Empty;
 
     /// <summary>
-    /// 销售预测明细列表（主子表；一行=财年×月×版本，版本号 1～20；维度在主表）（子表，级联保存）
+    /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
+    /// </summary>
+    public int PlanStatus { get; set; } = 0;
+
+    /// <summary>
+    /// 销售预测明细（一行 = 一个物料在本主表财年、月份下的预测数量）（子表，级联保存）
     /// </summary>
     public List<TaktSalesForecastLineCreateDto>? Lines { get; set; }
 
@@ -567,7 +420,7 @@ public class TaktSalesForecastHeaderUpdateDto : TaktSalesForecastHeaderCreateDto
     public long SalesForecastHeaderId { get; set; }
 
     /// <summary>
-    /// 销售预测明细列表（主子表；一行=财年×月×版本，版本号 1～20；维度在主表）（子表，级联保存）
+    /// 销售预测明细（一行 = 一个物料在本主表财年、月份下的预测数量）（子表，级联保存）
     /// </summary>
     public new List<TaktSalesForecastLineUpdateDto>? Lines { get; set; }
 
@@ -607,6 +460,76 @@ public class TaktSalesForecastHeaderStatusDto
 public class TaktSalesForecastHeaderTemplateDto
 {
     /// <summary>
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
+    /// </summary>
+    public string? PlantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；同一周不同供应商使用不同编码：自然年+两位年内周次+两位月内周次+两位序号，月内周次取该周周四：1～7日为01、8～14日为02、15～21日为03、22～28日为04、29～31日为05；如 2026 年第 48 周、11 月 24 日所在周为月内第 4 周、序号 01：2026480401）
+    /// </summary>
+    public string? SalesForecastCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划编制日期（与接收日期分离）
+    /// </summary>
+    public DateTime? PlanDate { get; set; }
+
+    /// <summary>
+    /// 接收日期（收到该版销售预测的日期）
+    /// </summary>
+    public DateTime? ReceiveDate { get; set; }
+
+    /// <summary>
+    /// 财年（如 FY2027。与计划月份一起标识本张主表）
+    /// </summary>
+    public string? FiscalYear { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划月份（会计月 1～12。同一工厂+供应商+计划版本+财年下，一个月一张主表）
+    /// </summary>
+    public int? PlanMonth { get; set; }
+
+    /// <summary>
+    /// 本位货币（字典 accounting_financial_currency_code；ISO 4217；默认 CNY）
+    /// </summary>
+    public string? CurrencyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 供应商编码（选项 TaktSuppliers/options；预测销售数量的采购来源，DictValue=SupplierCode）
+    /// </summary>
+    public string? SupplierCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 供应商名称（冗余：按 SupplierCode 取 TaktSupplier.SupplierName1 联动）
+    /// </summary>
+    public string? SupplierName1 { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划版本编码（字典 logistics_manufacturing_mds_plan_version；001=4月计划 002=5月计划 003=6月计划 004=7月计划 005=8月计划 006=9月计划 007=10月计划 008=11月计划 009=12月计划 010=1月计划 011=2月计划 012=3月计划。各财年编码不变）
+    /// </summary>
+    public string? PlanVersionCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划版本名称（冗余：按 PlanVersionCode 取字典 logistics_manufacturing_mds_plan_version 的标签）
+    /// </summary>
+    public string? PlanVersionName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 销售产品
+    /// </summary>
+    public string? SalesProduct { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划说明
+    /// </summary>
+    public string? PlanDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
+    /// </summary>
+    public int? PlanStatus { get; set; }
+
+    /// <summary>
     /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
     /// </summary>
     public string? TenantCode { get; set; } = string.Empty;
@@ -622,131 +545,6 @@ public class TaktSalesForecastHeaderTemplateDto
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
-    /// </summary>
-    public string? PlantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 销售预测编码（租户+公司+工厂内与接收版本号组合业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测）
-    /// </summary>
-    public string? SalesForecastCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划编制日期（客户侧业务计划日；与接收日期分离）
-    /// </summary>
-    public DateTime? PlanDate { get; set; }
-
-    /// <summary>
-    /// 接收日期（我方收到该版客户销售预测的日期）
-    /// </summary>
-    public DateTime? ReceiveDate { get; set; }
-
-    /// <summary>
-    /// 接收版本号（同工厂+预测编码下递增；从 1 起）
-    /// </summary>
-    public int? ReceiveVersionNo { get; set; }
-
-    /// <summary>
-    /// 产品（四阶第 1 层；仅允许固定字面量 Product，长度固定 7；服务层写入强制覆盖）
-    /// </summary>
-    public string? SalesProduct { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）
-    /// </summary>
-    public string? ProductCategoryCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；四阶第 3 层）
-    /// </summary>
-    public string? ProfitCenterCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 机种编码（关联 TaktModelDestination.ModelCode；四阶第 4 层）
-    /// </summary>
-    public string? ModelCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；具体 SKU）
-    /// </summary>
-    public string? MaterialCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
-    /// </summary>
-    public string? MaterialDescription { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划批次（转入 MDS 后沿计划链下传，正式工单写入 ProdBatch）
-    /// </summary>
-    public string? PlannedBatch { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 客户编码（选项 TaktCustomers/options；汇总计划时可为空，DictValue=Id）
-    /// </summary>
-    public string? CustomerCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 客户名称1（冗余，与 TaktCustomer.CustomerName1 对齐）
-    /// </summary>
-    public string? CustomerName1 { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划组编码（选项 TaktApsGroups/options?apsGroupCategory=1；DictValue=ApsGroupCode）
-    /// </summary>
-    public string? PlannerGroupCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划组名称（冗余：按 PlannerGroupCode 取 TaktApsGroups.ApsGroupName 联动）
-    /// </summary>
-    public string? PlannerGroupName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划总数量（各月最新版本数量之和）
-    /// </summary>
-    public decimal? TotalQuantity { get; set; }
-
-    /// <summary>
-    /// 计划总金额
-    /// </summary>
-    public decimal? TotalAmount { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售数量（基本单位数量）
-    /// </summary>
-    public decimal? ConvertedQuantity { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售金额
-    /// </summary>
-    public decimal? ConvertedAmount { get; set; }
-
-    /// <summary>
-    /// 计划生产时间（天数，整数）
-    /// </summary>
-    public int? PlannedProductionTime { get; set; }
-
-    /// <summary>
-    /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
-    /// </summary>
-    public int? PlanStatus { get; set; }
-
-    /// <summary>
-    /// 转单状态（字典 sys_convert_status；0=未转换，1=部分转换，2=全部转换）
-    /// </summary>
-    public int? ConvertedStatus { get; set; }
-
-    /// <summary>
-    /// 计划说明
-    /// </summary>
-    public string? PlanDescription { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 销售预测明细列表（主子表；一行=财年×月×版本，版本号 1～20；维度在主表）（子表，级联保存）
-    /// </summary>
-    public List<TaktSalesForecastLineCreateDto>? Lines { get; set; }
-
-    /// <summary>
     /// 扩展字段JSON
     /// </summary>
     public string? ExtField { get; set; }
@@ -756,6 +554,16 @@ public class TaktSalesForecastHeaderTemplateDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 /// <summary>
@@ -764,6 +572,76 @@ public class TaktSalesForecastHeaderTemplateDto
 public class TaktSalesForecastHeaderImportDto
 {
     /// <summary>
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
+    /// </summary>
+    public string? PlantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；同一周不同供应商使用不同编码：自然年+两位年内周次+两位月内周次+两位序号，月内周次取该周周四：1～7日为01、8～14日为02、15～21日为03、22～28日为04、29～31日为05；如 2026 年第 48 周、11 月 24 日所在周为月内第 4 周、序号 01：2026480401）
+    /// </summary>
+    public string? SalesForecastCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划编制日期（与接收日期分离）
+    /// </summary>
+    public DateTime? PlanDate { get; set; }
+
+    /// <summary>
+    /// 接收日期（收到该版销售预测的日期）
+    /// </summary>
+    public DateTime? ReceiveDate { get; set; }
+
+    /// <summary>
+    /// 财年（如 FY2027。与计划月份一起标识本张主表）
+    /// </summary>
+    public string? FiscalYear { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划月份（会计月 1～12。同一工厂+供应商+计划版本+财年下，一个月一张主表）
+    /// </summary>
+    public int? PlanMonth { get; set; }
+
+    /// <summary>
+    /// 本位货币（字典 accounting_financial_currency_code；ISO 4217；默认 CNY）
+    /// </summary>
+    public string? CurrencyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 供应商编码（选项 TaktSuppliers/options；预测销售数量的采购来源，DictValue=SupplierCode）
+    /// </summary>
+    public string? SupplierCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 供应商名称（冗余：按 SupplierCode 取 TaktSupplier.SupplierName1 联动）
+    /// </summary>
+    public string? SupplierName1 { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划版本编码（字典 logistics_manufacturing_mds_plan_version；001=4月计划 002=5月计划 003=6月计划 004=7月计划 005=8月计划 006=9月计划 007=10月计划 008=11月计划 009=12月计划 010=1月计划 011=2月计划 012=3月计划。各财年编码不变）
+    /// </summary>
+    public string? PlanVersionCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划版本名称（冗余：按 PlanVersionCode 取字典 logistics_manufacturing_mds_plan_version 的标签）
+    /// </summary>
+    public string? PlanVersionName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 销售产品
+    /// </summary>
+    public string? SalesProduct { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划说明
+    /// </summary>
+    public string? PlanDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
+    /// </summary>
+    public int? PlanStatus { get; set; }
+
+    /// <summary>
     /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
     /// </summary>
     public string? TenantCode { get; set; } = string.Empty;
@@ -779,131 +657,6 @@ public class TaktSalesForecastHeaderImportDto
     public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
-    /// </summary>
-    public string? PlantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 销售预测编码（租户+公司+工厂内与接收版本号组合业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测）
-    /// </summary>
-    public string? SalesForecastCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划编制日期（客户侧业务计划日；与接收日期分离）
-    /// </summary>
-    public DateTime? PlanDate { get; set; }
-
-    /// <summary>
-    /// 接收日期（我方收到该版客户销售预测的日期）
-    /// </summary>
-    public DateTime? ReceiveDate { get; set; }
-
-    /// <summary>
-    /// 接收版本号（同工厂+预测编码下递增；从 1 起）
-    /// </summary>
-    public int? ReceiveVersionNo { get; set; }
-
-    /// <summary>
-    /// 产品（四阶第 1 层；仅允许固定字面量 Product，长度固定 7；服务层写入强制覆盖）
-    /// </summary>
-    public string? SalesProduct { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）
-    /// </summary>
-    public string? ProductCategoryCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；四阶第 3 层）
-    /// </summary>
-    public string? ProfitCenterCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 机种编码（关联 TaktModelDestination.ModelCode；四阶第 4 层）
-    /// </summary>
-    public string? ModelCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；具体 SKU）
-    /// </summary>
-    public string? MaterialCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
-    /// </summary>
-    public string? MaterialDescription { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划批次（转入 MDS 后沿计划链下传，正式工单写入 ProdBatch）
-    /// </summary>
-    public string? PlannedBatch { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 客户编码（选项 TaktCustomers/options；汇总计划时可为空，DictValue=Id）
-    /// </summary>
-    public string? CustomerCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 客户名称1（冗余，与 TaktCustomer.CustomerName1 对齐）
-    /// </summary>
-    public string? CustomerName1 { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划组编码（选项 TaktApsGroups/options?apsGroupCategory=1；DictValue=ApsGroupCode）
-    /// </summary>
-    public string? PlannerGroupCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划组名称（冗余：按 PlannerGroupCode 取 TaktApsGroups.ApsGroupName 联动）
-    /// </summary>
-    public string? PlannerGroupName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划总数量（各月最新版本数量之和）
-    /// </summary>
-    public decimal? TotalQuantity { get; set; }
-
-    /// <summary>
-    /// 计划总金额
-    /// </summary>
-    public decimal? TotalAmount { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售数量（基本单位数量）
-    /// </summary>
-    public decimal? ConvertedQuantity { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售金额
-    /// </summary>
-    public decimal? ConvertedAmount { get; set; }
-
-    /// <summary>
-    /// 计划生产时间（天数，整数）
-    /// </summary>
-    public int? PlannedProductionTime { get; set; }
-
-    /// <summary>
-    /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
-    /// </summary>
-    public int? PlanStatus { get; set; }
-
-    /// <summary>
-    /// 转单状态（字典 sys_convert_status；0=未转换，1=部分转换，2=全部转换）
-    /// </summary>
-    public int? ConvertedStatus { get; set; }
-
-    /// <summary>
-    /// 计划说明
-    /// </summary>
-    public string? PlanDescription { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 销售预测明细列表（主子表；一行=财年×月×版本，版本号 1～20；维度在主表）（子表，级联保存）
-    /// </summary>
-    public List<TaktSalesForecastLineCreateDto>? Lines { get; set; }
-
-    /// <summary>
     /// 扩展字段JSON
     /// </summary>
     public string? ExtField { get; set; }
@@ -913,6 +666,16 @@ public class TaktSalesForecastHeaderImportDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 // ========================================
@@ -947,119 +710,69 @@ public class TaktSalesForecastHeaderExportDto
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 销售预测编码（租户+公司+工厂内与接收版本号组合业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测）
+    /// 销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；同一周不同供应商使用不同编码：自然年+两位年内周次+两位月内周次+两位序号，月内周次取该周周四：1～7日为01、8～14日为02、15～21日为03、22～28日为04、29～31日为05；如 2026 年第 48 周、11 月 24 日所在周为月内第 4 周、序号 01：2026480401）
     /// </summary>
     public string SalesForecastCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 计划编制日期（客户侧业务计划日；与接收日期分离）
+    /// 计划编制日期（与接收日期分离）
     /// </summary>
     public DateTime PlanDate { get; set; }
 
     /// <summary>
-    /// 接收日期（我方收到该版客户销售预测的日期）
+    /// 接收日期（收到该版销售预测的日期）
     /// </summary>
     public DateTime ReceiveDate { get; set; }
 
     /// <summary>
-    /// 接收版本号（同工厂+预测编码下递增；从 1 起）
+    /// 财年（如 FY2027。与计划月份一起标识本张主表）
     /// </summary>
-    public int ReceiveVersionNo { get; set; } = 0;
+    public string FiscalYear { get; set; } = string.Empty;
 
     /// <summary>
-    /// 产品（四阶第 1 层；仅允许固定字面量 Product，长度固定 7；服务层写入强制覆盖）
+    /// 计划月份（会计月 1～12。同一工厂+供应商+计划版本+财年下，一个月一张主表）
+    /// </summary>
+    public int PlanMonth { get; set; } = 0;
+
+    /// <summary>
+    /// 本位货币（字典 accounting_financial_currency_code；ISO 4217；默认 CNY）
+    /// </summary>
+    public string CurrencyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 供应商编码（选项 TaktSuppliers/options；预测销售数量的采购来源，DictValue=SupplierCode）
+    /// </summary>
+    public string SupplierCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 供应商名称（冗余：按 SupplierCode 取 TaktSupplier.SupplierName1 联动）
+    /// </summary>
+    public string SupplierName1 { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划版本编码（字典 logistics_manufacturing_mds_plan_version；001=4月计划 002=5月计划 003=6月计划 004=7月计划 005=8月计划 006=9月计划 007=10月计划 008=11月计划 009=12月计划 010=1月计划 011=2月计划 012=3月计划。各财年编码不变）
+    /// </summary>
+    public string PlanVersionCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划版本名称（冗余：按 PlanVersionCode 取字典 logistics_manufacturing_mds_plan_version 的标签）
+    /// </summary>
+    public string PlanVersionName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 销售产品
     /// </summary>
     public string SalesProduct { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）
-    /// </summary>
-    public string ProductCategoryCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode；四阶第 3 层）
-    /// </summary>
-    public string? ProfitCenterCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 机种编码（关联 TaktModelDestination.ModelCode；四阶第 4 层）
-    /// </summary>
-    public string? ModelCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode，ExtValue=PlantCode；具体 SKU）
-    /// </summary>
-    public string MaterialCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 物料描述（冗余：按 MaterialCode 取 TaktMaterialPlant.MaterialDescription联动）
-    /// </summary>
-    public string MaterialDescription { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划批次（转入 MDS 后沿计划链下传，正式工单写入 ProdBatch）
-    /// </summary>
-    public string? PlannedBatch { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 客户编码（选项 TaktCustomers/options；汇总计划时可为空，DictValue=Id）
-    /// </summary>
-    public string? CustomerCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 客户名称1（冗余，与 TaktCustomer.CustomerName1 对齐）
-    /// </summary>
-    public string? CustomerName1 { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划组编码（选项 TaktApsGroups/options?apsGroupCategory=1；DictValue=ApsGroupCode）
-    /// </summary>
-    public string? PlannerGroupCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划组名称（冗余：按 PlannerGroupCode 取 TaktApsGroups.ApsGroupName 联动）
-    /// </summary>
-    public string? PlannerGroupName { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 计划总数量（各月最新版本数量之和）
-    /// </summary>
-    public decimal TotalQuantity { get; set; }
-
-    /// <summary>
-    /// 计划总金额
-    /// </summary>
-    public decimal TotalAmount { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售数量（基本单位数量）
-    /// </summary>
-    public decimal ConvertedQuantity { get; set; }
-
-    /// <summary>
-    /// 已转生产/销售金额
-    /// </summary>
-    public decimal ConvertedAmount { get; set; }
-
-    /// <summary>
-    /// 计划生产时间（天数，整数）
-    /// </summary>
-    public int PlannedProductionTime { get; set; } = 0;
-
-    /// <summary>
-    /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
-    /// </summary>
-    public int PlanStatus { get; set; } = 0;
-
-    /// <summary>
-    /// 转单状态（字典 sys_convert_status；0=未转换，1=部分转换，2=全部转换）
-    /// </summary>
-    public int ConvertedStatus { get; set; } = 0;
 
     /// <summary>
     /// 计划说明
     /// </summary>
     public string? PlanDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 计划状态（字典 sys_normal_disable；1=启用，0=禁用，2=锁定）
+    /// </summary>
+    public int PlanStatus { get; set; } = 0;
 
     /// <summary>
     /// 扩展字段JSON

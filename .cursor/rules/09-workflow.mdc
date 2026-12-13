@@ -45,8 +45,19 @@ alwaysApply: true
 | 会签/或签 | 审批抽屉展示 `signType` | `TaktFlowSignType`：`Any=1` / `All=2` | 或签一人通过即流转；会签全部完成 |
 | 终审 | 最后一审批节点 | 实例 → `Completed` | 写 `TaktFlowTransition` |
 | 归档/回写 | 业务单状态更新 | **业务层**回调（非引擎自动） | 见 §八 |
+| 运行时通知 | SignalR + 站内信落库 + 邮件 | `NotifyWorkflowRuntimeChangeAsync` → `ITaktFlowRuntimeNotifyService`（邮件 `Email:Workflow` / `ProcessNotify`；站内信 fail-soft） | 待办/终态/撤回/转办/加签等 |
 
-**草稿**：`TaktFlowInstanceStatus.Draft` + `start-from-draft`，允许「保存草稿 → 再提交」。
+**草稿**：`TaktFlowInstanceStatus.Draft` + `start-from-draft`，允许「保存草稿 → 再提交」；审核中撤回亦回到 Draft，可改表单后再次提交。
+
+### 2.1 表单运行时形态（同一 `TaktFlowForm` + `FrmData`，非三套定义）
+
+| 形态（逻辑名） | 实例态 / 场景 | 表单字段 | 典型入口 |
+|----------------|---------------|----------|----------|
+| **Form_Draft** | `Draft`（含撤回后） | **全部可编辑** | `views/workflow/my` 发起/草稿编辑 |
+| **Form_Approval** | `Running` 待办审批（含加签临时节点） | 按节点展示；审批动作在侧栏/抽屉 | `views/workflow/todo` |
+| **Form_View** | `Completed` / `Rejected` / `Terminated` 及已办详情 | **只读** | 我的/已办/实例详情 |
+
+❌ 禁止再建名为 `Form_Draft`/`Form_Approval`/`Form_View` 的三套独立表单定义；模式由实例状态 + 页面上下文解析（见 `frontend/src/utils/workflow/flowFormMode.ts`）。
 
 ---
 
@@ -59,13 +70,13 @@ alwaysApply: true
 
 | 动作 | 枚举 | API（引擎） | 权限码（引擎） | 规则 |
 |------|------|-------------|----------------|------|
-| **驳回** | `Reject=2` | `complete`，`approved=false`，可选 `nodeRejectStep` | `workflow:todo:approve` | 有目标节点 → 实例仍 `Running` 并重入；无 → `Rejected` |
-| **撤回** | `Revoke=3` | `withdraw?instanceCode=` | `workflow:instance:withdraw` | 仅发起人、仅 `Running` → `Terminated` |
-| **加签** | `AddSign=5` | `add-sign` | `workflow:todo:addsign` | `sequential`/`all`/`one`；可选 `returnToSignNode` |
-| **减签** | `ReduceSign=6` | `reduce-sign` | `workflow:todo:reducesign` | 取消加签任务 |
+| **驳回** | `Reject=2` | `complete`，`approved=false`，可选 `nodeRejectStep` | `workflow:todo:approve` | 有目标节点 → 实例仍 `Running` 并重入；无 → `Rejected`（Form_View） |
+| **撤回** | `Revoke=3` | `withdraw?instanceCode=` | `workflow:instance:withdraw` | 仅发起人、仅 `Running` → **`Draft`（Form_Draft）**；取消待办与未完成加签；**不**走终态回写；业务 `ApprovalStatus` 回待审批 |
+| **加签** | `AddSign=5` | `add-sign` | `workflow:todo:addsign` | `sequential`/`all`/`one`；可选 `returnToSignNode`（同意后回原审批节点继续） |
+| **减签** | `ReduceSign=6` | `reduce-sign` | `workflow:todo:reducesign` | 取消加签任务，回到原审批节点 |
 | **转办** | `Transfer=4` | `transfer` | `workflow:todo:transfer` | 改 `AssigneeUserId`，原办理人 → `OwnerUserId` |
 | **挂起/恢复** | `Suspend`/`Resume` | `suspend` / `resume` | `workflow:instance:suspend` / `resume` | 实例级 |
-| **终止** | `Terminate=9` | `terminate` | `workflow:instance:terminate` | 管理员/授权人 |
+| **终止** | `Terminate=9` | `terminate` | `workflow:instance:terminate` | 管理员/授权人 → `Terminated`（Form_View）；与撤回区分 |
 | **撤销审批** | — | `undo` | `workflow:todo:undo` | 最近已办改回 `Pending` |
 
 ❌ **禁止**在种子/按钮增加 `delegate`（委托）、`urge`（催办）、`return`（退回）等权限或 UI，**除非**引擎已实现对应 API（当前未实现，见 §十）。
@@ -168,19 +179,21 @@ alwaysApply: true
 ```text
 业务单据（TaktLeave / 采购 / ECN …）
     BusinessType + BusinessKey
-         ↓ startFlowInstance
+         ↓ startFlowInstance / start-from-draft
     TaktFlowInstance（Running）
-         ↓ 审批完成 Completed / Rejected / Terminated
+         ↓ 审批完成 Completed / Rejected / Terminated → 终态回写
+         ↓ 发起人撤回 → Draft（非终态；ApprovalStatus 回待审批，可再提交）
     业务层更新 ApprovalStatus + 领域逻辑
 ```
 
 | 规则 | 说明 |
 |------|------|
 | ✅ | 凡审批 **必须**走 `TaktFlowEngine`（`StartFlowInstanceAsync` + 回写 `FlowInstanceId`） |
-| ✅ | 业务表 `ApprovalStatus` 等字段仅在流程完成/驳回/终止后由**业务服务**回写 |
+| ✅ | 业务表 `ApprovalStatus` 等字段在流程**完成/驳回/终止**后由**业务服务**终态回写；**撤回回草稿**走 `OnFlowWithdrawnToDraftAsync`（非终态） |
 | ❌ | 使用 `TaktApprovalRepository.SubmitForApprovalAsync` / `ApproveAsync` 绕过引擎 |
 | ❌ | 仅在业务表改 `ApprovalStatus` 而不启动流程实例 |
 | ❌ | 假设引擎完成时自动回写 ERP/MES（**无内置回调**，须显式实现） |
+| ❌ | 将「撤回」实现为 `Terminated`（强制结束请用 **终止**） |
 
 参照：`TaktLeaveWorkflowSeedData.cs` + 请假业务服务。
 

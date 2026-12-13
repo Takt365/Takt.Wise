@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/procurement/purchase-order/composables
 // 文件名称：usePurchaseOrderI18n.ts
-// 功能描述：采购订单实体字段清单 + usePurchaseOrderHeaderI18n（字段名映射一次，文案由 entity.purchaseorderheader.* 种子动态解析）
+// 功能描述：Takt采购订单实体字段清单 + usePurchaseOrderHeaderI18n（字段名映射一次，文案由 entity.purchaseorderheader.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -44,12 +44,8 @@ export const PURCHASEORDERHEADER_LIST_FIELDS = [
 
 /** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
 export const PURCHASEORDERHEADER_PLACEHOLDER = {
-  tenantCode: 'optional',
-  companyCode: 'optional',
-  cultureCode: 'optional',
   plantCode: 'optional',
-  numberingRuleCode: 'select',
-  purchaseOrderCode: 'optional',
+  purchaseOrderCode: 'required',
   supplierCode: 'select',
   supplierName1: 'optional',
   orderDate: 'select',
@@ -69,6 +65,9 @@ export const PURCHASEORDERHEADER_PLACEHOLDER = {
   deliveryAddress: 'optional',
   orderStatus: 'select',
   deliveryStatus: 'select',
+  tenantCode: 'optional',
+  companyCode: 'optional',
+  cultureCode: 'optional',
   extField: 'optional',
   remark: 'optional',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
@@ -78,7 +77,6 @@ export type PurchaseOrderHeaderField = keyof typeof PURCHASEORDERHEADER_PLACEHOL
 
 /** 高级查询可 trim 的字符串字段 */
 export const PURCHASEORDERHEADER_QUERY_STRING_FIELDS = [
-  'cultureCode',
   'purchaseOrderCode',
   'supplierCode',
   'supplierName1',
@@ -90,16 +88,18 @@ export const PURCHASEORDERHEADER_QUERY_STRING_FIELDS = [
   'pricingProcedure',
   'currencyCode',
   'taxCode',
+  'paymentMethod',
   'deliveryAddress',
-  'createdAtStart',
-  'createdAtEnd',
+  'cultureCode',
   'extField',
   'remark',
+  'createdAtStart',
+  'createdAtEnd',
 ] as const satisfies readonly (keyof PurchaseOrderHeaderQuery)[]
 
 export type PurchaseOrderHeaderQueryField =
   | (typeof PURCHASEORDERHEADER_QUERY_STRING_FIELDS)[number]
-  | 'totalQuantity' | 'totalAmount' | 'exchangeRate' | 'taxAmount' | 'actualAmount' | 'paymentMethod' | 'deliveryMethod' | 'orderStatus' | 'deliveryStatus'
+  | 'totalQuantity' | 'totalAmount' | 'exchangeRate' | 'taxAmount' | 'actualAmount' | 'deliveryMethod' | 'orderStatus' | 'deliveryStatus'
 
 /** 高级查询抽屉全部字段（含数值） */
 export const PURCHASEORDERHEADER_QUERY_FIELDS: readonly PurchaseOrderHeaderQueryField[] = [
@@ -109,7 +109,6 @@ export const PURCHASEORDERHEADER_QUERY_FIELDS: readonly PurchaseOrderHeaderQuery
   'exchangeRate',
   'taxAmount',
   'actualAmount',
-  'paymentMethod',
   'deliveryMethod',
   'orderStatus',
   'deliveryStatus',

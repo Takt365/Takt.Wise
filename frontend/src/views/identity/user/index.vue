@@ -1105,7 +1105,9 @@ const handleFormSubmit = async () => {
         nickName: fv.nickName?.trim() ?? '',
         userType: fv.userType ?? 0,
         userStatus: fv.userStatus ?? 1,
-        cultureCode: currentUser?.cultureCode?.trim() || resolveRequestLocale(),
+        tenantCode: fv.tenantCode?.trim() || currentUser?.tenantCode?.trim() || '',
+        cultureCode: fv.cultureCode?.trim() || currentUser?.cultureCode?.trim() || resolveRequestLocale(),
+        extField: fv.extField ?? '',
         remark: fv.remark ?? '',
         passwordHash: '',
         roleIds: fv.roleIds?.map((id) => String(id)) ?? []
@@ -1122,7 +1124,9 @@ const handleFormSubmit = async () => {
         userType: fv.userType ?? 0,
         passwordHash: fv.password ?? '',
         userStatus: fv.userStatus ?? 1,
-        cultureCode: resolveRequestLocale(),
+        tenantCode: fv.tenantCode?.trim() || '',
+        cultureCode: fv.cultureCode?.trim() || resolveRequestLocale(),
+        extField: fv.extField ?? '',
         remark: fv.remark ?? '',
         roleIds: fv.roleIds?.map((id) => String(id)) ?? []
       }

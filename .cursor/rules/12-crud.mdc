@@ -131,6 +131,31 @@ loading    列表/提交 async + loading 态
 
 ---
 
+## 六·五、非标准 CRUD 扩展能力必须全栈独立（硬规则）
+
+**权威**：本章。代码生成排除落点见 `15-codegen` §五与 `scripts/gen/generate-entity-exclusions.cjs`。
+
+**一句话**：除流水脚本 / 代码生成产出的**标准 CRUD 十一项能力**以外，其它业务能力**必须**从 DTO → Service → Controller → 前端 `types`/`api` **整条链独立成套文件**，禁止写进可被 `generate-*` 覆盖的 CRUD 文件。
+
+| 层 | 标准 CRUD（可生成） | 扩展能力（必须独立） |
+|----|---------------------|----------------------|
+| DTO | `Takt{Biz}Dtos.cs` | `Takt{Biz}OpsDtos.cs` / `Takt{Biz}WorkflowDtos.cs` / `Takt{Biz}StatDtos.cs` 等**独立文件** |
+| 服务 | `ITakt{Biz}Service` / `Takt{Biz}Service` | `ITakt{Biz}OpsService` / `Takt{Biz}OpsService`（或 Workflow / Stat / Engine 等语义后缀） |
+| 控制器 | `Takt{Biz}sController` | `Takt{Biz}OpsController`（路由 `api/Takt{Biz}Ops`） |
+| 前端 types | `{biz}.types.ts` | `{biz}Ops.types.ts`（或 `{biz}Workflow.types.ts` 等） |
+| 前端 api | `{biz}.api.ts` | `{biz}Ops.api.ts`（或对应语义文件名） |
+| 排除登记 | 仅当 Create/Update 含不可再生钩子时列入 `MANUAL_SERVICE` | **必须**列入 `MANUAL_STANDALONE_SERVICE_ENTITY_NAMES`（如 `TaktMailTicketOps`、`TaktHelpTicketWorkflow`） |
+
+| ✅ 允许 | ❌ 禁止 |
+|---------|---------|
+| CRUD 服务**调用**独立 Ops/Workflow 服务（如 Create 调校验/写历史） | 在 `Takt{Biz}Service` / `Takt{Biz}sController` / `{biz}.api.ts` / `{biz}.types.ts` 内堆策略、重置、匿名取回、工作流推进、统计编排等扩展 API |
+| 扩展控制器单独挂 `[TaktPermission]`；匿名端点单独 `[AllowAnonymous]` | 指望「生成脚本会保留扩展方法」或写在 CRUD 文件底部「扩展区域」 |
+| 参照：`TaktHelpTicketWorkflow*`、`TaktMailTicketOps*` | 把扩展 DTO 塞进 `Takt{Biz}Dtos.cs` 与实体 CRUD DTO 混文件 |
+
+**判定**：凡不属于 §三「标准能力映射表」的接口（密码策略、批量重置、一次性链接、ITSM 工作流动作、统计看板编排、引擎运行时等）→ **一律**按上表独立；交付前必须核对 exclusions 已登记独立服务名。
+
+---
+
 ## 七、代码生成（可选）
 
 **权威文档**：`@.cursor/rules/15-codegen.mdc`；一键入口 `generate-all.cjs`。
@@ -160,12 +185,14 @@ loading    列表/提交 async + loading 态
 3. 主键 `long` ↔ 前端 `string` 是否贯穿 types/DTO/JSON？
 4. 列表是否 **双端分页**（`08-overflow-fullstack`）？
 5. 空行格式（`03-format-blank-lines`）？
+6. **非 CRUD 扩展**是否已按 §六·五 独立（DTO/Service/Controller/前端 types+api + `MANUAL_STANDALONE`）？CRUD 文件内是否无扩展 API？
 
 ---
 
 ## 九、Agent 约束
 
 - **任何**新建/审查列表模块：先对照本章能力映射与交付自检
+- **非标准 CRUD 扩展**：**强制** §六·五 全栈独立（DTO→前端）；禁止塞进可生成 CRUD 文件；须登记 `MANUAL_STANDALONE`
 - 单表：本章 + `13-vue-view` + `14-vue-form`
 - 主子表：本章（主+子双实体 CRUD）+ `10-header-line` + `13-vue-view` / `14-vue-form`
 - 树表：本章（节点 CRUD）+ `11-tree-table` + `13-vue-view` / `14-vue-form`

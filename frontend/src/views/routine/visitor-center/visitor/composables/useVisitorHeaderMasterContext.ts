@@ -16,17 +16,20 @@ export type VisitorRowRecord = VisitorHeader | Record<string, unknown>
 export interface VisitorMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<VisitorRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const visitorMasterContextKey: InjectionKey<VisitorMasterContext> = Symbol('visitorMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {VisitorMasterContext} 主表上下文
  */
-export function provideVisitorMasterContext(): VisitorMasterContext {
+export function provideVisitorMasterContext(listPeriodRange?: Ref<[string, string] | null>): VisitorMasterContext {
   const selecmedMasterRow = ref<VisitorRowRecord | null>(null)
-  const ctx: VisitorMasterContext = { selecmedMasterRow }
+  const ctx: VisitorMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(visitorMasterContextKey, ctx)
   return ctx
 }

@@ -211,7 +211,7 @@ public class TaktConfigurableOrderByService : TaktServiceBase, ITaktConfigurable
     public async Task<(string fileName, byte[] content)> GetConfigurableOrderByTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktConfigurableOrderByTemplateDto>(
-            sheetName ?? "定制报表排序导入模板",
+            sheetName ?? "ConfigurableOrderByTpl",
             fileName ?? "定制报表排序导入模板.xlsx");
     }
 
@@ -226,7 +226,7 @@ public class TaktConfigurableOrderByService : TaktServiceBase, ITaktConfigurable
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktConfigurableOrderByImportDto>(fileStream, sheetName ?? "定制报表排序导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktConfigurableOrderByImportDto>(fileStream, sheetName ?? "ConfigurableOrderByTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -270,7 +270,7 @@ public class TaktConfigurableOrderByService : TaktServiceBase, ITaktConfigurable
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktConfigurableOrderByExportDto>(),
-                sheetName ?? "定制报表排序数据",
+                sheetName ?? "ConfigurableOrderBy",
                 fileName ?? "定制报表排序导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -279,13 +279,13 @@ public class TaktConfigurableOrderByService : TaktServiceBase, ITaktConfigurable
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktConfigurableOrderByExportDto>(),
-                sheetName ?? "定制报表排序数据",
+                sheetName ?? "ConfigurableOrderBy",
                 fileName ?? "定制报表排序导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktConfigurableOrderByExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "定制报表排序数据",
+            sheetName ?? "ConfigurableOrderBy",
             fileName ?? "定制报表排序导出.xlsx");
     }
 

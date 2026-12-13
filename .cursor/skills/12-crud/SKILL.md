@@ -32,6 +32,19 @@ description: >-
 | 前端主子表 | `views/foundation/dict/index.vue` |
 | 前端树表 | `views/human-resource/organization/dept/index.vue` |
 
+## 非标准 CRUD 扩展必须全栈独立（硬规则 · `12-crud` §六·五）
+
+除标准十一项能力外，其它功能（策略/重置/工作流/统计编排等）**必须**独立：
+
+| 层 | 独立文件示例 |
+|----|--------------|
+| DTO | `TaktMailTicketOpsDtos.cs` |
+| Service / Controller | `TaktMailTicketOpsService` / `TaktMailTicketOpsController` |
+| 前端 | `mailTicketOps.types.ts` / `mailTicketOps.api.ts` |
+| 排除 | `MANUAL_STANDALONE_SERVICE_ENTITY_NAMES`（`generate-entity-exclusions.cjs`） |
+
+❌ 禁止塞进可被 `generate-*` 覆盖的 CRUD 文件。参照：`TaktHelpTicketWorkflow`、`TaktMailTicketOps`。
+
 ## CRUD 基线检查清单（通用）
 
 ```
@@ -43,6 +56,7 @@ description: >-
 - [ ] 6. 页面壳：见 `13-vue-view`；表单 `14-vue-form`；defineExpose validate/getValues
 - [ ] 7. 主键 string；列表双端分页（08）
 - [ ] 8. 空行：03-format-blank-lines
+- [ ] 9. 非 CRUD 扩展已全栈独立 + MANUAL_STANDALONE（§六·五）
 ```
 
 ## 能力映射（必对齐）

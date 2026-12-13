@@ -257,7 +257,7 @@ public class TaktSalesQuotationProductService : TaktServiceBase, ITaktSalesQuota
     public async Task<(string fileName, byte[] content)> GetSalesQuotationProductTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSalesQuotationProductTemplateDto>(
-            sheetName ?? "销售报价明细导入模板",
+            sheetName ?? "SalesQuotationProductTpl",
             fileName ?? "销售报价明细导入模板.xlsx");
     }
 
@@ -272,7 +272,7 @@ public class TaktSalesQuotationProductService : TaktServiceBase, ITaktSalesQuota
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSalesQuotationProductImportDto>(fileStream, sheetName ?? "销售报价明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSalesQuotationProductImportDto>(fileStream, sheetName ?? "SalesQuotationProductTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -333,7 +333,7 @@ public class TaktSalesQuotationProductService : TaktServiceBase, ITaktSalesQuota
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesQuotationProductExportDto>(),
-                sheetName ?? "销售报价明细数据",
+                sheetName ?? "SalesQuotationProduct",
                 fileName ?? "销售报价明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -342,13 +342,13 @@ public class TaktSalesQuotationProductService : TaktServiceBase, ITaktSalesQuota
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesQuotationProductExportDto>(),
-                sheetName ?? "销售报价明细数据",
+                sheetName ?? "SalesQuotationProduct",
                 fileName ?? "销售报价明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSalesQuotationProductExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "销售报价明细数据",
+            sheetName ?? "SalesQuotationProduct",
             fileName ?? "销售报价明细导出.xlsx");
     }
 

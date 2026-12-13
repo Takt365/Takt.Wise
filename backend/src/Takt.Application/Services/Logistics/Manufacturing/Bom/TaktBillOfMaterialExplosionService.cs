@@ -44,7 +44,11 @@ public class TaktBillOfMaterialHeaderExplosionService : TaktServiceBase, ITaktBi
         _billOfMaterialLineRepository = billOfMaterialLineRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// BOM 递归展开（运行时多层展开，单层存储）
+    /// </summary>
+    /// <param name="query">展开参数</param>
+    /// <returns>展开结果；BOM 不存在时返回 null</returns>
     public async Task<TaktBillOfMaterialHeaderExplosionDto?> GetBillOfMaterialHeaderExplosionAsync(TaktBillOfMaterialHeaderExplosionQueryDto query)
     {
         ArgumentNullException.ThrowIfNull(query);

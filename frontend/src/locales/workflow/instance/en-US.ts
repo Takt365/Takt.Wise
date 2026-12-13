@@ -47,7 +47,7 @@ export default {
     },
     confirm: {
       resume: "Resume process \"{name}\"?",
-      revoke: "Revoke process \"{name}\"?",
+      revoke: "Withdraw process \"{name}\" back to draft? You can edit and resubmit afterward.",
     },
     msg: {
       suspend: {

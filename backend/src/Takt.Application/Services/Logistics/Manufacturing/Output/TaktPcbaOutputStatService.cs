@@ -42,7 +42,11 @@ public class TaktPcbaOutputHeaderStatService : TaktServiceBase, ITaktPcbaOutputH
         _pcbaOutputLineRepository = pcbaOutputLineRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 获取 PCBA 生产统计（数据看板 production-stat；按生产日期、生产班组）
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>PCBA 生产统计</returns>
     public async Task<TaktPcbaOutputHeaderProductionStatDto> GetPcbaOutputHeaderProductionStatAsync(TaktOutputProductionStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);

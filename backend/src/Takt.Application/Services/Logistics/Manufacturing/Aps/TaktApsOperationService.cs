@@ -261,7 +261,7 @@ public class TaktApsOperationService : TaktServiceBase, ITaktApsOperationService
     public async Task<(string fileName, byte[] content)> GetApsOperationTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktApsOperationTemplateDto>(
-            sheetName ?? "APS工序排程导入模板",
+            sheetName ?? "ApsOperationTpl",
             fileName ?? "APS工序排程导入模板.xlsx");
     }
 
@@ -276,7 +276,7 @@ public class TaktApsOperationService : TaktServiceBase, ITaktApsOperationService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktApsOperationImportDto>(fileStream, sheetName ?? "APS工序排程导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktApsOperationImportDto>(fileStream, sheetName ?? "ApsOperationTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -335,7 +335,7 @@ public class TaktApsOperationService : TaktServiceBase, ITaktApsOperationService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsOperationExportDto>(),
-                sheetName ?? "APS工序排程数据",
+                sheetName ?? "ApsOperation",
                 fileName ?? "APS工序排程导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -344,13 +344,13 @@ public class TaktApsOperationService : TaktServiceBase, ITaktApsOperationService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsOperationExportDto>(),
-                sheetName ?? "APS工序排程数据",
+                sheetName ?? "ApsOperation",
                 fileName ?? "APS工序排程导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktApsOperationExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "APS工序排程数据",
+            sheetName ?? "ApsOperation",
             fileName ?? "APS工序排程导出.xlsx");
     }
 

@@ -282,7 +282,7 @@ public class TaktProductionTeamEquipmentService : TaktServiceBase, ITaktProducti
     public async Task<(string fileName, byte[] content)> GetProductionTeamEquipmentTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktProductionTeamEquipmentTemplateDto>(
-            sheetName ?? "生产班组设备组导入模板",
+            sheetName ?? "ProductionTeamEquipmentTpl",
             fileName ?? "生产班组设备组导入模板.xlsx");
     }
 
@@ -297,7 +297,7 @@ public class TaktProductionTeamEquipmentService : TaktServiceBase, ITaktProducti
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktProductionTeamEquipmentImportDto>(fileStream, sheetName ?? "生产班组设备组导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktProductionTeamEquipmentImportDto>(fileStream, sheetName ?? "ProductionTeamEquipmentTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -366,7 +366,7 @@ public class TaktProductionTeamEquipmentService : TaktServiceBase, ITaktProducti
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProductionTeamEquipmentExportDto>(),
-                sheetName ?? "生产班组设备组数据",
+                sheetName ?? "ProductionTeamEquipment",
                 fileName ?? "生产班组设备组导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -375,13 +375,13 @@ public class TaktProductionTeamEquipmentService : TaktServiceBase, ITaktProducti
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProductionTeamEquipmentExportDto>(),
-                sheetName ?? "生产班组设备组数据",
+                sheetName ?? "ProductionTeamEquipment",
                 fileName ?? "生产班组设备组导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktProductionTeamEquipmentExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "生产班组设备组数据",
+            sheetName ?? "ProductionTeamEquipment",
             fileName ?? "生产班组设备组导出.xlsx");
     }
 

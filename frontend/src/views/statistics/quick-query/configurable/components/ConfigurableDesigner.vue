@@ -34,23 +34,8 @@
       <div class="p-4">
         <a-row :gutter="24">
           <a-col :span="12">
-            <a-form-item :label="t('common.page.entity.tenantcode')" name="tenantCode">
-              <a-input v-model:value="formState.tenantCode" size="small" disabled />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item :label="t('common.page.entity.companycode')" name="companyCode">
-              <a-input v-model:value="formState.companyCode" size="small" disabled />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
             <a-form-item :label="t('common.page.entity.plantcode')" name="plantCode">
               <a-input v-model:value="formState.plantCode" size="small" disabled />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item :label="t('common.page.entity.culturecode')" name="cultureCode">
-              <a-input v-model:value="formState.cultureCode" size="small" disabled />
             </a-form-item>
           </a-col>
           <a-col :span="12">
@@ -145,6 +130,21 @@
                 :placeholder="t('common.page.form.placeholder.select', { field: t('entity.configurable.status') })"
                 size="small"
               />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item :label="t('common.page.entity.tenantcode')" name="tenantCode">
+              <a-input v-model:value="formState.tenantCode" size="small" disabled />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item :label="t('common.page.entity.companycode')" name="companyCode">
+              <a-input v-model:value="formState.companyCode" size="small" disabled />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item :label="t('common.page.entity.culturecode')" name="cultureCode">
+              <a-input v-model:value="formState.cultureCode" size="small" disabled />
             </a-form-item>
           </a-col>
           <a-col :span="24">

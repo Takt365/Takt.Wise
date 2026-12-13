@@ -13,17 +13,20 @@ import type { MaterialPlant } from '@/types/logistics/materials/materialPlant.ty
 export interface MaterialPlantMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<MaterialPlant | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const materialPlantMasterContextKey: InjectionKey<MaterialPlantMasterContext> = Symbol('material-plantMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {MaterialPlantMasterContext} 主表上下文
  */
-export function provideMaterialPlantMasterContext(): MaterialPlantMasterContext {
+export function provideMaterialPlantMasterContext(listPeriodRange?: Ref<[string, string] | null>): MaterialPlantMasterContext {
   const selecmedMasterRow = ref<MaterialPlant | null>(null)
-  const ctx: MaterialPlantMasterContext = { selecmedMasterRow }
+  const ctx: MaterialPlantMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(materialPlantMasterContextKey, ctx)
   return ctx
 }

@@ -11,6 +11,7 @@ const DATE_FORMAT_TO_RESET_PERIOD: Readonly<Record<string, string>> = {
   yyyy: 'year',
   yyyyq: 'Quarterly',
   yyyyww: 'Weekly',
+  yyyywwmw: 'Weekly',
   yyyyMM: 'month',
   yyyyMMdd: 'day',
   yyyyMMddHH: 'hour',
@@ -53,6 +54,9 @@ export function normalizeNumberingDateFormatKey(dateFormat?: string | null): str
   }
   if (trimmed.toLowerCase() === 'yyyyww') {
     return 'yyyyww'
+  }
+  if (trimmed.toLowerCase() === 'yyyywwmw') {
+    return 'yyyywwmw'
   }
   if (trimmed.toLowerCase() === 'yyyyq') {
     return 'yyyyq'

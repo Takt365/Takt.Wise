@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/procurement/purchase-order/components -->
 <!-- 文件名称：PurchaseOrderLineForm.vue -->
-<!-- 功能描述：采购订单实体子表 purchaseOrderLine 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *Form 一致 -->
+<!-- 功能描述：Takt采购订单实体子表 purchaseOrderLine 独立 CRUD 弹窗表单；defineExpose validate/getValues/resetFields。由 generate-vue-header-line-from-api.cjs 生成，风格与主表 *Form 一致 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -21,7 +21,7 @@
     >
       <a-tab-pane
         key="tab-0"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (1/4)'"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (1/5)'"
         force-render
       >
         <div :class="formContentClass">
@@ -41,19 +41,6 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="pi.label('lineNumber')"
                 name="lineNumber"
               >
@@ -61,86 +48,6 @@
                   v-model:value="formState.lineNumber"
                   :placeholder="pi.ph('lineNumber')"
                   style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('purchaseRequestCode')"
-                name="purchaseRequestCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.purchaseRequestCode"
-                  api-url="TaktPurchaseRequestHeaders/options"
-                  :placeholder="pi.ph('purchaseRequestCode')"
-                  allow-clear
-                  show-search
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('purchaseRequestLineNumber')"
-                name="purchaseRequestLineNumber"
-              >
-                <a-input-number
-                  v-model:value="formState.purchaseRequestLineNumber"
-                  :placeholder="pi.ph('purchaseRequestLineNumber')"
-                  style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('requiredArrivalDate')"
-                name="requiredArrivalDate"
-              >
-                <a-date-picker
-                  v-model:value="formState.requiredArrivalDate"
-                  value-format="YYYY-MM-DD"
-                  class="w-full"
-                  :placeholder="pi.ph('requiredArrivalDate')"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('actualArrivalDate')"
-                name="actualArrivalDate"
-              >
-                <a-date-picker
-                  v-model:value="formState.actualArrivalDate"
-                  value-format="YYYY-MM-DD"
-                  class="w-full"
-                  :placeholder="pi.ph('actualArrivalDate')"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('plannedDeliveryTime')"
-                name="plannedDeliveryTime"
-              >
-                <a-input-number
-                  v-model:value="formState.plannedDeliveryTime"
-                  :min="0"
-                  :precision="0"
-                  class="w-full"
-                  :placeholder="pi.ph('plannedDeliveryTime')"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('minOrderQuantity')"
-                name="minOrderQuantity"
-              >
-                <a-input-number
-                  v-model:value="formState.minOrderQuantity"
-                  :min="0"
-                  :precision="0"
-                  class="w-full"
-                  :placeholder="pi.ph('minOrderQuantity')"
                 />
               </a-form-item>
             </a-col>
@@ -205,8 +112,7 @@
                   v-model:value="formState.pricingConditionCode"
                   api-url="TaktPurchaseConditionHeaders/options"
                   :placeholder="pi.ph('pricingConditionCode')"
-                  allow-clear
-                  show-search
+                  :disabled="!!formData?.purchaseOrderLineId"
                 />
               </a-form-item>
             </a-col>
@@ -222,16 +128,91 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('purchaseRequestCode')"
+                name="purchaseRequestCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.purchaseRequestCode"
+                  api-url="TaktPurchaseRequestHeaders/options"
+                  :placeholder="pi.ph('purchaseRequestCode')"
+                  :disabled="!!formData?.purchaseOrderLineId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('purchaseRequestLineNumber')"
+                name="purchaseRequestLineNumber"
+              >
+                <a-input-number
+                  v-model:value="formState.purchaseRequestLineNumber"
+                  :placeholder="pi.ph('purchaseRequestLineNumber')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
           </a-row>
         </div>
       </a-tab-pane>
       <a-tab-pane
         key="tab-1"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (2/4)'"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (2/5)'"
         force-render
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('requiredArrivalDate')"
+                name="requiredArrivalDate"
+              >
+                <a-date-picker
+                  v-model:value="formState.requiredArrivalDate"
+                  :placeholder="pi.ph('requiredArrivalDate')"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('actualArrivalDate')"
+                name="actualArrivalDate"
+              >
+                <a-date-picker
+                  v-model:value="formState.actualArrivalDate"
+                  :placeholder="pi.ph('actualArrivalDate')"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('plannedDeliveryTime')"
+                name="plannedDeliveryTime"
+              >
+                <a-input-number
+                  v-model:value="formState.plannedDeliveryTime"
+                  :placeholder="pi.ph('plannedDeliveryTime')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('minOrderQuantity')"
+                name="minOrderQuantity"
+              >
+                <a-input-number
+                  v-model:value="formState.minOrderQuantity"
+                  :placeholder="pi.ph('minOrderQuantity')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="12">
               <a-form-item
                 :label="pi.label('receivedQuantity')"
@@ -251,10 +232,8 @@
               >
                 <a-input-number
                   v-model:value="formState.receivedAmount"
-                  :min="0"
-                  :precision="2"
-                  class="w-full"
                   :placeholder="pi.ph('receivedAmount')"
+                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -265,10 +244,8 @@
               >
                 <a-input-number
                   v-model:value="formState.paidAmount"
-                  :min="0"
-                  :precision="2"
-                  class="w-full"
                   :placeholder="pi.ph('paidAmount')"
+                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -303,12 +280,21 @@
               >
                 <a-input-number
                   v-model:value="formState.taxIncludedAmount"
-                  disabled
-                  :precision="5"
+                  :placeholder="pi.ph('taxIncludedAmount')"
                   style="width: 100%"
                 />
               </a-form-item>
             </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-2"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (3/5)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
                 :label="pi.label('untaxedAmount')"
@@ -316,8 +302,7 @@
               >
                 <a-input-number
                   v-model:value="formState.untaxedAmount"
-                  disabled
-                  :precision="5"
+                  :placeholder="pi.ph('untaxedAmount')"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -329,8 +314,7 @@
               >
                 <a-input-number
                   v-model:value="formState.taxAmount"
-                  disabled
-                  :precision="5"
+                  :placeholder="pi.ph('taxAmount')"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -342,8 +326,7 @@
               >
                 <a-input-number
                   v-model:value="formState.purchaseAmount"
-                  disabled
-                  :precision="5"
+                  :placeholder="pi.ph('purchaseAmount')"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -361,16 +344,6 @@
                 />
               </a-form-item>
             </a-col>
-          </a-row>
-        </div>
-      </a-tab-pane>
-      <a-tab-pane
-        key="tab-2"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (3/4)'"
-        force-render
-      >
-        <div :class="formContentClass">
-          <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
                 :label="pi.label('grossWeight')"
@@ -444,6 +417,16 @@
                 />
               </a-form-item>
             </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-3"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (4/5)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
                 :label="pi.label('deliveryStatus')"
@@ -472,8 +455,8 @@
         </div>
       </a-tab-pane>
       <a-tab-pane
-        key="tab-3"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (4/4)'"
+        key="tab-4"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (5/5)'"
         force-render
       >
         <div :class="formContentClass">
@@ -505,6 +488,60 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                name="extField"
+                class="takt-form-item-ext-field"
+              >
+                <template #label>
+                  <span class="takt-form-ext-field-label">
+                    <a-tooltip
+                      :title="t('common.page.entity.extfieldhint')"
+                      placement="top"
+                    >
+                      <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+                    </a-tooltip>
+                    <span>{{ pi.label('extField') }}</span>
+                  </span>
+                </template>
+                <a-textarea
+                  v-model:value="formState.extField"
+                  :placeholder="t('common.page.form.placeholder.extfield')"
+                  :rows="4"
+                  show-count
+                  :maxlength="400"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('remark')"
+                name="remark"
+              >
+                <a-textarea
+                  v-model:value="formState.remark"
+                  :placeholder="pi.ph('remark')"
+                  :rows="4"
+                  show-count
+                  :maxlength="400"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
           </a-row>
         </div>
       </a-tab-pane>
@@ -517,17 +554,17 @@
  * Takt采购订单实体子表 purchaseOrderLine 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/procurement/purchase-order/components
  */
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 
 import { useI18n } from 'vue-i18n'
-import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { usePurchaseOrderLineI18n } from '../composables/usePurchaseOrderLineI18n'
 
 /** 实体字段 i18n */
 const pi = usePurchaseOrderLineI18n()
 
-import { calculatePurchaseOrderRounding } from '@/api/logistics/procurement/purchaseOrderHeader.api'
 import type { PurchaseOrderLineCreate } from '@/types/logistics/procurement/purchaseOrderLine.types'
+import { RiQuestionLine } from '@remixicon/vue'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
@@ -541,7 +578,7 @@ const tenantStore = useTenantStore()
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / 区域文化 / 工厂（新增取当前登录，只读；修改不覆盖）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -567,7 +604,9 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","lineNumber","purchaseRequestCode","purchaseRequestLineNumber","requiredArrivalDate","actualArrivalDate","plannedDeliveryTime","minOrderQuantity","materialCode","supplierMaterialCode","purchaseUnit","orderQuantity","pricingConditionCode","pricingConditionLineNumber","receivedQuantity","receivedAmount","paidAmount","purchasePerUnit","purchaseUnitPrice","taxIncludedAmount","untaxedAmount","taxAmount","purchaseAmount","pricingDate","grossWeight","netWeight","weightUnit","volume","volumeUnit","profitCenterCode","deliveryStatus","isObsolete"]
+const formFields = ["plantCode","lineNumber","materialCode","supplierMaterialCode","purchaseUnit","orderQuantity","pricingConditionCode","pricingConditionLineNumber","purchaseRequestCode","purchaseRequestLineNumber","requiredArrivalDate","actualArrivalDate","plannedDeliveryTime","minOrderQuantity","receivedQuantity","receivedAmount","paidAmount","purchasePerUnit","purchaseUnitPrice","taxIncludedAmount","untaxedAmount","taxAmount","purchaseAmount","pricingDate","grossWeight","netWeight","weightUnit","volume","volumeUnit","profitCenterCode","deliveryStatus","isObsolete","tenantCode","companyCode","cultureCode","extField","remark"]
+
+
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -594,60 +633,8 @@ const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   purchasePerUnit: 1000,
-  deliveryStatus: 0,
-  untaxedAmount: 0,
-  taxAmount: 0,
-  taxIncludedAmount: 0,
-  purchaseAmount: 0,
+  deliveryStatus: 0
 }
-
-/** 金额计算序号，丢弃过期响应 */
-let purchaseOrderLineAmountSeq = 0
-
-/**
- * 按主表税码计算本行未税、税费、含税、采购金额
- * @returns {Promise<void>}
- */
-async function applyPurchaseOrderLineAmounts() {
-  const taxCode = String(formState.taxCode ?? props.masterRow?.taxCode ?? '').trim()
-  const purchaseOrderHeaderId = String(props.masterId ?? '')
-  if (!taxCode && !purchaseOrderHeaderId) {
-    return
-  }
-  const current = ++purchaseOrderLineAmountSeq
-  try {
-    const result = await calculatePurchaseOrderRounding({
-      taxCode,
-      purchaseOrderHeaderId,
-      lines: [{
-        orderQuantity: Number(formState.orderQuantity ?? 0),
-        purchasePerUnit: Number(formState.purchasePerUnit ?? 1000),
-        purchaseUnitPrice: Number(formState.purchaseUnitPrice ?? 0),
-        isObsolete: Number(formState.isObsolete ?? 0),
-      }],
-    })
-    if (current !== purchaseOrderLineAmountSeq) {
-      return
-    }
-    const line = result.lines[0]
-    if (!line) {
-      return
-    }
-    formState.untaxedAmount = line.untaxedAmount
-    formState.taxAmount = line.taxAmount
-    formState.taxIncludedAmount = line.taxIncludedAmount
-    formState.purchaseAmount = line.purchaseAmount
-  } catch {
-    // 税码未配置时保留原值，保存时由后端提示
-  }
-}
-
-watch(
-  () => [formState.orderQuantity, formState.purchasePerUnit, formState.purchaseUnitPrice, formState.isObsolete, formState.taxCode, props.masterId, props.masterRow?.taxCode],
-  () => {
-    void applyPurchaseOrderLineAmounts()
-  },
-)
 
 /** 写入表单默认值（新增 / resetFields / 弹窗再次打开时） */
 function applyFormDefaults(target: Record<string, unknown>) {
@@ -662,6 +649,8 @@ onMounted(() => {
   void dictLineStore.loadAllDictLineAsync()
 })
 
+
+
 /** 编辑态灌入 formData；新增态恢复默认值（须含 purchaseOrderLineId 才视为编辑） */
 watch(
   () => props.formData,
@@ -670,7 +659,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -731,6 +719,32 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
+  plannedDeliveryTime: [{
+    validator: async (_rule, value) => {
+      if (value === undefined || value === null || value === '') {
+        return Promise.reject(pi.ph('plannedDeliveryTime'))
+      }
+      const num = typeof value === 'number' ? value : Number(value)
+      if (!Number.isFinite(num)) {
+        return Promise.reject(pi.ph('plannedDeliveryTime'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change'
+  }],
+  minOrderQuantity: [{
+    validator: async (_rule, value) => {
+      if (value === undefined || value === null || value === '') {
+        return Promise.reject(pi.ph('minOrderQuantity'))
+      }
+      const num = typeof value === 'number' ? value : Number(value)
+      if (!Number.isFinite(num)) {
+        return Promise.reject(pi.ph('minOrderQuantity'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change'
+  }],
   receivedQuantity: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
@@ -739,6 +753,32 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
         return Promise.reject(pi.ph('receivedQuantity'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change'
+  }],
+  receivedAmount: [{
+    validator: async (_rule, value) => {
+      if (value === undefined || value === null || value === '') {
+        return Promise.reject(pi.ph('receivedAmount'))
+      }
+      const num = typeof value === 'number' ? value : Number(value)
+      if (!Number.isFinite(num)) {
+        return Promise.reject(pi.ph('receivedAmount'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change'
+  }],
+  paidAmount: [{
+    validator: async (_rule, value) => {
+      if (value === undefined || value === null || value === '') {
+        return Promise.reject(pi.ph('paidAmount'))
+      }
+      const num = typeof value === 'number' ? value : Number(value)
+      if (!Number.isFinite(num)) {
+        return Promise.reject(pi.ph('paidAmount'))
       }
       return Promise.resolve()
     },
@@ -869,16 +909,6 @@ function getValues(): Record<string, unknown> {
       else delete payload.lineNumber
     }
   }
-  if ('purchaseRequestLineNumber' in payload) {
-    const rawpurchaseRequestLineNumber = payload.purchaseRequestLineNumber
-    if (rawpurchaseRequestLineNumber === undefined || rawpurchaseRequestLineNumber === null || rawpurchaseRequestLineNumber === '') {
-      delete payload.purchaseRequestLineNumber
-    } else {
-      const numpurchaseRequestLineNumber = typeof rawpurchaseRequestLineNumber === 'number' ? rawpurchaseRequestLineNumber : Number(rawpurchaseRequestLineNumber)
-      if (Number.isFinite(numpurchaseRequestLineNumber)) payload.purchaseRequestLineNumber = numpurchaseRequestLineNumber
-      else delete payload.purchaseRequestLineNumber
-    }
-  }
   if ('orderQuantity' in payload) {
     const raworderQuantity = payload.orderQuantity
     if (raworderQuantity === undefined || raworderQuantity === null || raworderQuantity === '') {
@@ -889,6 +919,46 @@ function getValues(): Record<string, unknown> {
       else delete payload.orderQuantity
     }
   }
+  if ('pricingConditionLineNumber' in payload) {
+    const rawpricingConditionLineNumber = payload.pricingConditionLineNumber
+    if (rawpricingConditionLineNumber === undefined || rawpricingConditionLineNumber === null || rawpricingConditionLineNumber === '') {
+      delete payload.pricingConditionLineNumber
+    } else {
+      const numpricingConditionLineNumber = typeof rawpricingConditionLineNumber === 'number' ? rawpricingConditionLineNumber : Number(rawpricingConditionLineNumber)
+      if (Number.isFinite(numpricingConditionLineNumber)) payload.pricingConditionLineNumber = numpricingConditionLineNumber
+      else delete payload.pricingConditionLineNumber
+    }
+  }
+  if ('purchaseRequestLineNumber' in payload) {
+    const rawpurchaseRequestLineNumber = payload.purchaseRequestLineNumber
+    if (rawpurchaseRequestLineNumber === undefined || rawpurchaseRequestLineNumber === null || rawpurchaseRequestLineNumber === '') {
+      delete payload.purchaseRequestLineNumber
+    } else {
+      const numpurchaseRequestLineNumber = typeof rawpurchaseRequestLineNumber === 'number' ? rawpurchaseRequestLineNumber : Number(rawpurchaseRequestLineNumber)
+      if (Number.isFinite(numpurchaseRequestLineNumber)) payload.purchaseRequestLineNumber = numpurchaseRequestLineNumber
+      else delete payload.purchaseRequestLineNumber
+    }
+  }
+  if ('plannedDeliveryTime' in payload) {
+    const rawplannedDeliveryTime = payload.plannedDeliveryTime
+    if (rawplannedDeliveryTime === undefined || rawplannedDeliveryTime === null || rawplannedDeliveryTime === '') {
+      delete payload.plannedDeliveryTime
+    } else {
+      const numplannedDeliveryTime = typeof rawplannedDeliveryTime === 'number' ? rawplannedDeliveryTime : Number(rawplannedDeliveryTime)
+      if (Number.isFinite(numplannedDeliveryTime)) payload.plannedDeliveryTime = numplannedDeliveryTime
+      else delete payload.plannedDeliveryTime
+    }
+  }
+  if ('minOrderQuantity' in payload) {
+    const rawminOrderQuantity = payload.minOrderQuantity
+    if (rawminOrderQuantity === undefined || rawminOrderQuantity === null || rawminOrderQuantity === '') {
+      delete payload.minOrderQuantity
+    } else {
+      const numminOrderQuantity = typeof rawminOrderQuantity === 'number' ? rawminOrderQuantity : Number(rawminOrderQuantity)
+      if (Number.isFinite(numminOrderQuantity)) payload.minOrderQuantity = numminOrderQuantity
+      else delete payload.minOrderQuantity
+    }
+  }
   if ('receivedQuantity' in payload) {
     const rawreceivedQuantity = payload.receivedQuantity
     if (rawreceivedQuantity === undefined || rawreceivedQuantity === null || rawreceivedQuantity === '') {
@@ -897,6 +967,26 @@ function getValues(): Record<string, unknown> {
       const numreceivedQuantity = typeof rawreceivedQuantity === 'number' ? rawreceivedQuantity : Number(rawreceivedQuantity)
       if (Number.isFinite(numreceivedQuantity)) payload.receivedQuantity = numreceivedQuantity
       else delete payload.receivedQuantity
+    }
+  }
+  if ('receivedAmount' in payload) {
+    const rawreceivedAmount = payload.receivedAmount
+    if (rawreceivedAmount === undefined || rawreceivedAmount === null || rawreceivedAmount === '') {
+      delete payload.receivedAmount
+    } else {
+      const numreceivedAmount = typeof rawreceivedAmount === 'number' ? rawreceivedAmount : Number(rawreceivedAmount)
+      if (Number.isFinite(numreceivedAmount)) payload.receivedAmount = numreceivedAmount
+      else delete payload.receivedAmount
+    }
+  }
+  if ('paidAmount' in payload) {
+    const rawpaidAmount = payload.paidAmount
+    if (rawpaidAmount === undefined || rawpaidAmount === null || rawpaidAmount === '') {
+      delete payload.paidAmount
+    } else {
+      const numpaidAmount = typeof rawpaidAmount === 'number' ? rawpaidAmount : Number(rawpaidAmount)
+      if (Number.isFinite(numpaidAmount)) payload.paidAmount = numpaidAmount
+      else delete payload.paidAmount
     }
   }
   if ('purchasePerUnit' in payload) {
@@ -1051,7 +1141,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.purchaseOrderLineId)
+  if (!props.formData?.purchaseOrderLineId) {
+    applyScopeDefaults(formState, true)
+  }
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

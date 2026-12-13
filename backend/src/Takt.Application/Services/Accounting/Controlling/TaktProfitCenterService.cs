@@ -312,7 +312,7 @@ public class TaktProfitCenterService : TaktServiceBase, ITaktProfitCenterService
     public async Task<(string fileName, byte[] content)> GetProfitCenterTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktProfitCenterTemplateDto>(
-            sheetName ?? "利润中心导入模板",
+            sheetName ?? "ProfitCenterTpl",
             fileName ?? "利润中心导入模板.xlsx");
     }
 
@@ -327,7 +327,7 @@ public class TaktProfitCenterService : TaktServiceBase, ITaktProfitCenterService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktProfitCenterImportDto>(fileStream, sheetName ?? "利润中心导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktProfitCenterImportDto>(fileStream, sheetName ?? "ProfitCenterTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -385,13 +385,13 @@ public class TaktProfitCenterService : TaktServiceBase, ITaktProfitCenterService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProfitCenterExportDto>(),
-                sheetName ?? "利润中心数据",
+                sheetName ?? "ProfitCenter",
                 fileName ?? "利润中心导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktProfitCenterExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "利润中心数据",
+            sheetName ?? "ProfitCenter",
             fileName ?? "利润中心导出.xlsx");
     }
 

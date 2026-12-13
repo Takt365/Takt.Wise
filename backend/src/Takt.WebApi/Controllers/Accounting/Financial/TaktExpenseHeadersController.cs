@@ -268,4 +268,44 @@ public class TaktExpenseHeadersController : TaktControllerBase
             return HandleException(ex);
         }
     }
+
+    /// <summary>
+    /// 提交费用单审批
+    /// </summary>
+    /// <param name="id">费用单主键</param>
+    /// <returns>提交结果</returns>
+    [TaktPermission("accounting:financial:expense:submit", "提交费用单审批")]
+    [HttpPost("{id}/submit")]
+    public async Task<IActionResult> SubmitExpenseHeaderForApprovalAsync(long id)
+    {
+        try
+        {
+            var result = await _expenseService.SubmitExpenseHeaderForApprovalAsync(id);
+            return Success(result, "提交成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
+    /// <summary>
+    /// 撤回费用单审批
+    /// </summary>
+    /// <param name="id">费用单主键</param>
+    /// <returns>撤回结果</returns>
+    [TaktPermission("accounting:financial:expense:withdraw", "撤回费用单审批")]
+    [HttpPost("{id}/withdraw")]
+    public async Task<IActionResult> WithdrawExpenseHeaderAsync(long id)
+    {
+        try
+        {
+            var result = await _expenseService.WithdrawExpenseHeaderAsync(id);
+            return Success(result, "已撤回为草稿");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
 }

@@ -301,7 +301,7 @@ public class TaktCustomerServiceGroupService : TaktServiceBase, ITaktCustomerSer
     public async Task<(string fileName, byte[] content)> GetCustomerServiceGroupTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktCustomerServiceGroupTemplateDto>(
-            sheetName ?? "客户服务组主数据导入模板",
+            sheetName ?? "CustomerServiceGroupTpl",
             fileName ?? "客户服务组主数据导入模板.xlsx");
     }
 
@@ -316,7 +316,7 @@ public class TaktCustomerServiceGroupService : TaktServiceBase, ITaktCustomerSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktCustomerServiceGroupImportDto>(fileStream, sheetName ?? "客户服务组主数据导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktCustomerServiceGroupImportDto>(fileStream, sheetName ?? "CustomerServiceGroupTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -377,7 +377,7 @@ public class TaktCustomerServiceGroupService : TaktServiceBase, ITaktCustomerSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCustomerServiceGroupExportDto>(),
-                sheetName ?? "客户服务组主数据数据",
+                sheetName ?? "CustomerServiceGroup",
                 fileName ?? "客户服务组主数据导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -386,13 +386,13 @@ public class TaktCustomerServiceGroupService : TaktServiceBase, ITaktCustomerSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCustomerServiceGroupExportDto>(),
-                sheetName ?? "客户服务组主数据数据",
+                sheetName ?? "CustomerServiceGroup",
                 fileName ?? "客户服务组主数据导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktCustomerServiceGroupExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "客户服务组主数据数据",
+            sheetName ?? "CustomerServiceGroup",
             fileName ?? "客户服务组主数据导出.xlsx");
     }
 

@@ -258,7 +258,7 @@ public class TaktReceivableVoucherLineService : TaktServiceBase, ITaktReceivable
     public async Task<(string fileName, byte[] content)> GetReceivableVoucherLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktReceivableVoucherLineTemplateDto>(
-            sheetName ?? "应收凭证明细导入模板",
+            sheetName ?? "ReceivableVoucherLineTpl",
             fileName ?? "应收凭证明细导入模板.xlsx");
     }
 
@@ -273,7 +273,7 @@ public class TaktReceivableVoucherLineService : TaktServiceBase, ITaktReceivable
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktReceivableVoucherLineImportDto>(fileStream, sheetName ?? "应收凭证明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktReceivableVoucherLineImportDto>(fileStream, sheetName ?? "ReceivableVoucherLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -334,7 +334,7 @@ public class TaktReceivableVoucherLineService : TaktServiceBase, ITaktReceivable
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktReceivableVoucherLineExportDto>(),
-                sheetName ?? "应收凭证明细数据",
+                sheetName ?? "ReceivableVoucherLine",
                 fileName ?? "应收凭证明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -343,13 +343,13 @@ public class TaktReceivableVoucherLineService : TaktServiceBase, ITaktReceivable
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktReceivableVoucherLineExportDto>(),
-                sheetName ?? "应收凭证明细数据",
+                sheetName ?? "ReceivableVoucherLine",
                 fileName ?? "应收凭证明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktReceivableVoucherLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "应收凭证明细数据",
+            sheetName ?? "ReceivableVoucherLine",
             fileName ?? "应收凭证明细导出.xlsx");
     }
 

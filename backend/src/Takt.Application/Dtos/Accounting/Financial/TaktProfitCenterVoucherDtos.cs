@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Accounting.Financial
 // 文件名称：TaktProfitCenterVoucherDtos.cs
-// 创建时间：2026-12-03
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：ProfitCenterVoucher 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktProfitCenterVoucher 生成，请按需审阅）
 // 
@@ -523,6 +523,7 @@ public class TaktProfitCenterVoucherCreateDto
     /// <summary>
     /// 利润中心描述（冗余：按 ProfitCenterCode 取 TaktProfitCenter.ProfitCenterName 联动）
     /// </summary>
+    [Required(ErrorMessage = "利润中心描述（冗余：按 ProfitCenterCode 取 TaktProfitCenter.ProfitCenterName 联动）不能为空")]
     public string ProfitCenterName { get; set; } = string.Empty;
 
     /// <summary>
@@ -540,6 +541,7 @@ public class TaktProfitCenterVoucherCreateDto
     /// <summary>
     /// 物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）
     /// </summary>
+    [Required(ErrorMessage = "物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）不能为空")]
     public string MaterialDescription { get; set; } = string.Empty;
 
     /// <summary>
@@ -590,6 +592,7 @@ public class TaktProfitCenterVoucherCreateDto
     /// <summary>
     /// 科目描述（冗余：按 AccountTitleCode 取 TaktAccountTitle.AccountTitleName 联动）
     /// </summary>
+    [Required(ErrorMessage = "科目描述（冗余：按 AccountTitleCode 取 TaktAccountTitle.AccountTitleName 联动）不能为空")]
     public string AccountTitleName { get; set; } = string.Empty;
 
     /// <summary>
@@ -601,6 +604,7 @@ public class TaktProfitCenterVoucherCreateDto
     /// <summary>
     /// 凭证名称（冗余：按 ProfitCenterVoucherType 取凭证类型字典项标签联动）
     /// </summary>
+    [Required(ErrorMessage = "凭证名称（冗余：按 ProfitCenterVoucherType 取凭证类型字典项标签联动）不能为空")]
     public string ProfitCenterVoucherName { get; set; } = string.Empty;
 
     /// <summary>
@@ -692,21 +696,6 @@ public class TaktProfitCenterVoucherUpdateDto : TaktProfitCenterVoucherCreateDto
 public class TaktProfitCenterVoucherTemplateDto
 {
     /// <summary>
-    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-    /// </summary>
-    public string? TenantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-    /// </summary>
-    public string? CompanyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-    /// </summary>
-    public string? CultureCode { get; set; } = string.Empty;
-
-    /// <summary>
     /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
@@ -882,6 +871,21 @@ public class TaktProfitCenterVoucherTemplateDto
     public string? PostedBy { get; set; } = string.Empty;
 
     /// <summary>
+    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+    /// </summary>
+    public string? TenantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+    /// </summary>
+    public string? CompanyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string? CultureCode { get; set; } = string.Empty;
+
+    /// <summary>
     /// 扩展字段JSON
     /// </summary>
     public string? ExtField { get; set; }
@@ -890,6 +894,17 @@ public class TaktProfitCenterVoucherTemplateDto
     /// 备注
     /// </summary>
     public string? Remark { get; set; }
+
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 
 }
 
@@ -899,21 +914,6 @@ public class TaktProfitCenterVoucherTemplateDto
 public class TaktProfitCenterVoucherImportDto
 {
     /// <summary>
-    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-    /// </summary>
-    public string? TenantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-    /// </summary>
-    public string? CompanyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-    /// </summary>
-    public string? CultureCode { get; set; } = string.Empty;
-
-    /// <summary>
     /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
@@ -1089,6 +1089,21 @@ public class TaktProfitCenterVoucherImportDto
     public string? PostedBy { get; set; } = string.Empty;
 
     /// <summary>
+    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+    /// </summary>
+    public string? TenantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+    /// </summary>
+    public string? CompanyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string? CultureCode { get; set; } = string.Empty;
+
+    /// <summary>
     /// 扩展字段JSON
     /// </summary>
     public string? ExtField { get; set; }
@@ -1097,6 +1112,17 @@ public class TaktProfitCenterVoucherImportDto
     /// 备注
     /// </summary>
     public string? Remark { get; set; }
+
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 
 }
 

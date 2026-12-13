@@ -16,17 +16,20 @@ export type BillOfMaterialHeaderRowRecord = BillOfMaterialHeader | Record<string
 export interface BillOfMaterialHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<BillOfMaterialHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const billOfMaterialHeaderMasterContextKey: InjectionKey<BillOfMaterialHeaderMasterContext> = Symbol('bill-of-materialMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {BillOfMaterialHeaderMasterContext} 主表上下文
  */
-export function provideBillOfMaterialHeaderMasterContext(): BillOfMaterialHeaderMasterContext {
+export function provideBillOfMaterialHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): BillOfMaterialHeaderMasterContext {
   const selecmedMasterRow = ref<BillOfMaterialHeaderRowRecord | null>(null)
-  const ctx: BillOfMaterialHeaderMasterContext = { selecmedMasterRow }
+  const ctx: BillOfMaterialHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(billOfMaterialHeaderMasterContextKey, ctx)
   return ctx
 }

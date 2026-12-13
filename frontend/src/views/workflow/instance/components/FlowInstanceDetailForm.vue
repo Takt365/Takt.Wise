@@ -42,7 +42,10 @@
         {{ detail.startTime }}
       </a-descriptions-item>
       <a-descriptions-item :label="t('workflow.instance.page.task.form.content')">
-        <TaskFormContent :detail="detail" />
+        <TaskFormContent
+          :detail="detail"
+          context="detail"
+        />
       </a-descriptions-item>
       <a-descriptions-item :label="t('entity.flowinstance.historicactivities')">
         <div
@@ -66,7 +69,7 @@
 
 <script setup lang="ts">
 /**
- * 我的流程·实例详情展示（只读）：实例编码、流程名、标题、状态、当前节点、发起人、发起时间、流转历史；未处理加签与减签。
+ * 实例详情展示（Form_View / 只读）：编码、状态、节点、历史；含未处理加签与减签。
  */
 import { useI18n } from 'vue-i18n'
 import type { FlowHistoryItem, FlowInstanceDetail } from '@/types/workflow/flowEngine.types'

@@ -405,7 +405,7 @@ public class TaktFlowEngineController : TaktControllerBase
     }
 
     /// <summary>
-    /// 撤回流程（发起人）
+    /// 撤回流程（发起人）：Running → Draft，可再编辑提交
     /// </summary>
     /// <param name="instanceCode">实例编码</param>
     /// <returns>操作结果</returns>
@@ -416,7 +416,7 @@ public class TaktFlowEngineController : TaktControllerBase
         try
         {
             await _flowEngineService.RevokeFlowInstanceAsync(instanceCode);
-            return Success("撤回成功");
+            return Success("已撤回为草稿");
         }
         catch (Exception ex)
         {

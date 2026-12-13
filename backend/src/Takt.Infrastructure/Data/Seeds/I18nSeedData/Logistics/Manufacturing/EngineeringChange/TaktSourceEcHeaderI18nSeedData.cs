@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.EngineeringChange
 // 文件名称：TaktSourceEcHeaderI18nSeedData.cs
-// 创建时间：2026-12-04
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：TaktSourceEcHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
@@ -306,14 +306,14 @@ public class TaktSourceEcHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.sourceecheader.sourceunitcost
             new CultureLineSeedItem("entity.sourceecheader.sourceunitcost", "zh-HK", "单位成本_hk", "单位成本"),
 
-            // entity.sourceecheader.sourcemoldmodificationcost
-            new CultureLineSeedItem("entity.sourceecheader.sourcemoldmodificationcost", "en-US", "模具改修费_us", "模具改修费"),
-            // entity.sourceecheader.sourcemoldmodificationcost
-            new CultureLineSeedItem("entity.sourceecheader.sourcemoldmodificationcost", "ja-JP", "模具改修费_jp", "模具改修费"),
-            // entity.sourceecheader.sourcemoldmodificationcost
-            new CultureLineSeedItem("entity.sourceecheader.sourcemoldmodificationcost", "zh-CN", "模具改修费", "模具改修费"),
-            // entity.sourceecheader.sourcemoldmodificationcost
-            new CultureLineSeedItem("entity.sourceecheader.sourcemoldmodificationcost", "zh-HK", "模具改修费_hk", "模具改修费"),
+            // entity.sourceecheader.sourcetoolingmodificationcost
+            new CultureLineSeedItem("entity.sourceecheader.sourcetoolingmodificationcost", "en-US", "模具装备改修费_us", "模具装备改修费"),
+            // entity.sourceecheader.sourcetoolingmodificationcost
+            new CultureLineSeedItem("entity.sourceecheader.sourcetoolingmodificationcost", "ja-JP", "模具装备改修费_jp", "模具装备改修费"),
+            // entity.sourceecheader.sourcetoolingmodificationcost
+            new CultureLineSeedItem("entity.sourceecheader.sourcetoolingmodificationcost", "zh-CN", "模具装备改修费", "模具装备改修费"),
+            // entity.sourceecheader.sourcetoolingmodificationcost
+            new CultureLineSeedItem("entity.sourceecheader.sourcetoolingmodificationcost", "zh-HK", "模具装备改修费_hk", "模具装备改修费"),
 
             // entity.sourceecheader.sourcerelateddrawing
             new CultureLineSeedItem("entity.sourceecheader.sourcerelateddrawing", "en-US", "相关图纸_us", "相关图纸"),

@@ -27,7 +27,35 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
-              <a-col :span="12">
+                            <a-col :span="24">
+                <a-form-item :label="pi.label('plantCode')" name="plantCode">
+                  <a-input
+                    v-model:value="formState.plantCode"
+                    :placeholder="pi.ph('plantCode')"
+                    disabled
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :span="24">
+                <a-form-item :label="pi.label('tenantCode')" name="tenantCode">
+                  <a-input
+                    v-model:value="formState.tenantCode"
+                    :placeholder="pi.ph('tenantCode')"
+                    disabled
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :span="24">
+                <a-form-item :label="pi.label('companyCode')" name="companyCode">
+                  <TaktSelect
+                    v-model:value="formState.companyCode"
+                    api-url="TaktCompanies/options"
+                    :placeholder="pi.ph('companyCode')"
+                    disabled
+                  />
+                </a-form-item>
+              </a-col>
+<a-col :span="12">
                 <a-form-item
                   :label="t('common.page.entity.culturecode')"
                   name="cultureCode"
@@ -276,7 +304,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","fqcOrderHeaderId","fqcOrderCode","lineNumber","materialCode","materialDescription","prodBatch","warehouseQuantity","standardCode","samplingSchemeCode","inspectionMethod","sampleQuantity","qualifiedQuantity","unqualifiedQuantity","inspectionReturnQuantity","sampleSerialCode","inspectionDescription","inspectorBy","inspectionDate","judgeStatus","isObsolete","extField","remark"]
+const formFields = ["fqcOrderHeaderId","fqcOrderCode","lineNumber","materialCode","materialDescription","prodBatch","warehouseQuantity","standardCode","samplingSchemeCode","inspectionMethod","sampleQuantity","qualifiedQuantity","unqualifiedQuantity","inspectionReturnQuantity","sampleSerialCode","inspectionDescription","inspectorBy","inspectionDate","judgeStatus","isObsolete","plantCode","tenantCode","companyCode","cultureCode","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { resolveNextDetailLineNumber } from '@/utils/taktSequence'
@@ -540,7 +568,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
     delete next.defectHandlings
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
@@ -795,7 +822,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.fqcOrderLineId)
+  if (!props.formData?.fqcOrderLineId) {
+    applyScopeDefaults(formState, true)
+  }
   childFqcDefectHandlingRows.value = []
   fqcDefectHandlingTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

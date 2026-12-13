@@ -245,7 +245,7 @@ public class TaktSalesConditionHeaderService : TaktServiceBase, ITaktSalesCondit
     public async Task<(string fileName, byte[] content)> GetSalesConditionTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSalesConditionHeaderTemplateDto>(
-            sheetName ?? "销售条件导入模板",
+            sheetName ?? "SalesConditionHeaderTpl",
             fileName ?? "销售条件导入模板.xlsx");
     }
 
@@ -260,7 +260,7 @@ public class TaktSalesConditionHeaderService : TaktServiceBase, ITaktSalesCondit
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSalesConditionHeaderImportDto>(fileStream, sheetName ?? "销售条件导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSalesConditionHeaderImportDto>(fileStream, sheetName ?? "SalesConditionHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -311,7 +311,7 @@ public class TaktSalesConditionHeaderService : TaktServiceBase, ITaktSalesCondit
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesConditionHeaderExportDto>(),
-                sheetName ?? "销售条件数据",
+                sheetName ?? "SalesConditionHeader",
                 fileName ?? "销售条件导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -320,13 +320,13 @@ public class TaktSalesConditionHeaderService : TaktServiceBase, ITaktSalesCondit
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesConditionHeaderExportDto>(),
-                sheetName ?? "销售条件数据",
+                sheetName ?? "SalesConditionHeader",
                 fileName ?? "销售条件导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSalesConditionHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "销售条件数据",
+            sheetName ?? "SalesConditionHeader",
             fileName ?? "销售条件导出.xlsx");
     }
 

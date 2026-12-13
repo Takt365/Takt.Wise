@@ -16,17 +16,20 @@ export type ExpenseHeaderRowRecord = ExpenseHeader | Record<string, unknown>
 export interface ExpenseHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<ExpenseHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const expenseHeaderMasterContextKey: InjectionKey<ExpenseHeaderMasterContext> = Symbol('expenseMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {ExpenseHeaderMasterContext} 主表上下文
  */
-export function provideExpenseHeaderMasterContext(): ExpenseHeaderMasterContext {
+export function provideExpenseHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): ExpenseHeaderMasterContext {
   const selecmedMasterRow = ref<ExpenseHeaderRowRecord | null>(null)
-  const ctx: ExpenseHeaderMasterContext = { selecmedMasterRow }
+  const ctx: ExpenseHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(expenseHeaderMasterContextKey, ctx)
   return ctx
 }

@@ -29,6 +29,32 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
+                :label="pi.label('plantCode')"
+                name="plantCode"
+              >
+                <a-input
+                  v-model:value="formState.plantCode"
+                  disabled
+                  :placeholder="t('common.page.form.placeholder.input')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('ecGroupCategory')"
+                name="ecGroupCategory"
+              >
+                <TaktSelect
+                  v-model:value="formState.ecGroupCategory"
+                  api-url="TaktDepts/options"
+                  :placeholder="pi.ph('ecGroupCategory')"
+                  :disabled="loading"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
                 :label="pi.label('tenantCode')"
                 name="tenantCode"
               >
@@ -60,32 +86,6 @@
                   v-model:value="formState.cultureCode"
                   disabled
                   :placeholder="t('common.page.form.placeholder.input')"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('plantCode')"
-                name="plantCode"
-              >
-                <a-input
-                  v-model:value="formState.plantCode"
-                  disabled
-                  :placeholder="t('common.page.form.placeholder.input')"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('ecGroupCategory')"
-                name="ecGroupCategory"
-              >
-                <TaktSelect
-                  v-model:value="formState.ecGroupCategory"
-                  api-url="TaktDepts/options"
-                  :placeholder="pi.ph('ecGroupCategory')"
-                  :disabled="loading"
-                  allow-clear
                 />
               </a-form-item>
             </a-col>
@@ -230,7 +230,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -335,7 +334,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.ecGroupId)
+  if (!props.formData?.ecGroupId) {
+    applyScopeDefaults(formState, true)
+  }
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

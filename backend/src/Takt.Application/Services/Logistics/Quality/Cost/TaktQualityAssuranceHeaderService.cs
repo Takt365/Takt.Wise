@@ -251,7 +251,7 @@ public class TaktQualityAssuranceHeaderService : TaktServiceBase, ITaktQualityAs
     public async Task<(string fileName, byte[] content)> GetQualityAssuranceHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktQualityAssuranceHeaderTemplateDto>(
-            sheetName ?? "品质业务主导入模板",
+            sheetName ?? "QualityAssuranceHeaderTpl",
             fileName ?? "品质业务主导入模板.xlsx");
     }
 
@@ -266,7 +266,7 @@ public class TaktQualityAssuranceHeaderService : TaktServiceBase, ITaktQualityAs
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktQualityAssuranceHeaderImportDto>(fileStream, sheetName ?? "品质业务主导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktQualityAssuranceHeaderImportDto>(fileStream, sheetName ?? "QualityAssuranceHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -319,7 +319,7 @@ public class TaktQualityAssuranceHeaderService : TaktServiceBase, ITaktQualityAs
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityAssuranceHeaderExportDto>(),
-                sheetName ?? "品质业务主数据",
+                sheetName ?? "QualityAssuranceHeader",
                 fileName ?? "品质业务主导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -328,13 +328,13 @@ public class TaktQualityAssuranceHeaderService : TaktServiceBase, ITaktQualityAs
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityAssuranceHeaderExportDto>(),
-                sheetName ?? "品质业务主数据",
+                sheetName ?? "QualityAssuranceHeader",
                 fileName ?? "品质业务主导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktQualityAssuranceHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "品质业务主数据",
+            sheetName ?? "QualityAssuranceHeader",
             fileName ?? "品质业务主导出.xlsx");
     }
 

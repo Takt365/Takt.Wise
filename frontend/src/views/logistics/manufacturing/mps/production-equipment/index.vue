@@ -104,9 +104,9 @@
             dict-type="logistics_ejection_type"
           />
         </template>
-        <template v-else-if="column.key === 'quickMoldChange'">
+        <template v-else-if="column.key === 'quickToolingChange'">
           <TaktDictTag
-            :value="getProductionEquipmentDictValue(record, 'quickMoldChange')"
+            :value="getProductionEquipmentDictValue(record, 'quickToolingChange')"
             dict-type="sys_yes_no"
           />
         </template>
@@ -169,16 +169,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('equipCategory')">
       <a-form-item :label="pi.queryLabel('equipCategory')">
         <TaktSelect
@@ -378,11 +368,11 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('moldChangeMinutes')">
-      <a-form-item :label="pi.queryLabel('moldChangeMinutes')">
+      <div v-show="isFieldVisible('toolingChangeMinutes')">
+      <a-form-item :label="pi.queryLabel('toolingChangeMinutes')">
         <a-input-number
-          v-model:value="advancedQueryForm.moldChangeMinutes"
-          :placeholder="pi.queryPh('moldChangeMinutes', 'required')"
+          v-model:value="advancedQueryForm.toolingChangeMinutes"
+          :placeholder="pi.queryPh('toolingChangeMinutes', 'required')"
           style="width: 100%"
         />
       </a-form-item>
@@ -477,42 +467,42 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('maxMoldDimension')">
-      <a-form-item :label="pi.queryLabel('maxMoldDimension')">
+      <div v-show="isFieldVisible('maxToolingDimension')">
+      <a-form-item :label="pi.queryLabel('maxToolingDimension')">
         <a-input
-          v-model:value="advancedQueryForm.maxMoldDimension"
-          :placeholder="pi.queryPh('maxMoldDimension', 'required')"
+          v-model:value="advancedQueryForm.maxToolingDimension"
+          :placeholder="pi.queryPh('maxToolingDimension', 'required')"
           show-count
           :maxlength="100"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('minMoldDimension')">
-      <a-form-item :label="pi.queryLabel('minMoldDimension')">
+      <div v-show="isFieldVisible('minToolingDimension')">
+      <a-form-item :label="pi.queryLabel('minToolingDimension')">
         <a-input
-          v-model:value="advancedQueryForm.minMoldDimension"
-          :placeholder="pi.queryPh('minMoldDimension', 'required')"
+          v-model:value="advancedQueryForm.minToolingDimension"
+          :placeholder="pi.queryPh('minToolingDimension', 'required')"
           show-count
           :maxlength="100"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('maxMoldWeightTon')">
-      <a-form-item :label="pi.queryLabel('maxMoldWeightTon')">
+      <div v-show="isFieldVisible('maxToolingWeightTon')">
+      <a-form-item :label="pi.queryLabel('maxToolingWeightTon')">
         <a-input-number
-          v-model:value="advancedQueryForm.maxMoldWeightTon"
-          :placeholder="pi.queryPh('maxMoldWeightTon', 'required')"
+          v-model:value="advancedQueryForm.maxToolingWeightTon"
+          :placeholder="pi.queryPh('maxToolingWeightTon', 'required')"
           style="width: 100%"
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('moldHeightRange')">
-      <a-form-item :label="pi.queryLabel('moldHeightRange')">
+      <div v-show="isFieldVisible('toolingHeightRange')">
+      <a-form-item :label="pi.queryLabel('toolingHeightRange')">
         <a-input
-          v-model:value="advancedQueryForm.moldHeightRange"
-          :placeholder="pi.queryPh('moldHeightRange', 'required')"
+          v-model:value="advancedQueryForm.toolingHeightRange"
+          :placeholder="pi.queryPh('toolingHeightRange', 'required')"
           show-count
           :maxlength="100"
           allow-clear
@@ -547,21 +537,21 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('quickMoldChange')">
-      <a-form-item :label="pi.queryLabel('quickMoldChange')">
+      <div v-show="isFieldVisible('quickToolingChange')">
+      <a-form-item :label="pi.queryLabel('quickToolingChange')">
         <TaktSelect
-          v-model:value="advancedQueryForm.quickMoldChange"
+          v-model:value="advancedQueryForm.quickToolingChange"
           dict-type="sys_yes_no"
-          :placeholder="pi.queryPh('quickMoldChange', 'select')"
+          :placeholder="pi.queryPh('quickToolingChange', 'select')"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('moldCode')">
-      <a-form-item :label="pi.queryLabel('moldCode')">
+      <div v-show="isFieldVisible('toolingCode')">
+      <a-form-item :label="pi.queryLabel('toolingCode')">
         <a-input
-          v-model:value="advancedQueryForm.moldCode"
-          :placeholder="pi.queryPh('moldCode', 'required')"
+          v-model:value="advancedQueryForm.toolingCode"
+          :placeholder="pi.queryPh('toolingCode', 'required')"
           show-count
           :maxlength="40"
           allow-clear
@@ -870,25 +860,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -929,6 +907,28 @@
             show-count
             :maxlength="400"
             allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -1097,7 +1097,7 @@ function hasAnyListQueryFilter(): boolean {
   if (form.setupMinutes !== undefined && form.setupMinutes !== null) {
     return true
   }
-  if (form.moldChangeMinutes !== undefined && form.moldChangeMinutes !== null) {
+  if (form.toolingChangeMinutes !== undefined && form.toolingChangeMinutes !== null) {
     return true
   }
   if (form.materialChangeMinutes !== undefined && form.materialChangeMinutes !== null) {
@@ -1130,7 +1130,7 @@ function hasAnyListQueryFilter(): boolean {
   if (form.maxDimensionalTolerance !== undefined && form.maxDimensionalTolerance !== null) {
     return true
   }
-  if (form.maxMoldWeightTon !== undefined && form.maxMoldWeightTon !== null) {
+  if (form.maxToolingWeightTon !== undefined && form.maxToolingWeightTon !== null) {
     return true
   }
   if (form.ejectionType !== undefined && form.ejectionType !== null) {
@@ -1142,7 +1142,7 @@ function hasAnyListQueryFilter(): boolean {
   if (form.cavityCount !== undefined && form.cavityCount !== null) {
     return true
   }
-  if (form.quickMoldChange !== undefined && form.quickMoldChange !== null) {
+  if (form.quickToolingChange !== undefined && form.quickToolingChange !== null) {
     return true
   }
   if (form.ratedTonnage !== undefined && form.ratedTonnage !== null) {
@@ -1223,7 +1223,7 @@ function createEmptyAdvancedQueryForm() {
     availabilityRate: undefined as number | undefined,
     performanceRate: undefined as number | undefined,
     setupMinutes: undefined as number | undefined,
-    moldChangeMinutes: undefined as number | undefined,
+    toolingChangeMinutes: undefined as number | undefined,
     materialChangeMinutes: undefined as number | undefined,
     mtbfHours: undefined as number | undefined,
     mttrHours: undefined as number | undefined,
@@ -1234,11 +1234,11 @@ function createEmptyAdvancedQueryForm() {
     pressureControlAccuracy: undefined as number | undefined,
     processCapabilityCpk: undefined as number | undefined,
     maxDimensionalTolerance: undefined as number | undefined,
-    maxMoldWeightTon: undefined as number | undefined,
+    maxToolingWeightTon: undefined as number | undefined,
     ejectionType: undefined as number | undefined,
     ejectionStrokeMm: undefined as number | undefined,
     cavityCount: undefined as number | undefined,
-    quickMoldChange: undefined as number | undefined,
+    quickToolingChange: undefined as number | undefined,
     ratedTonnage: undefined as number | undefined,
     clampingForceKn: undefined as number | undefined,
     maxStrokeMm: undefined as number | undefined,
@@ -1352,8 +1352,8 @@ function buildListQuery(overrides?: Partial<ProductionEquipmentQuery>): Producti
   if (form.setupMinutes !== undefined && form.setupMinutes !== null) {
     query.setupMinutes = form.setupMinutes
   }
-  if (form.moldChangeMinutes !== undefined && form.moldChangeMinutes !== null) {
-    query.moldChangeMinutes = form.moldChangeMinutes
+  if (form.toolingChangeMinutes !== undefined && form.toolingChangeMinutes !== null) {
+    query.toolingChangeMinutes = form.toolingChangeMinutes
   }
   if (form.materialChangeMinutes !== undefined && form.materialChangeMinutes !== null) {
     query.materialChangeMinutes = form.materialChangeMinutes
@@ -1385,8 +1385,8 @@ function buildListQuery(overrides?: Partial<ProductionEquipmentQuery>): Producti
   if (form.maxDimensionalTolerance !== undefined && form.maxDimensionalTolerance !== null) {
     query.maxDimensionalTolerance = form.maxDimensionalTolerance
   }
-  if (form.maxMoldWeightTon !== undefined && form.maxMoldWeightTon !== null) {
-    query.maxMoldWeightTon = form.maxMoldWeightTon
+  if (form.maxToolingWeightTon !== undefined && form.maxToolingWeightTon !== null) {
+    query.maxToolingWeightTon = form.maxToolingWeightTon
   }
   if (form.ejectionType !== undefined && form.ejectionType !== null) {
     query.ejectionType = form.ejectionType
@@ -1397,8 +1397,8 @@ function buildListQuery(overrides?: Partial<ProductionEquipmentQuery>): Producti
   if (form.cavityCount !== undefined && form.cavityCount !== null) {
     query.cavityCount = form.cavityCount
   }
-  if (form.quickMoldChange !== undefined && form.quickMoldChange !== null) {
-    query.quickMoldChange = form.quickMoldChange
+  if (form.quickToolingChange !== undefined && form.quickToolingChange !== null) {
+    query.quickToolingChange = form.quickToolingChange
   }
   if (form.ratedTonnage !== undefined && form.ratedTonnage !== null) {
     query.ratedTonnage = form.ratedTonnage

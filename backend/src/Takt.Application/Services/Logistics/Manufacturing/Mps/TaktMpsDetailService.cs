@@ -237,7 +237,7 @@ public class TaktMpsDetailService : TaktServiceBase, ITaktMpsDetailService
     public async Task<(string fileName, byte[] content)> GetMpsDetailTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMpsDetailTemplateDto>(
-            sheetName ?? "MPS明细导入模板",
+            sheetName ?? "MpsDetailTpl",
             fileName ?? "MPS明细导入模板.xlsx");
     }
 
@@ -252,7 +252,7 @@ public class TaktMpsDetailService : TaktServiceBase, ITaktMpsDetailService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMpsDetailImportDto>(fileStream, sheetName ?? "MPS明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMpsDetailImportDto>(fileStream, sheetName ?? "MpsDetailTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -311,7 +311,7 @@ public class TaktMpsDetailService : TaktServiceBase, ITaktMpsDetailService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMpsDetailExportDto>(),
-                sheetName ?? "MPS明细数据",
+                sheetName ?? "MpsDetail",
                 fileName ?? "MPS明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -320,13 +320,13 @@ public class TaktMpsDetailService : TaktServiceBase, ITaktMpsDetailService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMpsDetailExportDto>(),
-                sheetName ?? "MPS明细数据",
+                sheetName ?? "MpsDetail",
                 fileName ?? "MPS明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMpsDetailExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "MPS明细数据",
+            sheetName ?? "MpsDetail",
             fileName ?? "MPS明细导出.xlsx");
     }
 

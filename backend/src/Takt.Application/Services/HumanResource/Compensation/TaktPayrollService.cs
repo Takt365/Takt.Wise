@@ -207,7 +207,7 @@ public class TaktPayrollService : TaktServiceBase, ITaktPayrollService
     public async Task<(string fileName, byte[] content)> GetPayrollTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPayrollTemplateDto>(
-            sheetName ?? "薪酬体系导入模板",
+            sheetName ?? "PayrollTpl",
             fileName ?? "薪酬体系导入模板.xlsx");
     }
 
@@ -222,7 +222,7 @@ public class TaktPayrollService : TaktServiceBase, ITaktPayrollService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPayrollImportDto>(fileStream, sheetName ?? "薪酬体系导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPayrollImportDto>(fileStream, sheetName ?? "PayrollTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -273,13 +273,13 @@ public class TaktPayrollService : TaktServiceBase, ITaktPayrollService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPayrollExportDto>(),
-                sheetName ?? "薪酬体系数据",
+                sheetName ?? "Payroll",
                 fileName ?? "薪酬体系导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPayrollExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "薪酬体系数据",
+            sheetName ?? "Payroll",
             fileName ?? "薪酬体系导出.xlsx");
     }
 

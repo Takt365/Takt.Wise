@@ -42,7 +42,11 @@ public class TaktPcbaInspectionHeaderStatService : TaktServiceBase, ITaktPcbaIns
         _pcbaInspectionLineRepository = pcbaInspectionLineRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 获取 PCBA 检查不良统计（数据看板 defect-stat；按明细实装日期、生产班组）
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>PCBA 检查统计</returns>
     public async Task<TaktPcbaInspectionHeaderStatDto> GetPcbaInspectionHeaderStatAsync(TaktDefectStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);

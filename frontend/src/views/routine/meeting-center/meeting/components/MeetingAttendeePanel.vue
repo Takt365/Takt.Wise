@@ -58,7 +58,7 @@
       <TaktSingleTable
         class="h-full min-h-0"
         :columns="columns"
-        entity-scope="approval"
+        entity-scope="company"
         :data-source="dataSource"
         :loading="loading"
         :stripe="true"
@@ -141,7 +141,7 @@
       :checked-keys="visibleColumnKeys"
       id-column-key="meetingAttendeeId"
       action-column-key="action"
-      entity-scope="approval"
+      entity-scope="company"
       table-mode="masterDetailDetail"
       @update:checked-keys="handleColumnKeysChange"
       @reset="handleColumnSettingReset"
@@ -443,7 +443,7 @@ const columns = computed<TableColumnsType>(() => [
 /** 与 TaktSingleTable 展示列对齐（用于汇总行单元格） */
 const resolvedSummaryColumns = computed(() => {
   const userCols = normalizeUserTableColumns(columns.value)
-  const merged = mergeDefaultColumns(userCols, t, true, 'approval')
+  const merged = mergeDefaultColumns(userCols, t, true, 'company')
   const keys = visibleColumnKeys.value
   if (keys.length > 0) {
     return filterTableColumnsByVisibleKeys(merged, keys, merged)
@@ -452,7 +452,7 @@ const resolvedSummaryColumns = computed(() => {
     idColumnKey: 'meetingAttendeeId',
     actionColumnKey: 'action',
     tableMode: 'masterDetailDetail',
-    entityScope: 'approval',
+    entityScope: 'company',
   })
 })
 

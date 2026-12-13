@@ -239,6 +239,10 @@ public class TaktAutofacModule : Autofac.Module
             .As<Takt.Application.Services.Workflow.ITaktWorkflowSignalRNotifier>()
             .InstancePerLifetimeScope();
 
+        builder.RegisterType<Takt.Application.Services.Workflow.FlowEngine.TaktFlowRuntimeNotifyService>()
+            .As<Takt.Application.Services.Workflow.FlowEngine.ITaktFlowRuntimeNotifyService>()
+            .InstancePerLifetimeScope();
+
         builder.RegisterAssemblyTypes(assemblies)
             .Where(t => t.IsClass && !t.IsAbstract && typeof(ITaktQuartzJobHandler).IsAssignableFrom(t))
             .As<ITaktQuartzJobHandler>()

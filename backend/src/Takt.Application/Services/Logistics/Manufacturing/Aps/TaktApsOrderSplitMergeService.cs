@@ -226,7 +226,7 @@ public class TaktApsOrderSplitMergeService : TaktServiceBase, ITaktApsOrderSplit
     public async Task<(string fileName, byte[] content)> GetApsOrderSplitMergeTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktApsOrderSplitMergeTemplateDto>(
-            sheetName ?? "APS订单拆分与合并导入模板",
+            sheetName ?? "ApsOrderSplitMergeTpl",
             fileName ?? "APS订单拆分与合并导入模板.xlsx");
     }
 
@@ -241,7 +241,7 @@ public class TaktApsOrderSplitMergeService : TaktServiceBase, ITaktApsOrderSplit
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktApsOrderSplitMergeImportDto>(fileStream, sheetName ?? "APS订单拆分与合并导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktApsOrderSplitMergeImportDto>(fileStream, sheetName ?? "ApsOrderSplitMergeTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -292,7 +292,7 @@ public class TaktApsOrderSplitMergeService : TaktServiceBase, ITaktApsOrderSplit
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsOrderSplitMergeExportDto>(),
-                sheetName ?? "APS订单拆分与合并数据",
+                sheetName ?? "ApsOrderSplitMerge",
                 fileName ?? "APS订单拆分与合并导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -301,13 +301,13 @@ public class TaktApsOrderSplitMergeService : TaktServiceBase, ITaktApsOrderSplit
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsOrderSplitMergeExportDto>(),
-                sheetName ?? "APS订单拆分与合并数据",
+                sheetName ?? "ApsOrderSplitMerge",
                 fileName ?? "APS订单拆分与合并导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktApsOrderSplitMergeExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "APS订单拆分与合并数据",
+            sheetName ?? "ApsOrderSplitMerge",
             fileName ?? "APS订单拆分与合并导出.xlsx");
     }
 

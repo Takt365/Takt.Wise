@@ -207,6 +207,28 @@ export function importSystemProperty(file: globalThis.File, sheetName?: string):
 }
 
 /**
+ * 应用文案系统属性（属性值为多语言 JSON）
+ */
+export interface AppSystemPropertyValue {
+  /** 属性键，如 common.page.app.title */
+  systemPropertyKey: string
+  /** 多语言 JSON，键为 zh-CN、zh-HK、en-US、ja-JP */
+  systemPropertyValue?: string
+}
+
+/**
+ * 获取应用文案（登录页与已登录页共用；须已带租户与公司请求头）
+ * @returns {Promise<AppSystemPropertyValue[]>} 属性键与多语言 JSON
+ */
+export function getAppSystemProperties(): Promise<AppSystemPropertyValue[]> {
+  return request<AppSystemPropertyValue[]>({
+    url: `${SYSTEM_PROPERTY_API_BASE}/app`,
+    method: 'get',
+    skipTokenRefresh: true,
+  });
+}
+
+/**
  * 导出系统属性
  * @param {any} query query
  * @param {string} sheetName sheetName

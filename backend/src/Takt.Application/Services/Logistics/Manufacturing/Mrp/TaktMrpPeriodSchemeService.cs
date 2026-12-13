@@ -226,7 +226,7 @@ public class TaktMrpPeriodSchemeService : TaktServiceBase, ITaktMrpPeriodSchemeS
     public async Task<(string fileName, byte[] content)> GetMrpPeriodSchemeTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMrpPeriodSchemeTemplateDto>(
-            sheetName ?? "MRP周期方案导入模板",
+            sheetName ?? "MrpPeriodSchemeTpl",
             fileName ?? "MRP周期方案导入模板.xlsx");
     }
 
@@ -241,7 +241,7 @@ public class TaktMrpPeriodSchemeService : TaktServiceBase, ITaktMrpPeriodSchemeS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMrpPeriodSchemeImportDto>(fileStream, sheetName ?? "MRP周期方案导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMrpPeriodSchemeImportDto>(fileStream, sheetName ?? "MrpPeriodSchemeTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -292,7 +292,7 @@ public class TaktMrpPeriodSchemeService : TaktServiceBase, ITaktMrpPeriodSchemeS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMrpPeriodSchemeExportDto>(),
-                sheetName ?? "MRP周期方案数据",
+                sheetName ?? "MrpPeriodScheme",
                 fileName ?? "MRP周期方案导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -301,13 +301,13 @@ public class TaktMrpPeriodSchemeService : TaktServiceBase, ITaktMrpPeriodSchemeS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMrpPeriodSchemeExportDto>(),
-                sheetName ?? "MRP周期方案数据",
+                sheetName ?? "MrpPeriodScheme",
                 fileName ?? "MRP周期方案导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMrpPeriodSchemeExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "MRP周期方案数据",
+            sheetName ?? "MrpPeriodScheme",
             fileName ?? "MRP周期方案导出.xlsx");
     }
 

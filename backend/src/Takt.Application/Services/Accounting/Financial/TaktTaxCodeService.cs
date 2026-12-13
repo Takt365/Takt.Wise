@@ -256,7 +256,7 @@ public class TaktTaxCodeService : TaktServiceBase, ITaktTaxCodeService
     public async Task<(string fileName, byte[] content)> GetTaxCodeTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktTaxCodeTemplateDto>(
-            sheetName ?? "税收代码导入模板",
+            sheetName ?? "TaxCodeTpl",
             fileName ?? "税收代码导入模板.xlsx");
     }
 
@@ -271,7 +271,7 @@ public class TaktTaxCodeService : TaktServiceBase, ITaktTaxCodeService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktTaxCodeImportDto>(fileStream, sheetName ?? "税收代码导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktTaxCodeImportDto>(fileStream, sheetName ?? "TaxCodeTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -331,7 +331,7 @@ public class TaktTaxCodeService : TaktServiceBase, ITaktTaxCodeService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktTaxCodeExportDto>(),
-                sheetName ?? "税收代码数据",
+                sheetName ?? "TaxCode",
                 fileName ?? "税收代码导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -340,13 +340,13 @@ public class TaktTaxCodeService : TaktServiceBase, ITaktTaxCodeService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktTaxCodeExportDto>(),
-                sheetName ?? "税收代码数据",
+                sheetName ?? "TaxCode",
                 fileName ?? "税收代码导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktTaxCodeExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "税收代码数据",
+            sheetName ?? "TaxCode",
             fileName ?? "税收代码导出.xlsx");
     }
 

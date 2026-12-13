@@ -262,7 +262,7 @@ public class TaktProductionPlanLineService : TaktServiceBase, ITaktProductionPla
     public async Task<(string fileName, byte[] content)> GetProductionPlanLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktProductionPlanLineTemplateDto>(
-            sheetName ?? "生产计划明细导入模板",
+            sheetName ?? "ProductionPlanLineTpl",
             fileName ?? "生产计划明细导入模板.xlsx");
     }
 
@@ -277,7 +277,7 @@ public class TaktProductionPlanLineService : TaktServiceBase, ITaktProductionPla
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktProductionPlanLineImportDto>(fileStream, sheetName ?? "生产计划明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktProductionPlanLineImportDto>(fileStream, sheetName ?? "ProductionPlanLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -349,7 +349,7 @@ public class TaktProductionPlanLineService : TaktServiceBase, ITaktProductionPla
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProductionPlanLineExportDto>(),
-                sheetName ?? "生产计划明细数据",
+                sheetName ?? "ProductionPlanLine",
                 fileName ?? "生产计划明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -358,13 +358,13 @@ public class TaktProductionPlanLineService : TaktServiceBase, ITaktProductionPla
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProductionPlanLineExportDto>(),
-                sheetName ?? "生产计划明细数据",
+                sheetName ?? "ProductionPlanLine",
                 fileName ?? "生产计划明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktProductionPlanLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "生产计划明细数据",
+            sheetName ?? "ProductionPlanLine",
             fileName ?? "生产计划明细导出.xlsx");
     }
 

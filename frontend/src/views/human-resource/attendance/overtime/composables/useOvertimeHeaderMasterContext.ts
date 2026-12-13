@@ -16,17 +16,20 @@ export type OvertimeHeaderRowRecord = OvertimeHeader | Record<string, unknown>
 export interface OvertimeHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<OvertimeHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const overtimeHeaderMasterContextKey: InjectionKey<OvertimeHeaderMasterContext> = Symbol('overtimeHeaderMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {OvertimeHeaderMasterContext} 主表上下文
  */
-export function provideOvertimeHeaderMasterContext(): OvertimeHeaderMasterContext {
+export function provideOvertimeHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): OvertimeHeaderMasterContext {
   const selecmedMasterRow = ref<OvertimeHeaderRowRecord | null>(null)
-  const ctx: OvertimeHeaderMasterContext = { selecmedMasterRow }
+  const ctx: OvertimeHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(overtimeHeaderMasterContextKey, ctx)
   return ctx
 }

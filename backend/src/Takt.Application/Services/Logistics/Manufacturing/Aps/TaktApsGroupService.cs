@@ -305,7 +305,7 @@ public class TaktApsGroupService : TaktServiceBase, ITaktApsGroupService
     public async Task<(string fileName, byte[] content)> GetApsGroupTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktApsGroupTemplateDto>(
-            sheetName ?? "APS组主数据导入模板",
+            sheetName ?? "ApsGroupTpl",
             fileName ?? "APS组主数据导入模板.xlsx");
     }
 
@@ -320,7 +320,7 @@ public class TaktApsGroupService : TaktServiceBase, ITaktApsGroupService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktApsGroupImportDto>(fileStream, sheetName ?? "APS组主数据导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktApsGroupImportDto>(fileStream, sheetName ?? "ApsGroupTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -381,7 +381,7 @@ public class TaktApsGroupService : TaktServiceBase, ITaktApsGroupService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsGroupExportDto>(),
-                sheetName ?? "APS组主数据数据",
+                sheetName ?? "ApsGroup",
                 fileName ?? "APS组主数据导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -390,13 +390,13 @@ public class TaktApsGroupService : TaktServiceBase, ITaktApsGroupService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsGroupExportDto>(),
-                sheetName ?? "APS组主数据数据",
+                sheetName ?? "ApsGroup",
                 fileName ?? "APS组主数据导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktApsGroupExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "APS组主数据数据",
+            sheetName ?? "ApsGroup",
             fileName ?? "APS组主数据导出.xlsx");
     }
 

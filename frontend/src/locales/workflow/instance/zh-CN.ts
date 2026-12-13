@@ -47,7 +47,7 @@ export default {
     },
     confirm: {
       resume: "确定恢复流程「{name}」吗？",
-      revoke: "确定撤回流程「{name}」吗？",
+      revoke: "确定撤回流程「{name}」为草稿吗？撤回后可修改并重新提交。",
     },
     msg: {
       suspend: {

@@ -42,19 +42,6 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="pi.label('periodCode')"
                 name="periodCode"
               >
@@ -130,7 +117,6 @@
                   v-model:value="formState.customerCode"
                   api-url="TaktCustomers/options"
                   :placeholder="pi.ph('customerCode')"
-                  allow-clear
                   :disabled="!!formData?.profitCenterVoucherId"
                 />
               </a-form-item>
@@ -158,7 +144,7 @@
                   v-model:value="formState.supplierCode"
                   api-url="TaktSuppliers/options"
                   :placeholder="pi.ph('supplierCode')"
-                  allow-clear
+                  :disabled="!!formData?.profitCenterVoucherId"
                 />
               </a-form-item>
             </a-col>
@@ -176,6 +162,16 @@
                 />
               </a-form-item>
             </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-1"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (2/5)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
                 :label="pi.label('profitCenterCode')"
@@ -231,16 +227,6 @@
                 />
               </a-form-item>
             </a-col>
-          </a-row>
-        </div>
-      </a-tab-pane>
-      <a-tab-pane
-        key="tab-1"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (2/5)'"
-        force-render
-      >
-        <div :class="formContentClass">
-          <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
                 :label="pi.label('materialDescription')"
@@ -414,7 +400,6 @@
                   v-model:value="formState.prodOrderType"
                   dict-type="logistics_manufacturing_prod_order_type"
                   :placeholder="pi.ph('prodOrderType')"
-                  allow-clear
                 />
               </a-form-item>
             </a-col>
@@ -427,7 +412,7 @@
                   v-model:value="formState.prodOrderCode"
                   api-url="TaktProductionOrders/options"
                   :placeholder="pi.ph('prodOrderCode')"
-                  allow-clear
+                  :disabled="!!formData?.profitCenterVoucherId"
                 />
               </a-form-item>
             </a-col>
@@ -452,32 +437,6 @@
                   v-model:value="formState.movementType"
                   dict-type="logistics_materials_movement_type"
                   :placeholder="pi.ph('movementType')"
-                  allow-clear
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('purchaseOrderCode')"
-                name="purchaseOrderCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.purchaseOrderCode"
-                  api-url="TaktPurchaseOrderHeaders/options"
-                  :placeholder="pi.ph('purchaseOrderCode')"
-                  allow-clear
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('purchaseOrderLineNumber')"
-                name="purchaseOrderLineNumber"
-              >
-                <a-input-number
-                  v-model:value="formState.purchaseOrderLineNumber"
-                  :placeholder="pi.ph('purchaseOrderLineNumber')"
-                  style="width: 100%"
                 />
               </a-form-item>
             </a-col>
@@ -493,6 +452,31 @@
           <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
+                :label="pi.label('purchaseOrderCode')"
+                name="purchaseOrderCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.purchaseOrderCode"
+                  api-url="TaktPurchaseOrderHeaders/options"
+                  :placeholder="pi.ph('purchaseOrderCode')"
+                  :disabled="!!formData?.profitCenterVoucherId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('purchaseOrderLineNumber')"
+                name="purchaseOrderLineNumber"
+              >
+                <a-input-number
+                  v-model:value="formState.purchaseOrderLineNumber"
+                  :placeholder="pi.ph('purchaseOrderLineNumber')"
+                  style="width: 100%"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
                 :label="pi.label('salesOrderCode')"
                 name="salesOrderCode"
               >
@@ -500,7 +484,7 @@
                   v-model:value="formState.salesOrderCode"
                   api-url="TaktSalesOrderHeaders/options"
                   :placeholder="pi.ph('salesOrderCode')"
-                  allow-clear
+                  :disabled="!!formData?.profitCenterVoucherId"
                 />
               </a-form-item>
             </a-col>
@@ -569,6 +553,19 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
                 name="extField"
                 class="takt-form-item-ext-field"
               >
@@ -620,9 +617,9 @@
  * 利润中心凭证 一行对应一个工厂、一张凭证的一个序号维护表单 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
  * @module views/accounting/financial/profit-center-voucher/components
  */
+import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 
 import { useI18n } from 'vue-i18n'
-import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useProfitCenterVoucherI18n } from '../composables/useProfitCenterVoucherI18n'
 
@@ -643,7 +640,7 @@ const tenantStore = useTenantStore()
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / 区域文化 / 工厂（新增取当前登录，只读；修改不覆盖）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -688,14 +685,11 @@ const formRef = ref()
 const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
-  materialType: "ROH",
-  baseUnit: "PC",
   transactionCurrencyCode: "CNY",
   debitCreditIndicator: "S",
-  lineNumber: 0,
-  transactionQuantity: 0,
-  transactionAmount: 0,
-  referenceLineNumber: 0
+  prodOrderType: "ZDTA",
+  materialType: "ROH",
+  movementType: "101"
 }
 
 /** 写入表单默认值（新增 / resetFields / 弹窗再次打开时） */
@@ -721,7 +715,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -763,6 +756,13 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
+  postingDate: [
+    {
+      required: true,
+      message: pi.ph('postingDate'),
+      trigger: 'change'
+    }
+  ],
   profitCenterVoucherCode: [
     {
       required: true,
@@ -783,10 +783,10 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  materialType: [
+  profitCenterCode: [
     {
       required: true,
-      message: pi.ph('materialType'),
+      message: pi.ph('profitCenterCode'),
       trigger: 'change'
     }
   ],
@@ -801,20 +801,6 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     {
       required: true,
       message: pi.ph('materialCode'),
-      trigger: 'change'
-    }
-  ],
-  profitCenterCode: [
-    {
-      required: true,
-      message: pi.ph('profitCenterCode'),
-      trigger: 'change'
-    }
-  ],
-  accountTitleCode: [
-    {
-      required: true,
-      message: pi.ph('accountTitleCode'),
       trigger: 'change'
     }
   ],
@@ -878,13 +864,6 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  profitCenterVoucherType: [
-    {
-      required: true,
-      message: pi.ph('profitCenterVoucherType'),
-      trigger: 'change'
-    }
-  ],
   debitCreditIndicator: [
     {
       required: true,
@@ -892,10 +871,24 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
-  postingDate: [
+  accountTitleCode: [
     {
       required: true,
-      message: pi.ph('postingDate'),
+      message: pi.ph('accountTitleCode'),
+      trigger: 'change'
+    }
+  ],
+  profitCenterVoucherType: [
+    {
+      required: true,
+      message: pi.ph('profitCenterVoucherType'),
+      trigger: 'change'
+    }
+  ],
+  materialType: [
+    {
+      required: true,
+      message: pi.ph('materialType'),
       trigger: 'change'
     }
   ],
@@ -998,7 +991,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.profitCenterVoucherId)
+  if (!props.formData?.profitCenterVoucherId) {
+    applyScopeDefaults(formState, true)
+  }
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

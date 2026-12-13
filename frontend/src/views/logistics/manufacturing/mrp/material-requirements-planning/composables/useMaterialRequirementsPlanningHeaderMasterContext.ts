@@ -16,17 +16,20 @@ export type MaterialRequirementsPlanningHeaderRowRecord = MaterialRequirementsPl
 export interface MaterialRequirementsPlanningHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<MaterialRequirementsPlanningHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const materialRequirementsPlanningHeaderMasterContextKey: InjectionKey<MaterialRequirementsPlanningHeaderMasterContext> = Symbol('material-requirements-planningMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {MaterialRequirementsPlanningHeaderMasterContext} 主表上下文
  */
-export function provideMaterialRequirementsPlanningHeaderMasterContext(): MaterialRequirementsPlanningHeaderMasterContext {
+export function provideMaterialRequirementsPlanningHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): MaterialRequirementsPlanningHeaderMasterContext {
   const selecmedMasterRow = ref<MaterialRequirementsPlanningHeaderRowRecord | null>(null)
-  const ctx: MaterialRequirementsPlanningHeaderMasterContext = { selecmedMasterRow }
+  const ctx: MaterialRequirementsPlanningHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(materialRequirementsPlanningHeaderMasterContextKey, ctx)
   return ctx
 }

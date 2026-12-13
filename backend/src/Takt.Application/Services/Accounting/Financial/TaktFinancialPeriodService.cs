@@ -213,7 +213,7 @@ public class TaktFinancialPeriodService : TaktServiceBase, ITaktFinancialPeriodS
     public async Task<(string fileName, byte[] content)> GetFinancialPeriodTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktFinancialPeriodTemplateDto>(
-            sheetName ?? "财务期间导入模板",
+            sheetName ?? "FinancialPeriodTpl",
             fileName ?? "财务期间导入模板.xlsx");
     }
 
@@ -228,7 +228,7 @@ public class TaktFinancialPeriodService : TaktServiceBase, ITaktFinancialPeriodS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktFinancialPeriodImportDto>(fileStream, sheetName ?? "财务期间导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktFinancialPeriodImportDto>(fileStream, sheetName ?? "FinancialPeriodTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -281,13 +281,13 @@ public class TaktFinancialPeriodService : TaktServiceBase, ITaktFinancialPeriodS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktFinancialPeriodExportDto>(),
-                sheetName ?? "财务期间数据",
+                sheetName ?? "FinancialPeriod",
                 fileName ?? "财务期间导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktFinancialPeriodExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "财务期间数据",
+            sheetName ?? "FinancialPeriod",
             fileName ?? "财务期间导出.xlsx");
     }
 

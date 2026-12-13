@@ -306,7 +306,7 @@ public class TaktWarehouseHeaderService : TaktServiceBase, ITaktWarehouseHeaderS
     public async Task<(string fileName, byte[] content)> GetWarehouseHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktWarehouseHeaderTemplateDto>(
-            sheetName ?? "仓库主数据导入模板",
+            sheetName ?? "WarehouseHeaderTpl",
             fileName ?? "仓库主数据导入模板.xlsx");
     }
 
@@ -321,7 +321,7 @@ public class TaktWarehouseHeaderService : TaktServiceBase, ITaktWarehouseHeaderS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktWarehouseHeaderImportDto>(fileStream, sheetName ?? "仓库主数据导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktWarehouseHeaderImportDto>(fileStream, sheetName ?? "WarehouseHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -380,7 +380,7 @@ public class TaktWarehouseHeaderService : TaktServiceBase, ITaktWarehouseHeaderS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktWarehouseHeaderExportDto>(),
-                sheetName ?? "仓库主数据数据",
+                sheetName ?? "WarehouseHeader",
                 fileName ?? "仓库主数据导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -389,13 +389,13 @@ public class TaktWarehouseHeaderService : TaktServiceBase, ITaktWarehouseHeaderS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktWarehouseHeaderExportDto>(),
-                sheetName ?? "仓库主数据数据",
+                sheetName ?? "WarehouseHeader",
                 fileName ?? "仓库主数据导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktWarehouseHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "仓库主数据数据",
+            sheetName ?? "WarehouseHeader",
             fileName ?? "仓库主数据导出.xlsx");
     }
 

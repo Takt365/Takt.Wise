@@ -95,7 +95,12 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         _materialPlantRepository = materialPlantRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 查询栏工厂选项（采购订单本表 PlantCode 去重）
+    /// </summary>
+    /// <param name="plantCode">工厂代码（可选）</param>
+    /// <param name="keyword">关键字（可选）</param>
+    /// <returns>下拉选项</returns>
     public async Task<List<TaktSelectOption>> GetPurchasePriceDeviationPlantOptionsAsync(
         string? plantCode = null,
         string? keyword = null)
@@ -125,7 +130,14 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
             .ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 查询栏供应商选项（工厂 + 订单期间，订单本表去重）
+    /// </summary>
+    /// <param name="plantCode">工厂代码</param>
+    /// <param name="keyword">关键字（可选）</param>
+    /// <param name="periodDateStart">订单期间起（当月首日）</param>
+    /// <param name="periodDateEnd">订单期间止（当月首日）</param>
+    /// <returns>下拉选项</returns>
     public async Task<List<TaktSelectOption>> GetPurchasePriceDeviationSupplierOptionsAsync(
         string? plantCode = null,
         string? keyword = null,
@@ -171,7 +183,15 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
             .ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 查询栏物料选项（工厂 + 订单期间 + 可选供应商；订单明细去重；远程搜索上限）
+    /// </summary>
+    /// <param name="plantCode">工厂代码</param>
+    /// <param name="keyword">关键字（可选）</param>
+    /// <param name="supplierCode">供应商（可选）</param>
+    /// <param name="periodDateStart">订单期间起（当月首日）</param>
+    /// <param name="periodDateEnd">订单期间止（当月首日）</param>
+    /// <returns>下拉选项</returns>
     public async Task<List<TaktSelectOption>> GetPurchasePriceDeviationMaterialOptionsAsync(
         string? plantCode = null,
         string? keyword = null,
@@ -256,7 +276,11 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
             .ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// PO 价偏离 PCR 分析（分页）
+    /// </summary>
+    /// <param name="queryDto">查询条件</param>
+    /// <returns>偏离结果</returns>
     public async Task<TaktPurchasePriceDeviationResultDto> GetPurchasePriceDeviationAnalysisAsync(
         TaktPurchasePriceDeviationQueryDto queryDto)
     {
@@ -276,7 +300,13 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导出 PO 价偏离 PCR 清单
+    /// </summary>
+    /// <param name="query">查询条件</param>
+    /// <param name="sheetName">工作表名</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>Excel 文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportPurchasePriceDeviationAnalysisAsync(
         TaktPurchasePriceDeviationQueryDto query,
         string? sheetName = null,
@@ -770,7 +800,12 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         return builder.ToString();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 查询栏工厂选项（物料凭证行 PlantCode 去重）
+    /// </summary>
+    /// <param name="plantCode">工厂代码（可选）</param>
+    /// <param name="keyword">关键字（可选）</param>
+    /// <returns>下拉选项</returns>
     public async Task<List<TaktSelectOption>> GetMiroPricePcrDeviationPlantOptionsAsync(
         string? plantCode = null,
         string? keyword = null)
@@ -800,7 +835,14 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
             .ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 查询栏供应商选项（工厂 + 过账期间，凭证行去重）
+    /// </summary>
+    /// <param name="plantCode">工厂代码</param>
+    /// <param name="keyword">关键字（可选）</param>
+    /// <param name="periodDateStart">过账期间起（当月首日）</param>
+    /// <param name="periodDateEnd">过账期间止（当月首日）</param>
+    /// <returns>下拉选项</returns>
     public async Task<List<TaktSelectOption>> GetMiroPricePcrDeviationSupplierOptionsAsync(
         string? plantCode = null,
         string? keyword = null,
@@ -850,7 +892,15 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
             .ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 查询栏物料选项（工厂 + 过账期间 + 可选供应商；凭证行去重）
+    /// </summary>
+    /// <param name="plantCode">工厂代码</param>
+    /// <param name="keyword">关键字（可选）</param>
+    /// <param name="supplierCode">供应商（可选）</param>
+    /// <param name="periodDateStart">过账期间起（当月首日）</param>
+    /// <param name="periodDateEnd">过账期间止（当月首日）</param>
+    /// <returns>下拉选项</returns>
     public async Task<List<TaktSelectOption>> GetMiroPricePcrDeviationMaterialOptionsAsync(
         string? plantCode = null,
         string? keyword = null,
@@ -933,7 +983,11 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
             .ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// MIRO 价偏离 PCR 分析（分页）
+    /// </summary>
+    /// <param name="queryDto">查询条件</param>
+    /// <returns>偏离结果</returns>
     public async Task<TaktMiroPricePcrDeviationResultDto> GetMiroPricePcrDeviationAnalysisAsync(
         TaktMiroPricePcrDeviationQueryDto queryDto)
     {
@@ -953,7 +1007,13 @@ public class TaktPurchasePriceDeviationService : TaktServiceBase, ITaktPurchaseP
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导出 MIRO 价偏离 PCR 清单
+    /// </summary>
+    /// <param name="query">查询条件</param>
+    /// <param name="sheetName">工作表名</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>Excel 文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportMiroPricePcrDeviationAnalysisAsync(
         TaktMiroPricePcrDeviationQueryDto query,
         string? sheetName = null,

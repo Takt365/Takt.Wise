@@ -192,13 +192,13 @@ public class TaktDeltaLogService : TaktServiceBase, ITaktDeltaLogService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktDeltaLogExportDto>(),
-                sheetName ?? "差异日志数据",
+                sheetName ?? "DeltaLog",
                 fileName ?? "差异日志导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktDeltaLogExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "差异日志数据",
+            sheetName ?? "DeltaLog",
             fileName ?? "差异日志导出.xlsx");
     }
 

@@ -229,7 +229,7 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
     public async Task<(string fileName, byte[] content)> GetMaintenanceNotificationTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMaintenanceNotificationTemplateDto>(
-            sheetName ?? "维护通知单导入模板",
+            sheetName ?? "MaintenanceNotificationTpl",
             fileName ?? "维护通知单导入模板.xlsx");
     }
 
@@ -244,7 +244,7 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMaintenanceNotificationImportDto>(fileStream, sheetName ?? "维护通知单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMaintenanceNotificationImportDto>(fileStream, sheetName ?? "MaintenanceNotificationTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -298,7 +298,7 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaintenanceNotificationExportDto>(),
-                sheetName ?? "维护通知单数据",
+                sheetName ?? "MaintenanceNotification",
                 fileName ?? "维护通知单导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -307,13 +307,13 @@ public class TaktMaintenanceNotificationService : TaktServiceBase, ITaktMaintena
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaintenanceNotificationExportDto>(),
-                sheetName ?? "维护通知单数据",
+                sheetName ?? "MaintenanceNotification",
                 fileName ?? "维护通知单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMaintenanceNotificationExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "维护通知单数据",
+            sheetName ?? "MaintenanceNotification",
             fileName ?? "维护通知单导出.xlsx");
     }
 

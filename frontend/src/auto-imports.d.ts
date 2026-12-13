@@ -20,6 +20,7 @@ declare global {
   const TAKT_HEADER_LINE_LR_SCROLL_Y_KEY: typeof import('./composables/useTaktHeaderLineLrScrollY').TAKT_HEADER_LINE_LR_SCROLL_Y_KEY
   const WORKFLOW_TABLE_NAMES: typeof import('./composables/useWorkflowSignalrRefresh').WORKFLOW_TABLE_NAMES
   const acceptHMRUpdate: typeof import('pinia').acceptHMRUpdate
+  const applyListPeriodDateRange: typeof import('./composables/useListPeriodQuery').applyListPeriodDateRange
   const buildCurrentMonthPeriodRange: typeof import('./composables/useListPeriodQuery').buildCurrentMonthPeriodRange
   const computed: typeof import('vue').computed
   const createApp: typeof import('vue').createApp
@@ -155,6 +156,9 @@ declare global {
   export type { TaktLazyTreeNode, MapLazyTreeNodesOptions, MergeLazyTreeOptions } from './composables/useLazyTree'
   import('./composables/useLazyTree')
   // @ts-ignore
+  export type { ListPeriodRange } from './composables/useListPeriodQuery'
+  import('./composables/useListPeriodQuery')
+  // @ts-ignore
   export type { UseLoginFieldSyncOptions } from './composables/useLoginFieldSync'
   import('./composables/useLoginFieldSync')
   // @ts-ignore
@@ -188,6 +192,7 @@ declare module 'vue' {
     readonly TAKT_HEADER_LINE_LR_SCROLL_Y_KEY: UnwrapRef<typeof import('./composables/useTaktHeaderLineLrScrollY')['TAKT_HEADER_LINE_LR_SCROLL_Y_KEY']>
     readonly WORKFLOW_TABLE_NAMES: UnwrapRef<typeof import('./composables/useWorkflowSignalrRefresh')['WORKFLOW_TABLE_NAMES']>
     readonly acceptHMRUpdate: UnwrapRef<typeof import('pinia')['acceptHMRUpdate']>
+    readonly applyListPeriodDateRange: UnwrapRef<typeof import('./composables/useListPeriodQuery')['applyListPeriodDateRange']>
     readonly buildCurrentMonthPeriodRange: UnwrapRef<typeof import('./composables/useListPeriodQuery')['buildCurrentMonthPeriodRange']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly createApp: UnwrapRef<typeof import('vue')['createApp']>

@@ -125,8 +125,8 @@
         v-if="importVisible"
         :entity-i18n-key="VISITOR_SELF_I18N_KEY"
         file-type="xlsx"
-        :sheet-name="excelNames.sheet"
-        :template-file-name="excelNames.fileBase"
+        :sheet-name="workbookNames.templateSheet"
+        :template-file-name="workbookNames.fileBase"
         :download-template="handleDownloadTemplate"
         :import-file="handleImportFile"
         :max-size="10"
@@ -166,7 +166,7 @@ import VisitorLinePanel from './components/VisitorLinePanel.vue'
 import { provideVisitorMasterContext, type VisitorRowRecord } from './composables/useVisitorHeaderMasterContext'
 import { getVisitorHeaderList, getVisitorHeaderById, createVisitorHeader, updateVisitorHeader, deleteVisitorHeaderById, deleteVisitorHeaderBatch, getVisitorTemplate, importVisitorHeader, exportVisitorHeader } from '@/api/routine/visitor-center/visitorHeader.api'
 import type { VisitorHeader, VisitorQuery } from '@/types/routine/visitor-center/visitorHeader.types'
-import { taktExcelEntityNames } from '@/utils/naming'
+import { taktExcelEntityNames, taktHeaderLineWorkbookNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
@@ -186,6 +186,8 @@ const pi = useVisitorHeaderI18n()
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktVisitorHeader')
+/** 主子表工作簿：文件名去掉 Header；模板主表 sheet 带 Tpl */
+const workbookNames = taktHeaderLineWorkbookNames('TaktVisitorHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -615,11 +617,11 @@ async function handleExport() {
     const exportMeta = await exportVisitorHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      workbookNames.exportFileBase
     )
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const fallbackBase = `${workbookNames.exportFileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
     const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
       contentDisposition: download.contentDisposition,

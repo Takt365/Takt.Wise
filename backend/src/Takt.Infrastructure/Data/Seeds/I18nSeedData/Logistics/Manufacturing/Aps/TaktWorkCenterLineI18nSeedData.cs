@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Aps
 // 文件名称：TaktWorkCenterLineI18nSeedData.cs
-// 创建时间：2026-12-04
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：TaktWorkCenterLine 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
@@ -127,13 +127,13 @@ public class TaktWorkCenterLineI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.workcenterline.resourcename", "zh-HK", "资源名称_hk", "资源名称"),
 
             // entity.workcenterline.resourcetype
-            new CultureLineSeedItem("entity.workcenterline.resourcetype", "en-US", "资源类型_us", "资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）"),
+            new CultureLineSeedItem("entity.workcenterline.resourcetype", "en-US", "资源类型_us", "资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）"),
             // entity.workcenterline.resourcetype
-            new CultureLineSeedItem("entity.workcenterline.resourcetype", "ja-JP", "资源类型_jp", "资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）"),
+            new CultureLineSeedItem("entity.workcenterline.resourcetype", "ja-JP", "资源类型_jp", "资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）"),
             // entity.workcenterline.resourcetype
-            new CultureLineSeedItem("entity.workcenterline.resourcetype", "zh-CN", "资源类型", "资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）"),
+            new CultureLineSeedItem("entity.workcenterline.resourcetype", "zh-CN", "资源类型", "资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）"),
             // entity.workcenterline.resourcetype
-            new CultureLineSeedItem("entity.workcenterline.resourcetype", "zh-HK", "资源类型_hk", "资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）"),
+            new CultureLineSeedItem("entity.workcenterline.resourcetype", "zh-HK", "资源类型_hk", "资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）"),
 
             // entity.workcenterline.parallelcapacity
             new CultureLineSeedItem("entity.workcenterline.parallelcapacity", "en-US", "并行能力_us", "并行能力（可同时加工任务数）"),

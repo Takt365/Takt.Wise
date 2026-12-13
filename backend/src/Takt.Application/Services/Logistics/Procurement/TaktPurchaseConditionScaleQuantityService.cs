@@ -238,7 +238,7 @@ public class TaktPurchaseConditionScaleQuantityService : TaktServiceBase, ITaktP
     public async Task<(string fileName, byte[] content)> GetPurchaseConditionScaleQuantityTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPurchaseConditionScaleQuantityTemplateDto>(
-            sheetName ?? "采购阶梯数量导入模板",
+            sheetName ?? "PurchaseConditionScaleQuantityT",
             fileName ?? "采购阶梯数量导入模板.xlsx");
     }
 
@@ -253,7 +253,7 @@ public class TaktPurchaseConditionScaleQuantityService : TaktServiceBase, ITaktP
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseConditionScaleQuantityImportDto>(fileStream, sheetName ?? "采购阶梯数量导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseConditionScaleQuantityImportDto>(fileStream, sheetName ?? "PurchaseConditionScaleQuantityT");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -307,7 +307,7 @@ public class TaktPurchaseConditionScaleQuantityService : TaktServiceBase, ITaktP
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseConditionScaleQuantityExportDto>(),
-                sheetName ?? "采购阶梯数量数据",
+                sheetName ?? "PurchaseConditionScaleQuantity",
                 fileName ?? "采购阶梯数量导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -316,13 +316,13 @@ public class TaktPurchaseConditionScaleQuantityService : TaktServiceBase, ITaktP
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseConditionScaleQuantityExportDto>(),
-                sheetName ?? "采购阶梯数量数据",
+                sheetName ?? "PurchaseConditionScaleQuantity",
                 fileName ?? "采购阶梯数量导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPurchaseConditionScaleQuantityExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "采购阶梯数量数据",
+            sheetName ?? "PurchaseConditionScaleQuantity",
             fileName ?? "采购阶梯数量导出.xlsx");
     }
 

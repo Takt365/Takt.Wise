@@ -40,10 +40,17 @@ public class TaktSalesQuotationWorkflowSeedData : ITaktSeedDataCoordinator
         NullValueHandling = NullValueHandling.Ignore
     };
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 执行顺序（数字越小越先执行）
+    /// </summary>
     public int Order => 67;
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 初始化种子数据（幂等性：存在则更新，不存在则创建）
+    /// </summary>
+    /// <param name="serviceProvider">服务提供者</param>
+    /// <param name="tenantCode">租户编码（可选，用于租户级实体种子数据）</param>
+    /// <returns>返回插入和更新的记录数（插入数, 更新数）</returns>
     public async Task<(int InsertCount, int UpdateCount)> SeedAsync(
         IServiceProvider serviceProvider,
         string? tenantCode = null)

@@ -56,18 +56,6 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="t('entity.sopdoccontent.culturecode')"
-                name="cultureCode"
-              >
-                <a-textarea
-                  v-model:value="formState.cultureCode"
-                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopdoccontent.culturecode') })"
-                  :rows="2"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="24">
-              <a-form-item
                 :label="t('entity.sopdoccontent.contenttitle')"
                 name="contentTitle"
               >
@@ -89,6 +77,19 @@
                   show-count
                   :maxlength="20"
                   allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="t('entity.sopdoccontent.culturecode')"
+                name="cultureCode"
+              >
+                <a-textarea
+                  v-model:value="formState.cultureCode"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.sopdoccontent.culturecode') })"
+                  :rows="2"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -133,7 +134,7 @@
                 />
               </a-form-item>
             </a-col>
-          </a-row>
+</a-row>
         </div>
       </a-tab-pane>
     </a-tabs>
@@ -158,7 +159,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["sopDocRevisionId","sopDocHeaderId","cultureCode","contentTitle","steps","extField","remark"]
+const formFields = ["sopDocRevisionId","sopDocHeaderId","contentTitle","steps","cultureCode","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {

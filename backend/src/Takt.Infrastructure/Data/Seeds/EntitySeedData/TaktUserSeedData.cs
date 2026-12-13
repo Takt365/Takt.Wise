@@ -129,7 +129,8 @@ public class TaktUserSeedData : ITaktSeedDataCoordinator
                 EmployeeHeaderId = employee.Id,
                 IsBuiltIn = 1,
                 UserStatus = 1,
-                PasswordExpireDays = UserName == "admin" ? 90 : 30,
+                PasswordExpireDays = 180,
+                PasswordChangedAt = DateTime.Now,
                 LoginCount = 0,
                 LoginFailCount = 0,
                 CultureCode = "en-US"
@@ -145,7 +146,7 @@ public class TaktUserSeedData : ITaktSeedDataCoordinator
             user.EmployeeHeaderId = employee.Id;
             user.IsBuiltIn = 1;
             user.UserStatus = 1;
-            user.PasswordExpireDays = UserName == "admin" ? 90 : 30;
+            user.PasswordExpireDays = 180;
             user.CultureCode = "en-US";
 
             await userRepository.UpdateAsync(user);

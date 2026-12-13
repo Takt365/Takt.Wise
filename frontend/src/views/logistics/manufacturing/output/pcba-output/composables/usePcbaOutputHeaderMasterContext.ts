@@ -16,17 +16,20 @@ export type PcbaOutputHeaderRowRecord = PcbaOutputHeader | Record<string, unknow
 export interface PcbaOutputHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<PcbaOutputHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const pcbaOutputHeaderMasterContextKey: InjectionKey<PcbaOutputHeaderMasterContext> = Symbol('pcba-outputMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {PcbaOutputHeaderMasterContext} 主表上下文
  */
-export function providePcbaOutputHeaderMasterContext(): PcbaOutputHeaderMasterContext {
+export function providePcbaOutputHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): PcbaOutputHeaderMasterContext {
   const selecmedMasterRow = ref<PcbaOutputHeaderRowRecord | null>(null)
-  const ctx: PcbaOutputHeaderMasterContext = { selecmedMasterRow }
+  const ctx: PcbaOutputHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(pcbaOutputHeaderMasterContextKey, ctx)
   return ctx
 }

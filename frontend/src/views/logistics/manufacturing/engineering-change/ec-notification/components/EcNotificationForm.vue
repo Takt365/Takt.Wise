@@ -29,42 +29,6 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('tenantCode')"
-                name="tenantCode"
-              >
-                <a-input
-                  v-model:value="formState.tenantCode"
-                  disabled
-                  :placeholder="pi.ph('tenantCode')"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('companyCode')"
-                name="companyCode"
-              >
-                <a-input
-                  v-model:value="formState.companyCode"
-                  disabled
-                  :placeholder="pi.ph('companyCode')"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <a-input
-                  v-model:value="formState.cultureCode"
-                  disabled
-                  :placeholder="pi.ph('cultureCode')"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="pi.label('plantCode')"
                 name="plantCode"
               >
@@ -237,6 +201,42 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('tenantCode')"
+                name="tenantCode"
+              >
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  disabled
+                  :placeholder="pi.ph('tenantCode')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('companyCode')"
+                name="companyCode"
+              >
+                <a-input
+                  v-model:value="formState.companyCode"
+                  disabled
+                  :placeholder="pi.ph('companyCode')"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <a-input
+                  v-model:value="formState.cultureCode"
+                  disabled
+                  :placeholder="pi.ph('cultureCode')"
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="24">
               <a-form-item
                 name="extField"
@@ -275,6 +275,78 @@
                   show-count
                   :maxlength="400"
                   allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvalStatus')" name="approvalStatus">
+                <TaktSelect
+                  v-model:value="formState.approvalStatus"
+                  dict-type="sys_approval_status"
+                  :placeholder="pi.ph('approvalStatus')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('flowInstanceId')" name="flowInstanceId">
+                <a-input
+                  v-model:value="formState.flowInstanceId"
+                  :placeholder="pi.ph('flowInstanceId')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('initiatorId')" name="initiatorId">
+                <a-input
+                  v-model:value="formState.initiatorId"
+                  :placeholder="pi.ph('initiatorId')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('initiatedAt')" name="initiatedAt">
+                <a-date-picker
+                  v-model:value="formState.initiatedAt"
+                  class="w-full"
+                  show-time
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvalOpinion')" name="approvalOpinion">
+                <a-textarea
+                  v-model:value="formState.approvalOpinion"
+                  :placeholder="pi.ph('approvalOpinion')"
+                  :rows="4"
+                  show-count
+                  :maxlength="500"
+                  allow-clear
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvedBy')" name="approvedBy">
+                <a-input
+                  v-model:value="formState.approvedBy"
+                  :placeholder="pi.ph('approvedBy')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvedAt')" name="approvedAt">
+                <a-date-picker
+                  v-model:value="formState.approvedAt"
+                  class="w-full"
+                  show-time
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -402,7 +474,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","ecNotificationCode","ecTeId","ecCode","ecTitle","ecNotificationDate","ecNotificationDeptCodes","ecNotificationDeptNames","ecNotificationNotifierGroupCode","ecNotificationNotifierGroupName","ecNotificationMethod","ecNotificationStatus","extField","remark"]
+const formFields = ["plantCode","ecNotificationCode","ecTeId","ecCode","ecTitle","ecNotificationDate","ecNotificationDeptCodes","ecNotificationDeptNames","ecNotificationNotifierGroupCode","ecNotificationNotifierGroupName","ecNotificationMethod","ecNotificationStatus","tenantCode","companyCode","cultureCode","extField","remark","approvalStatus","flowInstanceId","initiatorId","initiatedAt","approvalOpinion","approvedBy","approvedAt"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -422,7 +494,17 @@ const formRef = ref()
 const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  if (!target.tenantCode) target.tenantCode = tenantStore.tenantCode
+  if (!target.companyCode) target.companyCode = tenantStore.companyCode
+  if (!target.cultureCode) target.cultureCode = userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? ''
+  if (!target.plantCode) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.plantCode = nextPlant
+  }
+  if (!target.relatedPlant) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.relatedPlant = nextPlant
+  }
 }
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 ecNotificationId 才视为编辑） */
@@ -433,7 +515,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       deptGroupCodes.value = splitCodes(next.ecNotificationDeptCodes)
       notifierGroupCodes.value = splitCodes(next.ecNotificationNotifierGroupCode)
       Object.assign(formState, next)
@@ -557,7 +638,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.ecNotificationId)
+  if (!props.formData?.ecNotificationId) {
+    applyScopeDefaults(formState, true)
+  }
   deptGroupCodes.value = splitCodes(formState.ecNotificationDeptCodes)
   notifierGroupCodes.value = splitCodes(formState.ecNotificationNotifierGroupCode)
 

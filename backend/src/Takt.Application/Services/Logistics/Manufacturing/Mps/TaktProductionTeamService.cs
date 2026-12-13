@@ -125,9 +125,15 @@ public class TaktProductionTeamService : TaktServiceBase, ITaktProductionTeamSer
                 || (x.TeamName != null && x.TeamName.Contains(normalizedKeyword!)))
             .ToExpression();
         var list = await _productionTeamRepository.GetListAsync(predicate);
-        return list
-            .OrderBy(e => e.TeamCode, Comparer<string>.Create(TaktStringHelper.CompareNatural))
-            .ThenBy(e => e.TeamName, StringComparer.OrdinalIgnoreCase)
+        var ordered = string.Equals(category, "P", StringComparison.OrdinalIgnoreCase)
+            ? list
+                .OrderBy(e => PcbaTeamProcessRank(e.TeamCode))
+                .ThenBy(e => e.TeamCode, Comparer<string>.Create(TaktStringHelper.CompareNatural))
+                .ThenBy(e => e.TeamName, StringComparer.OrdinalIgnoreCase)
+            : list
+                .OrderBy(e => e.TeamCode, Comparer<string>.Create(TaktStringHelper.CompareNatural))
+                .ThenBy(e => e.TeamName, StringComparer.OrdinalIgnoreCase);
+        return ordered
             .Select(e => new TaktSelectOption
             {
                 DictValue = e.TeamCode,
@@ -135,6 +141,33 @@ public class TaktProductionTeamService : TaktServiceBase, ITaktProductionTeamSer
                 ExtValue = e.PlantCode,
                 ExtLabel = e.TeamCategory,
             }).ToList();
+    }
+
+    /// <summary>
+    /// PCBA 班组工艺顺序：SMT → AI → MI → RWC
+    /// </summary>
+    /// <param name="teamCode">班组编码</param>
+    /// <returns>排序权重，未识别的编码排在后面</returns>
+    private static int PcbaTeamProcessRank(string? teamCode)
+    {
+        var code = teamCode?.Trim() ?? string.Empty;
+        if (code.StartsWith("SMT", StringComparison.OrdinalIgnoreCase))
+        {
+            return 1;
+        }
+        if (code.StartsWith("AI", StringComparison.OrdinalIgnoreCase))
+        {
+            return 2;
+        }
+        if (code.StartsWith("MI", StringComparison.OrdinalIgnoreCase))
+        {
+            return 3;
+        }
+        if (code.StartsWith("RWC", StringComparison.OrdinalIgnoreCase))
+        {
+            return 4;
+        }
+        return 9;
     }
 
     /// <summary>
@@ -252,7 +285,7 @@ public class TaktProductionTeamService : TaktServiceBase, ITaktProductionTeamSer
     public async Task<(string fileName, byte[] content)> GetProductionTeamTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktProductionTeamTemplateDto>(
-            sheetName ?? "生产班组导入模板",
+            sheetName ?? "ProductionTeamTpl",
             fileName ?? "生产班组导入模板.xlsx");
     }
 
@@ -267,7 +300,7 @@ public class TaktProductionTeamService : TaktServiceBase, ITaktProductionTeamSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktProductionTeamImportDto>(fileStream, sheetName ?? "生产班组导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktProductionTeamImportDto>(fileStream, sheetName ?? "ProductionTeamTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -319,7 +352,7 @@ public class TaktProductionTeamService : TaktServiceBase, ITaktProductionTeamSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProductionTeamExportDto>(),
-                sheetName ?? "生产班组数据",
+                sheetName ?? "ProductionTeam",
                 fileName ?? "生产班组导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -328,13 +361,13 @@ public class TaktProductionTeamService : TaktServiceBase, ITaktProductionTeamSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProductionTeamExportDto>(),
-                sheetName ?? "生产班组数据",
+                sheetName ?? "ProductionTeam",
                 fileName ?? "生产班组导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktProductionTeamExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "生产班组数据",
+            sheetName ?? "ProductionTeam",
             fileName ?? "生产班组导出.xlsx");
     }
 

@@ -163,13 +163,13 @@ public class TaktSalesQuotationHeadersController : TaktControllerBase
     }
 
     /// <summary>
-    /// 按工厂物料预览上月 BOM 构成、标准工时与模具清单
+    /// 按工厂物料预览上月 BOM 构成、标准工时与模具装备清单
     /// </summary>
     /// <param name="materialCode">物料编码</param>
     /// <param name="plantCode">工厂代码</param>
     /// <param name="laborHourRate">人工小时费率</param>
     /// <param name="manufacturingHourRate">制造小时费率</param>
-    /// <returns>构成、工序、模具</returns>
+    /// <returns>构成、工序、模具装备</returns>
     [TaktPermission("logistics:sales:quotation:query", "销售报价物料分解预览")]
     [HttpGet("material-breakdown")]
     public async Task<IActionResult> PreviewSalesQuotationMaterialBreakdownAsync(
@@ -194,17 +194,17 @@ public class TaktSalesQuotationHeadersController : TaktControllerBase
     }
 
     /// <summary>
-    /// 按机种预览上月成品/半成品、各自 BOM、工序和去重模具
+    /// 按机种预览上月成品/半成品、各自 BOM、工序和去重模具装备
     /// </summary>
     /// <param name="modelCode">机种编码</param>
     /// <param name="plantCode">工厂代码</param>
     /// <param name="laborHourRate">人工小时费率</param>
     /// <param name="manufacturingHourRate">制造小时费率</param>
-    /// <param name="includeBomDetails">是否返回构成/工序/模具；false 仅成品行</param>
+    /// <param name="includeBomDetails">是否返回构成/工序/模具装备；false 仅成品行</param>
     /// <param name="componentPageIndex">构成页码（从 1）</param>
     /// <param name="componentPageSize">构成每页大小（clamp）</param>
     /// <param name="shareJudgmentOnly">true=仅采购件 F 判定行</param>
-    /// <returns>成品行、组件（当前页）、工序、模具</returns>
+    /// <returns>成品行、组件（当前页）、工序、模具装备</returns>
     [TaktPermission("logistics:sales:quotation:query", "销售报价机种分解预览")]
     [HttpGet("model-breakdown")]
     public async Task<IActionResult> PreviewSalesQuotationModelBreakdownAsync(
@@ -275,15 +275,15 @@ public class TaktSalesQuotationHeadersController : TaktControllerBase
     }
 
     /// <summary>
-    /// 按成品行获取模具明细
+    /// 按成品行获取模具装备明细
     /// </summary>
-    [TaktPermission("logistics:sales:quotation:query", "销售报价模具明细")]
-    [HttpGet("molds")]
-    public async Task<IActionResult> GetSalesQuotationMoldsByProductIdAsync([FromQuery] long productId)
+    [TaktPermission("logistics:sales:quotation:query", "销售报价模具装备明细")]
+    [HttpGet("toolings")]
+    public async Task<IActionResult> GetSalesQuotationToolingsByProductIdAsync([FromQuery] long productId)
     {
         try
         {
-            var result = await _salesQuotationHeaderService.GetSalesQuotationMoldsByProductIdAsync(productId);
+            var result = await _salesQuotationHeaderService.GetSalesQuotationToolingsByProductIdAsync(productId);
             return Success(result, "查询成功");
         }
         catch (Exception ex)
@@ -293,15 +293,15 @@ public class TaktSalesQuotationHeadersController : TaktControllerBase
     }
 
     /// <summary>
-    /// 保存成品行模具明细并重算
+    /// 保存成品行模具装备明细并重算
     /// </summary>
-    [TaktPermission("logistics:sales:quotation:update", "保存销售报价模具明细")]
-    [HttpPut("molds")]
-    public async Task<IActionResult> SaveSalesQuotationMoldsAsync([FromBody] TaktSalesQuotationMoldSaveDto dto)
+    [TaktPermission("logistics:sales:quotation:update", "保存销售报价模具装备明细")]
+    [HttpPut("toolings")]
+    public async Task<IActionResult> SaveSalesQuotationToolingsAsync([FromBody] TaktSalesQuotationToolingSaveDto dto)
     {
         try
         {
-            var result = await _salesQuotationHeaderService.SaveSalesQuotationMoldsAsync(dto);
+            var result = await _salesQuotationHeaderService.SaveSalesQuotationToolingsAsync(dto);
             return Success(result, "保存成功");
         }
         catch (Exception ex)

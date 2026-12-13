@@ -8,7 +8,7 @@
 ## 2. 代码对账（规则 09）
 
 - [x] 2.1 核对引擎五要素与 API：`TaktFlowEngineService` / `TaktFlowEngineController`（start、start-from-draft、complete、withdraw、transfer、add-sign、suspend、terminate 等）
-- [x] 2.2 核对撤回→Terminated、驳回双模式、流转 `TaktFlowTransition`；与简化状态机差距写入 spec
+- [x] 2.2 核对撤回→Draft（Form_Draft）、驳回双模式、流转 `TaktFlowTransition`；终止仍为 Terminated
 - [x] 2.3 核对与设变无耦合：FlowEngine 无 `TaktEcScopeExecOrchestrator` 调用
 
 ## 3. 主规范落地

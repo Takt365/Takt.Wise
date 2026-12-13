@@ -1,0 +1,223 @@
+/* ========================================
+ * 项目名称：节拍智控·TaktWise
+ * 命名空间：frontend/src/styles
+ * 文件名称：transfer-base.css
+ * 创建时间：2026-06-20
+ * 创建人：Takt365(Cursor AI)
+ * 功能描述：TaktTransfer 布局与主题色（明暗/主色一律走 --ant-color-*；弹窗壳用通用 TaktModal，禁止硬编码色值）
+ *
+ * 版权信息：Copyright (c) 2026 Takt  All rights reserved.
+ * 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
+ * ======================================== */
+
+/** Transfer：布局 + token 色 */
+.takt-transfer-spin {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+.takt-transfer-spin .ant-spin-container {
+  width: 100%;
+  max-width: 100%;
+}
+
+/**
+ * 左右两栏均分可用宽度（避免固定 180px×2 在窄弹窗内裁掉左栏）。
+ * 原生 ListBody / 自定义 #children 共用。
+ */
+.takt-transfer.ant-transfer {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  color: var(--ant-color-text);
+}
+
+.takt-transfer .ant-transfer-list {
+  flex: 1 1 0;
+  min-width: 140px;
+  width: auto !important;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  color: var(--ant-color-text);
+  background-color: var(--ant-color-bg-container);
+  border-color: var(--ant-color-border);
+}
+
+.takt-transfer .ant-transfer-list-header {
+  color: var(--ant-color-text);
+  background-color: var(--ant-color-bg-container);
+  border-bottom-color: var(--ant-color-split);
+}
+
+.takt-transfer .ant-transfer-list-header-title {
+  color: var(--ant-color-text);
+}
+
+.takt-transfer .ant-transfer-list-search .ant-input-affix-wrapper,
+.takt-transfer .ant-transfer-list-search .ant-input {
+  color: var(--ant-color-text);
+  background-color: var(--ant-color-bg-container);
+  border-color: var(--ant-color-border);
+}
+
+.takt-transfer .ant-transfer-list-search .ant-input::placeholder {
+  color: var(--ant-color-text-placeholder);
+}
+
+/** 中间 < > 操作列：随列表等高，按钮组垂直居中；按钮内图标再居中（避免偏下） */
+.takt-transfer .ant-transfer-operation {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  align-self: stretch;
+}
+
+.takt-transfer .ant-transfer-operation .ant-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  color: var(--ant-color-text);
+  background-color: var(--ant-color-bg-container);
+  border-color: var(--ant-color-border);
+}
+
+.takt-transfer .ant-transfer-operation .ant-btn-primary {
+  color: var(--ant-color-text-light-solid);
+  background-color: var(--ant-color-primary);
+  border-color: var(--ant-color-primary);
+}
+
+.takt-transfer .ant-transfer-operation .ant-btn .anticon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  vertical-align: 0;
+  color: inherit;
+}
+
+.takt-transfer .ant-transfer-operation .ant-btn .anticon > svg {
+  display: block;
+}
+
+.takt-transfer .ant-transfer-list-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ant-color-bg-container);
+}
+
+.takt-transfer .ant-transfer-list-body-customize-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.takt-transfer .takt-transfer-panel-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--ant-color-text);
+  background-color: var(--ant-color-bg-container);
+}
+
+.takt-transfer .ant-transfer-list-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--ant-color-text);
+}
+
+.takt-transfer .ant-transfer-list-content-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ant-color-text);
+  background-color: transparent;
+}
+
+.takt-transfer .ant-transfer-list-content-item:hover {
+  background-color: var(--ant-color-fill-tertiary, var(--ant-color-fill-quaternary));
+}
+
+.takt-transfer .ant-transfer-list-content-item-checked {
+  background-color: var(--ant-control-item-bg-active, var(--ant-color-primary-bg));
+}
+
+.takt-transfer .ant-transfer-list-content-item-checked:hover {
+  background-color: var(--ant-control-item-bg-active-hover, var(--ant-color-primary-bg-hover));
+}
+
+.takt-transfer .ant-transfer-list-content-item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ant-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.takt-transfer .ant-transfer-list-content-item-disabled,
+.takt-transfer .ant-transfer-list-content-item-disabled .ant-transfer-list-content-item-text {
+  color: var(--ant-color-text-disabled);
+}
+
+.takt-transfer .ant-transfer-list-content-item:not(.ant-transfer-list-content-item-disabled) {
+  cursor: pointer;
+}
+
+/** 树形 #children（角色菜单等）：背景/文字跟主题 */
+.takt-transfer .ant-tree {
+  color: var(--ant-color-text);
+  background: transparent;
+}
+
+.takt-transfer .ant-tree .ant-tree-node-content-wrapper {
+  color: var(--ant-color-text);
+}
+
+.takt-transfer .ant-tree .ant-tree-node-content-wrapper:hover {
+  background-color: var(--ant-color-fill-tertiary, var(--ant-color-fill-quaternary));
+}
+
+.takt-transfer .ant-tree .ant-tree-checkbox + span {
+  color: var(--ant-color-text);
+}
+
+/** 隐藏表头全选（树形/大数据：避免未分配误全选） */
+.takt-transfer--hide-select-all .ant-transfer-list-header .ant-checkbox-wrapper {
+  display: none;
+}
+
+.takt-transfer .ant-transfer-list-pagination,
+.takt-transfer .takt-transfer-panel-pagination {
+  flex: 0 0 auto;
+  margin: 4px 8px 8px;
+  text-align: right;
+  color: var(--ant-color-text-secondary);
+  border-top-color: var(--ant-color-split);
+}
+
+.takt-transfer .ant-pagination {
+  color: var(--ant-color-text-secondary);
+}
+
+.takt-transfer .ant-empty-description {
+  color: var(--ant-color-text-tertiary);
+}

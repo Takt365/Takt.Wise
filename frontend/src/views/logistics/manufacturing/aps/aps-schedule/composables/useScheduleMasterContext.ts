@@ -16,17 +16,20 @@ export type ApsScheduleHeaderRowRecord = ApsScheduleHeader | Record<string, unkn
 export interface ApsScheduleHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<ApsScheduleHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const apsScheduleHeaderMasterContextKey: InjectionKey<ApsScheduleHeaderMasterContext> = Symbol('scheduleMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {ApsScheduleHeaderMasterContext} 主表上下文
  */
-export function provideApsScheduleHeaderMasterContext(): ApsScheduleHeaderMasterContext {
+export function provideApsScheduleHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): ApsScheduleHeaderMasterContext {
   const selecmedMasterRow = ref<ApsScheduleHeaderRowRecord | null>(null)
-  const ctx: ApsScheduleHeaderMasterContext = { selecmedMasterRow }
+  const ctx: ApsScheduleHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(apsScheduleHeaderMasterContextKey, ctx)
   return ctx
 }

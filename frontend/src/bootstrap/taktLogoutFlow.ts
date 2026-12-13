@@ -11,7 +11,7 @@
 // ========================================
 
 import { signOutSession } from '@/api/identity/auth.api';
-import router from '@/router';
+import router, { isAnonymousPublicRoute } from '@/router';
 import { useUserStore } from '@/stores/identity/useUserStore';
 import type { NotificationType } from '@/types/event.types';
 import {
@@ -102,6 +102,11 @@ export function performHardLogoutRedirect(
     sessionStorage.removeItem(TAKT_IDLE_LAST_ACTIVITY_STORAGE_KEY);
   } catch {
     // sessionStorage 不可用时忽略
+  }
+
+  // 匿名公开页：清本地会话即可，勿整页踢去登录（否则邮件取密刷新即丢）
+  if (isAnonymousPublicRoute()) {
+    return;
   }
 
   const loginHref = router.resolve({ name: 'Login' }).href;

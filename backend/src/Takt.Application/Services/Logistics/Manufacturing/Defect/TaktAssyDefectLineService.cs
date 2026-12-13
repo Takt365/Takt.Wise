@@ -250,7 +250,7 @@ public class TaktAssyDefectLineService : TaktServiceBase, ITaktAssyDefectLineSer
     public async Task<(string fileName, byte[] content)> GetAssyDefectLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktAssyDefectLineTemplateDto>(
-            sheetName ?? "组立不良明细导入模板",
+            sheetName ?? "AssyDefectLineTpl",
             fileName ?? "组立不良明细导入模板.xlsx");
     }
 
@@ -265,7 +265,7 @@ public class TaktAssyDefectLineService : TaktServiceBase, ITaktAssyDefectLineSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktAssyDefectLineImportDto>(fileStream, sheetName ?? "组立不良明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktAssyDefectLineImportDto>(fileStream, sheetName ?? "AssyDefectLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -326,7 +326,7 @@ public class TaktAssyDefectLineService : TaktServiceBase, ITaktAssyDefectLineSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAssyDefectLineExportDto>(),
-                sheetName ?? "组立不良明细数据",
+                sheetName ?? "AssyDefectLine",
                 fileName ?? "组立不良明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -335,13 +335,13 @@ public class TaktAssyDefectLineService : TaktServiceBase, ITaktAssyDefectLineSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAssyDefectLineExportDto>(),
-                sheetName ?? "组立不良明细数据",
+                sheetName ?? "AssyDefectLine",
                 fileName ?? "组立不良明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktAssyDefectLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "组立不良明细数据",
+            sheetName ?? "AssyDefectLine",
             fileName ?? "组立不良明细导出.xlsx");
     }
 

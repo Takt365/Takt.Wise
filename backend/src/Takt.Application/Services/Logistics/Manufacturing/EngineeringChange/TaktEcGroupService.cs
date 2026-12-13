@@ -271,7 +271,7 @@ public class TaktEcGroupService : TaktServiceBase, ITaktEcGroupService
     public async Task<(string fileName, byte[] content)> GetEcGroupTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEcGroupTemplateDto>(
-            sheetName ?? "设变组主数据导入模板",
+            sheetName ?? "EcGroupTpl",
             fileName ?? "设变组主数据导入模板.xlsx");
     }
 
@@ -286,7 +286,7 @@ public class TaktEcGroupService : TaktServiceBase, ITaktEcGroupService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEcGroupImportDto>(fileStream, sheetName ?? "设变组主数据导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEcGroupImportDto>(fileStream, sheetName ?? "EcGroupTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -346,13 +346,13 @@ public class TaktEcGroupService : TaktServiceBase, ITaktEcGroupService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEcGroupExportDto>(),
-                sheetName ?? "设变组主数据数据",
+                sheetName ?? "EcGroup",
                 fileName ?? "设变组主数据导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEcGroupExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "设变组主数据数据",
+            sheetName ?? "EcGroup",
             fileName ?? "设变组主数据导出.xlsx");
     }
 

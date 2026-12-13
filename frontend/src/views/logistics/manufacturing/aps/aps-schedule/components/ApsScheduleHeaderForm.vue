@@ -30,6 +30,49 @@
 
             <a-col :span="12">
               <a-form-item
+                :label="t('common.page.entity.plantcode')"
+                name="plantCode"
+              >
+                <a-input
+                  v-model:value="formState.plantCode"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('common.page.entity.plantcode') })"
+                  show-count
+                  :maxlength="4"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.tenantcode')" name="tenantCode">
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.tenantcode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.companycode')" name="companyCode">
+                <TaktSelect
+                  v-model:value="formState.companyCode"
+                  api-url="TaktCompanies/options"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.companycode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.culturecode')" name="cultureCode">
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.culturecode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
                 :label="t('entity.apsscheduleheader.materialrequirementsplanningid')"
                 name="materialRequirementsPlanningHeaderId"
               >
@@ -53,20 +96,6 @@
                   show-count
                   :maxlength="10"
                   allow-clear
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="t('common.page.entity.plantcode')"
-                name="plantCode"
-              >
-                <a-input
-                  v-model:value="formState.plantCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('common.page.entity.plantcode') })"
-                  show-count
-                  :maxlength="4"
-                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -150,7 +179,7 @@
                 />
               </a-form-item>
             </a-col>
-          </a-row>
+</a-row>
         </div>
       </a-tab-pane>
       <a-tab-pane
@@ -472,7 +501,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","materialRequirementsPlanningHeaderId","materialRequirementsPlanningCode","plantCode","scheduleCode","scheduleName","scheduleType","planDate","planStartTime","planEndTime","planCycle","workshopCode","workshopName","productionLineCode","productionLineName","scheduleStrategy","scheduleAlgorithm","optimizationObjective","scheduleStatus","plannerGroupCode","plannerGroupName","publishTime","publishUserId","publishUserName","scheduleDescription","extField","remark"]
+const formFields = ["plantCode","materialRequirementsPlanningHeaderId","materialRequirementsPlanningCode","scheduleCode","scheduleName","scheduleType","planDate","planStartTime","planEndTime","planCycle","workshopCode","workshopName","productionLineCode","productionLineName","scheduleStrategy","scheduleAlgorithm","optimizationObjective","scheduleStatus","plannerGroupCode","plannerGroupName","publishTime","publishUserId","publishUserName","scheduleDescription","tenantCode","companyCode","cultureCode","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 
@@ -585,7 +614,17 @@ const formRef = ref()
 const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  if (!target.tenantCode) target.tenantCode = tenantStore.tenantCode
+  if (!target.companyCode) target.companyCode = tenantStore.companyCode
+  if (!target.cultureCode) target.cultureCode = userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? ''
+  if (!target.plantCode) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.plantCode = nextPlant
+  }
+  if (!target.relatedPlant) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.relatedPlant = nextPlant
+  }
 }
 
 
@@ -597,7 +636,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
     delete next.items
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
@@ -794,7 +832,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.apsScheduleHeaderId)
+  if (!props.formData?.apsScheduleHeaderId) {
+    applyScopeDefaults(formState, true)
+  }
   childApsScheduleLineRows.value = []
   apsScheduleLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

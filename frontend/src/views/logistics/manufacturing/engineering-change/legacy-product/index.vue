@@ -128,16 +128,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-        <div v-show="isFieldVisible('cultureCode')">
-          <a-form-item :label="pi.queryLabel('cultureCode')">
-            <TaktSelect
-              v-model:value="advancedQueryForm.cultureCode"
-              dict-type="sys_culture_code"
-              :placeholder="pi.queryPh('cultureCode', 'select')"
-              allow-clear
-            />
-          </a-form-item>
-        </div>
         <div v-show="isFieldVisible('ecCode')">
           <a-form-item :label="pi.queryLabel('ecCode')">
             <a-input
@@ -681,3 +671,13 @@ function handlePaginationSizeChange(_current: number, size: number) {
   loadData()
 }
 </script>
+            <div v-show="isFieldVisible('cultureCode')">
+          <a-form-item :label="pi.queryLabel('cultureCode')">
+            <TaktSelect
+              v-model:value="advancedQueryForm.cultureCode"
+              dict-type="sys_culture_code"
+              :placeholder="pi.queryPh('cultureCode', 'select')"
+              allow-clear
+            />
+          </a-form-item>
+        </div>

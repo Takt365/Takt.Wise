@@ -28,48 +28,6 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('tenantCode')"
-                name="tenantCode"
-              >
-                <a-input
-                  v-model:value="formState.tenantCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: pi.label('tenantCode') })"
-                  show-count
-                  :maxlength="3"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('companyCode')"
-                name="companyCode"
-              >
-                <a-input
-                  v-model:value="formState.companyCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: pi.label('companyCode') })"
-                  show-count
-                  :maxlength="4"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <a-input
-                  v-model:value="formState.cultureCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: pi.label('cultureCode') })"
-                  show-count
-                  :maxlength="5"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="pi.label('plantCode')"
                 name="plantCode"
               >
@@ -79,6 +37,67 @@
                   show-count
                   :maxlength="4"
                   disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('tenantCode')" name="tenantCode">
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.tenantcode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('companyCode')" name="companyCode">
+                <TaktSelect
+                  v-model:value="formState.companyCode"
+                  api-url="TaktCompanies/options"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.companycode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('cultureCode')" name="cultureCode">
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.culturecode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item name="extField" class="takt-form-item-ext-field">
+                <template #label>
+                  <span class="takt-form-ext-field-label">
+                    <a-tooltip :title="t('common.page.entity.extfieldhint')" placement="top">
+                      <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+                    </a-tooltip>
+                    <span>{{ pi.label('extField') }}</span>
+                  </span>
+                </template>
+                <a-textarea
+                  v-model:value="formState.extField"
+                  :placeholder="t('common.page.form.placeholder.extfield')"
+                  :rows="4"
+                  show-count
+                  :maxlength="400"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('remark')" name="remark">
+                <a-textarea
+                  v-model:value="formState.remark"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.remark') })"
+                  :rows="4"
+                  show-count
+                  :maxlength="500"
+                  allow-clear
                 />
               </a-form-item>
             </a-col>
@@ -443,6 +462,7 @@
 </template>
 
 <script setup lang="ts">
+import { RiQuestionLine } from '@remixicon/vue'
 /**
  * 设变子表 ecDetail 维护表单 · 由 generate-vue-header-line-from-api.cjs 生成
  * @module views/logistics/manufacturing/engineering-change/ec-te/components
@@ -467,7 +487,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","lineNumber","ecCode","ecModelCode","ecRootMaterialType","ecRootMaterialCode","ecRootMaterialDescription","discontinuedStatus","ecParentMaterialCode","ecParentMaterialDescription","ecOldMaterialCode","ecOldMaterialDescription","ecOldUsageQuantity","ecOldItemPosition","ecOldStock","ecOldWarehouse","ecOldPurchaseType","ecOldRequiresInspection","ecNewMaterialCode","ecNewMaterialDescription","ecNewUsageQuantity","ecNewItemPosition","ecNewStock","ecNewWarehouse","ecNewPurchaseType","ecNewRequiresInspection","ecBomDate"]
+const formFields = ["plantCode","lineNumber","ecCode","ecModelCode","ecRootMaterialType","ecRootMaterialCode","ecRootMaterialDescription","discontinuedStatus","ecParentMaterialCode","ecParentMaterialDescription","ecOldMaterialCode","ecOldMaterialDescription","ecOldUsageQuantity","ecOldItemPosition","ecOldStock","ecOldWarehouse","ecOldPurchaseType","ecOldRequiresInspection","ecNewMaterialCode","ecNewMaterialDescription","ecNewUsageQuantity","ecNewItemPosition","ecNewStock","ecNewWarehouse","ecNewPurchaseType","ecNewRequiresInspection","ecBomDate","tenantCode","companyCode","cultureCode","extField","remark"]
 
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
@@ -520,7 +540,6 @@ watch(
         next.ecCode = next.ecNo
       }
       Object.keys(formState).forEach((k) => delete formState[k])
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -620,7 +639,9 @@ function resetFields() {
   if (props.formData && typeof props.formData === 'object') {
     Object.assign(formState, props.formData)
   }
-  applyScopeDefaults(formState, !props.formData?.ecDetailId)
+  if (!props.formData?.ecDetailId) {
+    applyScopeDefaults(formState, true)
+  }
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }
@@ -637,3 +658,45 @@ defineExpose({ validate, getValues, resetFields })
   min-height: 50vh;
 }
 </style>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('tenantCode')"
+                name="tenantCode"
+              >
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="t('common.page.form.placeholder.required', { field: pi.label('tenantCode') })"
+                  show-count
+                  :maxlength="3"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('companyCode')"
+                name="companyCode"
+              >
+                <a-input
+                  v-model:value="formState.companyCode"
+                  :placeholder="t('common.page.form.placeholder.required', { field: pi.label('companyCode') })"
+                  show-count
+                  :maxlength="4"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <a-input
+                  v-model:value="formState.cultureCode"
+                  :placeholder="t('common.page.form.placeholder.required', { field: pi.label('cultureCode') })"
+                  show-count
+                  :maxlength="5"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>

@@ -237,7 +237,7 @@ public class TaktSopWorkstationService : TaktServiceBase, ITaktSopWorkstationSer
     public async Task<(string fileName, byte[] content)> GetSopWorkstationTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSopWorkstationTemplateDto>(
-            sheetName ?? "SOP工位主数据导入模板",
+            sheetName ?? "SopWorkstationTpl",
             fileName ?? "SOP工位主数据导入模板.xlsx");
     }
 
@@ -252,7 +252,7 @@ public class TaktSopWorkstationService : TaktServiceBase, ITaktSopWorkstationSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSopWorkstationImportDto>(fileStream, sheetName ?? "SOP工位主数据导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSopWorkstationImportDto>(fileStream, sheetName ?? "SopWorkstationTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -312,13 +312,13 @@ public class TaktSopWorkstationService : TaktServiceBase, ITaktSopWorkstationSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopWorkstationExportDto>(),
-                sheetName ?? "SOP工位主数据数据",
+                sheetName ?? "SopWorkstation",
                 fileName ?? "SOP工位主数据导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSopWorkstationExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "SOP工位主数据数据",
+            sheetName ?? "SopWorkstation",
             fileName ?? "SOP工位主数据导出.xlsx");
     }
 

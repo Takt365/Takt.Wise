@@ -24,6 +24,8 @@ export default {
       accountingPeriodPlaceholder: 'Select accounting period',
       accountingPeriodRequired: 'Please select an accounting period',
       sourceHint: 'Aggregate profit-center vouchers for the selected period and compute material cost. Insert adds new rows only. Recalculate overwrites existing rows and appends a full before/after field log to the extension field.',
+      targetPeriodModalTitle: 'Select target database and accounting period',
+      targetPeriodHint: 'Target database and accounting period are both required. Only negative quantity or amount rows in that period are set to absolute values. Cron without a period uses the current month.',
       scope: 'This task filters only company {company} and plant {plant}.',
     },
     executeDb: {
@@ -34,6 +36,10 @@ export default {
       targetRequired: 'Please select a target database',
       hintTargetOnly: 'Source is fixed (or in-DB backfill). Choose the target tenant database.',
       hintSourceTarget: 'Choose staging source and target tenant DB. Cron tasks need the same keys in ExecuteParams.',
+      salesForecastCode: 'Sales forecast code',
+      salesForecastCodePlaceholder: 'Enter the sales forecast code',
+      salesForecastCodeRequired: 'Please enter the sales forecast code',
+      hintSalesForecast: 'Choose the target database and the sales forecast code.',
     },
     signalr: {
       executeSucceeded: 'Task {code} succeeded ({duration}ms)',

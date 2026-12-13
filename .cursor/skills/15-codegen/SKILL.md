@@ -79,10 +79,15 @@ node scripts/generate-all.cjs --Holiday --dry-run
 |------|------|
 | 手工 CRUD | User、Online、Message、DictHeader、DictLine |
 | RBAC 八表 | UserRole、RoleMenu、EmployeeDept… |
-| 独立服务 | TaktAuth、TaktRbac、TaktFlowEngine |
+| 独立服务（`MANUAL_STANDALONE`） | TaktAuth、TaktRbac、TaktFlowEngine、**TaktHelpTicketWorkflow**、**TaktMailTicketOps** |
+| 手工服务钩子（`MANUAL_SERVICE`） | MailTicket（Create/Update 调 Ops）等 |
 | Vue 排除 | User、Menu、Dept、Dict*、CultureHeader、CultureLine、workflow/** |
 
 树表 **Dept**：后端可生成，Vue 须参照 `dept/index.vue` 手工。
+
+### 非 CRUD 扩展全栈独立（硬规则 · `15-codegen` §5.0 / `12-crud` §六·五）
+
+扩展能力须独立 OpsDtos + OpsService + OpsController + `{biz}Ops.types.ts` / `{biz}Ops.api.ts`，并登记 `MANUAL_STANDALONE`。❌ 禁止写进可生成 CRUD 文件。
 
 ## 列表无查询条件则空表（防大数据卡顿）
 

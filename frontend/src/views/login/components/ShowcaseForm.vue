@@ -44,14 +44,13 @@ const { t, locale } = useI18n();
 const ZWJ = '\u200D';
 
 /**
- * 三词文案：Practical / Simple / Flexible（按当前语言）
+ * 应用标语（系统属性 common.page.app.tagline；按间隔号拆成逐段动画）
  * @returns {string} ZWJ 拼接后的拆分文本
  */
 const splitText = computed(() =>
-  [
-    t('login.page.showcase.split.practical'),
-    t('login.page.showcase.split.simple'),
-    t('login.page.showcase.split.flexible'),
-  ].join(ZWJ),
+  t('common.page.app.tagline')
+    .split(/\s*·\s*/)
+    .filter((part) => part.length > 0)
+    .join(ZWJ),
 );
 </script>

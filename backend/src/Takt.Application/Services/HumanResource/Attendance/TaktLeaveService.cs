@@ -14,9 +14,13 @@ using System.Linq.Expressions;
 using Mapster;
 using SqlSugar;
 using Takt.Application.Dtos.HumanResource.Attendance;
+using Takt.Application.Services.Workflow.FlowEngine;
+using Takt.Application.Services.Workflow.FlowEngine.Business;
 using Takt.Domain.Entities.HumanResource.Attendance;
+using Takt.Domain.Entities.Workflow;
 using Takt.Domain.Interfaces;
 using Takt.Domain.Repositories;
+using Takt.Shared.Enums;
 using Takt.Shared.Exceptions;
 using Takt.Shared.Helpers;
 using Takt.Shared.Models;
@@ -29,24 +33,39 @@ namespace Takt.Application.Services.HumanResource.Attendance;
 /// </summary>
 public class TaktLeaveService : TaktServiceBase, ITaktLeaveService
 {
+    private const string LeaveRelatedTableName = "takt_human_resource_attendance_leave";
+    private const string LeaveProcessKey = "Leave";
+
     private readonly ITaktApprovalRepository<TaktLeave> _leaveRepository;
+    private readonly ITaktCompanyRepository<TaktFlowInstance> _flowInstanceRepository;
+    private readonly TaktApprovalFlowSubmitService _approvalFlowSubmitService;
+    private readonly ITaktFlowEngineService _flowEngineService;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
     /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="leaveRepository">请假信息仓储</param>
+    /// <param name="flowInstanceRepository">流程实例仓储</param>
+    /// <param name="approvalFlowSubmitService">按表提交审批</param>
+    /// <param name="flowEngineService">流程引擎</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktLeaveService(
         ITaktApprovalRepository<TaktLeave> leaveRepository,
+        ITaktCompanyRepository<TaktFlowInstance> flowInstanceRepository,
+        TaktApprovalFlowSubmitService approvalFlowSubmitService,
+        ITaktFlowEngineService flowEngineService,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
     {
         _leaveRepository = leaveRepository;
+        _flowInstanceRepository = flowInstanceRepository;
+        _approvalFlowSubmitService = approvalFlowSubmitService;
+        _flowEngineService = flowEngineService;
         _uniqueValidator = uniqueValidator;
     }
 
@@ -129,6 +148,11 @@ public class TaktLeaveService : TaktServiceBase, ITaktLeaveService
         {
             throw new TaktBusinessException("请假信息不存在");
         }
+        if (entity.ApprovalStatus == (int)TaktApprovalStatus.InProgress
+            || entity.ApprovalStatus == (int)TaktApprovalStatus.Approved)
+        {
+            throw new TaktBusinessException("审批中或已通过的请假不可修改，请先撤回或新建");
+        }
         dto.Adapt(entity);
         await _leaveRepository.UpdateAsync(entity);
         return await GetLeaveByIdAsync(id) ?? throw new TaktBusinessException("请假信息不存在");
@@ -192,7 +216,7 @@ public class TaktLeaveService : TaktServiceBase, ITaktLeaveService
     public async Task<(string fileName, byte[] content)> GetLeaveTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktLeaveTemplateDto>(
-            sheetName ?? "请假信息导入模板",
+            sheetName ?? "LeaveTpl",
             fileName ?? "请假信息导入模板.xlsx");
     }
 
@@ -207,7 +231,7 @@ public class TaktLeaveService : TaktServiceBase, ITaktLeaveService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktLeaveImportDto>(fileStream, sheetName ?? "请假信息导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktLeaveImportDto>(fileStream, sheetName ?? "LeaveTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -245,13 +269,13 @@ public class TaktLeaveService : TaktServiceBase, ITaktLeaveService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktLeaveExportDto>(),
-                sheetName ?? "请假信息数据",
+                sheetName ?? "Leave",
                 fileName ?? "请假信息导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktLeaveExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "请假信息数据",
+            sheetName ?? "Leave",
             fileName ?? "请假信息导出.xlsx");
     }
 
@@ -411,5 +435,65 @@ public class TaktLeaveService : TaktServiceBase, ITaktLeaveService
         }
 
         return exp.ToExpression();
+    }
+
+    /// <summary>
+    /// 提交请假审批（ProcessKey=Leave）
+    /// </summary>
+    /// <param name="id">请假主键</param>
+    /// <returns>提交后的请假 DTO</returns>
+    public async Task<TaktLeaveDto> SubmitLeaveForApprovalAsync(long id)
+    {
+        EnsureThreeLayerContext();
+        var entity = await _leaveRepository.GetByIdAsync(id);
+        if (entity == null || entity.TenantCode != CurrentTenantCode || entity.CompanyCode != CurrentCompanyCode)
+        {
+            throw new TaktBusinessException("请假信息不存在");
+        }
+        if (entity.ApprovalStatus == (int)TaktApprovalStatus.InProgress)
+        {
+            throw new TaktBusinessException("请假审批中，请勿重复提交");
+        }
+        if (entity.ApprovalStatus == (int)TaktApprovalStatus.Approved)
+        {
+            throw new TaktBusinessException("请假已审批通过");
+        }
+        // 状态/FlowInstanceId 由引擎 OnFlowStartedAsync 通用回写（RelatedFormField.business）
+        await _approvalFlowSubmitService.SubmitForApprovalByTableAsync(
+            LeaveRelatedTableName,
+            id,
+            LeaveProcessKey);
+        return await GetLeaveByIdAsync(id) ?? throw new TaktBusinessException("请假信息不存在");
+    }
+
+    /// <summary>
+    /// 撤回请假审批（运行中 → 草稿）
+    /// </summary>
+    /// <param name="id">请假主键</param>
+    /// <returns>撤回后的请假 DTO</returns>
+    public async Task<TaktLeaveDto> WithdrawLeaveAsync(long id)
+    {
+        EnsureThreeLayerContext();
+        var entity = await _leaveRepository.GetByIdAsync(id);
+        if (entity == null || entity.TenantCode != CurrentTenantCode || entity.CompanyCode != CurrentCompanyCode)
+        {
+            throw new TaktBusinessException("请假信息不存在");
+        }
+        if (!entity.FlowInstanceId.HasValue || entity.FlowInstanceId.Value <= 0)
+        {
+            throw new TaktBusinessException("未关联流程实例，无法撤回");
+        }
+        if (entity.ApprovalStatus != (int)TaktApprovalStatus.InProgress)
+        {
+            throw new TaktBusinessException("仅审批中的请假可撤回");
+        }
+        var instance = await _flowInstanceRepository.GetByIdAsync(entity.FlowInstanceId.Value);
+        if (instance == null || instance.TenantCode != CurrentTenantCode || instance.CompanyCode != CurrentCompanyCode)
+        {
+            throw new TaktBusinessException("流程实例不存在");
+        }
+        // ApprovalStatus/leave_status 由引擎 OnFlowWithdrawnToDraftAsync 通用回写
+        await _flowEngineService.RevokeFlowInstanceAsync(instance.InstanceCode);
+        return await GetLeaveByIdAsync(id) ?? throw new TaktBusinessException("请假信息不存在");
     }
 }

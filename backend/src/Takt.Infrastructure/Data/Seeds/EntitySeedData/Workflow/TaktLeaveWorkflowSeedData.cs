@@ -397,6 +397,7 @@ public class TaktLeaveWorkflowSeedData : ITaktSeedDataCoordinator
             business = new
             {
                 businessStatusColumn = "leave_status",
+                statusDraft = 0,
                 statusInProgress = 1,
                 statusApproved = 2,
                 statusRejected = 3,

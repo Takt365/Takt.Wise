@@ -16,17 +16,20 @@ export type TalentHiringRowRecord = TalentHiring | Record<string, unknown>
 export interface TalentHiringMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<TalentHiringRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const talentHiringMasterContextKey: InjectionKey<TalentHiringMasterContext> = Symbol('offerMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {TalentHiringMasterContext} 主表上下文
  */
-export function provideTalentHiringMasterContext(): TalentHiringMasterContext {
+export function provideTalentHiringMasterContext(listPeriodRange?: Ref<[string, string] | null>): TalentHiringMasterContext {
   const selecmedMasterRow = ref<TalentHiringRowRecord | null>(null)
-  const ctx: TalentHiringMasterContext = { selecmedMasterRow }
+  const ctx: TalentHiringMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(talentHiringMasterContextKey, ctx)
   return ctx
 }

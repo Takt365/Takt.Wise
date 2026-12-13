@@ -240,7 +240,7 @@ public class TaktTripHeaderService : TaktServiceBase, ITaktTripHeaderService
     public async Task<(string fileName, byte[] content)> GetTripHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktTripHeaderTemplateDto>(
-            sheetName ?? "出差信息导入模板",
+            sheetName ?? "TripHeaderTpl",
             fileName ?? "出差信息导入模板.xlsx");
     }
 
@@ -255,7 +255,7 @@ public class TaktTripHeaderService : TaktServiceBase, ITaktTripHeaderService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktTripHeaderImportDto>(fileStream, sheetName ?? "出差信息导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktTripHeaderImportDto>(fileStream, sheetName ?? "TripHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -305,7 +305,7 @@ public class TaktTripHeaderService : TaktServiceBase, ITaktTripHeaderService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktTripHeaderExportDto>(),
-                sheetName ?? "出差信息数据",
+                sheetName ?? "TripHeader",
                 fileName ?? "出差信息导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -314,13 +314,13 @@ public class TaktTripHeaderService : TaktServiceBase, ITaktTripHeaderService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktTripHeaderExportDto>(),
-                sheetName ?? "出差信息数据",
+                sheetName ?? "TripHeader",
                 fileName ?? "出差信息导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktTripHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "出差信息数据",
+            sheetName ?? "TripHeader",
             fileName ?? "出差信息导出.xlsx");
     }
 

@@ -267,7 +267,7 @@ public class TaktSupplierEvaluationLineService : TaktServiceBase, ITaktSupplierE
     public async Task<(string fileName, byte[] content)> GetSupplierEvaluationLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSupplierEvaluationLineTemplateDto>(
-            sheetName ?? "供应商评价考核项目明细导入模板",
+            sheetName ?? "SupplierEvaluationLineTpl",
             fileName ?? "供应商评价考核项目明细导入模板.xlsx");
     }
 
@@ -282,7 +282,7 @@ public class TaktSupplierEvaluationLineService : TaktServiceBase, ITaktSupplierE
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSupplierEvaluationLineImportDto>(fileStream, sheetName ?? "供应商评价考核项目明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSupplierEvaluationLineImportDto>(fileStream, sheetName ?? "SupplierEvaluationLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -343,7 +343,7 @@ public class TaktSupplierEvaluationLineService : TaktServiceBase, ITaktSupplierE
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSupplierEvaluationLineExportDto>(),
-                sheetName ?? "供应商评价考核项目明细数据",
+                sheetName ?? "SupplierEvaluationLine",
                 fileName ?? "供应商评价考核项目明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -352,13 +352,13 @@ public class TaktSupplierEvaluationLineService : TaktServiceBase, ITaktSupplierE
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSupplierEvaluationLineExportDto>(),
-                sheetName ?? "供应商评价考核项目明细数据",
+                sheetName ?? "SupplierEvaluationLine",
                 fileName ?? "供应商评价考核项目明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSupplierEvaluationLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "供应商评价考核项目明细数据",
+            sheetName ?? "SupplierEvaluationLine",
             fileName ?? "供应商评价考核项目明细导出.xlsx");
     }
 

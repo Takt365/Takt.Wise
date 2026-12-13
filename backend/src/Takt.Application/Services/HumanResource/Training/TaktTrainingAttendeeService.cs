@@ -192,7 +192,7 @@ public class TaktTrainingAttendeeService : TaktServiceBase, ITaktTrainingAttende
     public async Task<(string fileName, byte[] content)> GetTrainingAttendeeTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktTrainingAttendeeTemplateDto>(
-            sheetName ?? "培训参训记录导入模板",
+            sheetName ?? "TrainingAttendeeTpl",
             fileName ?? "培训参训记录导入模板.xlsx");
     }
 
@@ -207,7 +207,7 @@ public class TaktTrainingAttendeeService : TaktServiceBase, ITaktTrainingAttende
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktTrainingAttendeeImportDto>(fileStream, sheetName ?? "培训参训记录导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktTrainingAttendeeImportDto>(fileStream, sheetName ?? "TrainingAttendeeTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -245,13 +245,13 @@ public class TaktTrainingAttendeeService : TaktServiceBase, ITaktTrainingAttende
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktTrainingAttendeeExportDto>(),
-                sheetName ?? "培训参训记录数据",
+                sheetName ?? "TrainingAttendee",
                 fileName ?? "培训参训记录导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktTrainingAttendeeExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "培训参训记录数据",
+            sheetName ?? "TrainingAttendee",
             fileName ?? "培训参训记录导出.xlsx");
     }
 

@@ -42,19 +42,6 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="pi.label('purchaseInquiryHeaderId')"
                 name="purchaseInquiryHeaderId"
               >
@@ -495,6 +482,19 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="24">
               <a-form-item
                 name="extField"
@@ -533,6 +533,78 @@
                   show-count
                   :maxlength="400"
                   allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvalStatus')" name="approvalStatus">
+                <TaktSelect
+                  v-model:value="formState.approvalStatus"
+                  dict-type="sys_approval_status"
+                  :placeholder="pi.ph('approvalStatus')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('flowInstanceId')" name="flowInstanceId">
+                <a-input
+                  v-model:value="formState.flowInstanceId"
+                  :placeholder="pi.ph('flowInstanceId')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('initiatorId')" name="initiatorId">
+                <a-input
+                  v-model:value="formState.initiatorId"
+                  :placeholder="pi.ph('initiatorId')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('initiatedAt')" name="initiatedAt">
+                <a-date-picker
+                  v-model:value="formState.initiatedAt"
+                  class="w-full"
+                  show-time
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvalOpinion')" name="approvalOpinion">
+                <a-textarea
+                  v-model:value="formState.approvalOpinion"
+                  :placeholder="pi.ph('approvalOpinion')"
+                  :rows="4"
+                  show-count
+                  :maxlength="500"
+                  allow-clear
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvedBy')" name="approvedBy">
+                <a-input
+                  v-model:value="formState.approvedBy"
+                  :placeholder="pi.ph('approvedBy')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvedAt')" name="approvedAt">
+                <a-date-picker
+                  v-model:value="formState.approvedAt"
+                  class="w-full"
+                  show-time
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -628,7 +700,7 @@ const tenantStore = useTenantStore()
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；只读）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -654,7 +726,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","purchaseInquiryHeaderId","purchaseInquiryCode","businessType","businessKey","stepNo","countersignDepts","financeDept","budgetReviewComment","executiveOffice","applicantBy","applicantName","applicationDeptId","applicationDeptName","costBearerDeptId","costBearerDeptName","isBudget","budgetItemId","budgetItem","budgetAmount","applicationAmount","countersignTitle","applicationReason","budgetUsageDescription","targetAndExpectedBenefit","fileName","accessUrl","countersignStatus","extField","remark"]
+const formFields = ["plantCode","purchaseInquiryHeaderId","purchaseInquiryCode","businessType","businessKey","stepNo","countersignDepts","financeDept","budgetReviewComment","executiveOffice","applicantBy","applicantName","applicationDeptId","applicationDeptName","costBearerDeptId","costBearerDeptName","isBudget","budgetItemId","budgetItem","budgetAmount","applicationAmount","countersignTitle","applicationReason","budgetUsageDescription","targetAndExpectedBenefit","fileName","accessUrl","countersignStatus","tenantCode","companyCode","cultureCode","extField","remark","approvalStatus","flowInstanceId","initiatorId","initiatedAt","approvalOpinion","approvedBy","approvedAt"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { resolveNextDetailLineNumber } from '@/utils/taktSequence'
@@ -1037,7 +1109,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
     delete next.countersignLines
-      applyScopeDefaults(next)
       next.countersignDepts = parseCountersignHeaderDeptIds(next.countersignDepts)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
@@ -1238,7 +1309,9 @@ function resetFields() {
     Object.assign(formState, next)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.countersignHeaderId)
+  if (!props.formData?.countersignHeaderId) {
+    applyScopeDefaults(formState, true)
+  }
   childCountersignLineRows.value = []
   countersignLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

@@ -351,17 +351,20 @@ export type ${rowRecordType} = ${entityPascal} | Record<string, unknown>
 export interface ${entityPascal}MasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<${rowRecordType} | null>
+  /** 主表查询栏期间（仅主表列表使用；明细按选中主表外键查询） */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const ${entityCamel}MasterContextKey: InjectionKey<${entityPascal}MasterContext> = Symbol('${viewEntityKebab}MasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；明细不使用该区间过滤
  * @returns {${entityPascal}MasterContext} 主表上下文
  */
-export function provide${entityPascal}MasterContext(): ${entityPascal}MasterContext {
+export function provide${entityPascal}MasterContext(listPeriodRange?: Ref<[string, string] | null>): ${entityPascal}MasterContext {
   const selecmedMasterRow = ref<${rowRecordType} | null>(null)
-  const ctx: ${entityPascal}MasterContext = { selecmedMasterRow }
+  const ctx: ${entityPascal}MasterContext = { selecmedMasterRow, listPeriodRange }
   provide(${entityCamel}MasterContextKey, ctx)
   return ctx
 }
@@ -765,16 +768,18 @@ function generateChildDetailPanelVue(ctx, child) {
   const masterPerm = String(permissionPrefix || ctx.permissionPrefix || '').replace(/:list$/, '');
   const childCaps = child.childCaps || detectApiCapabilities(child.childPascal, {});
   const queryFields = child.queryFields || [];
-  const listPeriod = resolveListPeriodQuery(queryFields);
-  const listPeriodFragments = buildListPeriodIndexFragments(listPeriod);
-  const queryBarPeriodSuffix = buildTaktQueryBarPeriodSuffix('    ', listPeriod);
+  // 明细查询只按选中主表外键。主表期间不写入子表，避免用另一套日期把已选单据的明细滤空。
+  const listPeriod = null;
+  const listPeriodFragments = buildListPeriodIndexFragments(listPeriod, { linked: true });
+  // 子表不放期间选择器，也不把主表区间写入明细查询
+  const queryBarPeriodSuffix = buildTaktQueryBarPeriodSuffix('    ', listPeriod, { linked: true });
   const queryInit = queryFields.map((f) => {
     const val = f.type === 'number' ? 'undefined as number | undefined' : "''";
     return `  ${f.name}: ${val},`;
   }).join('\n');
   const queryFactoryBlock = buildAdvancedQueryFactoryBlock(child.childPascal, queryFields, listPeriod);
   const childI18nPrefix = entityI18nConstPrefix(child.childPascal);
-  const entityScope = ctx.fields?.entityScope || 'company';
+  const entityScope = child.entityScope || ctx.fields?.entityScope || 'company';
   const summaryParts = buildChildPanelSummaryParts(child, childI18nPrefix, entityScope);
   const childEntityI18nImport = buildChildPanelEntityI18nImportBlock(
     child.childPascal,
@@ -794,9 +799,9 @@ function generateChildDetailPanelVue(ctx, child) {
     customRender: ({ record }: { record: ${child.childType} }) =>
       String(get${child.childPascal}Field(record, '${f.name}') ?? ''),
   },`).join('\n');
+  // 主子表子表（左右 / 上下）不提供导入：导入只在主表，模板由主表带出主表与子表 sheet
+  const childShowsImport = false;
   const importApiImports = [
-    childCaps.apiGetTemplate,
-    childCaps.apiImport,
     childCaps.apiExport,
   ].filter(Boolean);
   const baseApiImports = [
@@ -828,7 +833,7 @@ function generateChildDetailPanelVue(ctx, child) {
       `⚠️  子表 ${child.childPascal} 缺少 masterFkField，右栏 list 无法按主表 Id 过滤`,
     );
   }
-  const importHandlers = (childCaps.hasImport && childCaps.hasGetTemplate)
+  const importHandlers = childShowsImport
     ? buildImportHandlersScriptBlock({
       apiGetTemplate: childCaps.apiGetTemplate,
       apiImport: childCaps.apiImport,
@@ -847,10 +852,10 @@ async function handleExport() {
   }
   try {
     loading.value = true
-${buildServerPagedExportApiCall(childCaps.apiExport)}
+${buildServerPagedExportApiCall(childCaps.apiExport, 'excelNames.sheet')}
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = \`\${excelNames.fileBase}_\${ts.getFullYear()}\${pad(ts.getMonth() + 1)}\${pad(ts.getDate())}\${pad(ts.getHours())}\${pad(ts.getMinutes())}\${pad(ts.getSeconds())}\`
+    const fallbackBase = \`\${excelNames.sheet}_\${ts.getFullYear()}\${pad(ts.getMonth() + 1)}\${pad(ts.getDate())}\${pad(ts.getHours())}\${pad(ts.getMinutes())}\${pad(ts.getSeconds())}\`
     const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
       contentDisposition: download.contentDisposition,
@@ -874,8 +879,8 @@ ${buildServerPagedExportApiCall(childCaps.apiExport)}
     loading.value = false
   }
 }` : '';
-  const importModalBlock = (childCaps.hasImport && childCaps.hasGetTemplate)
-    ? buildImportModalVueBlock(child.childPascal)
+  const importModalBlock = childShowsImport
+    ? buildImportModalVueBlock(child.childPascal, { sheet: 'excelNames.sheet', fileBase: 'excelNames.sheet' })
     : '';
   const queryDrawerBlock = queryFields.length ? `
     <TaktQueryDrawer
@@ -892,26 +897,20 @@ ${queryItems}
       </template>
     </TaktQueryDrawer>` : '';
   const toolsBarImportExport = `
-      :show-import="${childCaps.hasImport && childCaps.hasGetTemplate}"
+      :show-import="false"
       :show-export="${Boolean(childCaps.hasExport)}"
       :show-advanced-query="${queryFields.length > 0}"
       :show-column-setting="true"
       :show-fullscreen="true"
-      :import-disabled="!hasMasterSelection"
       :export-disabled="!hasMasterSelection"
-      :import-loading="loading"
       :export-loading="loading"
-${childCaps.hasImport && childCaps.hasGetTemplate ? '      @import="handleImport"' : ''}
 ${childCaps.hasExport ? '      @export="handleExport"' : ''}
 ${queryFields.length ? `      @advanced-query="handleAdvancedQuery"
       @column-setting="handleColumnSetting"` : '      @column-setting="handleColumnSetting"'}`;
-  const excelImportLine = (childCaps.hasImport || childCaps.hasExport)
+  const excelImportLine = childCaps.hasExport
     ? [
       "import { taktExcelEntityNames } from '@/utils/naming'",
-      ...(childCaps.hasExport ? ["import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'"] : []),
-      ...(childCaps.hasImport && childCaps.hasGetTemplate
-        ? ["import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'"]
-        : []),
+      "import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'",
     ].join('\n')
     : '';
   const normalizeNames = ['readErrorMessage', ...(childCaps.hasExport ? ['readExportDownload'] : [])];
@@ -976,7 +975,6 @@ function handleColumnSettingReset() {
       create-permission="${masterPerm}:create"
       update-permission="${masterPerm}:update"
       delete-permission="${masterPerm}:delete"
-${childCaps.hasImport ? `      import-permission="${masterPerm}:import"` : ''}
 ${childCaps.hasExport ? `      export-permission="${masterPerm}:export"` : ''}
       :show-create="true"
       :show-update="true"
@@ -1003,7 +1001,7 @@ ${toolsBarImportExport}
       <TaktSingleTable
         class="h-full min-h-0"
         :columns="columns"
-        entity-scope="${ctx.fields?.entityScope || 'company'}"
+        entity-scope="${entityScope}"
         :data-source="dataSource"
         :loading="loading"
         :stripe="true"
@@ -1050,7 +1048,7 @@ ${queryDrawerBlock}${importModalBlock}
       :checked-keys="visibleColumnKeys"
       id-column-key="${child.childIdField}"
       action-column-key="action"
-      entity-scope="${ctx.fields?.entityScope || 'company'}"
+      entity-scope="${entityScope}"
       table-mode="masterDetailDetail"
       @update:checked-keys="handleColumnKeysChange"
       @reset="handleColumnSettingReset"
@@ -1078,9 +1076,9 @@ import type { ${child.childType}, ${child.childPascal}Query } from '@/types/${mo
 
 ${childEntityI18nImport}
 const { t } = useI18n()
-const { selecmedMasterRow } = use${entityPascal}MasterContext()
+const { selecmedMasterRow${listPeriod ? ', listPeriodRange: masterListPeriodRange' : ''} } = use${entityPascal}MasterContext()
 
-${childCaps.hasImport || childCaps.hasExport ? `/** Excel 导入/导出默认 sheet 名与文件名前缀 */
+${childCaps.hasExport ? `/** Excel 导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('${child.childEntityClassName || `Takt${child.childPascal}`}')
 ` : ''}/** 快捷查询占位文案 */
 const searchPlaceholder = computed(
@@ -1105,7 +1103,7 @@ const formLoading = ref(false)
 const formRef = ref()
 ${buildFormModalWidthStateBlock()}
 ${advancedQueryScript}${columnSettingScript}
-${childCaps.hasImport && childCaps.hasGetTemplate ? 'const importVisible = ref(false)\n' : ''}
+${childShowsImport ? 'const importVisible = ref(false)\n' : ''}
 const entityIdName = '${child.childIdField}'
 const master${entityPascal}Id = computed((): string => {
   const id = (selecmedMasterRow.value as Record<string, unknown> | null)?.['${caps.entityIdName}']
@@ -1227,6 +1225,7 @@ function reload() {
 watch(master${entityPascal}Id, () => {
   reload()
 }, { immediate: true })
+${listPeriodFragments.watchBlock || ''}
 
 /** 租户/公司切换时刷新子表 */
 useTableRefresh(loadData)
@@ -1447,11 +1446,13 @@ async function load${entityPascal}Detail(record: ${rowRecordType}): Promise<${en
     return null
   }
 }` : '';
+  const headerListPeriod = resolveListPeriodQuery(ctx.fields?.queryFields || []);
+  const provideArgs = headerListPeriod ? 'listPeriodRange' : '';
   return {
     panelImports,
     composableImport: `import { provide${entityPascal}MasterContext, type ${rowRecordType} } from './composables/${entityMasterContextComposableFileName(ctx.entityPascal).replace(/\.ts$/, '')}'`,
     composableSetup: `/** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provide${entityPascal}MasterContext()`,
+const { selecmedMasterRow } = provide${entityPascal}MasterContext(${provideArgs})`,
     panelRefs,
     detailSlot,
     detailFn,
@@ -1834,7 +1835,7 @@ function writeMasterDetailLayoutOutputs(bundle, ctx, options) {
       comment: child.childPascal,
       includeChildPanelTableKeys: true,
       entityIdField: child.childIdField,
-      entityScope: ctx.fields?.entityScope || 'company',
+      entityScope: child.entityScope || ctx.fields?.entityScope || 'company',
     });
     const panelContent = generateChildDetailPanelVue(ctx, child);
     const childFormContent = generateChildDetailFormVue(ctx, child);

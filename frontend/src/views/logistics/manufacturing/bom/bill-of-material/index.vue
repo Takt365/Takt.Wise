@@ -129,16 +129,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('bomCode')">
       <a-form-item :label="pi.queryLabel('bomCode')">
         <a-input
@@ -292,25 +282,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -354,6 +332,28 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
       </template>
     </TaktQueryDrawer>
 
@@ -370,8 +370,8 @@
         v-if="importVisible"
         :entity-i18n-key="BILLOFMATERIAL_SELF_I18N_KEY"
         file-type="xlsx"
-        :sheet-name="excelNames.sheet"
-        :template-file-name="excelNames.fileBase"
+        :sheet-name="workbookNames.templateSheet"
+        :template-file-name="workbookNames.fileBase"
         :download-template="handleDownloadTemplate"
         :import-file="handleImportFile"
         :max-size="10"
@@ -412,7 +412,7 @@ import { provideBillOfMaterialHeaderMasterContext, type BillOfMaterialHeaderRowR
 import { getBillOfMaterialHeaderList, getBillOfMaterialHeaderById, createBillOfMaterialHeader, updateBillOfMaterialHeader, deleteBillOfMaterialHeaderById, deleteBillOfMaterialHeaderBatch, getBillOfMaterialHeaderTemplate, importBillOfMaterialHeader, exportBillOfMaterialHeader, updateBillOfMaterialHeaderStatus } from '@/api/logistics/manufacturing/bom/billOfMaterialHeader.api'
 import type { BillOfMaterialHeader, BillOfMaterialHeaderQuery } from '@/types/logistics/manufacturing/bom/billOfMaterialHeader.types'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
-import { taktExcelEntityNames } from '@/utils/naming'
+import { taktExcelEntityNames, taktHeaderLineWorkbookNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -432,6 +432,8 @@ const pi = useBillOfMaterialHeaderI18n()
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktBillOfMaterialHeader')
+/** 主子表工作簿：文件名去掉 Header；模板主表 sheet 带 Tpl */
+const workbookNames = taktHeaderLineWorkbookNames('TaktBillOfMaterialHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -1004,11 +1006,11 @@ async function handleExport() {
     const exportMeta = await exportBillOfMaterialHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      workbookNames.exportFileBase
     )
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const fallbackBase = `${workbookNames.exportFileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
     const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
       contentDisposition: download.contentDisposition,

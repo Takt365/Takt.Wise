@@ -229,7 +229,7 @@ public class TaktHelpTicketHeaderService : TaktServiceBase, ITaktHelpTicketHeade
     public async Task<(string fileName, byte[] content)> GetTicketTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktHelpTicketHeaderTemplateDto>(
-            sheetName ?? "工单导入模板",
+            sheetName ?? "HelpTicketHeaderTpl",
             fileName ?? "工单导入模板.xlsx");
     }
 
@@ -244,7 +244,7 @@ public class TaktHelpTicketHeaderService : TaktServiceBase, ITaktHelpTicketHeade
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktHelpTicketHeaderImportDto>(fileStream, sheetName ?? "工单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktHelpTicketHeaderImportDto>(fileStream, sheetName ?? "HelpTicketHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -294,7 +294,7 @@ public class TaktHelpTicketHeaderService : TaktServiceBase, ITaktHelpTicketHeade
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktHelpTicketHeaderExportDto>(),
-                sheetName ?? "工单数据",
+                sheetName ?? "HelpTicketHeader",
                 fileName ?? "工单导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -303,13 +303,13 @@ public class TaktHelpTicketHeaderService : TaktServiceBase, ITaktHelpTicketHeade
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktHelpTicketHeaderExportDto>(),
-                sheetName ?? "工单数据",
+                sheetName ?? "HelpTicketHeader",
                 fileName ?? "工单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktHelpTicketHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "工单数据",
+            sheetName ?? "HelpTicketHeader",
             fileName ?? "工单导出.xlsx");
     }
 

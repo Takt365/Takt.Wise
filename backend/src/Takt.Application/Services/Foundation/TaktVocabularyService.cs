@@ -206,7 +206,7 @@ public class TaktVocabularyService : TaktServiceBase, ITaktVocabularyService
     public async Task<(string fileName, byte[] content)> GetVocabularyTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktVocabularyTemplateDto>(
-            sheetName ?? "敏感词导入模板",
+            sheetName ?? "VocabularyTpl",
             fileName ?? "敏感词导入模板.xlsx");
     }
 
@@ -221,7 +221,7 @@ public class TaktVocabularyService : TaktServiceBase, ITaktVocabularyService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktVocabularyImportDto>(fileStream, sheetName ?? "敏感词导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktVocabularyImportDto>(fileStream, sheetName ?? "VocabularyTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -272,13 +272,13 @@ public class TaktVocabularyService : TaktServiceBase, ITaktVocabularyService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktVocabularyExportDto>(),
-                sheetName ?? "敏感词数据",
+                sheetName ?? "Vocabulary",
                 fileName ?? "敏感词导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktVocabularyExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "敏感词数据",
+            sheetName ?? "Vocabulary",
             fileName ?? "敏感词导出.xlsx");
     }
 

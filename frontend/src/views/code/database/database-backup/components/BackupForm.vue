@@ -552,7 +552,6 @@ watch(
     if (val?.databaseBackupId) {
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       applyCurrentTargetTenant(formState)
       formState.backupPassword = ''
@@ -689,7 +688,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.databaseBackupId)
+  if (!props.formData?.databaseBackupId) {
+    applyScopeDefaults(formState, true)
+  }
   applyCurrentTargetTenant(formState, !props.formData?.databaseBackupId)
   if (!props.formData?.databaseBackupId) {
     formState.backupPathType = DEFAULT_PATH_TYPE

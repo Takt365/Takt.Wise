@@ -211,7 +211,7 @@ public class TaktStaffingRequisitionService : TaktServiceBase, ITaktStaffingRequ
     public async Task<(string fileName, byte[] content)> GetStaffingRequisitionTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktStaffingRequisitionTemplateDto>(
-            sheetName ?? "用人需求导入模板",
+            sheetName ?? "StaffingRequisitionTpl",
             fileName ?? "用人需求导入模板.xlsx");
     }
 
@@ -226,7 +226,7 @@ public class TaktStaffingRequisitionService : TaktServiceBase, ITaktStaffingRequ
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktStaffingRequisitionImportDto>(fileStream, sheetName ?? "用人需求导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktStaffingRequisitionImportDto>(fileStream, sheetName ?? "StaffingRequisitionTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -276,7 +276,7 @@ public class TaktStaffingRequisitionService : TaktServiceBase, ITaktStaffingRequ
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktStaffingRequisitionExportDto>(),
-                sheetName ?? "用人需求数据",
+                sheetName ?? "StaffingRequisition",
                 fileName ?? "用人需求导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -285,13 +285,13 @@ public class TaktStaffingRequisitionService : TaktServiceBase, ITaktStaffingRequ
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktStaffingRequisitionExportDto>(),
-                sheetName ?? "用人需求数据",
+                sheetName ?? "StaffingRequisition",
                 fileName ?? "用人需求导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktStaffingRequisitionExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "用人需求数据",
+            sheetName ?? "StaffingRequisition",
             fileName ?? "用人需求导出.xlsx");
     }
 

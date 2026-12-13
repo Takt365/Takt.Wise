@@ -799,6 +799,10 @@ public class TaktCommonI18nSeedData : ITaktSeedDataCoordinator
             ("common.page.button.allocatepostuser", "en-US", "Assign Post Users", "Frontend Button"),
             ("common.page.button.allocatepostuser", "ja-JP", "ポストユーザー割当", "フロントボタン"),
             ("common.page.button.allocatepostuser", "zh-HK", "分配崗位用戶", "前端按钮"),
+            ("common.page.button.allocateemployeepost", "zh-CN", "分配岗位", "前端按钮"),
+            ("common.page.button.allocateemployeepost", "en-US", "Assign Posts", "Frontend Button"),
+            ("common.page.button.allocateemployeepost", "ja-JP", "ポスト割当", "フロントボタン"),
+            ("common.page.button.allocateemployeepost", "zh-HK", "分配崗位", "前端按钮"),
             ("common.page.button.allocaterolemenu", "zh-CN", "分配角色菜单", "前端按钮"),
             ("common.page.button.allocaterolemenu", "en-US", "Assign Role Menus", "Frontend Button"),
             ("common.page.button.allocaterolemenu", "ja-JP", "ロールメニュー割当", "フロントボタン"),
@@ -1160,6 +1164,10 @@ public class TaktCommonI18nSeedData : ITaktSeedDataCoordinator
             ("common.page.form.placeholder.extfield", "en-US", "e.g. {'{\"customCode\":\"A001\"'}{'}'} (use double quotes for keys/strings)", "Common Form"),
             ("common.page.form.placeholder.extfield", "ja-JP", "例: {'{\"customCode\":\"A001\"'}{'}'}（キーと文字列値は二重引用符）", "共通フォーム"),
             ("common.page.form.placeholder.extfield", "zh-HK", "示例：{'{\"customCode\":\"A001\"'}{'}'}（鍵與字串值須英文雙引號，選填）", "通用表单"),
+            ("common.page.form.placeholder.passwordkeep", "zh-CN", "留空表示不修改密码", "通用表单"),
+            ("common.page.form.placeholder.passwordkeep", "en-US", "Leave blank to keep the current password", "Common Form"),
+            ("common.page.form.placeholder.passwordkeep", "ja-JP", "空欄の場合はパスワードを変更しません", "共通フォーム"),
+            ("common.page.form.placeholder.passwordkeep", "zh-HK", "留空表示不修改密碼", "通用表单"),
             ("common.page.form.placeholder.quartztask.assemblyname", "zh-CN", "示例：Takt.Application（任务类型为程序集时必填）", "通用表单"),
             ("common.page.form.placeholder.quartztask.assemblyname", "en-US", "e.g. Takt.Application (required when task type is Assembly)", "Common Form"),
             ("common.page.form.placeholder.quartztask.assemblyname", "ja-JP", "例: Takt.Application（タスク種別がプログラム集の場合は必須）", "共通フォーム"),
@@ -1212,6 +1220,10 @@ public class TaktCommonI18nSeedData : ITaktSeedDataCoordinator
             ("common.page.form.tabs.basicinfo", "en-US", "Basic Info", "Common Form"),
             ("common.page.form.tabs.basicinfo", "ja-JP", "基本情報", "共通フォーム"),
             ("common.page.form.tabs.basicinfo", "zh-HK", "基本信息", "通用表单"),
+            ("common.page.form.tabs.avatar", "zh-CN", "头像", "通用表单"),
+            ("common.page.form.tabs.avatar", "en-US", "Avatar", "Common Form"),
+            ("common.page.form.tabs.avatar", "ja-JP", "アバター", "共通フォーム"),
+            ("common.page.form.tabs.avatar", "zh-HK", "頭像", "通用表单"),
 
             // ========================================
             // 通用实体基座字段 (common.page.entity.*，对齐 TaktCompanyEntityBase，段内禁止下划线)

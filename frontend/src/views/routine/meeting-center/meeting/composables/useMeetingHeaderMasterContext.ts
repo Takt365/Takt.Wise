@@ -16,17 +16,20 @@ export type MeetingRowRecord = MeetingHeader | Record<string, unknown>
 export interface MeetingMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<MeetingRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const meetingMasterContextKey: InjectionKey<MeetingMasterContext> = Symbol('meetingMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {MeetingMasterContext} 主表上下文
  */
-export function provideMeetingMasterContext(): MeetingMasterContext {
+export function provideMeetingMasterContext(listPeriodRange?: Ref<[string, string] | null>): MeetingMasterContext {
   const selecmedMasterRow = ref<MeetingRowRecord | null>(null)
-  const ctx: MeetingMasterContext = { selecmedMasterRow }
+  const ctx: MeetingMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(meetingMasterContextKey, ctx)
   return ctx
 }

@@ -234,7 +234,7 @@ public class TaktSourceEcHeaderService : TaktServiceBase, ITaktSourceEcHeaderSer
     public async Task<(string fileName, byte[] content)> GetSourceEcHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSourceEcHeaderTemplateDto>(
-            sheetName ?? "设变来源主导入模板",
+            sheetName ?? "SourceEcHeaderTpl",
             fileName ?? "设变来源主导入模板.xlsx");
     }
 
@@ -249,7 +249,7 @@ public class TaktSourceEcHeaderService : TaktServiceBase, ITaktSourceEcHeaderSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSourceEcHeaderImportDto>(fileStream, sheetName ?? "设变来源主导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSourceEcHeaderImportDto>(fileStream, sheetName ?? "SourceEcHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -300,7 +300,7 @@ public class TaktSourceEcHeaderService : TaktServiceBase, ITaktSourceEcHeaderSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSourceEcHeaderExportDto>(),
-                sheetName ?? "设变来源主数据",
+                sheetName ?? "SourceEcHeader",
                 fileName ?? "设变来源主导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -309,13 +309,13 @@ public class TaktSourceEcHeaderService : TaktServiceBase, ITaktSourceEcHeaderSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSourceEcHeaderExportDto>(),
-                sheetName ?? "设变来源主数据",
+                sheetName ?? "SourceEcHeader",
                 fileName ?? "设变来源主导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSourceEcHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "设变来源主数据",
+            sheetName ?? "SourceEcHeader",
             fileName ?? "设变来源主导出.xlsx");
     }
 
@@ -700,10 +700,10 @@ public class TaktSourceEcHeaderService : TaktServiceBase, ITaktSourceEcHeaderSer
             exp = exp.And(x => x.SourceUnitCost == sourceUnitCost);
         }
 
-        if (queryDto?.SourceMoldModificationCost.HasValue == true)
+        if (queryDto?.SourceToolingModificationCost.HasValue == true)
         {
-            var sourceMoldModificationCost = queryDto.SourceMoldModificationCost.Value;
-            exp = exp.And(x => x.SourceMoldModificationCost == sourceMoldModificationCost);
+            var sourceToolingModificationCost = queryDto.SourceToolingModificationCost.Value;
+            exp = exp.And(x => x.SourceToolingModificationCost == sourceToolingModificationCost);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.SourceRelatedDrawing))
@@ -872,7 +872,7 @@ public class TaktSourceEcHeaderService : TaktServiceBase, ITaktSourceEcHeaderSer
         {
             return true;
         }
-        if (queryDto.SourceMoldModificationCost.HasValue)
+        if (queryDto.SourceToolingModificationCost.HasValue)
         {
             return true;
         }

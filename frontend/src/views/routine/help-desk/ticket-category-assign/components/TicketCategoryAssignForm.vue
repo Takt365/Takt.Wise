@@ -17,18 +17,6 @@
     label-align="right"
   >
       <a-row :gutter="24">
-              <a-col :span="12">
-                <a-form-item
-                  :label="t('common.page.entity.culturecode')"
-                  name="cultureCode"
-                >
-                  <a-input
-                    v-model:value="formState.cultureCode"
-                    disabled
-                    :placeholder="t('common.page.form.placeholder.input')"
-                  />
-                </a-form-item>
-              </a-col>
             <a-col :span="24">
               <a-form-item
                 :label="t('entity.helpticketcategoryassign.categorycode')"
@@ -72,6 +60,18 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+                <a-form-item
+                  :label="t('common.page.entity.culturecode')"
+                  name="cultureCode"
+                >
+                  <a-input
+                    v-model:value="formState.cultureCode"
+                    disabled
+                    :placeholder="t('common.page.form.placeholder.input')"
+                  />
+                </a-form-item>
+              </a-col>
             <a-col :span="24">
               <a-form-item
                 name="extField"
@@ -159,7 +159,7 @@ function applyScopeDefaults(target: Record<string, unknown>, force = false) {
 
 }
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","categoryCode","assigneeId","assigneeName","extField","remark"]
+const formFields = ["categoryCode","assigneeId","assigneeName","tenantCode","companyCode","cultureCode","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -190,7 +190,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -255,7 +254,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.helpTicketCategoryAssignId)
+  if (!props.formData?.helpTicketCategoryAssignId) {
+    applyScopeDefaults(formState, true)
+  }
 
   formRef.value?.clearValidate()
 }

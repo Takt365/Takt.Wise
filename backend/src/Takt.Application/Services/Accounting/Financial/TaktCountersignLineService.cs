@@ -244,7 +244,7 @@ public class TaktCountersignLineService : TaktServiceBase, ITaktCountersignLineS
     public async Task<(string fileName, byte[] content)> GetCountersignLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktCountersignLineTemplateDto>(
-            sheetName ?? "会签明细导入模板",
+            sheetName ?? "CountersignLineTpl",
             fileName ?? "会签明细导入模板.xlsx");
     }
 
@@ -259,7 +259,7 @@ public class TaktCountersignLineService : TaktServiceBase, ITaktCountersignLineS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktCountersignLineImportDto>(fileStream, sheetName ?? "会签明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktCountersignLineImportDto>(fileStream, sheetName ?? "CountersignLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -318,7 +318,7 @@ public class TaktCountersignLineService : TaktServiceBase, ITaktCountersignLineS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCountersignLineExportDto>(),
-                sheetName ?? "会签明细数据",
+                sheetName ?? "CountersignLine",
                 fileName ?? "会签明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -327,13 +327,13 @@ public class TaktCountersignLineService : TaktServiceBase, ITaktCountersignLineS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCountersignLineExportDto>(),
-                sheetName ?? "会签明细数据",
+                sheetName ?? "CountersignLine",
                 fileName ?? "会签明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktCountersignLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "会签明细数据",
+            sheetName ?? "CountersignLine",
             fileName ?? "会签明细导出.xlsx");
     }
 

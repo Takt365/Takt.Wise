@@ -211,7 +211,7 @@ public class TaktConfigurableJoinService : TaktServiceBase, ITaktConfigurableJoi
     public async Task<(string fileName, byte[] content)> GetConfigurableJoinTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktConfigurableJoinTemplateDto>(
-            sheetName ?? "定制报表关联导入模板",
+            sheetName ?? "ConfigurableJoinTpl",
             fileName ?? "定制报表关联导入模板.xlsx");
     }
 
@@ -226,7 +226,7 @@ public class TaktConfigurableJoinService : TaktServiceBase, ITaktConfigurableJoi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktConfigurableJoinImportDto>(fileStream, sheetName ?? "定制报表关联导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktConfigurableJoinImportDto>(fileStream, sheetName ?? "ConfigurableJoinTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -270,7 +270,7 @@ public class TaktConfigurableJoinService : TaktServiceBase, ITaktConfigurableJoi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktConfigurableJoinExportDto>(),
-                sheetName ?? "定制报表关联数据",
+                sheetName ?? "ConfigurableJoin",
                 fileName ?? "定制报表关联导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -279,13 +279,13 @@ public class TaktConfigurableJoinService : TaktServiceBase, ITaktConfigurableJoi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktConfigurableJoinExportDto>(),
-                sheetName ?? "定制报表关联数据",
+                sheetName ?? "ConfigurableJoin",
                 fileName ?? "定制报表关联导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktConfigurableJoinExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "定制报表关联数据",
+            sheetName ?? "ConfigurableJoin",
             fileName ?? "定制报表关联导出.xlsx");
     }
 

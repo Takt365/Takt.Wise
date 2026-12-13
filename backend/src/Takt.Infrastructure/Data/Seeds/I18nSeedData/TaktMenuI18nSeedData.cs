@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData
 // 文件名称：TaktMenuI18nSeedData.cs
-// 创建时间：2026-12-04
+// 创建时间：2026-12-12
 // 创建人：Takt365(Cursor AI)
 // 功能描述：菜单导航国际化翻译种子（menu.* 键，与 TaktMenuLevel1~4SeedData I18nKey 对齐）
 // 
@@ -2026,6 +2026,15 @@ public class TaktMenuI18nSeedData : ITaktSeedDataCoordinator
             ("menu.routine.help.desk.knowledge", "zh-CN", "知识库", "菜单导航"),
             // menu.routine.help.desk.knowledge
             ("menu.routine.help.desk.knowledge", "zh-HK", "知识库_hk", "菜单导航"),
+
+            // menu.routine.help.desk.mail.ticket
+            ("menu.routine.help.desk.mail.ticket", "en-US", "Mail Ticket_us", "菜单导航"),
+            // menu.routine.help.desk.mail.ticket
+            ("menu.routine.help.desk.mail.ticket", "ja-JP", "メール工票_jp", "菜单导航"),
+            // menu.routine.help.desk.mail.ticket
+            ("menu.routine.help.desk.mail.ticket", "zh-CN", "邮件工单", "菜单导航"),
+            // menu.routine.help.desk.mail.ticket
+            ("menu.routine.help.desk.mail.ticket", "zh-HK", "郵件工單_hk", "菜单导航"),
 
             // menu.logistics.manufacturing.bom.bill.of.material
             ("menu.logistics.manufacturing.bom.bill.of.material", "en-US", "物料清单_us", "菜单导航"),

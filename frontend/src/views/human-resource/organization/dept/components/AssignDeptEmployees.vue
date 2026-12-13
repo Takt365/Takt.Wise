@@ -2,18 +2,16 @@
 <!-- 项目名称：节拍智控·TaktWise -->
 <!-- 命名空间：@/views/human-resource/organization/dept/components -->
 <!-- 文件名称：AssignDeptEmployees.vue -->
-<!-- 功能描述：分配部门员工弹窗；Transfer + getEmployeeHeaderOptions / getDeptEmployeeIds / assignDeptEmployees。 -->
+<!-- 功能描述：分配部门用户弹窗；对照 AssignRoleCompanies；Transfer + getEmployeeHeaderOptions / getDeptEmployeeIds。 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
 
 <template>
-  <a-modal
+  <TaktModal
     v-model:open="visible"
-    :title="t('common.dialog.title.allocate', { entity: t('entity.employeeheader._self') })"
-    :width="'33.333vw'"
+    :title="t('common.page.button.allocatedeptuser')"
     :confirm-loading="loading"
-    :centered="true"
     @ok="handleSubmit"
     @cancel="handleCancel"
   >
@@ -45,15 +43,16 @@
         </a-col>
       </a-row>
     </a-form>
-  </a-modal>
+  </TaktModal>
 </template>
 
 <script setup lang="ts">
 /**
- * 分配部门员工弹窗：员工 Transfer，提交 assignDeptEmployees（employeeHeaderId 列表）。
+ * 分配部门用户：员工 Transfer，提交 assignDeptEmployees（employeeHeaderId 列表）。
  */
 import { useI18n } from 'vue-i18n'
 import { message } from 'ant-design-vue'
+import { getDeptAssignableEmployeeOptions } from '@/api/human-resource/organization/dept.api'
 import { getEmployeeHeaderOptions } from '@/api/human-resource/personnel/employeeHeader.api'
 import { getDeptEmployeeIds, assignDeptEmployees } from '@/api/identity/rbac.api'
 import type { Dept } from '@/types/human-resource/organization/dept.types'
@@ -72,6 +71,18 @@ function getErrorMessage(error: unknown): string | undefined {
     return typeof msg === 'string' ? msg : undefined
   }
   return undefined
+}
+
+/**
+ * 从部门行解析主键
+ * @param dept 部门
+ * @returns {string}
+ */
+function resolveDeptId(dept: Dept | Record<string, unknown> | null | undefined): string {
+  if (dept == null) return ''
+  const row = dept as Record<string, unknown>
+  const raw = row.deptId ?? row.id ?? row.key
+  return raw == null ? '' : String(raw)
 }
 
 /** 组件入参 */
@@ -110,19 +121,19 @@ const deptId = ref('')
 /** 部门只读展示 */
 const deptInfo = ref('')
 
-/** Transfer 数据源 */
+/** Transfer 数据源（与 AssignRoleCompanies 同构：key=DictValue） */
 const dataSource = computed(() =>
   allOptions.value.map((item) => ({
-    key: String(item.dictValue),
+    key: String(item.dictValue ?? ''),
     title: item.dictLabel ?? '',
     description: String(item.dictValue ?? ''),
-  }))
+  })).filter((row) => row.key.length > 0)
 )
 
 watch(() => props.open, (val) => {
   visible.value = val
   if (val && props.dept) {
-    loadDeptEmployees()
+    void loadDeptEmployees()
   }
 })
 
@@ -135,24 +146,36 @@ watch(visible, (val) => {
  * @returns {Promise<void>}
  */
 async function loadDeptEmployees() {
-  const dept = props.dept
-  if (!dept?.deptId) return
+  const id = resolveDeptId(props.dept)
+  if (!id) {
+    message.error(t('common.validation.not.found', { field: `${t('entity.dept._self')} ID` }))
+    return
+  }
   try {
     loading.value = true
     optionsLoading.value = true
-    deptId.value = String(dept.deptId)
+    deptId.value = id
+    const dept = props.dept as Dept
     deptInfo.value = `${dept.deptName1 ?? ''}${dept.deptCode ? `（${dept.deptCode}）` : ''}`
-    const [allEmployees, employeeDepts] = await Promise.all([
-      getEmployeeHeaderOptions(),
-      getDeptEmployeeIds(deptId.value)
-    ])
-    allOptions.value = allEmployees
-    targetKeys.value = employeeDepts
-      .map((row: EmployeeDept) => String(row.employeeHeaderId || ''))
-      .filter((id: string) => id)
+    let allEmployees: TaktSelectOption[] = []
+    try {
+      allEmployees = await getDeptAssignableEmployeeOptions()
+    } catch {
+      allEmployees = await getEmployeeHeaderOptions()
+    }
+    const employeeDepts = await getDeptEmployeeIds(id)
+    allOptions.value = Array.isArray(allEmployees) ? allEmployees : []
+    targetKeys.value = (Array.isArray(employeeDepts) ? employeeDepts : [])
+      .map((row: EmployeeDept) => String(row.employeeHeaderId ?? ''))
+      .filter((employeeId: string) => employeeId.length > 0)
   } catch (error: unknown) {
     logger.error('[AssignDeptEmployees] 加载失败', undefined, error)
-    message.error(getErrorMessage(error) || t('common.feedback.load.failed', { target: t('entity.dept._self') + t('entity.employeeheader._self') }))
+    allOptions.value = []
+    targetKeys.value = []
+    message.error(
+      getErrorMessage(error)
+        || t('common.feedback.load.failed', { target: t('entity.dept._self') + t('entity.employeeheader._self') })
+    )
   } finally {
     loading.value = false
     optionsLoading.value = false

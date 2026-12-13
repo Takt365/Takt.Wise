@@ -237,7 +237,7 @@ public class TaktSalaryFormulaService : TaktServiceBase, ITaktSalaryFormulaServi
     public async Task<(string fileName, byte[] content)> GetSalaryFormulaTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSalaryFormulaTemplateDto>(
-            sheetName ?? "薪资计算公式导入模板",
+            sheetName ?? "SalaryFormulaTpl",
             fileName ?? "薪资计算公式导入模板.xlsx");
     }
 
@@ -252,7 +252,7 @@ public class TaktSalaryFormulaService : TaktServiceBase, ITaktSalaryFormulaServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSalaryFormulaImportDto>(fileStream, sheetName ?? "薪资计算公式导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSalaryFormulaImportDto>(fileStream, sheetName ?? "SalaryFormulaTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -311,13 +311,13 @@ public class TaktSalaryFormulaService : TaktServiceBase, ITaktSalaryFormulaServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalaryFormulaExportDto>(),
-                sheetName ?? "薪资计算公式数据",
+                sheetName ?? "SalaryFormula",
                 fileName ?? "薪资计算公式导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSalaryFormulaExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "薪资计算公式数据",
+            sheetName ?? "SalaryFormula",
             fileName ?? "薪资计算公式导出.xlsx");
     }
 

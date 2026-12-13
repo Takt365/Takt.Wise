@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：@/views/logistics/procurement/purchase-group/composables
 // 文件名称：usePurchaseGroupI18n.ts
-// 功能描述：采购组主数据实体字段清单 + usePurchaseGroupI18n（字段名映射一次，文案由 entity.purchasegroup.* 种子动态解析）
+// 功能描述：Takt采购组主数据实体字段清单 + usePurchaseGroupI18n（字段名映射一次，文案由 entity.purchasegroup.* 种子动态解析）
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -20,7 +20,6 @@ export const PURCHASEGROUP_SELF_I18N_KEY = buildEntitySelfI18nKey(PURCHASEGROUP_
 
 /** 列表业务列（不含主键） */
 export const PURCHASEGROUP_LIST_FIELDS = [
-  'plantCode',
   'purchaseGroupCode',
   'purchaseGroupName',
   'purchaseGroupDescription',
@@ -33,12 +32,9 @@ export const PURCHASEGROUP_LIST_FIELDS = [
 
 /** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
 export const PURCHASEGROUP_PLACEHOLDER = {
-  tenantCode: 'optional',
-  companyCode: 'optional',
-  companyDefaultCulture: 'optional',
-  cultureCode: 'optional',
-  plantCode: 'select',
-  purchaseGroupCode: 'required',
+  plantCode: 'optional',
+  numberingRuleCode: 'select',
+  purchaseGroupCode: 'optional',
   purchaseGroupName: 'required',
   purchaseGroupDescription: 'optional',
   purchaseGroupCategory: 'select',
@@ -46,6 +42,9 @@ export const PURCHASEGROUP_PLACEHOLDER = {
   contactEmail: 'optional',
   isBuiltIn: 'select',
   groupStatus: 'select',
+  tenantCode: 'optional',
+  companyCode: 'optional',
+  cultureCode: 'optional',
   extField: 'optional',
   remark: 'optional',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
@@ -60,10 +59,11 @@ export const PURCHASEGROUP_QUERY_STRING_FIELDS = [
   'purchaseGroupDescription',
   'contactPhone',
   'contactEmail',
-  'createdAtStart',
-  'createdAtEnd',
+  'cultureCode',
   'extField',
   'remark',
+  'createdAtStart',
+  'createdAtEnd',
 ] as const satisfies readonly (keyof PurchaseGroupQuery)[]
 
 export type PurchaseGroupQueryField =
@@ -79,7 +79,7 @@ export const PURCHASEGROUP_QUERY_FIELDS: readonly PurchaseGroupQueryField[] = [
 ]
 
 /**
- * Takt采购组主数据实体字段 i18n：index / purchase-group-form 统一入口
+ * Takt采购组主数据实体字段 i18n：index / PurchaseGroupForm 统一入口
  */
 export function usePurchaseGroupI18n() {
   const ef = useEntityFieldI18n(PURCHASEGROUP_ENTITY_SLUG)

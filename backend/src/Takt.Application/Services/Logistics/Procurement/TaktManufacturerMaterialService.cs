@@ -216,7 +216,7 @@ public class TaktManufacturerMaterialService : TaktServiceBase, ITaktManufacture
     public async Task<(string fileName, byte[] content)> GetManufacturerMaterialTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktManufacturerMaterialTemplateDto>(
-            sheetName ?? "制造商物料导入模板",
+            sheetName ?? "ManufacturerMaterialTpl",
             fileName ?? "制造商物料导入模板.xlsx");
     }
 
@@ -231,7 +231,7 @@ public class TaktManufacturerMaterialService : TaktServiceBase, ITaktManufacture
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktManufacturerMaterialImportDto>(fileStream, sheetName ?? "制造商物料导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktManufacturerMaterialImportDto>(fileStream, sheetName ?? "ManufacturerMaterialTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -282,7 +282,7 @@ public class TaktManufacturerMaterialService : TaktServiceBase, ITaktManufacture
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktManufacturerMaterialExportDto>(),
-                sheetName ?? "制造商物料数据",
+                sheetName ?? "ManufacturerMaterial",
                 fileName ?? "制造商物料导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -291,13 +291,13 @@ public class TaktManufacturerMaterialService : TaktServiceBase, ITaktManufacture
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktManufacturerMaterialExportDto>(),
-                sheetName ?? "制造商物料数据",
+                sheetName ?? "ManufacturerMaterial",
                 fileName ?? "制造商物料导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktManufacturerMaterialExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "制造商物料数据",
+            sheetName ?? "ManufacturerMaterial",
             fileName ?? "制造商物料导出.xlsx");
     }
 

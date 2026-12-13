@@ -39,7 +39,7 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
     private readonly ITaktCompanyRepository<TaktSalesQuotationProduct> _salesQuotationProductRepository;
     private readonly ITaktCompanyRepository<TaktSalesQuotationComponent> _salesQuotationComponentRepository;
     private readonly ITaktCompanyRepository<TaktSalesQuotationOperation> _salesQuotationOperationRepository;
-    private readonly ITaktCompanyRepository<TaktSalesQuotationMold> _salesQuotationMoldRepository;
+    private readonly ITaktCompanyRepository<TaktSalesQuotationTooling> _salesQuotationToolingRepository;
     private readonly ITaktCompanyRepository<TaktBomMaterialCostLine> _bomMaterialCostLineRepository;
     private readonly ITaktCompanyRepository<TaktBomMaterialCostHeader> _bomMaterialCostHeaderRepository;
     private readonly ITaktCompanyRepository<TaktMaterialPlant> _materialPlantRepository;
@@ -64,7 +64,7 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         ITaktCompanyRepository<TaktSalesQuotationProduct> salesQuotationProductRepository,
         ITaktCompanyRepository<TaktSalesQuotationComponent> salesQuotationComponentRepository,
         ITaktCompanyRepository<TaktSalesQuotationOperation> salesQuotationOperationRepository,
-        ITaktCompanyRepository<TaktSalesQuotationMold> salesQuotationMoldRepository,
+        ITaktCompanyRepository<TaktSalesQuotationTooling> salesQuotationToolingRepository,
         ITaktCompanyRepository<TaktBomMaterialCostLine> bomMaterialCostLineRepository,
         ITaktCompanyRepository<TaktBomMaterialCostHeader> bomMaterialCostHeaderRepository,
         ITaktCompanyRepository<TaktMaterialPlant> materialPlantRepository,
@@ -88,7 +88,7 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         _salesQuotationProductRepository = salesQuotationProductRepository;
         _salesQuotationComponentRepository = salesQuotationComponentRepository;
         _salesQuotationOperationRepository = salesQuotationOperationRepository;
-        _salesQuotationMoldRepository = salesQuotationMoldRepository;
+        _salesQuotationToolingRepository = salesQuotationToolingRepository;
         _bomMaterialCostLineRepository = bomMaterialCostLineRepository;
         _bomMaterialCostHeaderRepository = bomMaterialCostHeaderRepository;
         _materialPlantRepository = materialPlantRepository;
@@ -244,8 +244,8 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         }
         entity = await _salesQuotationRepository.CreateAsync(entity);
         await SaveSalesQuotationChildrenAsync(entity, dto);
-        var appliedMoldProducts = await ApplySubmittedQuotationMoldsAsync(entity, dto);
-        await RecalculateSalesQuotationCostInternalAsync(entity.Id, appliedMoldProducts);
+        var appliedToolingProducts = await ApplySubmittedQuotationToolingsAsync(entity, dto);
+        await RecalculateSalesQuotationCostInternalAsync(entity.Id, appliedToolingProducts);
         return await GetSalesQuotationByIdAsync(entity.Id) ?? entity.Adapt<TaktSalesQuotationHeaderDto>();
     }
 
@@ -274,8 +274,8 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         }
         await _salesQuotationRepository.UpdateAsync(entity);
         await SaveSalesQuotationChildrenAsync(entity, dto);
-        var appliedMoldProducts = await ApplySubmittedQuotationMoldsAsync(entity, dto);
-        await RecalculateSalesQuotationCostInternalAsync(id, appliedMoldProducts);
+        var appliedToolingProducts = await ApplySubmittedQuotationToolingsAsync(entity, dto);
+        await RecalculateSalesQuotationCostInternalAsync(id, appliedToolingProducts);
         return await GetSalesQuotationByIdAsync(id) ?? throw new TaktBusinessException("销售报价不存在");
     }
 
@@ -293,7 +293,7 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         }
         await _salesQuotationComponentRepository.DeleteAsync(x => x.SalesQuotationHeaderId == entity.Id);
         await _salesQuotationOperationRepository.DeleteAsync(x => x.SalesQuotationHeaderId == entity.Id);
-        await _salesQuotationMoldRepository.DeleteAsync(x => x.SalesQuotationHeaderId == entity.Id);
+        await _salesQuotationToolingRepository.DeleteAsync(x => x.SalesQuotationHeaderId == entity.Id);
         await _salesQuotationProductRepository.DeleteAsync(x => x.SalesQuotationHeaderId == entity.Id);
         var deleted = await _salesQuotationRepository.DeleteAsync(id);
         if (!deleted)
@@ -346,7 +346,7 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
     public async Task<(string fileName, byte[] content)> GetSalesQuotationTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSalesQuotationHeaderTemplateDto>(
-            sheetName ?? "销售报价导入模板",
+            sheetName ?? "SalesQuotationHeaderTpl",
             fileName ?? "销售报价导入模板.xlsx");
     }
 
@@ -361,7 +361,7 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSalesQuotationHeaderImportDto>(fileStream, sheetName ?? "销售报价导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSalesQuotationHeaderImportDto>(fileStream, sheetName ?? "SalesQuotationHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -412,7 +412,7 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesQuotationHeaderExportDto>(),
-                sheetName ?? "销售报价数据",
+                sheetName ?? "SalesQuotationHeader",
                 fileName ?? "销售报价导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -421,13 +421,13 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesQuotationHeaderExportDto>(),
-                sheetName ?? "销售报价数据",
+                sheetName ?? "SalesQuotationHeader",
                 fileName ?? "销售报价导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSalesQuotationHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "销售报价数据",
+            sheetName ?? "SalesQuotationHeader",
             fileName ?? "销售报价导出.xlsx");
     }
 
@@ -471,7 +471,7 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
         {
             return;
         }
-        // 销售报价明细 → dto.Items（含作废行）；构成/工序/模具按同一报价头一次装入
+        // 销售报价明细 → dto.Items（含作废行）；构成/工序/模具装备按同一报价头一次装入
         var items = await _salesQuotationProductRepository.GetListAsync(x => x.SalesQuotationHeaderId == entity.Id);
         dto.Items = items.OrderBy(x => x.LineNumber).Adapt<List<TaktSalesQuotationProductDto>>();
         var components = await _salesQuotationComponentRepository.GetListAsync(x => x.SalesQuotationHeaderId == entity.Id);
@@ -485,8 +485,8 @@ public class TaktSalesQuotationHeaderService : TaktServiceBase, ITaktSalesQuotat
             .Adapt<List<TaktSalesQuotationComponentDto>>();
         var operations = await _salesQuotationOperationRepository.GetListAsync(x => x.SalesQuotationHeaderId == entity.Id);
         dto.Operations = operations.OrderBy(x => x.LineNumber).Adapt<List<TaktSalesQuotationOperationDto>>();
-        var molds = await _salesQuotationMoldRepository.GetListAsync(x => x.SalesQuotationHeaderId == entity.Id);
-        dto.Molds = molds.OrderBy(x => x.LineNumber).Adapt<List<TaktSalesQuotationMoldDto>>();
+        var toolings = await _salesQuotationToolingRepository.GetListAsync(x => x.SalesQuotationHeaderId == entity.Id);
+        dto.Toolings = toolings.OrderBy(x => x.LineNumber).Adapt<List<TaktSalesQuotationToolingDto>>();
     }
 
     /// <summary>
@@ -945,14 +945,22 @@ if (queryDto.MinOrderQuantity.HasValue)
         return false;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 按 BOM 构成 + 工艺路线/标准工时重算：写入 Component/Operation，汇总回填 Product（含模具装备）
+    /// </summary>
+    /// <param name="id">销售报价主表 Id</param>
+    /// <returns>重算后的报价 DTO</returns>
     public async Task<TaktSalesQuotationHeaderDto> RecalculateSalesQuotationCostAsync(long id)
     {
         await RecalculateSalesQuotationCostInternalAsync(id);
         return await GetSalesQuotationByIdAsync(id) ?? throw new TaktBusinessException("销售报价不存在");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 按成品/半成品行获取 BOM 构成明细快照
+    /// </summary>
+    /// <param name="salesQuotationProductId">成品/半成品行 Id</param>
+    /// <returns>BOM 构成明细</returns>
     public async Task<List<TaktSalesQuotationComponentDto>> GetSalesQuotationComponentsByProductIdAsync(long salesQuotationProductId)
     {
         var line = await _salesQuotationProductRepository.GetByIdAsync(salesQuotationProductId);
@@ -966,7 +974,9 @@ if (queryDto.MinOrderQuantity.HasValue)
             .Adapt<List<TaktSalesQuotationComponentDto>>();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 按成品行获取工序快照
+    /// </summary>
     public async Task<List<TaktSalesQuotationOperationDto>> GetSalesQuotationOperationsByProductIdAsync(long salesQuotationProductId)
     {
         var line = await _salesQuotationProductRepository.GetByIdAsync(salesQuotationProductId);
@@ -978,19 +988,28 @@ if (queryDto.MinOrderQuantity.HasValue)
         return list.OrderBy(x => x.LineNumber).Adapt<List<TaktSalesQuotationOperationDto>>();
     }
 
-    /// <inheritdoc />
-    public async Task<List<TaktSalesQuotationMoldDto>> GetSalesQuotationMoldsByProductIdAsync(long salesQuotationProductId)
+    /// <summary>
+    /// 按成品行获取模具装备明细
+    /// </summary>
+    public async Task<List<TaktSalesQuotationToolingDto>> GetSalesQuotationToolingsByProductIdAsync(long salesQuotationProductId)
     {
         var line = await _salesQuotationProductRepository.GetByIdAsync(salesQuotationProductId);
         if (line == null || line.TenantCode != CurrentTenantCode || line.CompanyCode != CurrentCompanyCode)
         {
-            return new List<TaktSalesQuotationMoldDto>();
+            return new List<TaktSalesQuotationToolingDto>();
         }
-        var list = await _salesQuotationMoldRepository.GetListAsync(x => x.SalesQuotationProductId == salesQuotationProductId);
-        return list.OrderBy(x => x.LineNumber).Adapt<List<TaktSalesQuotationMoldDto>>();
+        var list = await _salesQuotationToolingRepository.GetListAsync(x => x.SalesQuotationProductId == salesQuotationProductId);
+        return list.OrderBy(x => x.LineNumber).Adapt<List<TaktSalesQuotationToolingDto>>();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 按工厂物料预览上月 BOM 构成、标准工时与模具装备清单（不落库）
+    /// </summary>
+    /// <param name="materialCode">物料编码（DictValue）</param>
+    /// <param name="plantCode">工厂代码（ExtValue）</param>
+    /// <param name="laborHourRate">人工小时费率</param>
+    /// <param name="manufacturingHourRate">制造小时费率</param>
+    /// <returns>构成、工序、模具装备</returns>
     public async Task<TaktSalesQuotationMaterialBreakdownDto> PreviewSalesQuotationMaterialBreakdownAsync(
         string materialCode,
         string plantCode,
@@ -1016,7 +1035,7 @@ if (queryDto.MinOrderQuantity.HasValue)
                 : 0;
         }
         components = OrderQuotationComponentsByProductLineLevelBomItem(components, _ => material);
-        var molds = BuildQuotationMoldsFromBomLines(snapshot, plant);
+        var toolings = BuildQuotationToolingsFromBomLines(snapshot, plant);
         var opTimes = await _standardOperationTimeService.GetStandardOperationTimeByMaterialAsync(material, plant, now.Date);
         DateTime? previewCostingDate = snapshot.Count == 0 ? null : snapshot.Max(x => x.CostingDate);
         var operations = BuildQuotationOperationsFromOpTimes(opTimes, plant, material, previewCostingDate);
@@ -1037,12 +1056,12 @@ if (queryDto.MinOrderQuantity.HasValue)
             ProfitCenterCode = master.ProfitCenterCode,
             Components = components,
             Operations = operations,
-            Molds = molds,
+            Toolings = toolings,
         };
     }
 
     /// <summary>
-    /// 按机种取成本头中的成品/半成品；includeBomDetails=true 时再带整棵 BOM、工序和去重模具。
+    /// 按机种取成本头中的成品/半成品；includeBomDetails=true 时再带整棵 BOM、工序和去重模具装备。
     /// 上月有该机种用上月，否则用该机种最新核算月。
     /// 共通/专用仅按采购件 F 口径判定（批量空 + 生产相关=X + PCB 空 + 采购=F + 特殊采购空）。
     /// </summary>
@@ -1050,11 +1069,11 @@ if (queryDto.MinOrderQuantity.HasValue)
     /// <param name="plantCode">工厂</param>
     /// <param name="laborHourRate">人工小时费率</param>
     /// <param name="manufacturingHourRate">制造小时费率</param>
-    /// <param name="includeBomDetails">是否返回构成/工序/模具</param>
+    /// <param name="includeBomDetails">是否返回构成/工序/模具装备</param>
     /// <param name="componentPageIndex">构成页码</param>
     /// <param name="componentPageSize">构成每页大小</param>
     /// <param name="shareJudgmentOnly">仅采购件 F 判定行</param>
-    /// <returns>成品行、组件（当前页）、工序、模具</returns>
+    /// <returns>成品行、组件（当前页）、工序、模具装备</returns>
     public async Task<TaktSalesQuotationModelBreakdownDto> PreviewSalesQuotationModelBreakdownAsync(
         string modelCode,
         string plantCode,
@@ -1224,7 +1243,7 @@ if (queryDto.MinOrderQuantity.HasValue)
         }
         var flatBomRows = new List<(int ProductLineNumber, string ProductCode, TaktBomMaterialCostLine Bom)>();
         var shareCodeGroups = new List<List<string>>();
-        var moldPool = new List<TaktSalesQuotationMoldDto>();
+        var toolingPool = new List<TaktSalesQuotationToolingDto>();
         foreach (var product in result.Products.OrderBy(p => p.MaterialCode, StringComparer.OrdinalIgnoreCase))
         {
             var rawRows = bomByProduct.TryGetValue(product.MaterialCode, out var list)
@@ -1245,7 +1264,7 @@ if (queryDto.MinOrderQuantity.HasValue)
                 }
             }
             shareCodeGroups.Add(shareCodes);
-            moldPool.AddRange(BuildQuotationMoldsFromBomLines(ordered, plant));
+            toolingPool.AddRange(BuildQuotationToolingsFromBomLines(ordered, plant));
         }
         var share = BuildComponentShareMap(shareCodeGroups);
         IEnumerable<(int ProductLineNumber, string ProductCode, TaktBomMaterialCostLine Bom)> scoped = flatBomRows;
@@ -1280,16 +1299,16 @@ if (queryDto.MinOrderQuantity.HasValue)
             result.Components.Add(component);
         }
         var firstLineNumber = result.Products.Count == 0 ? 10 : result.Products[0].LineNumber;
-        result.Molds = moldPool
-            .Where(row => !string.IsNullOrWhiteSpace(row.MoldCode))
-            .GroupBy(row => row.MoldCode.Trim(), StringComparer.OrdinalIgnoreCase)
+        result.Toolings = toolingPool
+            .Where(row => !string.IsNullOrWhiteSpace(row.ToolingCode))
+            .GroupBy(row => row.ToolingCode.Trim(), StringComparer.OrdinalIgnoreCase)
             .Select(group => group.OrderBy(row => row.LineNumber).First())
             .OrderBy(row => row.LineNumber)
-            .ThenBy(row => row.MoldCode, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(row => row.ToolingCode, StringComparer.OrdinalIgnoreCase)
             .Select(row =>
             {
                 row.ProductLineNumber = firstLineNumber;
-                row.MoldQuantity = 1m;
+                row.ToolingQuantity = 1m;
                 return row;
             })
             .ToList();
@@ -1381,38 +1400,38 @@ if (queryDto.MinOrderQuantity.HasValue)
     }
 
     /// <summary>
-    /// 由 BOM 行筛出模具清单
+    /// 由 BOM 行筛出模具装备清单
     /// </summary>
     /// <param name="snapshot">BOM 行</param>
     /// <param name="plant">工厂</param>
-    /// <returns>模具列表</returns>
-    private List<TaktSalesQuotationMoldDto> BuildQuotationMoldsFromBomLines(
+    /// <returns>模具装备列表</returns>
+    private List<TaktSalesQuotationToolingDto> BuildQuotationToolingsFromBomLines(
         IReadOnlyList<TaktBomMaterialCostLine> snapshot,
         string plant)
     {
-        var moldSources = snapshot
-            .Where(IsQuotationMoldCostLine)
+        var toolingSources = snapshot
+            .Where(IsQuotationToolingCostLine)
             .GroupBy(row => (row.ComponentCode ?? string.Empty).Trim(), StringComparer.OrdinalIgnoreCase)
             .Select(group => group.OrderBy(row => row.LineNumber).ThenBy(row => row.Id).First())
             .OrderBy(row => row.LineNumber)
             .ThenBy(row => row.ComponentCode)
             .ToList();
-        var molds = new List<TaktSalesQuotationMoldDto>();
-        var moldLineNumber = 10;
-        var usedMoldLines = new HashSet<int>();
-        foreach (var row in moldSources)
+        var toolings = new List<TaktSalesQuotationToolingDto>();
+        var toolingLineNumber = 10;
+        var usedToolingLines = new HashSet<int>();
+        foreach (var row in toolingSources)
         {
-            molds.Add(new TaktSalesQuotationMoldDto
+            toolings.Add(new TaktSalesQuotationToolingDto
             {
                 PlantCode = plant,
-                LineNumber = ResolveBroughtLineNumber(row.LineNumber, ref moldLineNumber, usedMoldLines),
-                MoldCode = (row.ComponentCode ?? string.Empty).Trim(),
-                MoldDescription = row.ComponentDescription,
-                MoldQuantity = 1m,
+                LineNumber = ResolveBroughtLineNumber(row.LineNumber, ref toolingLineNumber, usedToolingLines),
+                ToolingCode = (row.ComponentCode ?? string.Empty).Trim(),
+                ToolingDescription = row.ComponentDescription,
+                ToolingQuantity = 1m,
                 CostingDate = row.CostingDate,
             });
         }
-        return molds;
+        return toolings;
     }
 
     /// <summary>
@@ -1740,22 +1759,22 @@ if (queryDto.MinOrderQuantity.HasValue)
     }
 
     /// <summary>
-    /// 模具采购件：组件编码以 M、3M、B、E90 开头，且批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F
+    /// 模具装备采购件：组件编码以 M、3M、B、E90 开头，且批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F
     /// </summary>
     /// <param name="row">上月 BOM 成本行</param>
-    /// <returns>是否列入模具清单</returns>
-    private static bool IsQuotationMoldCostLine(TaktBomMaterialCostLine row)
+    /// <returns>是否列入模具装备清单</returns>
+    private static bool IsQuotationToolingCostLine(TaktBomMaterialCostLine row)
     {
         return TaktBomMaterialCostLineCostHelper.QualifiesForBomPriceBackfill(row)
-            && IsQuotationMoldComponentCode(row.ComponentCode);
+            && IsQuotationToolingComponentCode(row.ComponentCode);
     }
 
     /// <summary>
-    /// 模具组件：编码以 M、3M、B、E90 开头（3M、E90 先于单字母前缀）
+    /// 模具装备组件：编码以 M、3M、B、E90 开头（3M、E90 先于单字母前缀）
     /// </summary>
     /// <param name="componentCode">组件编码</param>
-    /// <returns>是否模具编码</returns>
-    private static bool IsQuotationMoldComponentCode(string? componentCode)
+    /// <returns>是否模具装备编码</returns>
+    private static bool IsQuotationToolingComponentCode(string? componentCode)
     {
         var code = componentCode?.Trim() ?? string.Empty;
         if (code.Length == 0)
@@ -1768,8 +1787,10 @@ if (queryDto.MinOrderQuantity.HasValue)
             || code.StartsWith("B", StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <inheritdoc />
-    public async Task<TaktSalesQuotationHeaderDto> SaveSalesQuotationMoldsAsync(TaktSalesQuotationMoldSaveDto dto)
+    /// <summary>
+    /// 保存成品行模具装备明细（整表替换）并触发重算
+    /// </summary>
+    public async Task<TaktSalesQuotationHeaderDto> SaveSalesQuotationToolingsAsync(TaktSalesQuotationToolingSaveDto dto)
     {
         EnsureThreeLayerContext();
         var product = await _salesQuotationProductRepository.GetByIdAsync(dto.SalesQuotationProductId);
@@ -1779,33 +1800,33 @@ if (queryDto.MinOrderQuantity.HasValue)
         }
         var header = await _salesQuotationRepository.GetByIdAsync(product.SalesQuotationHeaderId)
             ?? throw new TaktBusinessException("销售报价不存在");
-        await _salesQuotationMoldRepository.DeleteAsync(x => x.SalesQuotationProductId == product.Id);
-        var items = dto.Items ?? new List<TaktSalesQuotationMoldItemDto>();
-        var molds = new List<TaktSalesQuotationMold>();
+        await _salesQuotationToolingRepository.DeleteAsync(x => x.SalesQuotationProductId == product.Id);
+        var items = dto.Items ?? new List<TaktSalesQuotationToolingItemDto>();
+        var toolings = new List<TaktSalesQuotationTooling>();
         var lineNumber = 10;
-        var usedMoldLines = new HashSet<int>();
-        decimal moldCostSum = 0m;
+        var usedToolingLines = new HashSet<int>();
+        decimal toolingCostSum = 0m;
         foreach (var item in items)
         {
-            var code = (item.MoldCode ?? string.Empty).Trim();
+            var code = (item.ToolingCode ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(code)
-                && item.MoldUnitPrice == 0
+                && item.ToolingUnitPrice == 0
                 && item.AmortizationQuantity == 0
-                && item.UnitMoldCost == 0)
+                && item.UnitToolingCost == 0)
             {
                 continue;
             }
             if (string.IsNullOrWhiteSpace(code))
             {
-                throw new TaktBusinessException("模具编码不能为空");
+                throw new TaktBusinessException("模具装备编码不能为空");
             }
             var qty = 1m;
-            var unitPrice = item.MoldUnitPrice < 0 ? 0 : item.MoldUnitPrice;
-            var amount = item.MoldAmount < 0 ? 0 : item.MoldAmount;
+            var unitPrice = item.ToolingUnitPrice < 0 ? 0 : item.ToolingUnitPrice;
+            var amount = item.ToolingAmount < 0 ? 0 : item.ToolingAmount;
             var amort = item.AmortizationQuantity < 0 ? 0 : item.AmortizationQuantity;
-            var unitMoldCost = item.UnitMoldCost < 0 ? 0 : item.UnitMoldCost;
-            moldCostSum += unitMoldCost;
-            molds.Add(new TaktSalesQuotationMold
+            var unitToolingCost = item.UnitToolingCost < 0 ? 0 : item.UnitToolingCost;
+            toolingCostSum += unitToolingCost;
+            toolings.Add(new TaktSalesQuotationTooling
             {
                 TenantCode = header.TenantCode,
                 CompanyCode = header.CompanyCode,
@@ -1814,28 +1835,30 @@ if (queryDto.MinOrderQuantity.HasValue)
                 SalesQuotationHeaderId = header.Id,
                 SalesQuotationProductId = product.Id,
                 SalesQuotationCode = header.SalesQuotationCode,
-                LineNumber = ResolveBroughtLineNumber(item.LineNumber, ref lineNumber, usedMoldLines),
-                MoldCode = code,
-                MoldDescription = item.MoldDescription,
-                MoldQuantity = qty,
-                MoldUnitPrice = unitPrice,
-                MoldAmount = amount,
+                LineNumber = ResolveBroughtLineNumber(item.LineNumber, ref lineNumber, usedToolingLines),
+                ToolingCode = code,
+                ToolingDescription = item.ToolingDescription,
+                ToolingQuantity = qty,
+                ToolingUnitPrice = unitPrice,
+                ToolingAmount = amount,
                 AmortizationQuantity = amort,
-                UnitMoldCost = unitMoldCost,
+                UnitToolingCost = unitToolingCost,
                 CostingDate = item.CostingDate ?? product.CostingDate,
             });
         }
-        if (molds.Count > 0)
+        if (toolings.Count > 0)
         {
-            await _salesQuotationMoldRepository.CreateRangeAsync(molds);
+            await _salesQuotationToolingRepository.CreateRangeAsync(toolings);
         }
-        product.MoldCost = TaktBomMaterialCostLineCostHelper.RoundCost(moldCostSum);
+        product.ToolingCost = TaktBomMaterialCostLineCostHelper.RoundCost(toolingCostSum);
         await _salesQuotationProductRepository.UpdateAsync(product);
         await RecalculateSalesQuotationCostInternalAsync(header.Id, new HashSet<long> { product.Id });
         return await GetSalesQuotationByIdAsync(header.Id) ?? throw new TaktBusinessException("销售报价不存在");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 更新产品行利润率并触发重算
+    /// </summary>
     public async Task<TaktSalesQuotationHeaderDto> UpdateSalesQuotationProductProfitRateAsync(TaktSalesQuotationProductProfitDto dto)
     {
         var product = await _salesQuotationProductRepository.GetByIdAsync(dto.SalesQuotationProductId);
@@ -1848,7 +1871,9 @@ if (queryDto.MinOrderQuantity.HasValue)
         return await RecalculateSalesQuotationCostAsync(product.SalesQuotationHeaderId);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 提交销售报价审批
+    /// </summary>
     public async Task<TaktSalesQuotationHeaderDto> SubmitSalesQuotationForApprovalAsync(long id)
     {
         var header = await _salesQuotationRepository.GetByIdAsync(id);
@@ -1876,7 +1901,9 @@ if (queryDto.MinOrderQuantity.HasValue)
         return await GetSalesQuotationByIdAsync(id) ?? throw new TaktBusinessException("销售报价不存在");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 客户确认（报价状态→已接受）
+    /// </summary>
     public async Task<TaktSalesQuotationHeaderDto> ConfirmSalesQuotationAsync(long id)
     {
         var header = await _salesQuotationRepository.GetByIdAsync(id);
@@ -1893,7 +1920,9 @@ if (queryDto.MinOrderQuantity.HasValue)
         return await GetSalesQuotationByIdAsync(id) ?? throw new TaktBusinessException("销售报价不存在");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 报价转销售订单
+    /// </summary>
     public async Task<TaktSalesQuotationHeaderDto> ConvertSalesQuotationToOrderAsync(TaktSalesQuotationConvertToOrderDto dto)
     {
         EnsureThreeLayerContext();
@@ -2000,8 +2029,8 @@ if (queryDto.MinOrderQuantity.HasValue)
     /// 重算整单：组件 + 工序 + 成本测算主从 + 利润建议价回填产品行
     /// </summary>
     /// <param name="headerId">报价主表 Id</param>
-    /// <param name="moldListsAlreadyApplied">已按用户清单写入模具的成品行；这些行清单为空时不再按 BOM 补回</param>
-    private async Task RecalculateSalesQuotationCostInternalAsync(long headerId, IReadOnlySet<long>? moldListsAlreadyApplied = null)
+    /// <param name="toolingListsAlreadyApplied">已按用户清单写入模具装备的成品行；这些行清单为空时不再按 BOM 补回</param>
+    private async Task RecalculateSalesQuotationCostInternalAsync(long headerId, IReadOnlySet<long>? toolingListsAlreadyApplied = null)
     {
         var header = await _salesQuotationRepository.GetByIdAsync(headerId);
         if (header == null)
@@ -2026,18 +2055,18 @@ if (queryDto.MinOrderQuantity.HasValue)
         var componentShare = BuildComponentShareMap(
             snapshots.Select(rows =>
                 TaktBomMaterialCostLineCostHelper.FilterBomMaterialCostLineRows(rows).Select(row => row.ComponentCode)));
-        var moldSource = snapshots.SelectMany(rows => rows).ToList();
+        var toolingSource = snapshots.SelectMany(rows => rows).ToList();
         for (var index = 0; index < orderedLines.Count; index++)
         {
             await RecalculateOneSalesQuotationProductCostAsync(
                 header,
                 orderedLines[index],
                 costingAsOf,
-                moldListsAlreadyApplied,
+                toolingListsAlreadyApplied,
                 snapshots[index],
                 componentShare,
                 index == 0,
-                moldSource);
+                toolingSource);
             quotationAmountMoving += orderedLines[index].MaterialCostMoving * orderedLines[index].QuotationQuantity;
             quotationAmountStandard += orderedLines[index].MaterialCostStandard * orderedLines[index].QuotationQuantity;
             quotationAmountPurchase += orderedLines[index].MaterialCostPurchase * orderedLines[index].QuotationQuantity;
@@ -2057,11 +2086,11 @@ if (queryDto.MinOrderQuantity.HasValue)
         TaktSalesQuotationHeader header,
         TaktSalesQuotationProduct line,
         DateTime costingAsOf,
-        IReadOnlySet<long>? moldListsAlreadyApplied = null,
+        IReadOnlySet<long>? toolingListsAlreadyApplied = null,
         IReadOnlyList<TaktBomMaterialCostLine>? bomRows = null,
         IReadOnlyDictionary<string, int>? componentShare = null,
-        bool seedMolds = true,
-        IReadOnlyList<TaktBomMaterialCostLine>? moldSourceRows = null)
+        bool seedToolings = true,
+        IReadOnlyList<TaktBomMaterialCostLine>? toolingSourceRows = null)
     {
         var plantCode = string.IsNullOrWhiteSpace(line.PlantCode) ? header.PlantCode : line.PlantCode;
         var productCode = line.MaterialCode?.Trim() ?? string.Empty;
@@ -2162,10 +2191,10 @@ if (queryDto.MinOrderQuantity.HasValue)
         materialCostStandard = TaktBomMaterialCostLineCostHelper.RoundCost(materialCostStandard);
         materialCostMoving = TaktBomMaterialCostLineCostHelper.RoundCost(materialCostMoving);
         materialCostPurchase = TaktBomMaterialCostLineCostHelper.RoundCost(materialCostPurchase);
-        await SyncQuotationMoldsFromBomAsync(header, line, plantCode, moldSourceRows ?? bomRows, moldListsAlreadyApplied, seedMolds);
-        var molds = await _salesQuotationMoldRepository.GetListAsync(x => x.SalesQuotationProductId == line.Id);
-        var moldCost = TaktBomMaterialCostLineCostHelper.RoundCost(molds.Sum(x => x.UnitMoldCost));
-        line.MoldCost = moldCost;
+        await SyncQuotationToolingsFromBomAsync(header, line, plantCode, toolingSourceRows ?? bomRows, toolingListsAlreadyApplied, seedToolings);
+        var toolings = await _salesQuotationToolingRepository.GetListAsync(x => x.SalesQuotationProductId == line.Id);
+        var toolingCost = TaktBomMaterialCostLineCostHelper.RoundCost(toolings.Sum(x => x.UnitToolingCost));
+        line.ToolingCost = toolingCost;
         var unitCostStandard = TaktSalesQuotationBomCostHelper.ComposeUnitCost(
             materialCostStandard,
             laborCost,
@@ -2173,7 +2202,7 @@ if (queryDto.MinOrderQuantity.HasValue)
             line.PackagingCost,
             line.TransportationCost,
             line.CustomsCost,
-            moldCost,
+            toolingCost,
             line.DevelopmentCost,
             line.ManagementCost,
             line.RiskCost);
@@ -2184,7 +2213,7 @@ if (queryDto.MinOrderQuantity.HasValue)
             line.PackagingCost,
             line.TransportationCost,
             line.CustomsCost,
-            moldCost,
+            toolingCost,
             line.DevelopmentCost,
             line.ManagementCost,
             line.RiskCost);
@@ -2195,7 +2224,7 @@ if (queryDto.MinOrderQuantity.HasValue)
             line.PackagingCost,
             line.TransportationCost,
             line.CustomsCost,
-            moldCost,
+            toolingCost,
             line.DevelopmentCost,
             line.ManagementCost,
             line.RiskCost);
@@ -2259,17 +2288,17 @@ if (queryDto.MinOrderQuantity.HasValue)
     }
 
     /// <summary>
-    /// 把表单提交的模具清单写到对应成品行。数量固定为 1。清单可以是空的，表示用户已全部删除。
+    /// 把表单提交的模具装备清单写到对应成品行。数量固定为 1。清单可以是空的，表示用户已全部删除。
     /// </summary>
     /// <param name="entity">报价主表</param>
     /// <param name="dto">创建或更新 DTO</param>
     /// <returns>已按提交清单落库的成品行 Id</returns>
-    private async Task<HashSet<long>> ApplySubmittedQuotationMoldsAsync(
+    private async Task<HashSet<long>> ApplySubmittedQuotationToolingsAsync(
         TaktSalesQuotationHeader entity,
         TaktSalesQuotationHeaderCreateDto dto)
     {
         var applied = new HashSet<long>();
-        var lineNumbers = dto.SubmittedMoldLineNumbers;
+        var lineNumbers = dto.SubmittedToolingLineNumbers;
         if (lineNumbers == null || lineNumbers.Count == 0)
         {
             return applied;
@@ -2279,7 +2308,7 @@ if (queryDto.MinOrderQuantity.HasValue)
         var productByLine = products
             .GroupBy(x => x.LineNumber)
             .ToDictionary(g => g.Key, g => g.First());
-        var submitted = dto.Molds ?? new List<TaktSalesQuotationMoldSubmitDto>();
+        var submitted = dto.Toolings ?? new List<TaktSalesQuotationToolingSubmitDto>();
         foreach (var lineNumber in lineNumbers.Distinct())
         {
             if (!productByLine.TryGetValue(lineNumber, out var product))
@@ -2287,23 +2316,23 @@ if (queryDto.MinOrderQuantity.HasValue)
                 continue;
             }
             applied.Add(product.Id);
-            await _salesQuotationMoldRepository.DeleteAsync(x => x.SalesQuotationProductId == product.Id);
+            await _salesQuotationToolingRepository.DeleteAsync(x => x.SalesQuotationProductId == product.Id);
             var rows = submitted.Where(x => x.ProductLineNumber == lineNumber).ToList();
-            var molds = new List<TaktSalesQuotationMold>();
+            var toolings = new List<TaktSalesQuotationTooling>();
             var seq = 10;
-            var usedMoldLines = new HashSet<int>();
+            var usedToolingLines = new HashSet<int>();
             foreach (var item in rows)
             {
-                var code = (item.MoldCode ?? string.Empty).Trim();
+                var code = (item.ToolingCode ?? string.Empty).Trim();
                 if (code.Length == 0)
                 {
                     continue;
                 }
-                var unitPrice = item.MoldUnitPrice < 0m ? 0m : item.MoldUnitPrice;
+                var unitPrice = item.ToolingUnitPrice < 0m ? 0m : item.ToolingUnitPrice;
                 var amort = item.AmortizationQuantity < 0m ? 0m : item.AmortizationQuantity;
-                var amount = item.MoldAmount < 0m ? 0m : item.MoldAmount;
-                var unitMoldCost = item.UnitMoldCost < 0m ? 0m : item.UnitMoldCost;
-                molds.Add(new TaktSalesQuotationMold
+                var amount = item.ToolingAmount < 0m ? 0m : item.ToolingAmount;
+                var unitToolingCost = item.UnitToolingCost < 0m ? 0m : item.UnitToolingCost;
+                toolings.Add(new TaktSalesQuotationTooling
                 {
                     TenantCode = entity.TenantCode,
                     CompanyCode = entity.CompanyCode,
@@ -2312,91 +2341,91 @@ if (queryDto.MinOrderQuantity.HasValue)
                     SalesQuotationHeaderId = entity.Id,
                     SalesQuotationProductId = product.Id,
                     SalesQuotationCode = entity.SalesQuotationCode,
-                    LineNumber = ResolveBroughtLineNumber(item.LineNumber, ref seq, usedMoldLines),
-                    MoldCode = code,
-                    MoldDescription = item.MoldDescription,
-                    MoldQuantity = 1m,
-                    MoldUnitPrice = unitPrice,
-                    MoldAmount = amount,
+                    LineNumber = ResolveBroughtLineNumber(item.LineNumber, ref seq, usedToolingLines),
+                    ToolingCode = code,
+                    ToolingDescription = item.ToolingDescription,
+                    ToolingQuantity = 1m,
+                    ToolingUnitPrice = unitPrice,
+                    ToolingAmount = amount,
                     AmortizationQuantity = amort,
-                    UnitMoldCost = unitMoldCost,
+                    UnitToolingCost = unitToolingCost,
                     CostingDate = item.CostingDate ?? product.CostingDate,
                 });
             }
-            if (molds.Count > 0)
+            if (toolings.Count > 0)
             {
-                await _salesQuotationMoldRepository.CreateRangeAsync(molds);
+                await _salesQuotationToolingRepository.CreateRangeAsync(toolings);
             }
         }
         return applied;
     }
 
     /// <summary>
-    /// 模具清单：尚无用户清单时按上月 BOM 采购件生成（编码以 M、3M、B、E90 开头，且批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F），数量固定为 1。已有清单只把数量归一为 1，不把用户删掉的行加回。
+    /// 模具装备清单：尚无用户清单时按上月 BOM 采购件生成（编码以 M、3M、B、E90 开头，且批量标识为空、生产相关=X、PCB SECT 标识为空、采购类型=F），数量固定为 1。已有清单只把数量归一为 1，不把用户删掉的行加回。
     /// </summary>
     /// <param name="header">报价主表</param>
     /// <param name="line">成品行</param>
     /// <param name="plantCode">工厂</param>
     /// <param name="bomRows">上月最后核算日成本行</param>
-    /// <param name="moldListsAlreadyApplied">已按用户清单写入的成品行</param>
-    /// <param name="seedMolds">为 false 时清掉该成品行上的模具，不再按 BOM 生成</param>
+    /// <param name="toolingListsAlreadyApplied">已按用户清单写入的成品行</param>
+    /// <param name="seedToolings">为 false 时清掉该成品行上的模具装备，不再按 BOM 生成</param>
     /// <returns>任务</returns>
-    private async Task SyncQuotationMoldsFromBomAsync(
+    private async Task SyncQuotationToolingsFromBomAsync(
         TaktSalesQuotationHeader header,
         TaktSalesQuotationProduct line,
         string plantCode,
         IReadOnlyList<TaktBomMaterialCostLine> bomRows,
-        IReadOnlySet<long>? moldListsAlreadyApplied,
-        bool seedMolds = true)
+        IReadOnlySet<long>? toolingListsAlreadyApplied,
+        bool seedToolings = true)
     {
-        var existing = await _salesQuotationMoldRepository.GetListAsync(x => x.SalesQuotationProductId == line.Id);
-        if (!seedMolds)
+        var existing = await _salesQuotationToolingRepository.GetListAsync(x => x.SalesQuotationProductId == line.Id);
+        if (!seedToolings)
         {
             if (existing.Count > 0)
             {
-                await _salesQuotationMoldRepository.DeleteAsync(x => x.SalesQuotationProductId == line.Id);
+                await _salesQuotationToolingRepository.DeleteAsync(x => x.SalesQuotationProductId == line.Id);
             }
             return;
         }
         if (existing.Count > 0)
         {
-            foreach (var mold in existing)
+            foreach (var tooling in existing)
             {
-                mold.MoldQuantity = 1m;
-                if (mold.MoldUnitPrice < 0m)
+                tooling.ToolingQuantity = 1m;
+                if (tooling.ToolingUnitPrice < 0m)
                 {
-                    mold.MoldUnitPrice = 0m;
+                    tooling.ToolingUnitPrice = 0m;
                 }
-                if (mold.MoldAmount < 0m)
+                if (tooling.ToolingAmount < 0m)
                 {
-                    mold.MoldAmount = 0m;
+                    tooling.ToolingAmount = 0m;
                 }
-                if (mold.AmortizationQuantity < 0m)
+                if (tooling.AmortizationQuantity < 0m)
                 {
-                    mold.AmortizationQuantity = 0m;
+                    tooling.AmortizationQuantity = 0m;
                 }
-                if (mold.UnitMoldCost < 0m)
+                if (tooling.UnitToolingCost < 0m)
                 {
-                    mold.UnitMoldCost = 0m;
+                    tooling.UnitToolingCost = 0m;
                 }
-                await _salesQuotationMoldRepository.UpdateAsync(mold);
+                await _salesQuotationToolingRepository.UpdateAsync(tooling);
             }
             return;
         }
-        if (moldListsAlreadyApplied != null && moldListsAlreadyApplied.Contains(line.Id))
+        if (toolingListsAlreadyApplied != null && toolingListsAlreadyApplied.Contains(line.Id))
         {
             return;
         }
         var selected = bomRows
-            .Where(IsQuotationMoldCostLine)
+            .Where(IsQuotationToolingCostLine)
             .GroupBy(row => (row.ComponentCode ?? string.Empty).Trim(), StringComparer.OrdinalIgnoreCase)
             .Select(group => group.OrderBy(row => row.LineNumber).ThenBy(row => row.Id).First())
             .OrderBy(row => row.LineNumber)
             .ThenBy(row => row.ComponentCode)
             .ToList();
-        var molds = new List<TaktSalesQuotationMold>();
+        var toolings = new List<TaktSalesQuotationTooling>();
         var lineNumber = 10;
-        var usedMoldLines = new HashSet<int>();
+        var usedToolingLines = new HashSet<int>();
         foreach (var row in selected)
         {
             var code = (row.ComponentCode ?? string.Empty).Trim();
@@ -2404,7 +2433,7 @@ if (queryDto.MinOrderQuantity.HasValue)
             {
                 continue;
             }
-            molds.Add(new TaktSalesQuotationMold
+            toolings.Add(new TaktSalesQuotationTooling
             {
                 TenantCode = header.TenantCode,
                 CompanyCode = header.CompanyCode,
@@ -2413,20 +2442,20 @@ if (queryDto.MinOrderQuantity.HasValue)
                 SalesQuotationHeaderId = header.Id,
                 SalesQuotationProductId = line.Id,
                 SalesQuotationCode = header.SalesQuotationCode,
-                LineNumber = ResolveBroughtLineNumber(row.LineNumber, ref lineNumber, usedMoldLines),
-                MoldCode = code,
-                MoldDescription = row.ComponentDescription,
-                MoldQuantity = 1m,
-                MoldUnitPrice = 0m,
-                MoldAmount = 0m,
+                LineNumber = ResolveBroughtLineNumber(row.LineNumber, ref lineNumber, usedToolingLines),
+                ToolingCode = code,
+                ToolingDescription = row.ComponentDescription,
+                ToolingQuantity = 1m,
+                ToolingUnitPrice = 0m,
+                ToolingAmount = 0m,
                 AmortizationQuantity = 0m,
-                UnitMoldCost = 0m,
+                UnitToolingCost = 0m,
                 CostingDate = row.CostingDate,
             });
         }
-        if (molds.Count > 0)
+        if (toolings.Count > 0)
         {
-            await _salesQuotationMoldRepository.CreateRangeAsync(molds);
+            await _salesQuotationToolingRepository.CreateRangeAsync(toolings);
         }
     }
 

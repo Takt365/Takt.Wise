@@ -50,7 +50,19 @@
       @advanced-query="handleAdvancedQuery"
       @column-setting="handleColumnSetting"
       @refresh="handleRefresh"
-    />
+    >
+      <template #before-import>
+        <a-button
+          v-permission="'logistics:manufacturing:aps:production:order:generate'"
+          class="takt-button-generate"
+          :disabled="selecmedRowKeys.length !== 1"
+          :loading="createIpqcLoading"
+          @click="handleCreateIpqc"
+        >
+          {{ t('logistics.manufacturing.aps.production-order.page.createIpqc') }}
+        </a-button>
+      </template>
+    </TaktToolsBar>
 
     <!-- 表格 -->
     <TaktSingleTable
@@ -380,28 +392,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('extField')">
       <a-form-item
         name="extField"
@@ -439,6 +429,28 @@
             show-count
             :maxlength="400"
             allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -496,6 +508,7 @@ import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import ProductionOrderForm from './components/ProductionOrderForm.vue'
 import { getProductionOrderList, getProductionOrderById, createProductionOrder, updateProductionOrder, deleteProductionOrderById, deleteProductionOrderBatch, getProductionOrderTemplate, importProductionOrder, exportProductionOrder, updateProductionOrderStatus } from '@/api/logistics/manufacturing/aps/productionOrder.api'
+import { createIpqcFromProductionOrder } from '@/api/logistics/quality/operation/qualityChain.api'
 import type { ProductionOrder, ProductionOrderQuery } from '@/types/logistics/manufacturing/aps/productionOrder.types'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
@@ -542,6 +555,8 @@ const selecmedRow = ref<ProductionOrderRowRecord | null>(null)
 const selecmedRows = ref<ProductionOrderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
+/** 生成 IPQC loading */
+const createIpqcLoading = ref(false)
 
 /** 新增/编辑弹窗是否打开 */
 const formVisible = ref(false)
@@ -943,6 +958,32 @@ async function handleDeleteOne(record: ProductionOrderRowRecord) {
   })
 }
 /** 批量删除选中行 */
+/**
+ * 生产工单生成 IPQC 草稿
+ */
+async function handleCreateIpqc() {
+  if (selecmedRowKeys.value.length !== 1) {
+    return
+  }
+  const id = String(selecmedRowKeys.value[0])
+  Modal.confirm({
+    title: t('logistics.manufacturing.aps.production-order.page.createIpqcConfirmTitle'),
+    content: t('logistics.manufacturing.aps.production-order.page.createIpqcConfirmContent'),
+    okText: t('common.page.button.confirm'),
+    cancelText: t('common.page.button.cancel'),
+    onOk: async () => {
+      createIpqcLoading.value = true
+      try {
+        await createIpqcFromProductionOrder({ productionOrderId: id })
+        message.success(t('logistics.manufacturing.aps.production-order.page.createIpqcSuccess'))
+        await loadData()
+      } finally {
+        createIpqcLoading.value = false
+      }
+    },
+  })
+}
+
 async function handleDelete() {
   if (selecmedRows.value.length === 0) {
     message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: pi.self() }))

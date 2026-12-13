@@ -251,7 +251,7 @@ public class TaktPurchaseInquiryHeaderService : TaktServiceBase, ITaktPurchaseIn
     public async Task<(string fileName, byte[] content)> GetPurchaseInquiryHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPurchaseInquiryHeaderTemplateDto>(
-            sheetName ?? "采购询价导入模板",
+            sheetName ?? "PurchaseInquiryHeaderTpl",
             fileName ?? "采购询价导入模板.xlsx");
     }
 
@@ -266,7 +266,7 @@ public class TaktPurchaseInquiryHeaderService : TaktServiceBase, ITaktPurchaseIn
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseInquiryHeaderImportDto>(fileStream, sheetName ?? "采购询价导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseInquiryHeaderImportDto>(fileStream, sheetName ?? "PurchaseInquiryHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -318,7 +318,7 @@ public class TaktPurchaseInquiryHeaderService : TaktServiceBase, ITaktPurchaseIn
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseInquiryHeaderExportDto>(),
-                sheetName ?? "采购询价数据",
+                sheetName ?? "PurchaseInquiryHeader",
                 fileName ?? "采购询价导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -327,13 +327,13 @@ public class TaktPurchaseInquiryHeaderService : TaktServiceBase, ITaktPurchaseIn
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseInquiryHeaderExportDto>(),
-                sheetName ?? "采购询价数据",
+                sheetName ?? "PurchaseInquiryHeader",
                 fileName ?? "采购询价导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPurchaseInquiryHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "采购询价数据",
+            sheetName ?? "PurchaseInquiryHeader",
             fileName ?? "采购询价导出.xlsx");
     }
 

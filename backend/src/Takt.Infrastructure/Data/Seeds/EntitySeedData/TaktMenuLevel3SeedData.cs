@@ -3182,6 +3182,27 @@ public class TaktMenuLevel3SeedData
             });
             insertCount += insertHd3;
             updateCount += updateHd3;
+
+            var (insertHd4, updateHd4) = await CreateOrUpdateMenuAsync(menuRepository, seedContext, tenantCode, "ROUTINE_HELP_DESK_MAIL_TICKET", menu =>
+            {
+                menu.MenuName = "邮件工单";
+                menu.MenuCode = "ROUTINE_HELP_DESK_MAIL_TICKET";
+                menu.I18nKey = "menu.routine.help.desk.mail.ticket";
+                menu.Icon = "RiLockPasswordLine";
+                menu.ParentId = routineHelpDeskMenu.Id;
+                menu.MenuType = 1;
+                menu.Permission = "routine:help:desk:mail:ticket:list";
+                menu.RoutePath = "/routine/help-desk/mail-ticket";
+                menu.ComponentPath = "routine/help-desk/mail-ticket/index";
+                menu.SortOrder = 4;
+                menu.MenuStatus = 1;
+                menu.IsVisible = 1;
+                menu.IsLeaf = 1;
+                menu.IsCached = 0;
+                menu.IsExternal = 0;
+            });
+            insertCount += insertHd4;
+            updateCount += updateHd4;
         }
 
         return (insertCount, updateCount);

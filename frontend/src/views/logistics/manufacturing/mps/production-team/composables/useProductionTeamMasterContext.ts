@@ -16,17 +16,20 @@ export type ProductionTeamRowRecord = ProductionTeam | Record<string, unknown>
 export interface ProductionTeamMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<ProductionTeamRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const productionTeamMasterContextKey: InjectionKey<ProductionTeamMasterContext> = Symbol('production-teamMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {ProductionTeamMasterContext} 主表上下文
  */
-export function provideProductionTeamMasterContext(): ProductionTeamMasterContext {
+export function provideProductionTeamMasterContext(listPeriodRange?: Ref<[string, string] | null>): ProductionTeamMasterContext {
   const selecmedMasterRow = ref<ProductionTeamRowRecord | null>(null)
-  const ctx: ProductionTeamMasterContext = { selecmedMasterRow }
+  const ctx: ProductionTeamMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(productionTeamMasterContextKey, ctx)
   return ctx
 }

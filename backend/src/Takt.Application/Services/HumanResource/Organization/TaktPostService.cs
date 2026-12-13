@@ -106,23 +106,48 @@ public class TaktPostService : TaktServiceBase, ITaktPostService
         return dto;    }
 
     /// <summary>
-    /// 获取岗位选项列表
+    /// 获取岗位选项列表（默认 DictValue=PostCode；valueField=id 时 DictValue=实体 Id 供分配 Transfer）
     /// </summary>
     /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
     /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
+    /// <param name="valueField">值字段：空/code=PostCode；id=实体 Id（分配员工岗位）</param>
     /// <returns>下拉选项</returns>
-    public async Task<List<TaktSelectOption>> GetPostOptionsAsync(string? plantCode = null, string? keyword = null)
+    public async Task<List<TaktSelectOption>> GetPostOptionsAsync(
+        string? plantCode = null,
+        string? keyword = null,
+        string? valueField = null)
     {
         EnsureThreeLayerContext();
-        var list = await _postRepository.GetListAsync(
-            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.PostStatus == 1,
-            x => x.PostName ?? string.Empty,
-            false);
-        return list.Select(e => new TaktSelectOption
-        {
-            DictValue = e.PostCode,
-            DictLabel = e.PostName ?? e.PostCode,
-        }).ToList();
+        // plantCode 保留 API 签名与部门 options 对齐；岗位实体无 PlantCode 列，按租户+公司过滤
+        _ = plantCode;
+        var normalizedKeyword = keyword?.Trim();
+        var useIdAsValue = string.Equals(valueField?.Trim(), "id", StringComparison.OrdinalIgnoreCase);
+        var predicate = Expressionable.Create<TaktPost>()
+            .And(x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.PostStatus == 1)
+            .AndIF(!string.IsNullOrEmpty(normalizedKeyword), x =>
+                (x.PostCode != null && x.PostCode.Contains(normalizedKeyword!))
+                || (x.PostName != null && x.PostName.Contains(normalizedKeyword!)))
+            .ToExpression();
+        var list = await _postRepository.GetListAsync(predicate);
+        return list
+            .OrderBy(x => x.SortOrder)
+            .ThenBy(x => x.PostCode)
+            .Select(e =>
+            {
+                var name = string.IsNullOrWhiteSpace(e.PostName) ? e.PostCode : e.PostName;
+                var idText = e.Id.ToString();
+                return new TaktSelectOption
+                {
+                    DictValue = useIdAsValue ? idText : e.PostCode,
+                    DictLabel = useIdAsValue && !string.IsNullOrWhiteSpace(e.PostCode)
+                        ? $"{name}（{e.PostCode}）"
+                        : name,
+                    ExtLabel = e.PostCode,
+                    ExtValue = useIdAsValue ? e.PostCode : idText,
+                    SortOrder = e.SortOrder,
+                };
+            })
+            .ToList();
     }
 
     /// <summary>
@@ -298,7 +323,7 @@ public class TaktPostService : TaktServiceBase, ITaktPostService
     public async Task<(string fileName, byte[] content)> GetPostTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPostTemplateDto>(
-            sheetName ?? "岗位导入模板",
+            sheetName ?? "PostTpl",
             fileName ?? "岗位导入模板.xlsx");
     }
 
@@ -313,7 +338,7 @@ public class TaktPostService : TaktServiceBase, ITaktPostService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPostImportDto>(fileStream, sheetName ?? "岗位导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPostImportDto>(fileStream, sheetName ?? "PostTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -371,7 +396,7 @@ public class TaktPostService : TaktServiceBase, ITaktPostService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPostExportDto>(),
-                sheetName ?? "岗位数据",
+                sheetName ?? "Post",
                 fileName ?? "岗位导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -380,13 +405,13 @@ public class TaktPostService : TaktServiceBase, ITaktPostService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPostExportDto>(),
-                sheetName ?? "岗位数据",
+                sheetName ?? "Post",
                 fileName ?? "岗位导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPostExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "岗位数据",
+            sheetName ?? "Post",
             fileName ?? "岗位导出.xlsx");
     }
 

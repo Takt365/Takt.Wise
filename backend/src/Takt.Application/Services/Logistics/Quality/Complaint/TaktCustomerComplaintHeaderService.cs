@@ -262,7 +262,7 @@ public class TaktCustomerComplaintHeaderService : TaktServiceBase, ITaktCustomer
     public async Task<(string fileName, byte[] content)> GetCustomerComplaintHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktCustomerComplaintHeaderTemplateDto>(
-            sheetName ?? "客诉主导入模板",
+            sheetName ?? "CustomerComplaintHeaderTpl",
             fileName ?? "客诉主导入模板.xlsx");
     }
 
@@ -277,7 +277,7 @@ public class TaktCustomerComplaintHeaderService : TaktServiceBase, ITaktCustomer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktCustomerComplaintHeaderImportDto>(fileStream, sheetName ?? "客诉主导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktCustomerComplaintHeaderImportDto>(fileStream, sheetName ?? "CustomerComplaintHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -335,7 +335,7 @@ public class TaktCustomerComplaintHeaderService : TaktServiceBase, ITaktCustomer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCustomerComplaintHeaderExportDto>(),
-                sheetName ?? "客诉主数据",
+                sheetName ?? "CustomerComplaintHeader",
                 fileName ?? "客诉主导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -344,13 +344,13 @@ public class TaktCustomerComplaintHeaderService : TaktServiceBase, ITaktCustomer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCustomerComplaintHeaderExportDto>(),
-                sheetName ?? "客诉主数据",
+                sheetName ?? "CustomerComplaintHeader",
                 fileName ?? "客诉主导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktCustomerComplaintHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "客诉主数据",
+            sheetName ?? "CustomerComplaintHeader",
             fileName ?? "客诉主导出.xlsx");
     }
 

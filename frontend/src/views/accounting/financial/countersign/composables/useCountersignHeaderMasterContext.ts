@@ -16,17 +16,20 @@ export type CountersignHeaderRowRecord = CountersignHeader | Record<string, unkn
 export interface CountersignHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<CountersignHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const countersignHeaderMasterContextKey: InjectionKey<CountersignHeaderMasterContext> = Symbol('countersignHeaderMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {CountersignHeaderMasterContext} 主表上下文
  */
-export function provideCountersignHeaderMasterContext(): CountersignHeaderMasterContext {
+export function provideCountersignHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): CountersignHeaderMasterContext {
   const selecmedMasterRow = ref<CountersignHeaderRowRecord | null>(null)
-  const ctx: CountersignHeaderMasterContext = { selecmedMasterRow }
+  const ctx: CountersignHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(countersignHeaderMasterContextKey, ctx)
   return ctx
 }

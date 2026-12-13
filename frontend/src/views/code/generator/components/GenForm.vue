@@ -57,39 +57,6 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.genheader.datasource')"
-                    name="tenantCode"
-                    :label-col="{ span: 3 }"
-                    :wrapper-col="{ span: 0 }"
-                    :rules="rq('datasource', 'select')"
-                  >
-                    <a-select
-                      :value="parseSelectToOptionalString(formState.tenantCode)"
-                      :placeholder="t('common.page.form.placeholder.select', { field: t('entity.genheader.datasource') })"
-                      allow-clear
-                      style="width: 100%"
-                      :options="databaseConfigOptions"
-                      :disabled="isEditMode"
-                      @update:value="
-                        (v: unknown) => {
-                          let id: string | undefined
-                          if (v == null) id = undefined
-                          else if (typeof v === 'string' || typeof v === 'number') id = String(v)
-                          else if (typeof v === 'object' && 'value' in (v as object)) {
-                            const x = (v as { value: unknown }).value
-                            id = x == null ? undefined : String(x)
-                          }
-                          formState.tenantCode = id
-                          handleConfigChange(id)
-                        }
-                      "
-                    />
-                  </a-form-item>
-                </a-col>
-              </a-row>
-              <a-row :gutter="24">
-                <a-col :span="24">
-                  <a-form-item
                     :label="t('entity.genheader.tablename')"
                     name="tableName"
                     :label-col="{ span: 3 }"
@@ -155,6 +122,24 @@
                       allow-clear
                       style="width: 100%"
                       @update:model-value="(v: unknown) => { formState.genTemplateType = normalizeGenTemplateType(v) }"
+                    />
+                  </a-form-item>
+                </a-col>
+              </a-row>
+              <a-row :gutter="24">
+                <a-col :span="24">
+                  <a-form-item
+                    :label="t('entity.genheader.nameprefix')"
+                    name="namePrefix"
+                    :label-col="{ span: 3 }"
+                    :wrapper-col="{ span: 0 }"
+                    :rules="namePrefixPascalRules"
+                  >
+                    <a-input
+                      :value="formState.namePrefix ?? ''"
+                      :placeholder="tf('placeholder.nameprefix')"
+                      allow-clear
+                      @update:value="(v: string) => { formState.namePrefix = v === '' ? undefined : v }"
                     />
                   </a-form-item>
                 </a-col>
@@ -285,24 +270,6 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.genheader.nameprefix')"
-                    name="namePrefix"
-                    :label-col="{ span: 3 }"
-                    :wrapper-col="{ span: 0 }"
-                    :rules="namePrefixPascalRules"
-                  >
-                    <a-input
-                      :value="formState.namePrefix ?? ''"
-                      :placeholder="tf('placeholder.nameprefix')"
-                      allow-clear
-                      @update:value="(v: string) => { formState.namePrefix = v === '' ? undefined : v }"
-                    />
-                  </a-form-item>
-                </a-col>
-              </a-row>
-              <a-row :gutter="24">
-                <a-col :span="24">
-                  <a-form-item
                     :label="t('entity.genheader.permsprefix')"
                     name="permsPrefix"
                     :label-col="{ span: 3 }"
@@ -408,6 +375,23 @@
                   </a-form-item>
                 </a-col>
               </a-row>
+              <a-row :gutter="24">
+                <a-col :span="24">
+                  <a-form-item
+                    :label="t('entity.genheader.entitynamespace')"
+                    name="entityNamespace"
+                    :label-col="{ span: 3 }"
+                    :wrapper-col="{ span: 0 }"
+                    :rules="rq('entitynamespace')"
+                  >
+                    <a-input
+                      :value="formState.entityNamespace ?? ''"
+                      :placeholder="tf('placeholder.autofrommodule')"
+                      disabled
+                    />
+                  </a-form-item>
+                </a-col>
+              </a-row>
             </a-tab-pane>
             <a-tab-pane
               key="entity"
@@ -434,23 +418,6 @@
                       :disabled="isEditMode"
                       :allow-clear="false"
                       @update:value="(v: unknown) => { formState.entityBaseTier = normalizeEntityBaseTier(parseSelectToOptionalString(v)) ?? 'company' }"
-                    />
-                  </a-form-item>
-                </a-col>
-              </a-row>
-              <a-row :gutter="24">
-                <a-col :span="24">
-                  <a-form-item
-                    :label="t('entity.genheader.entitynamespace')"
-                    name="entityNamespace"
-                    :label-col="{ span: 3 }"
-                    :wrapper-col="{ span: 0 }"
-                    :rules="rq('entitynamespace')"
-                  >
-                    <a-input
-                      :value="formState.entityNamespace ?? ''"
-                      :placeholder="tf('placeholder.autofrommodule')"
-                      disabled
                     />
                   </a-form-item>
                 </a-col>
@@ -505,12 +472,6 @@
                   </a-form-item>
                 </a-col>
               </a-row>
-            </a-tab-pane>
-            <a-tab-pane
-              key="service"
-              :tab="tf('tab.service')"
-              force-render
-            >
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
@@ -527,6 +488,12 @@
                   </a-form-item>
                 </a-col>
               </a-row>
+            </a-tab-pane>
+            <a-tab-pane
+              key="service"
+              :tab="tf('tab.service')"
+              force-render
+            >
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
@@ -607,6 +574,34 @@
                       :value="formState.isRepository ?? undefined"
                       :options="sysYesNoOptions"
                       @update:value="(v: unknown) => { formState.isRepository = parseSelectToOptionalNumber(v) }"
+                    />
+                  </a-form-item>
+                </a-col>
+              </a-row>
+              <a-row :gutter="24">
+                <a-col :span="24">
+                  <!-- 生成功能：仅收集 a-checkbox-group；全选与分隔线放入 a-form-item-rest 避免 Form.Item 收集多个控件 -->
+                  <a-form-item
+                    :label="t('entity.genheader.genfunction')"
+                    name="genFunction"
+                    :label-col="{ span: 3 }"
+                    :wrapper-col="{ span: 0 }"
+                  >
+                    <a-form-item-rest>
+                      <div>
+                        <a-checkbox
+                          v-model:checked="genFunctionCheckAll"
+                          :indeterminate="genFunctionIndeterminate"
+                          @change="onGenFunctionCheckAllChange"
+                        >
+                          {{ t('common.page.button.checkall') }}
+                        </a-checkbox>
+                      </div>
+                      <a-divider style="margin: 8px 0" />
+                    </a-form-item-rest>
+                    <a-checkbox-group
+                      v-model:value="genFunctionSelect"
+                      :options="filteredGenFunctionOptions"
                     />
                   </a-form-item>
                 </a-col>
@@ -700,34 +695,6 @@
             >
               <a-row :gutter="24">
                 <a-col :span="24">
-                  <!-- 生成功能：仅收集 a-checkbox-group；全选与分隔线放入 a-form-item-rest 避免 Form.Item 收集多个控件 -->
-                  <a-form-item
-                    :label="t('entity.genheader.genfunction')"
-                    name="genFunction"
-                    :label-col="{ span: 3 }"
-                    :wrapper-col="{ span: 0 }"
-                  >
-                    <a-form-item-rest>
-                      <div>
-                        <a-checkbox
-                          v-model:checked="genFunctionCheckAll"
-                          :indeterminate="genFunctionIndeterminate"
-                          @change="onGenFunctionCheckAllChange"
-                        >
-                          {{ t('common.page.button.checkall') }}
-                        </a-checkbox>
-                      </div>
-                      <a-divider style="margin: 8px 0" />
-                    </a-form-item-rest>
-                    <a-checkbox-group
-                      v-model:value="genFunctionSelect"
-                      :options="filteredGenFunctionOptions"
-                    />
-                  </a-form-item>
-                </a-col>
-              </a-row>
-              <a-row :gutter="24">
-                <a-col :span="24">
                   <a-form-item
                     :label="t('entity.genheader.genmethod')"
                     name="genMethod"
@@ -741,6 +708,24 @@
                       :placeholder="tf('placeholder.genmethod')"
                       style="width: 100%"
                       @update:model-value="(v: unknown) => { formState.genMethod = parseSelectToOptionalNumber(v) }"
+                    />
+                  </a-form-item>
+                </a-col>
+              </a-row>
+              <a-row :gutter="24">
+                <a-col :span="24">
+                  <a-form-item
+                    :label="t('entity.genheader.isgenmenu')"
+                    name="isGenMenu"
+                    :label-col="{ span: 3 }"
+                    :wrapper-col="{ span: 0 }"
+                  >
+                    <TaktSelect
+                      :model-value="formState.isGenMenu ?? ''"
+                      dict-type="sys_yes_no"
+                      :placeholder="t('common.page.form.placeholder.selectonly')"
+                      style="width: 100%"
+                      @update:model-value="(v: unknown) => { formState.isGenMenu = parseSelectToOptionalNumber(v) }"
                     />
                   </a-form-item>
                 </a-col>
@@ -790,17 +775,18 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.genheader.isgenmenu')"
-                    name="isGenMenu"
+                    :label="t('entity.genheader.isgentranslation')"
+                    name="isGenTranslation"
                     :label-col="{ span: 3 }"
                     :wrapper-col="{ span: 0 }"
+                    :rules="rq('isgentranslation', 'select')"
                   >
                     <TaktSelect
-                      :model-value="formState.isGenMenu ?? ''"
+                      :model-value="formState.isGenTranslation ?? ''"
                       dict-type="sys_yes_no"
                       :placeholder="t('common.page.form.placeholder.selectonly')"
                       style="width: 100%"
-                      @update:model-value="(v: unknown) => { formState.isGenMenu = parseSelectToOptionalNumber(v) }"
+                      @update:model-value="(v: unknown) => { formState.isGenTranslation = parseSelectToOptionalNumber(v) }"
                     />
                   </a-form-item>
                 </a-col>
@@ -827,25 +813,6 @@
                       style="width: 100%"
                       :field-names="{ label: 'dictLabel', value: 'dictValue' }"
                       @update:value="(v: unknown) => { formState.parentMenuId = parseTreeSelectToOptionalString(v) }"
-                    />
-                  </a-form-item>
-                </a-col>
-              </a-row>
-              <a-row :gutter="24">
-                <a-col :span="24">
-                  <a-form-item
-                    :label="t('entity.genheader.isgentranslation')"
-                    name="isGenTranslation"
-                    :label-col="{ span: 3 }"
-                    :wrapper-col="{ span: 0 }"
-                    :rules="rq('isgentranslation', 'select')"
-                  >
-                    <TaktSelect
-                      :model-value="formState.isGenTranslation ?? ''"
-                      dict-type="sys_yes_no"
-                      :placeholder="t('common.page.form.placeholder.selectonly')"
-                      style="width: 100%"
-                      @update:model-value="(v: unknown) => { formState.isGenTranslation = parseSelectToOptionalNumber(v) }"
                     />
                   </a-form-item>
                 </a-col>
@@ -889,12 +856,6 @@
                   </a-form-item>
                 </a-col>
               </a-row>
-            </a-tab-pane>
-            <a-tab-pane
-              key="front"
-              :tab="tf('tab.front')"
-              force-render
-            >
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
@@ -913,6 +874,12 @@
                   </a-form-item>
                 </a-col>
               </a-row>
+            </a-tab-pane>
+            <a-tab-pane
+              key="front"
+              :tab="tf('tab.front')"
+              force-render
+            >
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
@@ -969,6 +936,23 @@
                   </a-form-item>
                 </a-col>
               </a-row>
+              <a-row :gutter="24">
+                <a-col :span="24">
+                  <a-form-item
+                    :label="t('entity.genheader.genauthor')"
+                    name="genAuthor"
+                    :label-col="{ span: 3 }"
+                    :wrapper-col="{ span: 0 }"
+                    :rules="rq('genauthor')"
+                  >
+                    <a-input
+                      :value="formState.genAuthor ?? ''"
+                      disabled
+                      :placeholder="tf('placeholder.genauthor')"
+                    />
+                  </a-form-item>
+                </a-col>
+              </a-row>
               <!-- Tabs 字段数：仅当「是否使用 Tabs」为「是」(0) 时显示，与「否」相斥 -->
               <a-row
                 v-if="formState.isUseTabs == 1"
@@ -994,23 +978,6 @@
               <a-row :gutter="24">
                 <a-col :span="24">
                   <a-form-item
-                    :label="t('entity.genheader.genauthor')"
-                    name="genAuthor"
-                    :label-col="{ span: 3 }"
-                    :wrapper-col="{ span: 0 }"
-                    :rules="rq('genauthor')"
-                  >
-                    <a-input
-                      :value="formState.genAuthor ?? ''"
-                      disabled
-                      :placeholder="tf('placeholder.genauthor')"
-                    />
-                  </a-form-item>
-                </a-col>
-              </a-row>
-              <a-row :gutter="24">
-                <a-col :span="24">
-                  <a-form-item
                     :label="t('entity.genheader.othergenoptions')"
                     name="otherGenOptions"
                     :label-col="{ span: 3 }"
@@ -1022,6 +989,38 @@
                       :rows="4"
                       allow-clear
                       @update:value="(v: string) => { formState.otherGenOptions = v === '' ? undefined : v }"
+                    />
+                  </a-form-item>
+                </a-col>
+              </a-row>
+              <a-row :gutter="24">
+                <a-col :span="24">
+                  <a-form-item
+                    :label="t('entity.genheader.datasource')"
+                    name="tenantCode"
+                    :label-col="{ span: 3 }"
+                    :wrapper-col="{ span: 0 }"
+                    :rules="rq('datasource', 'select')"
+                  >
+                    <a-select
+                      :value="parseSelectToOptionalString(formState.tenantCode)"
+                      :placeholder="t('common.page.form.placeholder.select', { field: t('entity.genheader.datasource') })"
+                      allow-clear
+                      style="width: 100%"
+                      :options="databaseConfigOptions"
+                      @update:value="
+                        (v: unknown) = disabled> {
+                          let id: string | undefined
+                          if (v == null) id = undefined
+                          else if (typeof v === 'string' || typeof v === 'number') id = String(v)
+                          else if (typeof v === 'object' && 'value' in (v as object)) {
+                            const x = (v as { value: unknown }).value
+                            id = x == null ? undefined : String(x)
+                          }
+                          formState.tenantCode = id
+                          handleConfigChange(id)
+                        }
+                      "
                     />
                   </a-form-item>
                 </a-col>

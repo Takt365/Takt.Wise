@@ -683,13 +683,13 @@ public class TaktMessageService : TaktServiceBase, ITaktMessageService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMessageExportDto>(),
-                sheetName ?? "在线消息数据",
+                sheetName ?? "Message",
                 fileName ?? "在线消息导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMessageExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "在线消息数据",
+            sheetName ?? "Message",
             fileName ?? "在线消息导出.xlsx");
     }
 

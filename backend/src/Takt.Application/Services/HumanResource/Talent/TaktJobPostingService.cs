@@ -228,7 +228,7 @@ public class TaktJobPostingService : TaktServiceBase, ITaktJobPostingService
     public async Task<(string fileName, byte[] content)> GetJobPostingTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktJobPostingTemplateDto>(
-            sheetName ?? "职位发布导入模板",
+            sheetName ?? "JobPostingTpl",
             fileName ?? "职位发布导入模板.xlsx");
     }
 
@@ -243,7 +243,7 @@ public class TaktJobPostingService : TaktServiceBase, ITaktJobPostingService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktJobPostingImportDto>(fileStream, sheetName ?? "职位发布导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktJobPostingImportDto>(fileStream, sheetName ?? "JobPostingTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -293,7 +293,7 @@ public class TaktJobPostingService : TaktServiceBase, ITaktJobPostingService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktJobPostingExportDto>(),
-                sheetName ?? "职位发布数据",
+                sheetName ?? "JobPosting",
                 fileName ?? "职位发布导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -302,13 +302,13 @@ public class TaktJobPostingService : TaktServiceBase, ITaktJobPostingService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktJobPostingExportDto>(),
-                sheetName ?? "职位发布数据",
+                sheetName ?? "JobPosting",
                 fileName ?? "职位发布导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktJobPostingExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "职位发布数据",
+            sheetName ?? "JobPosting",
             fileName ?? "职位发布导出.xlsx");
     }
 

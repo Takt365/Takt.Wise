@@ -45,11 +45,22 @@
 
 #### Scenario: Withdraw by starter
 - **WHEN** 发起人对运行中实例执行撤回
-- **THEN** 系统 MUST 取消待办、将实例置为已终止（非草稿）、记录撤回流转并分发终态回写
+- **THEN** 系统 MUST 取消待办与未完成加签、将实例置为草稿（Form_Draft）、记录撤回流转，并回写业务 ApprovalStatus 为待审批（不走终态回写）；强制结束 MUST 使用终止
 
 #### Scenario: Transfer and add-sign
 - **WHEN** 办理人执行转办或加签
 - **THEN** 系统 MUST 更新待办办理人关系或创建加签任务，并写入对应动作流转
+
+### Requirement: Form runtime modes
+系统 SHALL 以同一 `TaktFlowForm` + `FrmData` 按实例态呈现 Form_Draft（草稿可编）、Form_Approval（运行中待办）、Form_View（终态只读）；MUST NOT 再建三套独立表单定义。
+
+#### Scenario: Draft editable after withdraw
+- **WHEN** 实例处于草稿（含撤回后）
+- **THEN** 发起人 MUST 可编辑表单并再次 start-from-draft
+
+#### Scenario: Terminal readonly
+- **WHEN** 实例为已完成、已驳回或已终止
+- **THEN** 表单展示 MUST 为只读（Form_View）
 
 ### Requirement: Transition audit trail
 系统 SHALL 对发起、同意、驳回、撤回、转办、加签、减签、挂起、恢复、终止等引擎动作写入流转历史记录。
@@ -58,16 +69,12 @@
 - **WHEN** 用户完成上述任一引擎动作
 - **THEN** 系统 MUST 新增一条含动作类型、操作人、时间与意见的流转记录
 
-### Requirement: Documented gaps versus simplified state machine
-系统 SHALL 在规范中承认与简化状态机「撤回→草稿」「状态绝对不可逆」的差异；在未另行变更前，运行时行为以本能力上述 Requirement 为准。
-
-#### Scenario: Withdraw is not draft
-- **WHEN** 对照「撤回 → 草稿」验收模型
-- **THEN** 当前实现 MUST 被记为差距（实际为运行中 → 已终止）
+### Requirement: Limited reversibility
+系统 SHALL 允许有限可逆：撤回→草稿再提交、挂起↔恢复、驳回至节点保持运行中、撤销审批可将已办改回待办；MUST NOT 将撤回实现为已终止。
 
 #### Scenario: State not absolutely irreversible
 - **WHEN** 对照「状态不可逆」验收模型
-- **THEN** 当前实现 MUST 被记为有限可逆：挂起↔恢复、驳回至节点保持运行中、撤销审批可将已办改回待办
+- **THEN** 当前实现 MUST 被记为有限可逆（含撤回→草稿）
 
 ### Requirement: Separated from engineering-change execution
 审批工作流执行 SHALL NOT 承担设变部门执行派生或 `EcStatus` 回写；设变行为由 `logistics/manufacturing/ec-execution` 覆盖。

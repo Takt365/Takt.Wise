@@ -194,7 +194,7 @@ public class TaktAssyLaborHourService : TaktServiceBase, ITaktAssyLaborHourServi
     public async Task<(string fileName, byte[] content)> GetAssyLaborHourTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktAssyLaborHourTemplateDto>(
-            sheetName ?? "组立工数统计导入模板",
+            sheetName ?? "AssyLaborHourTpl",
             fileName ?? "组立工数统计导入模板.xlsx");
     }
 
@@ -209,7 +209,7 @@ public class TaktAssyLaborHourService : TaktServiceBase, ITaktAssyLaborHourServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktAssyLaborHourImportDto>(fileStream, sheetName ?? "组立工数统计导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktAssyLaborHourImportDto>(fileStream, sheetName ?? "AssyLaborHourTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -262,13 +262,13 @@ public class TaktAssyLaborHourService : TaktServiceBase, ITaktAssyLaborHourServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAssyLaborHourExportDto>(),
-                sheetName ?? "组立工数统计数据",
+                sheetName ?? "AssyLaborHour",
                 fileName ?? "组立工数统计导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktAssyLaborHourExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "组立工数统计数据",
+            sheetName ?? "AssyLaborHour",
             fileName ?? "组立工数统计导出.xlsx");
     }
 

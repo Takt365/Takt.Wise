@@ -246,7 +246,7 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
     public async Task<(string fileName, byte[] content)> GetProductionPlanHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktProductionPlanHeaderTemplateDto>(
-            sheetName ?? "生产计划导入模板",
+            sheetName ?? "ProductionPlanHeaderTpl",
             fileName ?? "生产计划导入模板.xlsx");
     }
 
@@ -261,7 +261,7 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktProductionPlanHeaderImportDto>(fileStream, sheetName ?? "生产计划导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktProductionPlanHeaderImportDto>(fileStream, sheetName ?? "ProductionPlanHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -313,7 +313,7 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProductionPlanHeaderExportDto>(),
-                sheetName ?? "生产计划数据",
+                sheetName ?? "ProductionPlanHeader",
                 fileName ?? "生产计划导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -322,13 +322,13 @@ public class TaktProductionPlanHeaderService : TaktServiceBase, ITaktProductionP
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProductionPlanHeaderExportDto>(),
-                sheetName ?? "生产计划数据",
+                sheetName ?? "ProductionPlanHeader",
                 fileName ?? "生产计划导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktProductionPlanHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "生产计划数据",
+            sheetName ?? "ProductionPlanHeader",
             fileName ?? "生产计划导出.xlsx");
     }
 

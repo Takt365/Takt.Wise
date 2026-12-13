@@ -163,7 +163,45 @@
           />
         </a-form-item>
       </a-col>
+            <a-col :span="24">
+        <a-form-item :label="t('common.page.entity.plantcode')" name="plantCode">
+          <a-input
+            v-model:value="formState.plantCode"
+            :placeholder="pi.ph('plantCode')"
+            disabled
+          />
+        </a-form-item>
+      </a-col>
       <a-col :span="24">
+        <a-form-item :label="t('common.page.entity.tenantcode')" name="tenantCode">
+          <a-input
+            v-model:value="formState.tenantCode"
+            :placeholder="pi.ph('tenantCode')"
+            disabled
+          />
+        </a-form-item>
+      </a-col>
+      <a-col :span="24">
+        <a-form-item :label="t('common.page.entity.companycode')" name="companyCode">
+          <TaktSelect
+            v-model:value="formState.companyCode"
+            api-url="TaktCompanies/options"
+            :placeholder="pi.ph('companyCode')"
+            disabled
+          />
+        </a-form-item>
+      </a-col>
+      <a-col :span="24">
+        <a-form-item :label="t('common.page.entity.culturecode')" name="cultureCode">
+          <TaktSelect
+            v-model:value="formState.cultureCode"
+            dict-type="sys_culture_code"
+            :placeholder="pi.ph('cultureCode')"
+            disabled
+          />
+        </a-form-item>
+      </a-col>
+<a-col :span="24">
         <a-form-item name="extField" class="takt-form-item-ext-field">
           <template #label>
             <span class="takt-form-ext-field-label">
@@ -571,7 +609,9 @@ function resetFields() {
   }
   applyFormDefaults(formState)
   formState.retainHotYears = 1
-  applyScopeDefaults(formState, !props.formData?.tableArchiveId)
+  if (!props.formData?.tableArchiveId) {
+    applyScopeDefaults(formState, true)
+  }
   applyCurrentTargetTenant(formState)
   formRef.value?.clearValidate()
 }

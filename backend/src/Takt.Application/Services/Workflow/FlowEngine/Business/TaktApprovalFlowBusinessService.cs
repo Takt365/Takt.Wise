@@ -85,6 +85,41 @@ public class TaktApprovalFlowBusinessService : TaktServiceBase
     }
 
     /// <summary>
+    /// 发起人撤回回草稿：ApprovalStatus 回待审批，业务状态按 StatusDraft / SubmitAllowed 首项回写；保留 FlowInstanceId
+    /// </summary>
+    /// <param name="instance">已置为 Draft 的流程实例</param>
+    /// <returns>异步任务</returns>
+    public async Task OnFlowWithdrawnToDraftAsync(TaktFlowInstance instance)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        if (instance.InstanceStatus != (int)TaktFlowInstanceStatus.Draft)
+        {
+            return;
+        }
+        var form = await LoadDatasourceFormAsync(instance);
+        if (form == null || string.IsNullOrWhiteSpace(instance.BusinessKey) || !long.TryParse(instance.BusinessKey, out var entityId))
+        {
+            return;
+        }
+        var binding = TaktFlowFormBindingHelper.ParseBinding(form.RelatedFormField);
+        var businessStatus = TaktFlowFormBindingHelper.ResolveBusinessStatusValue(binding.Business, TaktFlowInstanceStatus.Draft);
+        var patch = new TaktApprovalFlowStatePatch
+        {
+            ApprovalStatus = (int)TaktApprovalStatus.Pending,
+            FlowInstanceId = instance.Id,
+            BusinessStatusColumn = binding.Business?.BusinessStatusColumn,
+            BusinessStatusValue = businessStatus
+        };
+        await _approvalFlowDataGateway.UpdateFlowStateAsync(
+            form.RelatedTableName!,
+            entityId,
+            instance.TenantCode,
+            instance.CompanyCode,
+            instance.StartUserId,
+            patch);
+    }
+
+    /// <summary>
     /// 流程终态回写审批表
     /// </summary>
     /// <param name="instance">流程实例</param>

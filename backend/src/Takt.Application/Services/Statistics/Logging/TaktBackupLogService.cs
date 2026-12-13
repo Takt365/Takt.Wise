@@ -198,13 +198,13 @@ public class TaktBackupLogService : TaktServiceBase, ITaktBackupLogService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktBackupLogExportDto>(),
-                sheetName ?? "备份日志数据",
+                sheetName ?? "BackupLog",
                 fileName ?? "备份日志导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktBackupLogExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "备份日志数据",
+            sheetName ?? "BackupLog",
             fileName ?? "备份日志导出.xlsx");
     }
 

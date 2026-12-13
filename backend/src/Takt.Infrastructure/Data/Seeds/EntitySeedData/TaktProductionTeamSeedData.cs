@@ -123,30 +123,27 @@ public class TaktProductionTeamSeedData : ITaktSeedDataCoordinator
     }
 
     /// <summary>
-    /// 标准生产班组目录（A=组立 P=PCBA Q=质检；RWC/SUB/SMT/MI/AI 及质检均为 1～2）
+    /// 标准生产班组目录（A=组立 1～15班与加工班；仅 SMT 带线号，AI/MI/RWC/IQC/QA 无序号）
     /// </summary>
     /// <returns>班组种子项列表</returns>
     private static List<ProductionTeamSeedItem> GetStandardProductionTeams()
     {
+        // PCBA 工艺统计排序：1=SMT → 2=AI → 3=MI → 4=RWC（修正）
+        // RWC=Rework/Correction；SUB=Sub-assembly（组立加工班）；SMT=Surface Mount Technology；
+        // MI=Manual Insertion（人工插件，亦称 DIP）；AI=Auto Insertion（自插）
         var items = new List<ProductionTeamSeedItem>();
         for (var i = 1; i <= 15; i++)
         {
-            // 组立班组
             items.Add(new ProductionTeamSeedItem(i.ToString(), $"{i}班", "A"));
         }
-        // PCBA 工艺统计排序：1=SMT → 2=AI → 3=MI → 4=RWC（修正）
-        // RWC=Rework/Correction；SUB=Sub-assembly；SMT=Surface Mount Technology；
-        // MI=Manual Insertion（人工插件，亦称 DIP）；AI=Auto Insertion（自插）
-        for (var i = 1; i <= 2; i++)
-        {
-            items.Add(new ProductionTeamSeedItem($"SUB{i}", $"加工{i}班", "A"));
-            items.Add(new ProductionTeamSeedItem($"SMT{i}", $"SMT{i}线", "P"));
-            items.Add(new ProductionTeamSeedItem($"AI{i}", $"AI{i}线", "P"));
-            items.Add(new ProductionTeamSeedItem($"MI{i}", $"手插{i}线", "P"));
-            items.Add(new ProductionTeamSeedItem($"RWC{i}", $"修正{i}班", "P"));
-            items.Add(new ProductionTeamSeedItem($"IQC{i}", $"IQC{i}班", "Q"));
-            items.Add(new ProductionTeamSeedItem($"QA{i}", $"QA{i}班", "Q"));
-        }
+        items.Add(new ProductionTeamSeedItem("SUB", "加工班", "A"));
+        items.Add(new ProductionTeamSeedItem("SMT1", "SMT1线", "P"));
+        items.Add(new ProductionTeamSeedItem("SMT2", "SMT2线", "P"));
+        items.Add(new ProductionTeamSeedItem("AI", "AI线", "P"));
+        items.Add(new ProductionTeamSeedItem("MI", "手插线", "P"));
+        items.Add(new ProductionTeamSeedItem("RWC", "修正班", "P"));
+        items.Add(new ProductionTeamSeedItem("IQC", "IQC班", "Q"));
+        items.Add(new ProductionTeamSeedItem("QA", "QA班", "Q"));
         return items;
     }
 

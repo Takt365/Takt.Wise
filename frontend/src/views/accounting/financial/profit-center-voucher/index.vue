@@ -19,11 +19,11 @@
     >
       <template #leading>
         <a-range-picker
-          v-model:value="listPeriodRange"
           picker="month"
           format="YYYY-MM"
           value-format="YYYY-MM"
           :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
+          v-model:value="listPeriodRange"
           :disabled-date="listPeriodLimit.disabledDate"
           @calendar-change="listPeriodLimit.onCalendarChange"
           @open-change="listPeriodLimit.onOpenChange"
@@ -85,13 +85,7 @@
     >
       <!-- 字典/开关列渲染 -->
       <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'materialType'">
-          <TaktDictTag
-            :value="getProfitCenterVoucherDictValue(record, 'materialType')"
-            dict-type="logistics_materials_material_type"
-          />
-        </template>
-        <template v-else-if="column.key === 'baseUnit'">
+        <template v-if="column.key === 'baseUnit'">
           <TaktDictTag
             :value="getProfitCenterVoucherDictValue(record, 'baseUnit')"
             dict-type="logistics_materials_unit_of_measure_code"
@@ -101,6 +95,12 @@
           <TaktDictTag
             :value="getProfitCenterVoucherDictValue(record, 'transactionCurrencyCode')"
             dict-type="accounting_financial_currency_code"
+          />
+        </template>
+        <template v-else-if="column.key === 'debitCreditIndicator'">
+          <TaktDictTag
+            :value="getProfitCenterVoucherDictValue(record, 'debitCreditIndicator')"
+            dict-type="logistics_accounting_debit_credit"
           />
         </template>
         <template v-else-if="column.key === 'profitCenterVoucherType'">
@@ -115,16 +115,16 @@
             dict-type="logistics_manufacturing_prod_order_type"
           />
         </template>
+        <template v-else-if="column.key === 'materialType'">
+          <TaktDictTag
+            :value="getProfitCenterVoucherDictValue(record, 'materialType')"
+            dict-type="logistics_materials_material_type"
+          />
+        </template>
         <template v-else-if="column.key === 'movementType'">
           <TaktDictTag
             :value="getProfitCenterVoucherDictValue(record, 'movementType')"
             dict-type="logistics_materials_movement_type"
-          />
-        </template>
-        <template v-else-if="column.key === 'debitCreditIndicator'">
-          <TaktDictTag
-            :value="getProfitCenterVoucherDictValue(record, 'debitCreditIndicator')"
-            dict-type="logistics_accounting_debit_credit"
           />
         </template>
       </template>
@@ -168,16 +168,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('periodCode')">
       <a-form-item :label="pi.queryLabel('periodCode')">
         <a-input
@@ -542,25 +532,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -601,6 +579,28 @@
             show-count
             :maxlength="400"
             allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -650,7 +650,6 @@
  * @module views/accounting/financial/profit-center-voucher
  */
 import { message, Modal } from 'ant-design-vue'
-import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -664,6 +663,7 @@ import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
+import { readRecordId, readErrorMessage, readRecordField, copyUnknownRecord, adaptGeneratedRecord, readRecordIdList, readExportDownload, readTemplateBlob } from '@/utils/taktExternalNormalize'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
@@ -799,7 +799,7 @@ const updateDisabled = computed(() => selecmedRows.value.length !== 1)
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
-/** 查询栏期间（默认当前月；postingDate） */
+/** 查询栏期间（默认当前月；documentDate） */
 const {
   range: listPeriodRange,
   limit: listPeriodLimit,
@@ -808,9 +808,9 @@ const {
   applyDateRange: applyListPeriodDate,
 } = useListPeriodQuery()
 
-/** 将查询栏期间写入 postingDateStart / postingDateEnd */
+/** 将查询栏期间写入 documentDateStart / documentDateEnd */
 function applyListPeriod(query: object): void {
-  applyListPeriodDate(query, 'postingDateStart', 'postingDateEnd')
+  applyListPeriodDate(query, 'documentDateStart', 'documentDateEnd')
 }
 
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
@@ -920,9 +920,7 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getProfitCenterVoucherId = (record: ProfitCenterVoucherRowRecord): string => {
-  return readRecordId(record, entityIdName)
-}
+const getProfitCenterVoucherId = (record: ProfitCenterVoucherRowRecord): string => readRecordId(record, entityIdName)
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -1184,6 +1182,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = readRecordIdList(selecmedRows.value, entityIdName)
+      if (ids.length === 0) return
       await deleteProfitCenterVoucherBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       loadData()

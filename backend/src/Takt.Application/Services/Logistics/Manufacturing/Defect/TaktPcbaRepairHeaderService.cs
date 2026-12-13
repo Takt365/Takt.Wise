@@ -217,7 +217,7 @@ public class TaktPcbaRepairHeaderService : TaktServiceBase, ITaktPcbaRepairHeade
     public async Task<(string fileName, byte[] content)> GetPcbaRepairHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPcbaRepairHeaderTemplateDto>(
-            sheetName ?? "PCBA改修日报导入模板",
+            sheetName ?? "PcbaRepairHeaderTpl",
             fileName ?? "PCBA改修日报导入模板.xlsx");
     }
 
@@ -232,7 +232,7 @@ public class TaktPcbaRepairHeaderService : TaktServiceBase, ITaktPcbaRepairHeade
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPcbaRepairHeaderImportDto>(fileStream, sheetName ?? "PCBA改修日报导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPcbaRepairHeaderImportDto>(fileStream, sheetName ?? "PcbaRepairHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -283,7 +283,7 @@ public class TaktPcbaRepairHeaderService : TaktServiceBase, ITaktPcbaRepairHeade
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPcbaRepairHeaderExportDto>(),
-                sheetName ?? "PCBA改修日报数据",
+                sheetName ?? "PcbaRepairHeader",
                 fileName ?? "PCBA改修日报导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -292,13 +292,13 @@ public class TaktPcbaRepairHeaderService : TaktServiceBase, ITaktPcbaRepairHeade
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPcbaRepairHeaderExportDto>(),
-                sheetName ?? "PCBA改修日报数据",
+                sheetName ?? "PcbaRepairHeader",
                 fileName ?? "PCBA改修日报导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPcbaRepairHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "PCBA改修日报数据",
+            sheetName ?? "PcbaRepairHeader",
             fileName ?? "PCBA改修日报导出.xlsx");
     }
 

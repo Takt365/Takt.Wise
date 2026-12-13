@@ -189,7 +189,7 @@ public class TaktEmployeeSkillService : TaktServiceBase, ITaktEmployeeSkillServi
     public async Task<(string fileName, byte[] content)> GetEmployeeSkillTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEmployeeSkillTemplateDto>(
-            sheetName ?? "员工技能导入模板",
+            sheetName ?? "EmployeeSkillTpl",
             fileName ?? "员工技能导入模板.xlsx");
     }
 
@@ -204,7 +204,7 @@ public class TaktEmployeeSkillService : TaktServiceBase, ITaktEmployeeSkillServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeSkillImportDto>(fileStream, sheetName ?? "员工技能导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeSkillImportDto>(fileStream, sheetName ?? "EmployeeSkillTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -243,7 +243,7 @@ public class TaktEmployeeSkillService : TaktServiceBase, ITaktEmployeeSkillServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeSkillExportDto>(),
-                sheetName ?? "员工技能数据",
+                sheetName ?? "EmployeeSkill",
                 fileName ?? "员工技能导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -252,13 +252,13 @@ public class TaktEmployeeSkillService : TaktServiceBase, ITaktEmployeeSkillServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeSkillExportDto>(),
-                sheetName ?? "员工技能数据",
+                sheetName ?? "EmployeeSkill",
                 fileName ?? "员工技能导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEmployeeSkillExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "员工技能数据",
+            sheetName ?? "EmployeeSkill",
             fileName ?? "员工技能导出.xlsx");
     }
 

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Accounting.Financial
 // 文件名称：TaktProfitCenterVoucherService.cs
-// 创建时间：2026-12-03
+// 创建时间：2026-12-12
 // 创建人：Takt365(Cursor AI)
 // 功能描述：利润中心凭证应用服务实现
 // 
@@ -223,7 +223,7 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
     public async Task<(string fileName, byte[] content)> GetProfitCenterVoucherTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktProfitCenterVoucherTemplateDto>(
-            sheetName ?? "利润中心凭证导入模板",
+            sheetName ?? "ProfitCenterVoucherTpl",
             fileName ?? "利润中心凭证导入模板.xlsx");
     }
 
@@ -238,7 +238,7 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktProfitCenterVoucherImportDto>(fileStream, sheetName ?? "利润中心凭证导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktProfitCenterVoucherImportDto>(fileStream, sheetName ?? "ProfitCenterVoucherTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -298,7 +298,7 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProfitCenterVoucherExportDto>(),
-                sheetName ?? "利润中心凭证数据",
+                sheetName ?? "ProfitCenterVoucher",
                 fileName ?? "利润中心凭证导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -307,13 +307,13 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProfitCenterVoucherExportDto>(),
-                sheetName ?? "利润中心凭证数据",
+                sheetName ?? "ProfitCenterVoucher",
                 fileName ?? "利润中心凭证导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktProfitCenterVoucherExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "利润中心凭证数据",
+            sheetName ?? "ProfitCenterVoucher",
             fileName ?? "利润中心凭证导出.xlsx");
     }
 
@@ -340,27 +340,27 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
                 || (x.ProfitCenterVoucherCode != null && x.ProfitCenterVoucherCode.Contains(keywords))
                 || (x.CustomerCode != null && x.CustomerCode.Contains(keywords))
                 || (x.CustomerName1 != null && x.CustomerName1.Contains(keywords))
-                || (x.MaterialType != null && x.MaterialType.Contains(keywords))
+                || (x.SupplierCode != null && x.SupplierCode.Contains(keywords))
+                || (x.SupplierName1 != null && x.SupplierName1.Contains(keywords))
+                || (x.ProfitCenterCode != null && x.ProfitCenterCode.Contains(keywords))
+                || (x.ProfitCenterName != null && x.ProfitCenterName.Contains(keywords))
                 || (x.ModelCode != null && x.ModelCode.Contains(keywords))
                 || (x.MaterialCode != null && x.MaterialCode.Contains(keywords))
                 || (x.MaterialDescription != null && x.MaterialDescription.Contains(keywords))
-                || (x.ProfitCenterCode != null && x.ProfitCenterCode.Contains(keywords))
-                || (x.ProfitCenterName != null && x.ProfitCenterName.Contains(keywords))
-                || (x.AccountTitleCode != null && x.AccountTitleCode.Contains(keywords))
-                || (x.AccountTitleName != null && x.AccountTitleName.Contains(keywords))
                 || (x.BaseUnit != null && x.BaseUnit.Contains(keywords))
                 || (x.TransactionCurrencyCode != null && x.TransactionCurrencyCode.Contains(keywords))
                 || (x.ReferenceVoucherCode != null && x.ReferenceVoucherCode.Contains(keywords))
+                || (x.DebitCreditIndicator != null && x.DebitCreditIndicator.Contains(keywords))
+                || (x.AccountTitleCode != null && x.AccountTitleCode.Contains(keywords))
+                || (x.AccountTitleName != null && x.AccountTitleName.Contains(keywords))
                 || (x.ProfitCenterVoucherType != null && x.ProfitCenterVoucherType.Contains(keywords))
                 || (x.ProfitCenterVoucherName != null && x.ProfitCenterVoucherName.Contains(keywords))
                 || (x.ProdOrderType != null && x.ProdOrderType.Contains(keywords))
                 || (x.ProdOrderCode != null && x.ProdOrderCode.Contains(keywords))
+                || (x.MaterialType != null && x.MaterialType.Contains(keywords))
                 || (x.MovementType != null && x.MovementType.Contains(keywords))
-                || (x.SupplierCode != null && x.SupplierCode.Contains(keywords))
-                || (x.SupplierName1 != null && x.SupplierName1.Contains(keywords))
                 || (x.PurchaseOrderCode != null && x.PurchaseOrderCode.Contains(keywords))
                 || (x.SalesOrderCode != null && x.SalesOrderCode.Contains(keywords))
-                || (x.DebitCreditIndicator != null && x.DebitCreditIndicator.Contains(keywords))
                 || (x.PostedBy != null && x.PostedBy.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
@@ -409,10 +409,28 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
             exp = exp.And(x => x.CustomerName1 != null && x.CustomerName1.Contains(customerName1));
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialType))
+        if (!string.IsNullOrWhiteSpace(queryDto?.SupplierCode))
         {
-            var materialType = queryDto.MaterialType;
-            exp = exp.And(x => x.MaterialType != null && x.MaterialType.Contains(materialType));
+            var supplierCode = queryDto.SupplierCode;
+            exp = exp.And(x => x.SupplierCode != null && x.SupplierCode.Contains(supplierCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.SupplierName1))
+        {
+            var supplierName1 = queryDto.SupplierName1;
+            exp = exp.And(x => x.SupplierName1 != null && x.SupplierName1.Contains(supplierName1));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.ProfitCenterCode))
+        {
+            var profitCenterCode = queryDto.ProfitCenterCode;
+            exp = exp.And(x => x.ProfitCenterCode != null && x.ProfitCenterCode.Contains(profitCenterCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.ProfitCenterName))
+        {
+            var profitCenterName = queryDto.ProfitCenterName;
+            exp = exp.And(x => x.ProfitCenterName != null && x.ProfitCenterName.Contains(profitCenterName));
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.ModelCode))
@@ -431,30 +449,6 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
         {
             var materialDescription = queryDto.MaterialDescription;
             exp = exp.And(x => x.MaterialDescription != null && x.MaterialDescription.Contains(materialDescription));
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.ProfitCenterCode))
-        {
-            var profitCenterCode = queryDto.ProfitCenterCode;
-            exp = exp.And(x => x.ProfitCenterCode != null && x.ProfitCenterCode.Contains(profitCenterCode));
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.ProfitCenterName))
-        {
-            var profitCenterName = queryDto.ProfitCenterName;
-            exp = exp.And(x => x.ProfitCenterName != null && x.ProfitCenterName.Contains(profitCenterName));
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.AccountTitleCode))
-        {
-            var accountTitleCode = queryDto.AccountTitleCode;
-            exp = exp.And(x => x.AccountTitleCode != null && x.AccountTitleCode.Contains(accountTitleCode));
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.AccountTitleName))
-        {
-            var accountTitleName = queryDto.AccountTitleName;
-            exp = exp.And(x => x.AccountTitleName != null && x.AccountTitleName.Contains(accountTitleName));
         }
 
         if (queryDto?.TransactionQuantity.HasValue == true)
@@ -493,6 +487,24 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
             exp = exp.And(x => x.ReferenceLineNumber == referenceLineNumber);
         }
 
+        if (!string.IsNullOrWhiteSpace(queryDto?.DebitCreditIndicator))
+        {
+            var debitCreditIndicator = queryDto.DebitCreditIndicator;
+            exp = exp.And(x => x.DebitCreditIndicator != null && x.DebitCreditIndicator.Contains(debitCreditIndicator));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.AccountTitleCode))
+        {
+            var accountTitleCode = queryDto.AccountTitleCode;
+            exp = exp.And(x => x.AccountTitleCode != null && x.AccountTitleCode.Contains(accountTitleCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.AccountTitleName))
+        {
+            var accountTitleName = queryDto.AccountTitleName;
+            exp = exp.And(x => x.AccountTitleName != null && x.AccountTitleName.Contains(accountTitleName));
+        }
+
         if (!string.IsNullOrWhiteSpace(queryDto?.ProfitCenterVoucherType))
         {
             var profitCenterVoucherType = queryDto.ProfitCenterVoucherType;
@@ -517,22 +529,16 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
             exp = exp.And(x => x.ProdOrderCode != null && x.ProdOrderCode.Contains(prodOrderCode));
         }
 
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaterialType))
+        {
+            var materialType = queryDto.MaterialType;
+            exp = exp.And(x => x.MaterialType != null && x.MaterialType.Contains(materialType));
+        }
+
         if (!string.IsNullOrWhiteSpace(queryDto?.MovementType))
         {
             var movementType = queryDto.MovementType;
             exp = exp.And(x => x.MovementType != null && x.MovementType.Contains(movementType));
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.SupplierCode))
-        {
-            var supplierCode = queryDto.SupplierCode;
-            exp = exp.And(x => x.SupplierCode != null && x.SupplierCode.Contains(supplierCode));
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.SupplierName1))
-        {
-            var supplierName1 = queryDto.SupplierName1;
-            exp = exp.And(x => x.SupplierName1 != null && x.SupplierName1.Contains(supplierName1));
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.PurchaseOrderCode))
@@ -557,12 +563,6 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
         {
             var salesOrderLineNumber = queryDto.SalesOrderLineNumber.Value;
             exp = exp.And(x => x.SalesOrderLineNumber == salesOrderLineNumber);
-        }
-
-        if (!string.IsNullOrWhiteSpace(queryDto?.DebitCreditIndicator))
-        {
-            var debitCreditIndicator = queryDto.DebitCreditIndicator;
-            exp = exp.And(x => x.DebitCreditIndicator != null && x.DebitCreditIndicator.Contains(debitCreditIndicator));
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.PostedBy))
@@ -665,7 +665,19 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.MaterialType))
+        if (!string.IsNullOrWhiteSpace(queryDto.SupplierCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.SupplierName1))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ProfitCenterCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.ProfitCenterName))
         {
             return true;
         }
@@ -678,22 +690,6 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
             return true;
         }
         if (!string.IsNullOrWhiteSpace(queryDto.MaterialDescription))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.ProfitCenterCode))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.ProfitCenterName))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.AccountTitleCode))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.AccountTitleName))
         {
             return true;
         }
@@ -721,6 +717,18 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
         {
             return true;
         }
+        if (!string.IsNullOrWhiteSpace(queryDto.DebitCreditIndicator))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.AccountTitleCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.AccountTitleName))
+        {
+            return true;
+        }
         if (!string.IsNullOrWhiteSpace(queryDto.ProfitCenterVoucherType))
         {
             return true;
@@ -737,15 +745,11 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
         {
             return true;
         }
+        if (!string.IsNullOrWhiteSpace(queryDto.MaterialType))
+        {
+            return true;
+        }
         if (!string.IsNullOrWhiteSpace(queryDto.MovementType))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.SupplierCode))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.SupplierName1))
         {
             return true;
         }
@@ -762,10 +766,6 @@ public class TaktProfitCenterVoucherService : TaktServiceBase, ITaktProfitCenter
             return true;
         }
         if (queryDto.SalesOrderLineNumber.HasValue)
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.DebitCreditIndicator))
         {
             return true;
         }

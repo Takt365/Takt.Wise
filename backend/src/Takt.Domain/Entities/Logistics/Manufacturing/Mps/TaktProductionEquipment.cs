@@ -125,8 +125,8 @@ public class TaktProductionEquipment : TaktCompanyEntityBase
     /// <summary>
     /// 换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）
     /// </summary>
-    [SugarColumn(ColumnName = "mold_change_minutes", ColumnDescription = "换模时间分钟", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
-    public decimal MoldChangeMinutes { get; set; } = 0;
+    [SugarColumn(ColumnName = "tooling_change_minutes", ColumnDescription = "换模时间分钟", ColumnDataType = "decimal", Length = 10, DecimalDigits = 2, IsNullable = false, DefaultValue = "0")]
+    public decimal ToolingChangeMinutes { get; set; } = 0;
     /// <summary>
     /// 换料时间（分钟；注塑料筒清洗等）
     /// </summary>
@@ -180,27 +180,27 @@ public class TaktProductionEquipment : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "max_dimensional_tolerance", ColumnDescription = "最大成型公差", ColumnDataType = "decimal", Length = 10, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
     public decimal? MaxDimensionalTolerance { get; set; } = 0m;
 
-    // ---- 模具/工装 ----
+    // ---- 模具装备/工装 ----
     /// <summary>
-    /// 最大模具尺寸（L×W×H）
+    /// 最大模具装备尺寸（L×W×H）
     /// </summary>
-    [SugarColumn(ColumnName = "max_mold_dimension", ColumnDescription = "最大模具尺寸", ColumnDataType = "nvarchar", Length = 100, IsNullable = true)]
-    public string? MaxMoldDimension { get; set; }
+    [SugarColumn(ColumnName = "max_tooling_dimension", ColumnDescription = "最大模具装备尺寸", ColumnDataType = "nvarchar", Length = 100, IsNullable = true)]
+    public string? MaxToolingDimension { get; set; }
     /// <summary>
-    /// 最小模具尺寸（L×W×H）
+    /// 最小模具装备尺寸（L×W×H）
     /// </summary>
-    [SugarColumn(ColumnName = "min_mold_dimension", ColumnDescription = "最小模具尺寸", ColumnDataType = "nvarchar", Length = 100, IsNullable = true)]
-    public string? MinMoldDimension { get; set; }
+    [SugarColumn(ColumnName = "min_tooling_dimension", ColumnDescription = "最小模具装备尺寸", ColumnDataType = "nvarchar", Length = 100, IsNullable = true)]
+    public string? MinToolingDimension { get; set; }
     /// <summary>
-    /// 模具重量上限（ton）
+    /// 模具装备重量上限（ton）
     /// </summary>
-    [SugarColumn(ColumnName = "max_mold_weight_ton", ColumnDescription = "模具重量上限吨", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
-    public decimal? MaxMoldWeightTon { get; set; } = 0m;
+    [SugarColumn(ColumnName = "max_tooling_weight_ton", ColumnDescription = "模具装备重量上限吨", ColumnDataType = "decimal", Length = 12, DecimalDigits = 4, IsNullable = true, DefaultValue = "0")]
+    public decimal? MaxToolingWeightTon { get; set; } = 0m;
     /// <summary>
-    /// 模具厚度范围（冲压闭合高度/注塑模板间距）
+    /// 模具装备厚度范围（冲压闭合高度/注塑模板间距）
     /// </summary>
-    [SugarColumn(ColumnName = "mold_height_range", ColumnDescription = "模具厚度范围", ColumnDataType = "nvarchar", Length = 100, IsNullable = true)]
-    public string? MoldHeightRange { get; set; }
+    [SugarColumn(ColumnName = "tooling_height_range", ColumnDescription = "模具装备厚度范围", ColumnDataType = "nvarchar", Length = 100, IsNullable = true)]
+    public string? ToolingHeightRange { get; set; }
     /// <summary>
     /// 顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）
     /// </summary>
@@ -219,13 +219,13 @@ public class TaktProductionEquipment : TaktCompanyEntityBase
     /// <summary>
     /// 快速换模（字典 sys_yes_no）
     /// </summary>
-    [SugarColumn(ColumnName = "quick_mold_change", ColumnDescription = "快速换模", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int QuickMoldChange { get; set; } = 0;
+    [SugarColumn(ColumnName = "quick_tooling_change", ColumnDescription = "快速换模", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
+    public int QuickToolingChange { get; set; } = 0;
     /// <summary>
-    /// 模具编码（模具主数据关联）
+    /// 模具装备编码（模具装备主数据关联）
     /// </summary>
-    [SugarColumn(ColumnName = "mold_code", ColumnDescription = "模具编码", ColumnDataType = "nvarchar", Length = 40, IsNullable = true)]
-    public string? MoldCode { get; set; }
+    [SugarColumn(ColumnName = "tooling_code", ColumnDescription = "模具装备编码", ColumnDataType = "nvarchar", Length = 40, IsNullable = true)]
+    public string? ToolingCode { get; set; }
 
     // ---- 资源与约束 ----
     /// <summary>

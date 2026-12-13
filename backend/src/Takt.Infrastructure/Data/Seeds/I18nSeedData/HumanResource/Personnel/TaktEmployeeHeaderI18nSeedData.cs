@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.HumanResource.Personnel
 // 文件名称：TaktEmployeeHeaderI18nSeedData.cs
-// 创建时间：2026-12-04
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：TaktEmployeeHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
@@ -208,31 +208,31 @@ public class TaktEmployeeHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.employeeheader.isbuiltin", "zh-HK", "内置_hk", "内置（字典 sys_yes_no；0=否 1=是；种子员工不可删）"),
 
             // entity.employeeheader.avatar
-            new CultureLineSeedItem("entity.employeeheader.avatar", "en-US", "头像URL_us", "头像URL（展示用；档案附件明细见 EmployeeAttachments）"),
+            new CultureLineSeedItem("entity.employeeheader.avatar", "en-US", "Avatar_us", "头像（展示用；档案附件明细见 EmployeeAttachments）"),
             // entity.employeeheader.avatar
-            new CultureLineSeedItem("entity.employeeheader.avatar", "ja-JP", "头像URL_jp", "头像URL（展示用；档案附件明细见 EmployeeAttachments）"),
+            new CultureLineSeedItem("entity.employeeheader.avatar", "ja-JP", "アバター_jp", "头像（展示用；档案附件明细见 EmployeeAttachments）"),
             // entity.employeeheader.avatar
-            new CultureLineSeedItem("entity.employeeheader.avatar", "zh-CN", "头像URL", "头像URL（展示用；档案附件明细见 EmployeeAttachments）"),
+            new CultureLineSeedItem("entity.employeeheader.avatar", "zh-CN", "头像", "头像（展示用；档案附件明细见 EmployeeAttachments）"),
             // entity.employeeheader.avatar
-            new CultureLineSeedItem("entity.employeeheader.avatar", "zh-HK", "头像URL_hk", "头像URL（展示用；档案附件明细见 EmployeeAttachments）"),
+            new CultureLineSeedItem("entity.employeeheader.avatar", "zh-HK", "頭像_hk", "头像（展示用；档案附件明细见 EmployeeAttachments）"),
 
             // entity.employeeheader.employeedepts
-            new CultureLineSeedItem("entity.employeeheader.employeedepts", "en-US", "员工部门关联_us", "员工部门关联（RBAC，表 takt_human_resource_organization_employeedept）"),
+            new CultureLineSeedItem("entity.employeeheader.employeedepts", "en-US", "Employee Depts_us", "员工部门关联（导航；表单标签用 entity.employeedept.*）"),
             // entity.employeeheader.employeedepts
-            new CultureLineSeedItem("entity.employeeheader.employeedepts", "ja-JP", "员工部门关联_jp", "员工部门关联（RBAC，表 takt_human_resource_organization_employeedept）"),
+            new CultureLineSeedItem("entity.employeeheader.employeedepts", "ja-JP", "员工部门关联_jp", "员工部门关联（导航；表单标签用 entity.employeedept.*）"),
             // entity.employeeheader.employeedepts
-            new CultureLineSeedItem("entity.employeeheader.employeedepts", "zh-CN", "员工部门关联", "员工部门关联（RBAC，表 takt_human_resource_organization_employeedept）"),
+            new CultureLineSeedItem("entity.employeeheader.employeedepts", "zh-CN", "员工部门关联", "员工部门关联（导航；表单标签用 entity.employeedept.*）"),
             // entity.employeeheader.employeedepts
-            new CultureLineSeedItem("entity.employeeheader.employeedepts", "zh-HK", "员工部门关联_hk", "员工部门关联（RBAC，表 takt_human_resource_organization_employeedept）"),
+            new CultureLineSeedItem("entity.employeeheader.employeedepts", "zh-HK", "员工部门关联_hk", "员工部门关联（导航；表单标签用 entity.employeedept.*）"),
 
             // entity.employeeheader.employeeposts
-            new CultureLineSeedItem("entity.employeeheader.employeeposts", "en-US", "员工岗位关联_us", "员工岗位关联（RBAC，表 takt_human_resource_organization_employeepost）"),
+            new CultureLineSeedItem("entity.employeeheader.employeeposts", "en-US", "Employee Posts_us", "员工岗位关联（导航；表单标签用 entity.employeepost.*）"),
             // entity.employeeheader.employeeposts
-            new CultureLineSeedItem("entity.employeeheader.employeeposts", "ja-JP", "员工岗位关联_jp", "员工岗位关联（RBAC，表 takt_human_resource_organization_employeepost）"),
+            new CultureLineSeedItem("entity.employeeheader.employeeposts", "ja-JP", "员工岗位关联_jp", "员工岗位关联（导航；表单标签用 entity.employeepost.*）"),
             // entity.employeeheader.employeeposts
-            new CultureLineSeedItem("entity.employeeheader.employeeposts", "zh-CN", "员工岗位关联", "员工岗位关联（RBAC，表 takt_human_resource_organization_employeepost）"),
+            new CultureLineSeedItem("entity.employeeheader.employeeposts", "zh-CN", "员工岗位关联", "员工岗位关联（导航；表单标签用 entity.employeepost.*）"),
             // entity.employeeheader.employeeposts
-            new CultureLineSeedItem("entity.employeeheader.employeeposts", "zh-HK", "员工岗位关联_hk", "员工岗位关联（RBAC，表 takt_human_resource_organization_employeepost）"),
+            new CultureLineSeedItem("entity.employeeheader.employeeposts", "zh-HK", "员工岗位关联_hk", "员工岗位关联（导航；表单标签用 entity.employeepost.*）"),
 
             // entity.employeeheader.employeeaddresses
             new CultureLineSeedItem("entity.employeeheader.employeeaddresses", "en-US", "员工地址_us", "员工地址（家庭/工作/常住）"),

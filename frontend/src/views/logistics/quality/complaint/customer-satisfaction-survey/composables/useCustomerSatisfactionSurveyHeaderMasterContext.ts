@@ -16,17 +16,20 @@ export type CustomerSatisfactionSurveyHeaderRowRecord = CustomerSatisfactionSurv
 export interface CustomerSatisfactionSurveyHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<CustomerSatisfactionSurveyHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const customerSatisfactionSurveyHeaderMasterContextKey: InjectionKey<CustomerSatisfactionSurveyHeaderMasterContext> = Symbol('customer-satisfaction-surveyMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {CustomerSatisfactionSurveyHeaderMasterContext} 主表上下文
  */
-export function provideCustomerSatisfactionSurveyHeaderMasterContext(): CustomerSatisfactionSurveyHeaderMasterContext {
+export function provideCustomerSatisfactionSurveyHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): CustomerSatisfactionSurveyHeaderMasterContext {
   const selecmedMasterRow = ref<CustomerSatisfactionSurveyHeaderRowRecord | null>(null)
-  const ctx: CustomerSatisfactionSurveyHeaderMasterContext = { selecmedMasterRow }
+  const ctx: CustomerSatisfactionSurveyHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(customerSatisfactionSurveyHeaderMasterContextKey, ctx)
   return ctx
 }

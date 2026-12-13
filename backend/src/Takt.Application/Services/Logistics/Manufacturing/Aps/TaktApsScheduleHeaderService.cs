@@ -262,7 +262,7 @@ public class TaktApsScheduleHeaderService : TaktServiceBase, ITaktApsScheduleHea
     public async Task<(string fileName, byte[] content)> GetApsScheduleHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktApsScheduleHeaderTemplateDto>(
-            sheetName ?? "APS排程主导入模板",
+            sheetName ?? "ApsScheduleHeaderTpl",
             fileName ?? "APS排程主导入模板.xlsx");
     }
 
@@ -277,7 +277,7 @@ public class TaktApsScheduleHeaderService : TaktServiceBase, ITaktApsScheduleHea
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktApsScheduleHeaderImportDto>(fileStream, sheetName ?? "APS排程主导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktApsScheduleHeaderImportDto>(fileStream, sheetName ?? "ApsScheduleHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -328,7 +328,7 @@ public class TaktApsScheduleHeaderService : TaktServiceBase, ITaktApsScheduleHea
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsScheduleHeaderExportDto>(),
-                sheetName ?? "APS排程主数据",
+                sheetName ?? "ApsScheduleHeader",
                 fileName ?? "APS排程主导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -337,13 +337,13 @@ public class TaktApsScheduleHeaderService : TaktServiceBase, ITaktApsScheduleHea
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsScheduleHeaderExportDto>(),
-                sheetName ?? "APS排程主数据",
+                sheetName ?? "ApsScheduleHeader",
                 fileName ?? "APS排程主导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktApsScheduleHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "APS排程主数据",
+            sheetName ?? "ApsScheduleHeader",
             fileName ?? "APS排程主导出.xlsx");
     }
 

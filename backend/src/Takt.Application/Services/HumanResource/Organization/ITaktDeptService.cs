@@ -45,12 +45,13 @@ public interface ITaktDeptService
     Task<List<TaktTreeSelectOption>> GetDeptTreeOptionsAsync(long parentId = 0, string? plantCode = null, string? keyword = null);
 
     /// <summary>
-    /// 获取部门选项（DictValue=DeptCode，DictLabel=DeptName1）
+    /// 获取部门选项（默认 DictValue=DeptCode；valueField=id 时 DictValue=实体 Id）
     /// </summary>
     /// <param name="plantCode">工厂代码（可选）</param>
     /// <param name="keyword">搜索关键字（可选）</param>
+    /// <param name="valueField">值字段：空/code=DeptCode；id=实体 Id（分配 Transfer）</param>
     /// <returns>下拉选项</returns>
-    Task<List<TaktSelectOption>> GetDeptOptionsAsync(string? plantCode = null, string? keyword = null);
+    Task<List<TaktSelectOption>> GetDeptOptionsAsync(string? plantCode = null, string? keyword = null, string? valueField = null);
 
     /// <summary>
     /// 获取部门 ISO 编码树形选项列表（懒加载：DictValue=IsoCode；ExtValue=实体 Id 供展开；当前登录公司隔离；用于编码规则等部门段选择）

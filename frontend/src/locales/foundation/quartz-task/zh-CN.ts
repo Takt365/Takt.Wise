@@ -24,6 +24,8 @@ export default {
       accountingPeriodPlaceholder: '请选择会计期间',
       accountingPeriodRequired: '请选择会计期间',
       sourceHint: '在所选源库按会计期间汇总利润中心凭证并计算总材料费与比率。新增只写新行；重算覆盖已有行，并把改前、改后完整字段记入扩展字段。',
+      targetPeriodModalTitle: '选择目标库与会计期间',
+      targetPeriodHint: '须同时选择目标库与会计期间。只把该期间内交易数量或交易金额为负的行改成绝对值。Cron 未传期间时默认当月。',
       scope: '当前任务只过滤公司 {company}、工厂 {plant}。',
     },
     executeDb: {
@@ -34,6 +36,10 @@ export default {
       targetRequired: '请选择目标表数据库',
       hintTargetOnly: '源库固定（或本库回填）；请选择写入的目标租户库。',
       hintSourceTarget: '请选择暂存源库与写入目标租户库；Cron 任务须在 ExecuteParams 配置同名字段。',
+      salesForecastCode: '销售预测编码',
+      salesForecastCodePlaceholder: '请输入销售预测编码',
+      salesForecastCodeRequired: '请输入销售预测编码',
+      hintSalesForecast: '选择目标库，并填写销售预测编码。',
     },
     signalr: {
       executeSucceeded: '任务 {code} 执行成功（{duration}ms）',

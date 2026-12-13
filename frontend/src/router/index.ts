@@ -49,6 +49,43 @@ const constantRoutes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/password-temporary',
+    name: 'UserPasswordTemporary',
+    component: () => import('@/views/identity/password-temporary/index.vue'),
+    meta: {
+      titleKey: 'identity.password-temporary.page.title',
+      requiresAuth: false,
+    },
+  },
+  {
+    path: '/help-desk/mail-ticket/retrieve',
+    name: 'MailTicketRetrieve',
+    component: () => import('@/views/routine/help-desk/mail-ticket/retrieve/index.vue'),
+    meta: {
+      titleKey: 'routine.help-desk.mail-ticket.page.retrieve.title',
+      requiresAuth: false,
+    },
+  },
+  {
+    /** 旧双页路径 → 合并后的 Steps 页 */
+    path: '/help-desk/mail-ticket/retrieve-input',
+    redirect: (to) => ({
+      path: '/help-desk/mail-ticket/retrieve',
+      query: to.query,
+      hash: to.hash,
+    }),
+    meta: { requiresAuth: false },
+  },
+  {
+    path: '/help-desk/mail-ticket/retrieve-result',
+    redirect: (to) => ({
+      path: '/help-desk/mail-ticket/retrieve',
+      query: to.query,
+      hash: to.hash,
+    }),
+    meta: { requiresAuth: false },
+  },
+  {
     path: '/auth/callback',
     name: 'OAuthCallback',
     component: () => import('@/views/login/components/Callback.vue'),
@@ -72,6 +109,52 @@ const router = createRouter({
   history: createWebHistory(),
   routes: constantRoutes,
 });
+
+/**
+ * 是否为匿名公开 pathname（硬刷新时 router 尚未 settle，须优先用地址栏）
+ * @param {string} pathname URL pathname
+ * @returns {boolean}
+ */
+function isAnonymousPublicPathname(pathname: string): boolean {
+  const p = pathname.trim();
+  if (!p) {
+    return false;
+  }
+  return (
+    p === '/login'
+    || p.startsWith('/login/')
+    || p === '/password-temporary'
+    || p.startsWith('/password-temporary/')
+    || p === '/meeting-notification/confirm'
+    || p.startsWith('/meeting-notification/confirm/')
+    || p.startsWith('/help-desk/mail-ticket/retrieve')
+    || p === '/auth/callback'
+    || p.startsWith('/auth/callback/')
+  );
+}
+
+/**
+ * 是否为匿名公开页（无需登录；会话过期/页签可见时不得踢去登录）
+ * @param {string} [path] 可选 pathname；默认优先 window.location（防硬刷新误判）
+ * @returns {boolean}
+ */
+export function isAnonymousPublicRoute(path?: string): boolean {
+  // 硬刷新瞬间 currentRoute 常仍为 `/`，若优先 route.path 会误判非公开页 → 踢登录
+  if (typeof path === 'string' && path.trim()) {
+    return isAnonymousPublicPathname(path);
+  }
+
+  if (typeof window !== 'undefined' && isAnonymousPublicPathname(window.location.pathname)) {
+    return true;
+  }
+
+  const route = router.currentRoute.value;
+  if (route.meta?.requiresAuth === false) {
+    return true;
+  }
+
+  return isAnonymousPublicPathname(route.path || '');
+}
 
 /**
  * 加载菜单并注册动态路由
@@ -120,6 +203,11 @@ router.beforeEach(async (to) => {
   if (to.meta.requiresAuth === false) {
     if (to.name === 'Login' || to.path === '/login') {
       useLocaleStore().resetLocaleForLoginPage();
+    }
+
+    // 匿名公开页：断开残留登录态的 SignalR，避免上线 Toast（common.feedback.connect.success）
+    if (isAnonymousPublicPathname(to.path)) {
+      void useSignalRStore().disconnectSignalRAsync().catch(() => undefined);
     }
 
     return true;

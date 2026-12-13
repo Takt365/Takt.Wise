@@ -194,7 +194,7 @@ public class TaktPcbaRepairLaborHourService : TaktServiceBase, ITaktPcbaRepairLa
     public async Task<(string fileName, byte[] content)> GetPcbaRepairLaborHourTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPcbaRepairLaborHourTemplateDto>(
-            sheetName ?? "PCBA改修工数统计导入模板",
+            sheetName ?? "PcbaRepairLaborHourTpl",
             fileName ?? "PCBA改修工数统计导入模板.xlsx");
     }
 
@@ -209,7 +209,7 @@ public class TaktPcbaRepairLaborHourService : TaktServiceBase, ITaktPcbaRepairLa
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPcbaRepairLaborHourImportDto>(fileStream, sheetName ?? "PCBA改修工数统计导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPcbaRepairLaborHourImportDto>(fileStream, sheetName ?? "PcbaRepairLaborHourTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -262,13 +262,13 @@ public class TaktPcbaRepairLaborHourService : TaktServiceBase, ITaktPcbaRepairLa
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPcbaRepairLaborHourExportDto>(),
-                sheetName ?? "PCBA改修工数统计数据",
+                sheetName ?? "PcbaRepairLaborHour",
                 fileName ?? "PCBA改修工数统计导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPcbaRepairLaborHourExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "PCBA改修工数统计数据",
+            sheetName ?? "PcbaRepairLaborHour",
             fileName ?? "PCBA改修工数统计导出.xlsx");
     }
 

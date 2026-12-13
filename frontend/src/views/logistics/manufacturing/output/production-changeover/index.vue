@@ -181,7 +181,9 @@
       <a-form-item :label="pi.queryLabel('TeamCode')">
         <TaktSelect
           v-model:value="advancedQueryForm.TeamCode"
-          api-url="TaktProductionTeams/options"
+          :api-url="queryPcbaTeamOptions ? undefined : 'TaktProductionTeams/options'"
+          :api-params="queryTeamOptionsParams"
+          :options="queryPcbaTeamOptions"
           :placeholder="pi.queryPh('TeamCode', 'select')"
           allow-clear
         />
@@ -310,28 +312,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('extField')">
       <a-form-item
         name="extField"
@@ -369,6 +349,28 @@
             show-count
             :maxlength="400"
             allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -440,6 +442,7 @@ import {
 import { useOutputProdDateI18n } from '../composables/useOutputProdDateI18n'
 
 import {
+  teamCategoryForChangeover,
   useProductionChangeoverI18n,
   PRODUCTIONCHANGEOVER_LIST_FIELDS,
   PRODUCTIONCHANGEOVER_QUERY_STRING_FIELDS,
@@ -527,6 +530,36 @@ function createEmptyAdvancedQueryForm() {
 }
 /** 高级查询表单模型 */
 const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
+/** 查询抽屉：已选切换类别时只列对应班组；未选时不带分类，仍可查全部 */
+const queryTeamOptionsParams = computed(() => {
+  const teamCategory = teamCategoryForChangeover(advancedQueryForm.value.changeoverCategory)
+  return teamCategory ? { teamCategory } : undefined
+})
+/** 切换查询班组与录入列一致：组立 1班/8班/加工班，PCBA 为 SMT/AI/MI/RWC */
+const queryPcbaTeamOptions = computed(() => {
+  const category = teamCategoryForChangeover(advancedQueryForm.value.changeoverCategory)
+  if (category === 'P') {
+    return ['SMT', 'AI', 'MI', 'RWC'].map((code) => ({ label: code, value: code }))
+  }
+  if (category === 'A') {
+    return [
+      { label: '1班', value: '1' },
+      { label: '8班', value: '8' },
+      { label: '加工班', value: 'SUB' },
+    ]
+  }
+  return undefined
+})
+
+/** 查询条件中切换类别变化后清空班组 */
+watch(
+  () => teamCategoryForChangeover(advancedQueryForm.value.changeoverCategory),
+  (next, prev) => {
+    if (prev && next !== prev) {
+      advancedQueryForm.value.TeamCode = ''
+    }
+  },
+)
 /**
  * 是否存在任一业务查询条件（分页除外）；无参时不请求列表/导出
  * @returns {boolean}
@@ -892,6 +925,11 @@ async function handleFormSubmit() {
     if (id) {
       await updateProductionChangeover(id, adaptGeneratedRecord(payload))
       message.success(t('common.feedback.updated', { target: pi.self() }))
+    } else if (Array.isArray(payload)) {
+      for (const item of payload) {
+        await createProductionChangeover(adaptGeneratedRecord(item))
+      }
+      message.success(t('common.feedback.created', { target: pi.self() }))
     } else {
       await createProductionChangeover(adaptGeneratedRecord(payload))
       message.success(t('common.feedback.created', { target: pi.self() }))
@@ -905,11 +943,9 @@ async function handleFormSubmit() {
   }
 }
 
-/** 关闭新增/编辑弹窗（不提交） */
+/** 关闭新增/编辑弹窗（不提交）。清空留到下次打开新增，避免关闭过程中表单先被重置 */
 function handleFormCancel() {
   formVisible.value = false
-  formData.value = null
-  nextTick(() => formRef.value?.resetFields())
 }
 /** 打开导入对话框 */
 function handleImport() {

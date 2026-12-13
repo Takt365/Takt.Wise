@@ -28,14 +28,16 @@ public sealed class TaktQuartzContext : IDisposable
     private static readonly AsyncLocal<TaktQuartzContext?> Ambient = new();
     private const string SessionColumn =
         @"(?:[A-Za-z_][A-Za-z0-9_]*\.)?(?:\[(?:tenant_code|company_code)\]|\b(?:tenant_code|company_code)\b)";
+    private const string SessionEquals = SessionColumn + @"\s*=\s*@[A-Za-z0-9_]+";
+    // 右括号只与谓词自己的左括号成对删除。DECLARE @x = (SELECT … WHERE tenant_code = @tenant_code); 的外层 ) 必须留下。
     private static readonly Regex AndSessionPredicate = new(
-        @"\s+AND\s+\(?\s*" + SessionColumn + @"\s*=\s*@[A-Za-z0-9_]+\s*\)?",
+        @"\s+AND\s+(?:\(\s*" + SessionEquals + @"\s*\)|" + SessionEquals + @")",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
     private static readonly Regex WhereSessionPredicate = new(
-        @"\bWHERE\s+\(?\s*" + SessionColumn + @"\s*=\s*@[A-Za-z0-9_]+\s*\)?\s+AND\b",
+        @"\bWHERE\s+(?:\(\s*" + SessionEquals + @"\s*\)\s+AND\b|" + SessionEquals + @"\s+AND\b)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
     private static readonly Regex LoneWhereSessionPredicate = new(
-        @"\bWHERE\s+\(?\s*" + SessionColumn + @"\s*=\s*@[A-Za-z0-9_]+\s*\)?(?=\s*(?:$|GROUP\b|ORDER\b|HAVING\b|OFFSET\b|;|\)))",
+        @"\bWHERE\s+(?:\(\s*" + SessionEquals + @"\s*\)|" + SessionEquals + @")(?=\s*(?:$|GROUP\b|ORDER\b|HAVING\b|OFFSET\b|;|\)))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private readonly SqlSugarClient _client;

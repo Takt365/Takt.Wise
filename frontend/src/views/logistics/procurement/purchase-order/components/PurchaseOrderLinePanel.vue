@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/procurement/purchase-order/components -->
 <!-- 文件名称：PurchaseOrderLinePanel.vue -->
-<!-- 功能描述：采购订单实体主表实体右侧明细 purchaseOrderLine 独立 CRUD（按主表选中 purchaseOrderHeaderId 分页） -->
+<!-- 功能描述：Takt采购订单实体主表实体右侧明细 purchaseOrderLine 独立 CRUD（按主表选中 purchaseOrderHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -14,25 +14,11 @@
       :loading="loading"
       @search="handleSearch"
       @reset="handleQueryReset"
-    >
-      <template #leading>
-        <a-range-picker
-          v-model:value="listPeriodRange"
-          picker="month"
-          format="YYYY-MM"
-          value-format="YYYY-MM"
-          :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
-          :disabled-date="listPeriodLimit.disabledDate"
-          @calendar-change="listPeriodLimit.onCalendarChange"
-          @open-change="listPeriodLimit.onOpenChange"
-        />
-      </template>
-    </TaktQueryBar>
+    />
     <TaktToolsBar
       create-permission="logistics:procurement:purchase:order:create"
       update-permission="logistics:procurement:purchase:order:update"
       delete-permission="logistics:procurement:purchase:order:delete"
-      import-permission="logistics:procurement:purchase:order:import"
       export-permission="logistics:procurement:purchase:order:export"
       :show-create="true"
       :show-update="true"
@@ -40,16 +26,13 @@
       :show-expand="false"
       :show-refresh="true"
 
-      :show-import="true"
+      :show-import="false"
       :show-export="true"
       :show-advanced-query="true"
       :show-column-setting="true"
       :show-fullscreen="true"
-      :import-disabled="!hasMasterSelection"
       :export-disabled="!hasMasterSelection"
-      :import-loading="loading"
       :export-loading="loading"
-      @import="handleImport"
       @export="handleExport"
       @advanced-query="handleAdvancedQuery"
       @column-setting="handleColumnSetting"
@@ -137,16 +120,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('purchaseOrderCode')">
       <a-form-item :label="pi.queryLabel('purchaseOrderCode')">
         <a-input
@@ -163,15 +136,6 @@
         <a-input-number
           v-model:value="advancedQueryForm.lineNumber"
           :placeholder="pi.queryPh('lineNumber', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('purchaseRequestLineNumber')">
-      <a-form-item :label="pi.queryLabel('purchaseRequestLineNumber')">
-        <a-input-number
-          v-model:value="advancedQueryForm.purchaseRequestLineNumber"
-          :placeholder="pi.queryPh('purchaseRequestLineNumber', 'required')"
           style="width: 100%"
         />
       </a-form-item>
@@ -207,26 +171,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('pricingConditionCode')">
-      <a-form-item :label="pi.queryLabel('pricingConditionCode')">
-        <a-input
-          v-model:value="advancedQueryForm.pricingConditionCode"
-          :placeholder="pi.queryPh('pricingConditionCode', 'required')"
-          show-count
-          :maxlength="20"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('pricingConditionLineNumber')">
-      <a-form-item :label="pi.queryLabel('pricingConditionLineNumber')">
-        <a-input-number
-          v-model:value="advancedQueryForm.pricingConditionLineNumber"
-          :placeholder="pi.queryPh('pricingConditionLineNumber', 'optional')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('supplierMaterialCode')">
       <a-form-item :label="pi.queryLabel('supplierMaterialCode')">
         <a-input
@@ -257,11 +201,125 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('pricingConditionCode')">
+      <a-form-item :label="pi.queryLabel('pricingConditionCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.pricingConditionCode"
+          api-url="TaktPurchaseConditionHeaders/options"
+          :placeholder="pi.queryPh('pricingConditionCode', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('pricingConditionLineNumber')">
+      <a-form-item :label="pi.queryLabel('pricingConditionLineNumber')">
+        <a-input-number
+          v-model:value="advancedQueryForm.pricingConditionLineNumber"
+          :placeholder="pi.queryPh('pricingConditionLineNumber', 'required')"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('purchaseRequestCode')">
+      <a-form-item :label="pi.queryLabel('purchaseRequestCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.purchaseRequestCode"
+          api-url="TaktPurchaseRequestHeaders/options"
+          :placeholder="pi.queryPh('purchaseRequestCode', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('purchaseRequestLineNumber')">
+      <a-form-item :label="pi.queryLabel('purchaseRequestLineNumber')">
+        <a-input-number
+          v-model:value="advancedQueryForm.purchaseRequestLineNumber"
+          :placeholder="pi.queryPh('purchaseRequestLineNumber', 'required')"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('requiredArrivalDateStart')">
+      <a-form-item :label="pi.queryLabel('requiredArrivalDateStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.requiredArrivalDateStart"
+          :placeholder="pi.queryPh('requiredArrivalDateStart', 'select')"
+          value-format="YYYY-MM-DD"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('requiredArrivalDateEnd')">
+      <a-form-item :label="pi.queryLabel('requiredArrivalDateEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.requiredArrivalDateEnd"
+          :placeholder="pi.queryPh('requiredArrivalDateEnd', 'select')"
+          value-format="YYYY-MM-DD"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('actualArrivalDateStart')">
+      <a-form-item :label="pi.queryLabel('actualArrivalDateStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.actualArrivalDateStart"
+          :placeholder="pi.queryPh('actualArrivalDateStart', 'select')"
+          value-format="YYYY-MM-DD"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('actualArrivalDateEnd')">
+      <a-form-item :label="pi.queryLabel('actualArrivalDateEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.actualArrivalDateEnd"
+          :placeholder="pi.queryPh('actualArrivalDateEnd', 'select')"
+          value-format="YYYY-MM-DD"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('plannedDeliveryTime')">
+      <a-form-item :label="pi.queryLabel('plannedDeliveryTime')">
+        <a-input-number
+          v-model:value="advancedQueryForm.plannedDeliveryTime"
+          :placeholder="pi.queryPh('plannedDeliveryTime', 'required')"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('minOrderQuantity')">
+      <a-form-item :label="pi.queryLabel('minOrderQuantity')">
+        <a-input-number
+          v-model:value="advancedQueryForm.minOrderQuantity"
+          :placeholder="pi.queryPh('minOrderQuantity', 'required')"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
       <div v-show="isFieldVisible('receivedQuantity')">
       <a-form-item :label="pi.queryLabel('receivedQuantity')">
         <a-input-number
           v-model:value="advancedQueryForm.receivedQuantity"
           :placeholder="pi.queryPh('receivedQuantity', 'required')"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('receivedAmount')">
+      <a-form-item :label="pi.queryLabel('receivedAmount')">
+        <a-input-number
+          v-model:value="advancedQueryForm.receivedAmount"
+          :placeholder="pi.queryPh('receivedAmount', 'required')"
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('paidAmount')">
+      <a-form-item :label="pi.queryLabel('paidAmount')">
+        <a-input-number
+          v-model:value="advancedQueryForm.paidAmount"
+          :placeholder="pi.queryPh('paidAmount', 'required')"
           style="width: 100%"
         />
       </a-form-item>
@@ -287,11 +345,10 @@
       </div>
       <div v-show="isFieldVisible('taxCode')">
       <a-form-item :label="pi.queryLabel('taxCode')">
-        <a-input
+        <TaktSelect
           v-model:value="advancedQueryForm.taxCode"
-          :placeholder="pi.queryPh('taxCode', 'required')"
-          show-count
-          :maxlength="4"
+          dict-type="accounting_tax_code"
+          :placeholder="pi.queryPh('taxCode', 'select')"
           allow-clear
         />
       </a-form-item>
@@ -429,25 +486,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -491,30 +536,30 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
       </template>
     </TaktQueryDrawer>
-    <!-- 导入对话框 -->
-    <TaktModal
-      v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: pi.self() })"
-      :width="600"
-      :footer="null"
-      :cancel-text="t('common.page.button.close')"
-      @cancel="handleImportCancel"
-    >
-      <TaktImportFile
-        v-if="importVisible"
-        :entity-i18n-key="PURCHASEORDERLINE_SELF_I18N_KEY"
-        file-type="xlsx"
-        :sheet-name="excelNames.sheet"
-        :template-file-name="excelNames.fileBase"
-        :download-template="handleDownloadTemplate"
-        :import-file="handleImportFile"
-        :max-size="10"
-        :max-rows="1000"
-        @success="handleImportSuccess"
-      />
-    </TaktModal>
     <TaktColumnDrawer
       v-model:open="columnSettingVisible"
       :columns="columns"
@@ -535,17 +580,15 @@
  * @module views/logistics/procurement/purchase-order/components
  */
 import { message, Modal } from 'ant-design-vue'
-import { readTemplateBlob, readErrorMessage } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
-import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
-import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
+import { readErrorMessage, readExportDownload } from '@/utils/taktExternalNormalize'
 import {
   filterMergedColumnsByDefaultVisible,
   filterTableColumnsByVisibleKeys,
@@ -564,8 +607,6 @@ import {
   updatePurchaseOrderLine,
   deletePurchaseOrderLineById,
   deletePurchaseOrderLineBatch,
-  getPurchaseOrderLineTemplate,
-  importPurchaseOrderLine,
   exportPurchaseOrderLine,
 } from '@/api/logistics/procurement/purchaseOrderLine.api'
 import type { PurchaseOrderLine, PurchaseOrderLineQuery } from '@/types/logistics/procurement/purchaseOrderLine.types'
@@ -585,7 +626,7 @@ const pi = usePurchaseOrderLineI18n()
 const { t } = useI18n()
 const { selecmedMasterRow } = usePurchaseOrderHeaderMasterContext()
 
-/** Excel 导入/导出默认 sheet 名与文件名前缀 */
+/** Excel 导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktPurchaseOrderLine')
 /** 快捷查询占位文案 */
 const searchPlaceholder = computed(
@@ -634,20 +675,6 @@ const pageSize = ref(getTaktDefaultPageSize())
 const total = ref(0)
 const queryKeyword = ref('')
 
-/** 查询栏期间（默认当前月；pricingDate） */
-const {
-  range: listPeriodRange,
-  limit: listPeriodLimit,
-  reset: resetListPeriod,
-  hasPeriod: hasListPeriod,
-  applyDateRange: applyListPeriodDate,
-} = useListPeriodQuery()
-
-/** 将查询栏期间写入 pricingDateStart / pricingDateEnd */
-function applyListPeriod(query: object): void {
-  applyListPeriodDate(query, 'pricingDateStart', 'pricingDateEnd')
-}
-
 const selecmedRow = ref<PurchaseOrderLine | null>(null)
 const selecmedRows = ref<PurchaseOrderLine[]>([])
 const selecmedRowKeys = ref<(string | number)[]>([])
@@ -669,9 +696,6 @@ function hasAnyListQueryFilter(): boolean {
   if (kw.length > 0) {
     return true
   }
-  if (hasListPeriod()) {
-    return true
-  }
   const form = advancedQueryForm.value
   for (const key of PURCHASEORDERLINE_QUERY_STRING_FIELDS) {
     if (String(form[key] ?? '').trim().length > 0) {
@@ -681,16 +705,28 @@ function hasAnyListQueryFilter(): boolean {
   if (form.lineNumber !== undefined && form.lineNumber !== null) {
     return true
   }
-  if (form.purchaseRequestLineNumber !== undefined && form.purchaseRequestLineNumber !== null) {
+  if (form.orderQuantity !== undefined && form.orderQuantity !== null) {
     return true
   }
   if (form.pricingConditionLineNumber !== undefined && form.pricingConditionLineNumber !== null) {
     return true
   }
-  if (form.orderQuantity !== undefined && form.orderQuantity !== null) {
+  if (form.purchaseRequestLineNumber !== undefined && form.purchaseRequestLineNumber !== null) {
+    return true
+  }
+  if (form.plannedDeliveryTime !== undefined && form.plannedDeliveryTime !== null) {
+    return true
+  }
+  if (form.minOrderQuantity !== undefined && form.minOrderQuantity !== null) {
     return true
   }
   if (form.receivedQuantity !== undefined && form.receivedQuantity !== null) {
+    return true
+  }
+  if (form.receivedAmount !== undefined && form.receivedAmount !== null) {
+    return true
+  }
+  if (form.paidAmount !== undefined && form.paidAmount !== null) {
     return true
   }
   if (form.purchasePerUnit !== undefined && form.purchasePerUnit !== null) {
@@ -741,10 +777,14 @@ function createEmptyAdvancedQueryForm() {
   return {
     ...form,
     lineNumber: undefined as number | undefined,
-    purchaseRequestLineNumber: undefined as number | undefined,
-    pricingConditionLineNumber: undefined as number | undefined,
     orderQuantity: undefined as number | undefined,
+    pricingConditionLineNumber: undefined as number | undefined,
+    purchaseRequestLineNumber: undefined as number | undefined,
+    plannedDeliveryTime: undefined as number | undefined,
+    minOrderQuantity: undefined as number | undefined,
     receivedQuantity: undefined as number | undefined,
+    receivedAmount: undefined as number | undefined,
+    paidAmount: undefined as number | undefined,
     purchasePerUnit: undefined as number | undefined,
     purchaseUnitPrice: undefined as number | undefined,
     taxIncludedAmount: undefined as number | undefined,
@@ -793,7 +833,6 @@ function handleColumnKeysChange(keys: string[]) {
 function handleColumnSettingReset() {
   visibleColumnKeys.value = [...PURCHASEORDERLINE_DEFAULT_VISIBLE_COLUMN_KEYS]
 }
-const importVisible = ref(false)
 
 const entityIdName = 'purchaseOrderLineId'
 const masterPurchaseOrderHeaderId = computed((): string => {
@@ -853,76 +892,6 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
     customRender: ({ record }: { record: PurchaseOrderLine }) =>
       String(getPurchaseOrderLineField(record, 'lineNumber') ?? ''),
-  },
-  {
-    title: pi.label('purchaseRequestLineNumber'),
-    dataIndex: 'purchaseRequestLineNumber',
-    key: 'purchaseRequestLineNumber',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: PurchaseOrderLine }) =>
-      String(getPurchaseOrderLineField(record, 'purchaseRequestLineNumber') ?? ''),
-  },
-  {
-    title: pi.label('purchaseRequestHeaderId'),
-    dataIndex: 'purchaseRequestHeaderId',
-    key: 'purchaseRequestHeaderId',
-    width: 140,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: PurchaseOrderLine }) =>
-      String(getPurchaseOrderLineField(record, 'purchaseRequestHeaderId') ?? ''),
-  },
-  {
-    title: pi.label('purchaseRequestCode'),
-    dataIndex: 'purchaseRequestCode',
-    key: 'purchaseRequestCode',
-    width: 140,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: PurchaseOrderLine }) =>
-      String(getPurchaseOrderLineField(record, 'purchaseRequestCode') ?? ''),
-  },
-  {
-    title: pi.label('requiredArrivalDate'),
-    dataIndex: 'requiredArrivalDate',
-    key: 'requiredArrivalDate',
-    width: 140,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: PurchaseOrderLine }) =>
-      String(getPurchaseOrderLineField(record, 'requiredArrivalDate') ?? ''),
-  },
-  {
-    title: pi.label('actualArrivalDate'),
-    dataIndex: 'actualArrivalDate',
-    key: 'actualArrivalDate',
-    width: 140,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: PurchaseOrderLine }) =>
-      String(getPurchaseOrderLineField(record, 'actualArrivalDate') ?? ''),
-  },
-  {
-    title: pi.label('plannedDeliveryTime'),
-    dataIndex: 'plannedDeliveryTime',
-    key: 'plannedDeliveryTime',
-    width: 140,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: PurchaseOrderLine }) =>
-      String(getPurchaseOrderLineField(record, 'plannedDeliveryTime') ?? ''),
-  },
-  {
-    title: pi.label('minOrderQuantity'),
-    dataIndex: 'minOrderQuantity',
-    key: 'minOrderQuantity',
-    width: 140,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: PurchaseOrderLine }) =>
-      String(getPurchaseOrderLineField(record, 'minOrderQuantity') ?? ''),
   },
   {
     title: pi.label('materialCode'),
@@ -988,7 +957,7 @@ const columns = computed<TableColumnsType>(() => [
     title: pi.label('pricingConditionCode'),
     dataIndex: 'pricingConditionCode',
     key: 'pricingConditionCode',
-    width: 140,
+    width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: PurchaseOrderLine }) =>
@@ -1005,6 +974,66 @@ const columns = computed<TableColumnsType>(() => [
       String(getPurchaseOrderLineField(record, 'pricingConditionLineNumber') ?? ''),
   },
   {
+    title: pi.label('purchaseRequestCode'),
+    dataIndex: 'purchaseRequestCode',
+    key: 'purchaseRequestCode',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: PurchaseOrderLine }) =>
+      String(getPurchaseOrderLineField(record, 'purchaseRequestCode') ?? ''),
+  },
+  {
+    title: pi.label('purchaseRequestLineNumber'),
+    dataIndex: 'purchaseRequestLineNumber',
+    key: 'purchaseRequestLineNumber',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: PurchaseOrderLine }) =>
+      String(getPurchaseOrderLineField(record, 'purchaseRequestLineNumber') ?? ''),
+  },
+  {
+    title: pi.label('requiredArrivalDate'),
+    dataIndex: 'requiredArrivalDate',
+    key: 'requiredArrivalDate',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: PurchaseOrderLine }) =>
+      String(getPurchaseOrderLineField(record, 'requiredArrivalDate') ?? ''),
+  },
+  {
+    title: pi.label('actualArrivalDate'),
+    dataIndex: 'actualArrivalDate',
+    key: 'actualArrivalDate',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: PurchaseOrderLine }) =>
+      String(getPurchaseOrderLineField(record, 'actualArrivalDate') ?? ''),
+  },
+  {
+    title: pi.label('plannedDeliveryTime'),
+    dataIndex: 'plannedDeliveryTime',
+    key: 'plannedDeliveryTime',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: PurchaseOrderLine }) =>
+      String(getPurchaseOrderLineField(record, 'plannedDeliveryTime') ?? ''),
+  },
+  {
+    title: pi.label('minOrderQuantity'),
+    dataIndex: 'minOrderQuantity',
+    key: 'minOrderQuantity',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: PurchaseOrderLine }) =>
+      String(getPurchaseOrderLineField(record, 'minOrderQuantity') ?? ''),
+  },
+  {
     title: pi.label('receivedQuantity'),
     dataIndex: 'receivedQuantity',
     key: 'receivedQuantity',
@@ -1018,7 +1047,7 @@ const columns = computed<TableColumnsType>(() => [
     title: pi.label('receivedAmount'),
     dataIndex: 'receivedAmount',
     key: 'receivedAmount',
-    width: 140,
+    width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: PurchaseOrderLine }) =>
@@ -1028,7 +1057,7 @@ const columns = computed<TableColumnsType>(() => [
     title: pi.label('paidAmount'),
     dataIndex: 'paidAmount',
     key: 'paidAmount',
-    width: 140,
+    width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: PurchaseOrderLine }) =>
@@ -1351,17 +1380,29 @@ function buildListQuery(overrides?: Partial<PurchaseOrderLineQuery>): PurchaseOr
   if (form.lineNumber !== undefined && form.lineNumber !== null) {
     query.lineNumber = form.lineNumber
   }
-  if (form.purchaseRequestLineNumber !== undefined && form.purchaseRequestLineNumber !== null) {
-    query.purchaseRequestLineNumber = form.purchaseRequestLineNumber
+  if (form.orderQuantity !== undefined && form.orderQuantity !== null) {
+    query.orderQuantity = form.orderQuantity
   }
   if (form.pricingConditionLineNumber !== undefined && form.pricingConditionLineNumber !== null) {
     query.pricingConditionLineNumber = form.pricingConditionLineNumber
   }
-  if (form.orderQuantity !== undefined && form.orderQuantity !== null) {
-    query.orderQuantity = form.orderQuantity
+  if (form.purchaseRequestLineNumber !== undefined && form.purchaseRequestLineNumber !== null) {
+    query.purchaseRequestLineNumber = form.purchaseRequestLineNumber
+  }
+  if (form.plannedDeliveryTime !== undefined && form.plannedDeliveryTime !== null) {
+    query.plannedDeliveryTime = form.plannedDeliveryTime
+  }
+  if (form.minOrderQuantity !== undefined && form.minOrderQuantity !== null) {
+    query.minOrderQuantity = form.minOrderQuantity
   }
   if (form.receivedQuantity !== undefined && form.receivedQuantity !== null) {
     query.receivedQuantity = form.receivedQuantity
+  }
+  if (form.receivedAmount !== undefined && form.receivedAmount !== null) {
+    query.receivedAmount = form.receivedAmount
+  }
+  if (form.paidAmount !== undefined && form.paidAmount !== null) {
+    query.paidAmount = form.paidAmount
   }
   if (form.purchasePerUnit !== undefined && form.purchasePerUnit !== null) {
     query.purchasePerUnit = form.purchasePerUnit
@@ -1396,7 +1437,6 @@ function buildListQuery(overrides?: Partial<PurchaseOrderLineQuery>): PurchaseOr
   if (form.isObsolete !== undefined && form.isObsolete !== null) {
     query.isObsolete = form.isObsolete
   }
-  applyListPeriod(query)
   return query
 }
 
@@ -1473,7 +1513,6 @@ function handleSearch() {
 
 function handleQueryReset() {
   queryKeyword.value = ''
-  resetListPeriod()
   currentPage.value = getTaktDefaultPageIndex()
   void loadData()
 }
@@ -1587,39 +1626,6 @@ function handleRefresh() {
   void loadData()
 }
 
-/** 打开导入对话框 */
-function handleImport() {
-  if (!hasMasterSelection.value) {
-      message.warning(t('common.status.empty'))
-      return
-    }
-  importVisible.value = true
-}
-
-/** 下载导入模板 Excel */
-async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getPurchaseOrderLineTemplate(sheetName, fileName)
-  return readTemplateBlob(res)
-}
-
-/** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
-async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importPurchaseOrderLine(file, sheetName)
-  return normalizeImportResult(raw)
-}
-
-/** 导入完成回调：刷新列表；全部成功时延迟关闭对话框 */
-function handleImportSuccess(result: TaktImportResult) {
-  void loadData()
-  if (result.fail === 0 && result.success > 0) {
-    setTimeout(() => { importVisible.value = false }, 2000)
-  }
-}
-
-/** 关闭导入对话框 */
-function handleImportCancel() {
-  importVisible.value = false
-}
 async function handleExport() {
   if (!hasMasterSelection.value) {
     message.warning(t('common.status.empty'))
@@ -1633,17 +1639,18 @@ async function handleExport() {
     const exportMeta = await exportPurchaseOrderLine(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      excelNames.sheet
     )
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const fallbackBase = `${excelNames.sheet}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase,
     })
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as Blob)
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url

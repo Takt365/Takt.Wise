@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Procurement
 // 文件名称：TaktPurchaseGroupDtos.cs
-// 创建时间：2026-08-11
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：PurchaseGroup 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktPurchaseGroup 生成，请按需审阅）
 // 
@@ -36,7 +36,7 @@ public class TaktPurchaseGroupDto : TaktCompanyDtoBase
     public long PurchaseGroupId { get; set; }
 
     /// <summary>
-    /// 采购组编码（3）
+    /// 采购组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 采购组编码规则生成并展示，非手输；单据类型菜单：采购组）
     /// </summary>
     public string PurchaseGroupCode { get; set; } = string.Empty;
 
@@ -53,7 +53,7 @@ public class TaktPurchaseGroupDto : TaktCompanyDtoBase
     /// <summary>
     /// 采购组类别（字典 logistics_procurement_purchase_group_category；1=通用）
     /// </summary>
-    public int PurchaseGroupCategory { get; set; } = 1;
+    public int PurchaseGroupCategory { get; set; } = 0;
 
     /// <summary>
     /// 联系电话
@@ -98,7 +98,7 @@ public class TaktPurchaseGroupQueryDto : TaktPagedQuery
     public string? TenantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 公司代码
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
     /// </summary>
     public string? CompanyCode { get; set; } = string.Empty;
 
@@ -113,7 +113,7 @@ public class TaktPurchaseGroupQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购组编码（3）
+    /// 采购组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 采购组编码规则生成并展示，非手输；单据类型菜单：采购组）
     /// </summary>
     public string? PurchaseGroupCode { get; set; } = string.Empty;
 
@@ -203,16 +203,20 @@ public class TaktPurchaseGroupCreateDto
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
-    [Required(ErrorMessage = "工厂代码（选项 TaktPlants/options；DictValue=PlantCode）不能为空")]
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购组编码（3）
+    /// 采购组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 采购组编码规则生成并展示，非手输；单据类型菜单：采购组）
     /// </summary>
-    [Required(ErrorMessage = "采购组编码（3）不能为空")]
+    [Required(ErrorMessage = "采购组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 采购组编码规则生成并展示，非手输；单据类型菜单：采购组）不能为空")]
     public string PurchaseGroupCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
+    /// </summary>
+    public string? NumberingRuleCode { get; set; }
 
     /// <summary>
     /// 采购组名称
@@ -228,7 +232,7 @@ public class TaktPurchaseGroupCreateDto
     /// <summary>
     /// 采购组类别（字典 logistics_procurement_purchase_group_category；1=通用）
     /// </summary>
-    public int PurchaseGroupCategory { get; set; } = 1;
+    public int PurchaseGroupCategory { get; set; } = 0;
 
     /// <summary>
     /// 联系电话
@@ -326,8 +330,32 @@ public class TaktPurchaseGroupSortDto
     /// <summary>
     /// 排序号（回填）（越小越靠前）
     /// </summary>
-    [Required(ErrorMessage = "排序号（越小越靠前）不能为空")]
+    [Required(ErrorMessage = "排序号（回填）（越小越靠前）不能为空")]
     public int SortOrder { get; set; } = 0;
+}
+
+// ========================================
+// PurchaseGroup 内置 DTO
+// ========================================
+
+/// <summary>
+/// PurchaseGroup 内置更新 DTO
+/// </summary>
+public class TaktPurchaseGroupBuiltInDto
+{
+    /// <summary>
+    /// PurchaseGroupID
+    /// </summary>
+    [Required(ErrorMessage = "ID不能为空")]
+    [AdaptMember("Id")]
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long PurchaseGroupId { get; set; }
+
+    /// <summary>
+    /// 内置（字典 sys_yes_no；1=是，0=否）
+    /// </summary>
+    [Required(ErrorMessage = "内置不能为空")]
+    public int IsBuiltIn { get; set; } = 0;
 }
 
 // ========================================
@@ -340,27 +368,12 @@ public class TaktPurchaseGroupSortDto
 public class TaktPurchaseGroupTemplateDto
 {
     /// <summary>
-    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-    /// </summary>
-    public string? TenantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-    /// </summary>
-    public string? CompanyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-    /// </summary>
-    public string? CultureCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购组编码（3）
+    /// 采购组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 采购组编码规则生成并展示，非手输；单据类型菜单：采购组）
     /// </summary>
     public string? PurchaseGroupCode { get; set; } = string.Empty;
 
@@ -400,6 +413,21 @@ public class TaktPurchaseGroupTemplateDto
     public int? GroupStatus { get; set; }
 
     /// <summary>
+    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+    /// </summary>
+    public string? TenantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+    /// </summary>
+    public string? CompanyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string? CultureCode { get; set; } = string.Empty;
+
+    /// <summary>
     /// 扩展字段JSON
     /// </summary>
     public string? ExtField { get; set; }
@@ -408,6 +436,17 @@ public class TaktPurchaseGroupTemplateDto
     /// 备注
     /// </summary>
     public string? Remark { get; set; }
+
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 
 }
 
@@ -417,27 +456,12 @@ public class TaktPurchaseGroupTemplateDto
 public class TaktPurchaseGroupImportDto
 {
     /// <summary>
-    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-    /// </summary>
-    public string? TenantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-    /// </summary>
-    public string? CompanyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-    /// </summary>
-    public string? CultureCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode）
+    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购组编码（3）
+    /// 采购组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 采购组编码规则生成并展示，非手输；单据类型菜单：采购组）
     /// </summary>
     public string? PurchaseGroupCode { get; set; } = string.Empty;
 
@@ -477,6 +501,21 @@ public class TaktPurchaseGroupImportDto
     public int? GroupStatus { get; set; }
 
     /// <summary>
+    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+    /// </summary>
+    public string? TenantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+    /// </summary>
+    public string? CompanyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string? CultureCode { get; set; } = string.Empty;
+
+    /// <summary>
     /// 扩展字段JSON
     /// </summary>
     public string? ExtField { get; set; }
@@ -485,6 +524,17 @@ public class TaktPurchaseGroupImportDto
     /// 备注
     /// </summary>
     public string? Remark { get; set; }
+
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 
 }
 
@@ -515,7 +565,12 @@ public class TaktPurchaseGroupExportDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购组编码（3）
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string CultureCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 采购组编码（与员工编码同长 6；前端表单选择编码规则后自动通过 TaktNumbering 采购组编码规则生成并展示，非手输；单据类型菜单：采购组）
     /// </summary>
     public string PurchaseGroupCode { get; set; } = string.Empty;
 
@@ -532,7 +587,7 @@ public class TaktPurchaseGroupExportDto
     /// <summary>
     /// 采购组类别（字典 logistics_procurement_purchase_group_category；1=通用）
     /// </summary>
-    public int PurchaseGroupCategory { get; set; } = 1;
+    public int PurchaseGroupCategory { get; set; } = 0;
 
     /// <summary>
     /// 联系电话

@@ -194,7 +194,7 @@ public class TaktSerialUploadService : TaktServiceBase, ITaktSerialUploadService
     public async Task<(string fileName, byte[] content)> GetSerialUploadTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSerialUploadTemplateDto>(
-            sheetName ?? "序列号上传导入模板",
+            sheetName ?? "SerialUploadTpl",
             fileName ?? "序列号上传导入模板.xlsx");
     }
 
@@ -209,7 +209,7 @@ public class TaktSerialUploadService : TaktServiceBase, ITaktSerialUploadService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSerialUploadImportDto>(fileStream, sheetName ?? "序列号上传导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSerialUploadImportDto>(fileStream, sheetName ?? "SerialUploadTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -262,13 +262,13 @@ public class TaktSerialUploadService : TaktServiceBase, ITaktSerialUploadService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSerialUploadExportDto>(),
-                sheetName ?? "序列号上传数据",
+                sheetName ?? "SerialUpload",
                 fileName ?? "序列号上传导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSerialUploadExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "序列号上传数据",
+            sheetName ?? "SerialUpload",
             fileName ?? "序列号上传导出.xlsx");
     }
 

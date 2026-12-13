@@ -83,7 +83,19 @@
       @advanced-query="handleAdvancedQuery"
       @column-setting="handleColumnSetting"
       @refresh="handleRefresh"
-        />
+        >
+          <template #before-import>
+            <a-button
+              v-permission="'logistics:sales:billing:generate'"
+              class="takt-button-generate"
+              :disabled="selecmedRowKeys.length !== 1"
+              :loading="createReceivableLoading"
+              @click="handleCreateReceivable"
+            >
+              {{ t('logistics.sales.billing.page.createReceivable') }}
+            </a-button>
+          </template>
+        </TaktToolsBar>
       </template>
       <!-- 字典/开关列渲染 -->
       <template #bodyCell="{ column, record }">
@@ -154,16 +166,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('billingDocumentCode')">
       <a-form-item :label="pi.queryLabel('billingDocumentCode')">
         <a-input
@@ -589,25 +591,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -651,6 +641,28 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
       </template>
     </TaktQueryDrawer>
 
@@ -667,8 +679,8 @@
         v-if="importVisible"
         :entity-i18n-key="SALESBILLINGHEADER_SELF_I18N_KEY"
         file-type="xlsx"
-        :sheet-name="excelNames.sheet"
-        :template-file-name="excelNames.fileBase"
+        :sheet-name="workbookNames.templateSheet"
+        :template-file-name="workbookNames.fileBase"
         :download-template="handleDownloadTemplate"
         :import-file="handleImportFile"
         :max-size="10"
@@ -708,9 +720,10 @@ import SalesBillingHeaderForm from './components/SalesBillingHeaderForm.vue'
 import SalesBillingLinePanel from './components/SalesBillingLinePanel.vue'
 import { provideSalesBillingHeaderMasterContext, type SalesBillingHeaderRowRecord } from './composables/useSalesBillingHeaderMasterContext'
 import { getSalesBillingHeaderList, getSalesBillingHeaderById, createSalesBillingHeader, updateSalesBillingHeader, deleteSalesBillingHeaderById, deleteSalesBillingHeaderBatch, getSalesBillingHeaderTemplate, importSalesBillingHeader, exportSalesBillingHeader, updateSalesBillingHeaderStatus } from '@/api/logistics/sales/billingHeader.api'
+import { createReceivableFromBilling } from '@/api/logistics/sales/salesChain.api'
 import type { SalesBillingHeader, SalesBillingHeaderQuery } from '@/types/logistics/sales/billingHeader.types'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
-import { taktExcelEntityNames } from '@/utils/naming'
+import { taktExcelEntityNames, taktHeaderLineWorkbookNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -730,6 +743,8 @@ const pi = useSalesBillingHeaderI18n()
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktSalesBillingHeader')
+/** 主子表工作簿：文件名去掉 Header；模板主表 sheet 带 Tpl */
+const workbookNames = taktHeaderLineWorkbookNames('TaktSalesBillingHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -753,6 +768,8 @@ const selecmedRow = ref<SalesBillingHeaderRowRecord | null>(null)
 const selecmedRows = ref<SalesBillingHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
+/** 生成应收 loading */
+const createReceivableLoading = ref(false)
 
 /** 新增/编辑弹窗是否打开 */
 const formVisible = ref(false)
@@ -848,7 +865,7 @@ function applyListPeriod(query: object): void {
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
 const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideSalesBillingHeaderMasterContext()
+const { selecmedMasterRow } = provideSalesBillingHeaderMasterContext(listPeriodRange)
 const salesBillingLinePanelRef = ref<InstanceType<typeof SalesBillingLinePanel> | null>(null)
 
 /**
@@ -1564,11 +1581,11 @@ async function handleExport() {
     const exportMeta = await exportSalesBillingHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      workbookNames.exportFileBase
     )
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const fallbackBase = `${workbookNames.exportFileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
     const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
       contentDisposition: download.contentDisposition,
@@ -1614,6 +1631,32 @@ async function handleDeleteOne(record: SalesBillingHeaderRowRecord) {
   })
 }
 /** 批量删除选中行 */
+/**
+ * 销售开票生成应收
+ */
+async function handleCreateReceivable() {
+  if (selecmedRowKeys.value.length !== 1) {
+    return
+  }
+  const id = String(selecmedRowKeys.value[0])
+  Modal.confirm({
+    title: t('logistics.sales.billing.page.createReceivableConfirmTitle'),
+    content: t('logistics.sales.billing.page.createReceivableConfirmContent'),
+    okText: t('common.page.button.confirm'),
+    cancelText: t('common.page.button.cancel'),
+    onOk: async () => {
+      createReceivableLoading.value = true
+      try {
+        await createReceivableFromBilling(id)
+        message.success(t('logistics.sales.billing.page.createReceivableSuccess'))
+        await loadData()
+      } finally {
+        createReceivableLoading.value = false
+      }
+    },
+  })
+}
+
 async function handleDelete() {
   if (selecmedRows.value.length === 0) {
     message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: pi.self() }))

@@ -250,7 +250,7 @@ public class TaktPcbaRepairLineService : TaktServiceBase, ITaktPcbaRepairLineSer
     public async Task<(string fileName, byte[] content)> GetPcbaRepairLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPcbaRepairLineTemplateDto>(
-            sheetName ?? "PCBA改修明细导入模板",
+            sheetName ?? "PcbaRepairLineTpl",
             fileName ?? "PCBA改修明细导入模板.xlsx");
     }
 
@@ -265,7 +265,7 @@ public class TaktPcbaRepairLineService : TaktServiceBase, ITaktPcbaRepairLineSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPcbaRepairLineImportDto>(fileStream, sheetName ?? "PCBA改修明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPcbaRepairLineImportDto>(fileStream, sheetName ?? "PcbaRepairLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -326,7 +326,7 @@ public class TaktPcbaRepairLineService : TaktServiceBase, ITaktPcbaRepairLineSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPcbaRepairLineExportDto>(),
-                sheetName ?? "PCBA改修明细数据",
+                sheetName ?? "PcbaRepairLine",
                 fileName ?? "PCBA改修明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -335,13 +335,13 @@ public class TaktPcbaRepairLineService : TaktServiceBase, ITaktPcbaRepairLineSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPcbaRepairLineExportDto>(),
-                sheetName ?? "PCBA改修明细数据",
+                sheetName ?? "PcbaRepairLine",
                 fileName ?? "PCBA改修明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPcbaRepairLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "PCBA改修明细数据",
+            sheetName ?? "PcbaRepairLine",
             fileName ?? "PCBA改修明细导出.xlsx");
     }
 

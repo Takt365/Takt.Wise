@@ -301,7 +301,7 @@ public class TaktSopGroupService : TaktServiceBase, ITaktSopGroupService
     public async Task<(string fileName, byte[] content)> GetSopGroupTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSopGroupTemplateDto>(
-            sheetName ?? "SOP组主数据导入模板",
+            sheetName ?? "SopGroupTpl",
             fileName ?? "SOP组主数据导入模板.xlsx");
     }
 
@@ -316,7 +316,7 @@ public class TaktSopGroupService : TaktServiceBase, ITaktSopGroupService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSopGroupImportDto>(fileStream, sheetName ?? "SOP组主数据导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSopGroupImportDto>(fileStream, sheetName ?? "SopGroupTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -377,7 +377,7 @@ public class TaktSopGroupService : TaktServiceBase, ITaktSopGroupService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopGroupExportDto>(),
-                sheetName ?? "SOP组主数据数据",
+                sheetName ?? "SopGroup",
                 fileName ?? "SOP组主数据导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -386,13 +386,13 @@ public class TaktSopGroupService : TaktServiceBase, ITaktSopGroupService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopGroupExportDto>(),
-                sheetName ?? "SOP组主数据数据",
+                sheetName ?? "SopGroup",
                 fileName ?? "SOP组主数据导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSopGroupExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "SOP组主数据数据",
+            sheetName ?? "SopGroup",
             fileName ?? "SOP组主数据导出.xlsx");
     }
 

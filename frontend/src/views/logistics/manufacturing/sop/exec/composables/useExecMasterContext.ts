@@ -16,17 +16,20 @@ export type SopExecRowRecord = SopExecHeader | Record<string, unknown>
 export interface SopExecMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<SopExecRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const sopExecMasterContextKey: InjectionKey<SopExecMasterContext> = Symbol('execMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {SopExecMasterContext} 主表上下文
  */
-export function provideSopExecMasterContext(): SopExecMasterContext {
+export function provideSopExecMasterContext(listPeriodRange?: Ref<[string, string] | null>): SopExecMasterContext {
   const selecmedMasterRow = ref<SopExecRowRecord | null>(null)
-  const ctx: SopExecMasterContext = { selecmedMasterRow }
+  const ctx: SopExecMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(sopExecMasterContextKey, ctx)
   return ctx
 }

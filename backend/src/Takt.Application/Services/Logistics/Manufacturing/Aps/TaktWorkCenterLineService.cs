@@ -234,7 +234,7 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
     public async Task<(string fileName, byte[] content)> GetWorkCenterLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktWorkCenterLineTemplateDto>(
-            sheetName ?? "工作中心明细导入模板",
+            sheetName ?? "WorkCenterLineTpl",
             fileName ?? "工作中心明细导入模板.xlsx");
     }
 
@@ -249,7 +249,7 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktWorkCenterLineImportDto>(fileStream, sheetName ?? "工作中心明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktWorkCenterLineImportDto>(fileStream, sheetName ?? "WorkCenterLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -300,7 +300,7 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktWorkCenterLineExportDto>(),
-                sheetName ?? "工作中心明细数据",
+                sheetName ?? "WorkCenterLine",
                 fileName ?? "工作中心明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -309,13 +309,13 @@ public class TaktWorkCenterLineService : TaktServiceBase, ITaktWorkCenterLineSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktWorkCenterLineExportDto>(),
-                sheetName ?? "工作中心明细数据",
+                sheetName ?? "WorkCenterLine",
                 fileName ?? "工作中心明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktWorkCenterLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "工作中心明细数据",
+            sheetName ?? "WorkCenterLine",
             fileName ?? "工作中心明细导出.xlsx");
     }
 

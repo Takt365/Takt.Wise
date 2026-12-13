@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/logistics/procurement
 // 文件名称：purchaseOrderLine.types.ts
-// 创建时间：2026-11-10
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/procurement 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -79,22 +79,22 @@ export interface PurchaseOrderLine extends CompanyDtoBase {
   orderQuantity: number;
 
   /**
-   * 定价条件编码
+   * 定价条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
    */
   pricingConditionCode?: string;
 
   /**
-   * 定价条件行号
+   * 定价条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）
    */
   pricingConditionLineNumber?: number;
 
   /**
-   * 来源采购申请编码
+   * 来源采购申请编码（选项 TaktPurchaseRequestHeaders/options；DictValue=PurchaseRequestCode）
    */
   purchaseRequestCode?: string;
 
   /**
-   * 来源采购申请行号
+   * 来源采购申请行号（选项对应该采购申请的行号；对应 TaktPurchaseRequestLine.LineNumber）
    */
   purchaseRequestLineNumber?: number;
 
@@ -109,14 +109,14 @@ export interface PurchaseOrderLine extends CompanyDtoBase {
   actualArrivalDate?: string;
 
   /**
-   * 计划交货时间（天数）
+   * 计划交货时间（天数，整数；默认 30）
    */
-  plannedDeliveryTime?: number;
+  plannedDeliveryTime: number;
 
   /**
-   * 最小起订量
+   * 最小起订量（基本单位数量，整数）
    */
-  minOrderQuantity?: number;
+  minOrderQuantity: number;
 
   /**
    * 已入库数量（基本单位数量）
@@ -124,14 +124,14 @@ export interface PurchaseOrderLine extends CompanyDtoBase {
   receivedQuantity: number;
 
   /**
-   * 已入库金额
+   * 已入库金额（精确到分）
    */
-  receivedAmount?: number;
+  receivedAmount: number;
 
   /**
-   * 已付款金额
+   * 已付款金额（精确到分）
    */
-  paidAmount?: number;
+  paidAmount: number;
 
   /**
    * 价格单位（字典 logistics_materials_price_unit_param：1/100/1000/10000；默认 1000）
@@ -144,27 +144,27 @@ export interface PurchaseOrderLine extends CompanyDtoBase {
   purchaseUnitPrice: number;
 
   /**
-   * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
+   * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
    */
-  taxCode?: string;
+  taxCode: string;
 
   /**
-   * 含税金额
+   * 含税金额（未税金额 + 税费，保存时回填）
    */
   taxIncludedAmount: number;
 
   /**
-   * 未税金额
+   * 未税金额（订购数量 × 采购单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
    */
   untaxedAmount: number;
 
   /**
-   * 税费
+   * 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
    */
   taxAmount: number;
 
   /**
-   * 采购金额
+   * 采购金额（等于未税金额，小数 5 位，保存时回填）
    */
   purchaseAmount: number;
 
@@ -214,6 +214,7 @@ export interface PurchaseOrderLine extends CompanyDtoBase {
   isObsolete: number;
 
 }
+
 
 /**
  * PurchaseOrderLine 分页查询 DTO
@@ -288,22 +289,22 @@ export interface PurchaseOrderLineQuery extends TaktPagedQuery {
   orderQuantity?: number;
 
   /**
-   * 定价条件编码
+   * 定价条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
    */
   pricingConditionCode?: string;
 
   /**
-   * 定价条件行号
+   * 定价条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）
    */
   pricingConditionLineNumber?: number;
 
   /**
-   * 来源采购申请编码
+   * 来源采购申请编码（选项 TaktPurchaseRequestHeaders/options；DictValue=PurchaseRequestCode）
    */
   purchaseRequestCode?: string;
 
   /**
-   * 来源采购申请行号
+   * 来源采购申请行号（选项对应该采购申请的行号；对应 TaktPurchaseRequestLine.LineNumber）
    */
   purchaseRequestLineNumber?: number;
 
@@ -328,12 +329,12 @@ export interface PurchaseOrderLineQuery extends TaktPagedQuery {
   actualArrivalDateEnd?: string;
 
   /**
-   * 计划交货时间（天数）
+   * 计划交货时间（天数，整数；默认 30）
    */
   plannedDeliveryTime?: number;
 
   /**
-   * 最小起订量
+   * 最小起订量（基本单位数量，整数）
    */
   minOrderQuantity?: number;
 
@@ -343,12 +344,12 @@ export interface PurchaseOrderLineQuery extends TaktPagedQuery {
   receivedQuantity?: number;
 
   /**
-   * 已入库金额
+   * 已入库金额（精确到分）
    */
   receivedAmount?: number;
 
   /**
-   * 已付款金额
+   * 已付款金额（精确到分）
    */
   paidAmount?: number;
 
@@ -363,27 +364,27 @@ export interface PurchaseOrderLineQuery extends TaktPagedQuery {
   purchaseUnitPrice?: number;
 
   /**
-   * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
+   * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
    */
   taxCode?: string;
 
   /**
-   * 含税金额
+   * 含税金额（未税金额 + 税费，保存时回填）
    */
   taxIncludedAmount?: number;
 
   /**
-   * 未税金额
+   * 未税金额（订购数量 × 采购单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
    */
   untaxedAmount?: number;
 
   /**
-   * 税费
+   * 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
    */
   taxAmount?: number;
 
   /**
-   * 采购金额
+   * 采购金额（等于未税金额，小数 5 位，保存时回填）
    */
   purchaseAmount?: number;
 
@@ -459,6 +460,7 @@ export interface PurchaseOrderLineQuery extends TaktPagedQuery {
 
 }
 
+
 /**
  * 创建PurchaseOrderLine DTO
  * 对应前端 PurchaseOrderLineCreate
@@ -531,22 +533,22 @@ export interface PurchaseOrderLineCreate {
   orderQuantity: number;
 
   /**
-   * 定价条件编码
+   * 定价条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
    */
   pricingConditionCode?: string;
 
   /**
-   * 定价条件行号
+   * 定价条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）
    */
   pricingConditionLineNumber?: number;
 
   /**
-   * 来源采购申请编码
+   * 来源采购申请编码（选项 TaktPurchaseRequestHeaders/options；DictValue=PurchaseRequestCode）
    */
   purchaseRequestCode?: string;
 
   /**
-   * 来源采购申请行号
+   * 来源采购申请行号（选项对应该采购申请的行号；对应 TaktPurchaseRequestLine.LineNumber）
    */
   purchaseRequestLineNumber?: number;
 
@@ -561,14 +563,14 @@ export interface PurchaseOrderLineCreate {
   actualArrivalDate?: string;
 
   /**
-   * 计划交货时间（天数）
+   * 计划交货时间（天数，整数；默认 30）
    */
-  plannedDeliveryTime?: number;
+  plannedDeliveryTime: number;
 
   /**
-   * 最小起订量
+   * 最小起订量（基本单位数量，整数）
    */
-  minOrderQuantity?: number;
+  minOrderQuantity: number;
 
   /**
    * 已入库数量（基本单位数量）
@@ -576,14 +578,14 @@ export interface PurchaseOrderLineCreate {
   receivedQuantity: number;
 
   /**
-   * 已入库金额
+   * 已入库金额（精确到分）
    */
-  receivedAmount?: number;
+  receivedAmount: number;
 
   /**
-   * 已付款金额
+   * 已付款金额（精确到分）
    */
-  paidAmount?: number;
+  paidAmount: number;
 
   /**
    * 价格单位（字典 logistics_materials_price_unit_param：1/100/1000/10000；默认 1000）
@@ -596,27 +598,27 @@ export interface PurchaseOrderLineCreate {
   purchaseUnitPrice: number;
 
   /**
-   * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
+   * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
    */
-  taxCode?: string;
+  taxCode: string;
 
   /**
-   * 含税金额
+   * 含税金额（未税金额 + 税费，保存时回填）
    */
   taxIncludedAmount: number;
 
   /**
-   * 未税金额
+   * 未税金额（订购数量 × 采购单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
    */
   untaxedAmount: number;
 
   /**
-   * 税费
+   * 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
    */
   taxAmount: number;
 
   /**
-   * 采购金额
+   * 采购金额（等于未税金额，小数 5 位，保存时回填）
    */
   purchaseAmount: number;
 
@@ -677,6 +679,7 @@ export interface PurchaseOrderLineCreate {
 
 }
 
+
 /**
  * 更新PurchaseOrderLine DTO
  * 继承 TaktPurchaseOrderLineCreateDto，添加 PurchaseOrderLineId 字段
@@ -690,6 +693,7 @@ export interface PurchaseOrderLineUpdate extends PurchaseOrderLineCreate {
   purchaseOrderLineId: string;
 
 }
+
 
 /**
  * PurchaseOrderLine 状态更新 DTO
@@ -709,6 +713,7 @@ export interface PurchaseOrderLineStatus {
 
 }
 
+
 /**
  * PurchaseOrderLine 作废/撤销作废 DTO
  * 对应前端 PurchaseOrderLineObsolete
@@ -727,27 +732,13 @@ export interface PurchaseOrderLineObsolete {
 
 }
 
+
 /**
  * PurchaseOrderLine 导入模板行 DTO
  * 对应前端 PurchaseOrderLineTemplate
  * @description 对应后端 TaktPurchaseOrderLineTemplateDto
  */
 export interface PurchaseOrderLineTemplate {
-  /**
-   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-   */
-  tenantCode?: string;
-
-  /**
-   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-   */
-  companyCode?: string;
-
-  /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-   */
-  cultureCode?: string;
-
   /**
    * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
    */
@@ -799,22 +790,22 @@ export interface PurchaseOrderLineTemplate {
   orderQuantity?: number;
 
   /**
-   * 定价条件编码
+   * 定价条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
    */
   pricingConditionCode?: string;
 
   /**
-   * 定价条件行号
+   * 定价条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）
    */
   pricingConditionLineNumber?: number;
 
   /**
-   * 来源采购申请编码
+   * 来源采购申请编码（选项 TaktPurchaseRequestHeaders/options；DictValue=PurchaseRequestCode）
    */
   purchaseRequestCode?: string;
 
   /**
-   * 来源采购申请行号
+   * 来源采购申请行号（选项对应该采购申请的行号；对应 TaktPurchaseRequestLine.LineNumber）
    */
   purchaseRequestLineNumber?: number;
 
@@ -829,12 +820,12 @@ export interface PurchaseOrderLineTemplate {
   actualArrivalDate?: string;
 
   /**
-   * 计划交货时间（天数）
+   * 计划交货时间（天数，整数；默认 30）
    */
   plannedDeliveryTime?: number;
 
   /**
-   * 最小起订量
+   * 最小起订量（基本单位数量，整数）
    */
   minOrderQuantity?: number;
 
@@ -844,12 +835,12 @@ export interface PurchaseOrderLineTemplate {
   receivedQuantity?: number;
 
   /**
-   * 已入库金额
+   * 已入库金额（精确到分）
    */
   receivedAmount?: number;
 
   /**
-   * 已付款金额
+   * 已付款金额（精确到分）
    */
   paidAmount?: number;
 
@@ -864,27 +855,27 @@ export interface PurchaseOrderLineTemplate {
   purchaseUnitPrice?: number;
 
   /**
-   * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
+   * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
    */
   taxCode?: string;
 
   /**
-   * 含税金额
+   * 含税金额（未税金额 + 税费，保存时回填）
    */
   taxIncludedAmount?: number;
 
   /**
-   * 未税金额
+   * 未税金额（订购数量 × 采购单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
    */
   untaxedAmount?: number;
 
   /**
-   * 税费
+   * 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
    */
   taxAmount?: number;
 
   /**
-   * 采购金额
+   * 采购金额（等于未税金额，小数 5 位，保存时回填）
    */
   purchaseAmount?: number;
 
@@ -934,6 +925,21 @@ export interface PurchaseOrderLineTemplate {
   isObsolete?: number;
 
   /**
+   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+   */
+  tenantCode?: string;
+
+  /**
+   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+   */
+  companyCode?: string;
+
+  /**
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+   */
+  cultureCode?: string;
+
+  /**
    * 扩展字段JSON
    */
   extField?: string;
@@ -943,7 +949,18 @@ export interface PurchaseOrderLineTemplate {
    */
   remark?: string;
 
+  /**
+   * 创建人ID(非空;无当前用户时仓储填 900001)
+   */
+  createdBy?: string;
+
+  /**
+   * 创建时间(非空)
+   */
+  createdAt?: string;
+
 }
+
 
 /**
  * PurchaseOrderLine 导入 DTO（独立实现，不继承 TemplateDto）
@@ -952,21 +969,6 @@ export interface PurchaseOrderLineTemplate {
  */
 export interface PurchaseOrderLineImport {
   /**
-   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-   */
-  tenantCode?: string;
-
-  /**
-   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-   */
-  companyCode?: string;
-
-  /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-   */
-  cultureCode?: string;
-
-  /**
    * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
    */
   plantCode?: string;
@@ -1017,22 +1019,22 @@ export interface PurchaseOrderLineImport {
   orderQuantity?: number;
 
   /**
-   * 定价条件编码
+   * 定价条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
    */
   pricingConditionCode?: string;
 
   /**
-   * 定价条件行号
+   * 定价条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）
    */
   pricingConditionLineNumber?: number;
 
   /**
-   * 来源采购申请编码
+   * 来源采购申请编码（选项 TaktPurchaseRequestHeaders/options；DictValue=PurchaseRequestCode）
    */
   purchaseRequestCode?: string;
 
   /**
-   * 来源采购申请行号
+   * 来源采购申请行号（选项对应该采购申请的行号；对应 TaktPurchaseRequestLine.LineNumber）
    */
   purchaseRequestLineNumber?: number;
 
@@ -1047,12 +1049,12 @@ export interface PurchaseOrderLineImport {
   actualArrivalDate?: string;
 
   /**
-   * 计划交货时间（天数）
+   * 计划交货时间（天数，整数；默认 30）
    */
   plannedDeliveryTime?: number;
 
   /**
-   * 最小起订量
+   * 最小起订量（基本单位数量，整数）
    */
   minOrderQuantity?: number;
 
@@ -1062,12 +1064,12 @@ export interface PurchaseOrderLineImport {
   receivedQuantity?: number;
 
   /**
-   * 已入库金额
+   * 已入库金额（精确到分）
    */
   receivedAmount?: number;
 
   /**
-   * 已付款金额
+   * 已付款金额（精确到分）
    */
   paidAmount?: number;
 
@@ -1082,27 +1084,27 @@ export interface PurchaseOrderLineImport {
   purchaseUnitPrice?: number;
 
   /**
-   * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
+   * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
    */
   taxCode?: string;
 
   /**
-   * 含税金额
+   * 含税金额（未税金额 + 税费，保存时回填）
    */
   taxIncludedAmount?: number;
 
   /**
-   * 未税金额
+   * 未税金额（订购数量 × 采购单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
    */
   untaxedAmount?: number;
 
   /**
-   * 税费
+   * 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
    */
   taxAmount?: number;
 
   /**
-   * 采购金额
+   * 采购金额（等于未税金额，小数 5 位，保存时回填）
    */
   purchaseAmount?: number;
 
@@ -1152,6 +1154,21 @@ export interface PurchaseOrderLineImport {
   isObsolete?: number;
 
   /**
+   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+   */
+  tenantCode?: string;
+
+  /**
+   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+   */
+  companyCode?: string;
+
+  /**
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+   */
+  cultureCode?: string;
+
+  /**
    * 扩展字段JSON
    */
   extField?: string;
@@ -1161,7 +1178,18 @@ export interface PurchaseOrderLineImport {
    */
   remark?: string;
 
+  /**
+   * 创建人ID(非空;无当前用户时仓储填 900001)
+   */
+  createdBy?: string;
+
+  /**
+   * 创建时间(非空)
+   */
+  createdAt?: string;
+
 }
+
 
 /**
  * PurchaseOrderLine 导出 DTO（独立实现，不继承响应 Dto）
@@ -1235,22 +1263,22 @@ export interface PurchaseOrderLineExport {
   orderQuantity: number;
 
   /**
-   * 定价条件编码
+   * 定价条件编码（选项 TaktPurchaseConditionHeaders/options；DictValue=PurchaseConditionCode）
    */
   pricingConditionCode?: string;
 
   /**
-   * 定价条件行号
+   * 定价条件行号（对应 TaktPurchaseConditionLine.PurchaseConditionSeq）
    */
   pricingConditionLineNumber?: number;
 
   /**
-   * 来源采购申请编码
+   * 来源采购申请编码（选项 TaktPurchaseRequestHeaders/options；DictValue=PurchaseRequestCode）
    */
   purchaseRequestCode?: string;
 
   /**
-   * 来源采购申请行号
+   * 来源采购申请行号（选项对应该采购申请的行号；对应 TaktPurchaseRequestLine.LineNumber）
    */
   purchaseRequestLineNumber?: number;
 
@@ -1265,14 +1293,14 @@ export interface PurchaseOrderLineExport {
   actualArrivalDate?: string;
 
   /**
-   * 计划交货时间（天数）
+   * 计划交货时间（天数，整数；默认 30）
    */
-  plannedDeliveryTime?: number;
+  plannedDeliveryTime: number;
 
   /**
-   * 最小起订量
+   * 最小起订量（基本单位数量，整数）
    */
-  minOrderQuantity?: number;
+  minOrderQuantity: number;
 
   /**
    * 已入库数量（基本单位数量）
@@ -1280,14 +1308,14 @@ export interface PurchaseOrderLineExport {
   receivedQuantity: number;
 
   /**
-   * 已入库金额
+   * 已入库金额（精确到分）
    */
-  receivedAmount?: number;
+  receivedAmount: number;
 
   /**
-   * 已付款金额
+   * 已付款金额（精确到分）
    */
-  paidAmount?: number;
+  paidAmount: number;
 
   /**
    * 价格单位（字典 logistics_materials_price_unit_param：1/100/1000/10000；默认 1000）
@@ -1300,27 +1328,27 @@ export interface PurchaseOrderLineExport {
   purchaseUnitPrice: number;
 
   /**
-   * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode 联动；选项 TaktTaxCodes/options；DictValue=TaxCode）
+   * 税码（冗余：按 PurchaseOrderHeaderId 取 TaktPurchaseOrderHeader.TaxCode；字典 accounting_tax_code；必填）
    */
-  taxCode?: string;
+  taxCode: string;
 
   /**
-   * 含税金额
+   * 含税金额（未税金额 + 税费，保存时回填）
    */
   taxIncludedAmount: number;
 
   /**
-   * 未税金额
+   * 未税金额（订购数量 × 采购单价 / 价格单位，价格单位小于等于 0 时按 1，小数 5 位，保存时回填）
    */
   untaxedAmount: number;
 
   /**
-   * 税费
+   * 税费（按主表税码百分比 × 未税金额计算，保存时回填，小数 5 位）
    */
   taxAmount: number;
 
   /**
-   * 采购金额
+   * 采购金额（等于未税金额，小数 5 位，保存时回填）
    */
   purchaseAmount: number;
 
@@ -1385,3 +1413,4 @@ export interface PurchaseOrderLineExport {
   createdAt: string;
 
 }
+

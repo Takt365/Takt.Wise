@@ -29,48 +29,6 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="gi.label('tenantCode')"
-                name="tenantCode"
-              >
-                <a-input
-                  v-model:value="formState.tenantCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: gi.label('tenantCode') })"
-                  show-count
-                  :maxlength="20"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="gi.label('companyCode')"
-                name="companyCode"
-              >
-                <a-input
-                  v-model:value="formState.companyCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: gi.label('companyCode') })"
-                  show-count
-                  :maxlength="20"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="gi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <a-input
-                  v-model:value="formState.cultureCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: gi.label('cultureCode') })"
-                  show-count
-                  :maxlength="5"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="gi.label('plantCode')"
                 name="plantCode"
               >
@@ -217,6 +175,48 @@
                   dict-type="logistics_manufacturing_ec_te_status"
                   :placeholder="t('common.page.form.placeholder.select', { field: gi.label('ecStatus') })"
                   class="w-full"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="gi.label('tenantCode')"
+                name="tenantCode"
+              >
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="t('common.page.form.placeholder.required', { field: gi.label('tenantCode') })"
+                  show-count
+                  :maxlength="20"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="gi.label('companyCode')"
+                name="companyCode"
+              >
+                <a-input
+                  v-model:value="formState.companyCode"
+                  :placeholder="t('common.page.form.placeholder.required', { field: gi.label('companyCode') })"
+                  show-count
+                  :maxlength="20"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="gi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <a-input
+                  v-model:value="formState.cultureCode"
+                  :placeholder="t('common.page.form.placeholder.required', { field: gi.label('cultureCode') })"
+                  show-count
+                  :maxlength="5"
                   disabled
                 />
               </a-form-item>
@@ -546,7 +546,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","ecNo","ecIssueDate","changeStatus","ecTitle","ecContent","ecLeader","ecLossAmount","ecImplScope","ecControlScope","ecOldPartDisposition","ecEntryDate","ecStatus","remark"]
+const formFields = ["plantCode","ecNo","ecIssueDate","changeStatus","ecTitle","ecContent","ecLeader","ecLossAmount","ecImplScope","ecControlScope","ecOldPartDisposition","ecEntryDate","ecStatus","tenantCode","companyCode","cultureCode","remark"]
 
 const childEcDetailRows = ref<Record<string, unknown>[]>([])
 
@@ -1691,7 +1691,6 @@ watch(
       delete next.ecDetails
       delete next.attachments
       normalizeMasterFormFields(next)
-      applyScopeDefaults(next)
       applyDefaultEcImplScope(next)
       Object.assign(formState, next)
       syncChildRowsFromFormData(val)
@@ -1997,7 +1996,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.ecTeId)
+  if (!props.formData?.ecTeId) {
+    applyScopeDefaults(formState, true)
+  }
   attachmentRowsTouched.value = false
   const ecId = String(props.formData?.ecTeId ?? '').trim()
   if (ecId && ecId !== '0') {

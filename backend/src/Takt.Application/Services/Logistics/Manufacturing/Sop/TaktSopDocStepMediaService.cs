@@ -217,7 +217,7 @@ public class TaktSopDocStepMediaService : TaktServiceBase, ITaktSopDocStepMediaS
     public async Task<(string fileName, byte[] content)> GetSopStepMediaTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSopDocStepMediaTemplateDto>(
-            sheetName ?? "SOP工步多媒体导入模板",
+            sheetName ?? "SopDocStepMediaTpl",
             fileName ?? "SOP工步多媒体导入模板.xlsx");
     }
 
@@ -232,7 +232,7 @@ public class TaktSopDocStepMediaService : TaktServiceBase, ITaktSopDocStepMediaS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSopDocStepMediaImportDto>(fileStream, sheetName ?? "SOP工步多媒体导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSopDocStepMediaImportDto>(fileStream, sheetName ?? "SopDocStepMediaTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -278,7 +278,7 @@ public class TaktSopDocStepMediaService : TaktServiceBase, ITaktSopDocStepMediaS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopDocStepMediaExportDto>(),
-                sheetName ?? "SOP工步多媒体数据",
+                sheetName ?? "SopDocStepMedia",
                 fileName ?? "SOP工步多媒体导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -287,13 +287,13 @@ public class TaktSopDocStepMediaService : TaktServiceBase, ITaktSopDocStepMediaS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopDocStepMediaExportDto>(),
-                sheetName ?? "SOP工步多媒体数据",
+                sheetName ?? "SopDocStepMedia",
                 fileName ?? "SOP工步多媒体导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSopDocStepMediaExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "SOP工步多媒体数据",
+            sheetName ?? "SopDocStepMedia",
             fileName ?? "SOP工步多媒体导出.xlsx");
     }
 

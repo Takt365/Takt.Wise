@@ -29,26 +29,13 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('plantCode')"
+                :label="t('common.page.entity.plantcode')"
                 name="plantCode"
               >
                 <TaktSelect
                   v-model:value="formState.plantCode"
                   api-url="TaktPlants/options"
-                  :placeholder="pi.ph('plantCode')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.plantcode') })"
                   disabled
                 />
               </a-form-item>
@@ -245,43 +232,71 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
+                :label="t('entity.employeedept.dept')"
+                name="employeeDeptIds"
+              >
+                <TaktSelect
+                  v-model:value="formState.employeeDeptIds"
+                  api-url="TaktDepts/options"
+                  :api-params="{ valueField: 'id' }"
+                  multiple
+                  :max-tag-count="'responsive'"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.employeedept.dept') })"
+                  :disabled="loading"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="t('entity.employeepost.post')"
+                name="employeePostIds"
+              >
+                <TaktSelect
+                  v-model:value="formState.employeePostIds"
+                  api-url="TaktPosts/options"
+                  :api-params="{ valueField: 'id' }"
+                  multiple
+                  :max-tag-count="'responsive'"
+                  :placeholder="t('common.page.form.placeholder.select', { field: t('entity.employeepost.post') })"
+                  :disabled="loading"
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-avatar"
+        :tab="t('common.page.form.tabs.avatar')"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="24">
+              <a-form-item
                 :label="pi.label('avatar')"
                 name="avatar"
               >
+                <TaktUploadFile
+                  tabs-type="avatar"
+                  v-model:avatar-url="avatarModel"
+                  :avatar-size="120"
+                  :avatar-crop-size="256"
+                  :avatar-canvas-size="512"
+                  :avatar-max-size="2"
+                  :avatar-custom-request="handleAvatarCustomRequest"
+                  @avatar:remove="handleAvatarRemove"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('entity.file.accessurl')">
                 <a-input
-                  v-model:value="formState.avatar"
-                  :placeholder="pi.ph('avatar')"
+                  :value="String(formState.avatar ?? '')"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('entity.file.accessurl') })"
                   show-count
                   :maxlength="500"
-                  allow-clear
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="24">
-              <a-form-item
-                :label="pi.label('employeeDeptIds')"
-                name="employeeDeptIds"
-              >
-                <a-input
-                  v-model:value="formState.employeeDeptIds"
-                  :placeholder="pi.ph('employeeDeptIds')"
-                  show-count
-                  :maxlength="20"
-                  allow-clear
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="24">
-              <a-form-item
-                :label="pi.label('employeePostIds')"
-                name="employeePostIds"
-              >
-                <a-input
-                  v-model:value="formState.employeePostIds"
-                  :placeholder="pi.ph('employeePostIds')"
-                  show-count
-                  :maxlength="20"
-                  allow-clear
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -297,12 +312,12 @@
           <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('tenantCode')"
+                :label="t('common.page.entity.tenantcode')"
                 name="tenantCode"
               >
                 <a-input
                   v-model:value="formState.tenantCode"
-                  :placeholder="pi.ph('tenantCode')"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.tenantcode') })"
                   show-count
                   :maxlength="20"
                   disabled
@@ -311,13 +326,26 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('companyCode')"
+                :label="t('common.page.entity.companycode')"
                 name="companyCode"
               >
                 <TaktSelect
                   v-model:value="formState.companyCode"
                   api-url="TaktCompanies/options"
-                  :placeholder="pi.ph('companyCode')"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.companycode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="t('common.page.entity.culturecode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.culturecode') })"
                   disabled
                 />
               </a-form-item>
@@ -335,7 +363,7 @@
                     >
                       <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
                     </a-tooltip>
-                    <span>{{ pi.label('extField') }}</span>
+                    <span>{{ t('common.page.entity.extfield') }}</span>
                   </span>
                 </template>
                 <a-textarea
@@ -350,12 +378,12 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('remark')"
+                :label="t('common.page.entity.remark')"
                 name="remark"
               >
                 <a-textarea
                   v-model:value="formState.remark"
-                  :placeholder="pi.ph('remark')"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.remark') })"
                   :rows="4"
                   show-count
                   :maxlength="400"
@@ -376,22 +404,31 @@
  * @module views/human-resource/personnel/employee/components
  */
 import { useI18n } from 'vue-i18n'
+import { message } from 'ant-design-vue'
+import type { UploadProps } from 'ant-design-vue'
 import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useEmployeeHeaderI18n } from '../composables/useEmployeeHeaderI18n'
 import { isValidEmployeeName, EMPLOYEE_NAME_MIN_LENGTH, EMPLOYEE_NAME_MAX_LENGTH } from '@/utils/regex'
-
-/** 实体字段 i18n */
-const pi = useEmployeeHeaderI18n()
 import type { EmployeeHeaderCreate } from '@/types/human-resource/personnel/employeeHeader.types'
 import { RiQuestionLine } from '@remixicon/vue'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
+import { getFileById } from '@/api/foundation/file.api'
+import { uploadTaktFileSmart } from '@/utils/taktFileChunkUpload'
+import { resolveTaktAvatarUrl } from '@/utils/taktAvatarUrl'
+import { createLogger } from '@/utils/logger'
+
+/** 实体字段 i18n */
+const pi = useEmployeeHeaderI18n()
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
+
+/** 员工表单头像上传日志 */
+const avatarLogger = createLogger('EmployeeHeaderForm-avatar')
 
 /** Pinia：租户上下文 */
 const tenantStore = useTenantStore()
@@ -399,7 +436,7 @@ const tenantStore = useTenantStore()
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；只读）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -419,6 +456,68 @@ function applyScopeDefaults(target: Record<string, unknown>, force = false) {
       target.plantCode = nextPlant
     }
   }
+}
+
+/**
+ * 从详情 DTO 提取部门 Id 列表（优先 employeeDeptIds；否则从 employeeDepts[].deptId）
+ * @param source 详情或表单入参
+ * @returns {string[]} 部门 Id
+ */
+function extractEmployeeDeptIds(source: Record<string, unknown> | null | undefined): string[] {
+  if (!source) {
+    return []
+  }
+  if (Array.isArray(source.employeeDeptIds)) {
+    return source.employeeDeptIds.map((id) => String(id ?? '')).filter((id) => id.length > 0)
+  }
+  if (Array.isArray(source.employeeDepts)) {
+    return source.employeeDepts
+      .map((row) => {
+        if (row && typeof row === 'object' && 'deptId' in row) {
+          return String((row as { deptId?: unknown }).deptId ?? '')
+        }
+        return ''
+      })
+      .filter((id) => id.length > 0)
+  }
+  return []
+}
+
+/**
+ * 从详情 DTO 提取岗位 Id 列表（优先 employeePostIds；否则从 employeePosts[].postId）
+ * @param source 详情或表单入参
+ * @returns {string[]} 岗位 Id
+ */
+function extractEmployeePostIds(source: Record<string, unknown> | null | undefined): string[] {
+  if (!source) {
+    return []
+  }
+  if (Array.isArray(source.employeePostIds)) {
+    return source.employeePostIds.map((id) => String(id ?? '')).filter((id) => id.length > 0)
+  }
+  if (Array.isArray(source.employeePosts)) {
+    return source.employeePosts
+      .map((row) => {
+        if (row && typeof row === 'object' && 'postId' in row) {
+          return String((row as { postId?: unknown }).postId ?? '')
+        }
+        return ''
+      })
+      .filter((id) => id.length > 0)
+  }
+  return []
+}
+
+/**
+ * 写入部门/岗位多选绑定值，并去掉导航对象以免提交脏字段
+ * @param target 表单状态
+ * @param source 详情或入参
+ */
+function applyEmployeeDeptPostIds(target: Record<string, unknown>, source: Record<string, unknown> | null | undefined) {
+  target.employeeDeptIds = extractEmployeeDeptIds(source)
+  target.employeePostIds = extractEmployeePostIds(source)
+  delete target.employeeDepts
+  delete target.employeePosts
 }
 /** 表单内容区高度 class（多 Tab 大表单固定 10 行高度） */
 const formContentClass = 'takt-form-content-rows-10'
@@ -441,6 +540,68 @@ const props = withDefaults(defineProps<Props>(), {
 const formRef = ref()
 /** 表单双向绑定模型 */
 const formState = reactive<Record<string, unknown>>({})
+
+/**
+ * 头像绑定：展示时解析种子相对路径；写入仍为 AccessUrl / 原值
+ */
+const avatarModel = computed({
+  get: () => {
+    const raw = String(formState.avatar ?? '')
+    return resolveTaktAvatarUrl(raw) ?? raw
+  },
+  set: (url: string) => {
+    formState.avatar = url
+  },
+})
+
+/**
+ * 解析上传结果中的访问 URL
+ * @param result 文件上传结果
+ * @returns {Promise<string>} AccessUrl
+ */
+async function resolveUploadedAccessUrl(
+  result: Awaited<ReturnType<typeof uploadTaktFileSmart>>,
+): Promise<string> {
+  let accessUrl = result.accessUrl?.trim() ?? ''
+  if (!accessUrl && result.fileId) {
+    const detail = await getFileById(result.fileId)
+    accessUrl = detail.accessUrl?.trim() ?? ''
+  }
+  if (!accessUrl) {
+    throw new Error('accessUrl empty')
+  }
+  return accessUrl
+}
+
+/**
+ * 头像裁剪后上传：TaktFile(categoryPath=avatar) → 回写 formState.avatar
+ */
+const handleAvatarCustomRequest: UploadProps['customRequest'] = (options) => {
+  if (props.loading) {
+    options.onError?.(new Error('upload disabled'))
+    return
+  }
+  const originFile = options.file as globalThis.File
+  void (async () => {
+    try {
+      const result = await uploadTaktFileSmart(originFile, { categoryPath: 'avatar' })
+      const accessUrl = await resolveUploadedAccessUrl(result)
+      formState.avatar = accessUrl
+      options.onSuccess?.({ url: accessUrl })
+    } catch (error: unknown) {
+      avatarLogger.error('员工头像上传失败', { action: 'handleAvatarCustomRequest' }, error)
+      const err = error instanceof Error ? error : new Error(String(error))
+      message.error(err.message || t('common.feedback.failed'))
+      options.onError?.(err)
+    }
+  })()
+}
+
+/** 清除表单头像字段 */
+function handleAvatarRemove() {
+  formState.avatar = ''
+}
+
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
   isBuiltIn: 0
@@ -466,9 +627,8 @@ watch(
     if (val?.employeeHeaderId) {
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
-
-      applyScopeDefaults(next)
       Object.assign(formState, next)
+      applyEmployeeDeptPostIds(formState, next)
       formRef.value?.clearValidate()
     } else {
       Object.keys(formState).forEach((k) => delete formState[k])
@@ -477,6 +637,7 @@ watch(
       }
       applyFormDefaults(formState)
       applyScopeDefaults(formState, true)
+      applyEmployeeDeptPostIds(formState, formState)
       formRef.value?.clearValidate()
     }
   },
@@ -728,6 +889,14 @@ function getValues(): Record<string, unknown> {
     }
   }
   if ('sortOrder' in payload) delete payload.sortOrder
+  delete payload.employeeDepts
+  delete payload.employeePosts
+  payload.employeeDeptIds = Array.isArray(payload.employeeDeptIds)
+    ? payload.employeeDeptIds.map((id) => String(id ?? '')).filter((id) => id.length > 0)
+    : []
+  payload.employeePostIds = Array.isArray(payload.employeePostIds)
+    ? payload.employeePostIds.map((id) => String(id ?? '')).filter((id) => id.length > 0)
+    : []
   if (!payload.plantCode) {
     // 只读工厂：未注入时勿提交空串触发 FluentValidation
     const scopedPlant = (typeof tenantStore !== 'undefined' && tenantStore.currentCompanyRelatedPlant) || ''
@@ -747,7 +916,10 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.employeeHeaderId)
+  if (!props.formData?.employeeHeaderId) {
+    applyScopeDefaults(formState, true)
+  }
+  applyEmployeeDeptPostIds(formState, formState)
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

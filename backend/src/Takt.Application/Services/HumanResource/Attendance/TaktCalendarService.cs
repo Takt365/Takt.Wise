@@ -194,7 +194,7 @@ public class TaktCalendarService : TaktServiceBase, ITaktCalendarService
     public async Task<(string fileName, byte[] content)> GetCalendarTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktCalendarTemplateDto>(
-            sheetName ?? "工厂日历导入模板",
+            sheetName ?? "CalendarTpl",
             fileName ?? "工厂日历导入模板.xlsx");
     }
 
@@ -209,7 +209,7 @@ public class TaktCalendarService : TaktServiceBase, ITaktCalendarService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktCalendarImportDto>(fileStream, sheetName ?? "工厂日历导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktCalendarImportDto>(fileStream, sheetName ?? "CalendarTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -262,13 +262,13 @@ public class TaktCalendarService : TaktServiceBase, ITaktCalendarService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCalendarExportDto>(),
-                sheetName ?? "工厂日历数据",
+                sheetName ?? "Calendar",
                 fileName ?? "工厂日历导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktCalendarExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "工厂日历数据",
+            sheetName ?? "Calendar",
             fileName ?? "工厂日历导出.xlsx");
     }
 

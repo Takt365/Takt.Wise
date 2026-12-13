@@ -18,11 +18,11 @@
     <a-spin :spinning="loading">
       <template v-if="ticket">
         <a-descriptions :column="2" size="small" bordered class="mb-4">
-          <a-descriptions-item :label="t('entity.helpticketheader.no')">{{ ticket.ticketCode }}</a-descriptions-item>
-          <a-descriptions-item :label="t('entity.helpticketheader.status')">
+          <a-descriptions-item :label="t('entity.helpticketheader.ticketcode')">{{ ticket.ticketCode }}</a-descriptions-item>
+          <a-descriptions-item :label="t('entity.helpticketheader.ticketstatus')">
             <a-tag :color="statusColor(ticket.ticketStatus)">{{ statusLabel(ticket.ticketStatus) }}</a-tag>
           </a-descriptions-item>
-          <a-descriptions-item :label="t('entity.helpticketheader.title')" :span="2">{{ ticket.title }}</a-descriptions-item>
+          <a-descriptions-item :label="t('entity.helpticketheader.tickettitle')" :span="2">{{ ticket.ticketTitle }}</a-descriptions-item>
           <a-descriptions-item :label="t('entity.helpticketheader.submittername')">{{ ticket.submitterName }}</a-descriptions-item>
           <a-descriptions-item :label="t('entity.helpticketheader.assigneename')">{{ ticket.assigneeName || '—' }}</a-descriptions-item>
         </a-descriptions>

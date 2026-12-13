@@ -16,17 +16,20 @@ export type SalesConditionLineRowRecord = SalesConditionLine | Record<string, un
 export interface SalesConditionLineMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<SalesConditionLineRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const salesConditionLineMasterContextKey: InjectionKey<SalesConditionLineMasterContext> = Symbol('price-itemMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {SalesConditionLineMasterContext} 主表上下文
  */
-export function provideSalesConditionLineMasterContext(): SalesConditionLineMasterContext {
+export function provideSalesConditionLineMasterContext(listPeriodRange?: Ref<[string, string] | null>): SalesConditionLineMasterContext {
   const selecmedMasterRow = ref<SalesConditionLineRowRecord | null>(null)
-  const ctx: SalesConditionLineMasterContext = { selecmedMasterRow }
+  const ctx: SalesConditionLineMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(salesConditionLineMasterContextKey, ctx)
   return ctx
 }

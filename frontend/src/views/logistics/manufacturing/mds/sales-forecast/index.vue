@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mds/sales-forecast -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：销售预测实体管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
+<!-- 功能描述：销售预测主表管理页面，含查询、增删改，由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -94,16 +94,22 @@
             @change="(checked: unknown) => handlePlanStatusChange(record, Boolean(checked))"
           />
         </template>
-        <template v-else-if="column.key === 'productCategoryCode'">
+        <template v-else-if="column.key === 'currencyCode'">
           <TaktDictTag
-            :value="getSalesForecastHeaderDictValue(record, 'productCategoryCode')"
-            dict-type="logistics_manufacturing_mds_product_category"
+            :value="getSalesForecastHeaderDictValue(record, 'currencyCode')"
+            dict-type="accounting_financial_currency_code"
           />
         </template>
-        <template v-else-if="column.key === 'convertedStatus'">
+        <template v-else-if="column.key === 'planVersionCode'">
           <TaktDictTag
-            :value="getSalesForecastHeaderDictValue(record, 'convertedStatus')"
-            dict-type="sys_convert_status"
+            :value="getSalesForecastHeaderDictValue(record, 'planVersionCode')"
+            dict-type="logistics_manufacturing_mds_plan_version"
+          />
+        </template>
+        <template v-else-if="column.key === 'planVersionName'">
+          <TaktDictTag
+            :value="getSalesForecastHeaderDictValue(record, 'planVersionName')"
+            dict-type="logistics_manufacturing_mds_plan_version"
           />
         </template>
       </template>
@@ -143,16 +149,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('salesForecastCode')">
       <a-form-item :label="pi.queryLabel('salesForecastCode')">
         <a-input
@@ -204,12 +200,74 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('receiveVersionNo')">
-      <a-form-item :label="pi.queryLabel('receiveVersionNo')">
+      <div v-show="isFieldVisible('fiscalYear')">
+      <a-form-item :label="pi.queryLabel('fiscalYear')">
+        <a-input
+          v-model:value="advancedQueryForm.fiscalYear"
+          :placeholder="pi.queryPh('fiscalYear', 'required')"
+          show-count
+          :maxlength="6"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('planMonth')">
+      <a-form-item :label="pi.queryLabel('planMonth')">
         <a-input-number
-          v-model:value="advancedQueryForm.receiveVersionNo"
-          :placeholder="pi.queryPh('receiveVersionNo', 'required')"
+          v-model:value="advancedQueryForm.planMonth"
+          :placeholder="pi.queryPh('planMonth', 'required')"
           style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('currencyCode')">
+      <a-form-item :label="pi.queryLabel('currencyCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.currencyCode"
+          dict-type="accounting_financial_currency_code"
+          :placeholder="pi.queryPh('currencyCode', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('supplierCode')">
+      <a-form-item :label="pi.queryLabel('supplierCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.supplierCode"
+          api-url="TaktSuppliers/options"
+          :placeholder="pi.queryPh('supplierCode', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('supplierName1')">
+      <a-form-item :label="pi.queryLabel('supplierName1')">
+        <a-input
+          v-model:value="advancedQueryForm.supplierName1"
+          :placeholder="pi.queryPh('supplierName1', 'required')"
+          show-count
+          :maxlength="140"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('planVersionCode')">
+      <a-form-item :label="pi.queryLabel('planVersionCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.planVersionCode"
+          dict-type="logistics_manufacturing_mds_plan_version"
+          :placeholder="pi.queryPh('planVersionCode', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('planVersionName')">
+      <a-form-item :label="pi.queryLabel('planVersionName')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.planVersionName"
+          dict-type="logistics_manufacturing_mds_plan_version"
+          :placeholder="pi.queryPh('planVersionName', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -224,178 +282,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('productCategoryCode')">
-      <a-form-item :label="pi.queryLabel('productCategoryCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.productCategoryCode"
-          dict-type="logistics_manufacturing_mds_product_category"
-          :placeholder="pi.queryPh('productCategoryCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('profitCenterCode')">
-      <a-form-item :label="pi.queryLabel('profitCenterCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.profitCenterCode"
-          api-url="TaktProfitCenters/options"
-          :placeholder="pi.queryPh('profitCenterCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('modelCode')">
-      <a-form-item :label="pi.queryLabel('modelCode')">
-        <a-input
-          v-model:value="advancedQueryForm.modelCode"
-          :placeholder="pi.queryPh('modelCode', 'required')"
-          show-count
-          :maxlength="40"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('materialCode')">
-      <a-form-item :label="pi.queryLabel('materialCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.materialCode"
-          api-url="TaktMaterialPlants/options"
-          :placeholder="pi.queryPh('materialCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('materialDescription')">
-      <a-form-item :label="pi.queryLabel('materialDescription')">
-        <a-textarea
-          v-model:value="advancedQueryForm.materialDescription"
-          :placeholder="pi.queryPh('materialDescription', 'optional')"
-          :rows="2"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('plannedBatch')">
-      <a-form-item :label="pi.queryLabel('plannedBatch')">
-        <a-input
-          v-model:value="advancedQueryForm.plannedBatch"
-          :placeholder="pi.queryPh('plannedBatch', 'required')"
-          show-count
-          :maxlength="40"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('customerCode')">
-      <a-form-item :label="pi.queryLabel('customerCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.customerCode"
-          api-url="TaktCustomers/options"
-          :placeholder="pi.queryPh('customerCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('customerName1')">
-      <a-form-item :label="pi.queryLabel('customerName1')">
-        <a-input
-          v-model:value="advancedQueryForm.customerName1"
-          :placeholder="pi.queryPh('customerName1', 'required')"
-          show-count
-          :maxlength="140"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('plannerGroupCode')">
-      <a-form-item :label="pi.queryLabel('plannerGroupCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.plannerGroupCode"
-          api-url="TaktApsGroups/options"
-          :api-params="{ apsGroupCategory: 1 }"
-          :placeholder="pi.queryPh('plannerGroupCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('plannerGroupName')">
-      <a-form-item :label="pi.queryLabel('plannerGroupName')">
-        <a-input
-          v-model:value="advancedQueryForm.plannerGroupName"
-          :placeholder="pi.queryPh('plannerGroupName', 'required')"
-          show-count
-          :maxlength="80"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('totalQuantity')">
-      <a-form-item :label="pi.queryLabel('totalQuantity')">
-        <a-input-number
-          v-model:value="advancedQueryForm.totalQuantity"
-          :placeholder="pi.queryPh('totalQuantity', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('totalAmount')">
-      <a-form-item :label="pi.queryLabel('totalAmount')">
-        <a-input-number
-          v-model:value="advancedQueryForm.totalAmount"
-          :placeholder="pi.queryPh('totalAmount', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('convertedQuantity')">
-      <a-form-item :label="pi.queryLabel('convertedQuantity')">
-        <a-input-number
-          v-model:value="advancedQueryForm.convertedQuantity"
-          :placeholder="pi.queryPh('convertedQuantity', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('convertedAmount')">
-      <a-form-item :label="pi.queryLabel('convertedAmount')">
-        <a-input-number
-          v-model:value="advancedQueryForm.convertedAmount"
-          :placeholder="pi.queryPh('convertedAmount', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-            <div v-show="isFieldVisible('plannedProductionTime')">
-      <a-form-item :label="pi.queryLabel('plannedProductionTime')">
-        <a-input-number
-          v-model:value="advancedQueryForm.plannedProductionTime"
-          :placeholder="pi.queryPh('plannedProductionTime', 'optional')"
-          :min="0"
-          :precision="0"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-<div v-show="isFieldVisible('planStatus')">
-      <a-form-item :label="pi.queryLabel('planStatus')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.planStatus"
-          dict-type="sys_normal_disable"
-          :placeholder="pi.queryPh('planStatus', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('convertedStatus')">
-      <a-form-item :label="pi.queryLabel('convertedStatus')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.convertedStatus"
-          dict-type="sys_convert_status"
-          :placeholder="pi.queryPh('convertedStatus', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('planDescription')">
       <a-form-item :label="pi.queryLabel('planDescription')">
         <a-textarea
@@ -406,12 +292,83 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('planStatus')">
+      <a-form-item :label="pi.queryLabel('planStatus')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.planStatus"
+          dict-type="sys_normal_disable"
+          :placeholder="pi.queryPh('planStatus', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('extField')">
+      <a-form-item
+        name="extField"
+        class="takt-form-item-ext-field"
+        :label-col="{ style: { width: 'auto', maxWidth: 'none', flex: '0 0 auto' } }"
+        :wrapper-col="{ style: { flex: '1 1 0', minWidth: 0 } }"
+      >
+        <template #label>
+          <span class="takt-form-ext-field-label">
+            <a-tooltip
+              :title="t('common.page.entity.extfieldhint')"
+              placement="top"
+            >
+              <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+            </a-tooltip>
+            <span>{{ pi.queryLabel('extField') }}</span>
+          </span>
+        </template>
+        <a-textarea
+          v-model:value="advancedQueryForm.extField"
+          :placeholder="t('common.page.form.placeholder.extfield')"
+            :rows="4"
+            show-count
+            :maxlength="400"
+            allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('remark')">
+      <a-form-item :label="pi.queryLabel('remark')">
+        <a-textarea
+          v-model:value="advancedQueryForm.remark"
+          :placeholder="pi.queryPh('remark', 'optional')"
+            :rows="4"
+            show-count
+            :maxlength="400"
+            allow-clear
+        />
+      </a-form-item>
+      </div>
       <div v-show="isFieldVisible('approvalStatus')">
       <a-form-item :label="pi.queryLabel('approvalStatus')">
         <TaktSelect
           v-model:value="advancedQueryForm.approvalStatus"
           dict-type="sys_approval_status"
           :placeholder="pi.queryPh('approvalStatus', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('flowInstanceId')">
+      <a-form-item :label="pi.queryLabel('flowInstanceId')">
+        <a-input
+          v-model:value="advancedQueryForm.flowInstanceId"
+          :placeholder="pi.queryPh('flowInstanceId', 'required')"
+          show-count
+          :maxlength="20"
           allow-clear
         />
       </a-form-item>
@@ -480,17 +437,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('flowInstanceId')">
-      <a-form-item :label="pi.queryLabel('flowInstanceId')">
-        <a-input
-          v-model:value="advancedQueryForm.flowInstanceId"
-          :placeholder="pi.queryPh('flowInstanceId', 'required')"
-          show-count
-          :maxlength="20"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('createdAtStart')">
       <a-form-item :label="pi.queryLabel('createdAtStart')">
         <a-date-picker
@@ -513,46 +459,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('extField')">
-      <a-form-item
-        name="extField"
-        class="takt-form-item-ext-field"
-        :label-col="{ style: { width: 'auto', maxWidth: 'none', flex: '0 0 auto' } }"
-        :wrapper-col="{ style: { flex: '1 1 0', minWidth: 0 } }"
-      >
-        <template #label>
-          <span class="takt-form-ext-field-label">
-            <a-tooltip
-              :title="t('common.page.entity.extfieldhint')"
-              placement="top"
-            >
-              <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
-            </a-tooltip>
-            <span>{{ pi.queryLabel('extField') }}</span>
-          </span>
-        </template>
-        <a-textarea
-          v-model:value="advancedQueryForm.extField"
-          :placeholder="t('common.page.form.placeholder.extfield')"
-            :rows="4"
-            show-count
-            :maxlength="400"
-            allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('remark')">
-      <a-form-item :label="pi.queryLabel('remark')">
-        <a-textarea
-          v-model:value="advancedQueryForm.remark"
-          :placeholder="pi.queryPh('remark', 'optional')"
-            :rows="4"
-            show-count
-            :maxlength="400"
-            allow-clear
-        />
-      </a-form-item>
-      </div>
       </template>
     </TaktQueryDrawer>
 
@@ -569,8 +475,8 @@
         v-if="importVisible"
         :entity-i18n-key="SALESFORECASTHEADER_SELF_I18N_KEY"
         file-type="xlsx"
-        :sheet-name="excelNames.sheet"
-        :template-file-name="excelNames.fileBase"
+        :sheet-name="workbookNames.templateSheet"
+        :template-file-name="workbookNames.fileBase"
         :download-template="handleDownloadTemplate"
         :import-file="handleImportFile"
         :max-size="10"
@@ -595,11 +501,10 @@
 
 <script setup lang="ts">
 /**
- * Takt销售预测实体管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
+ * 销售预测主表管理页 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/mds/sales-forecast
  */
 import { message, Modal } from 'ant-design-vue'
-import { adaptGeneratedRecord, copyUnknownRecord, readErrorMessage, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
@@ -612,9 +517,10 @@ import { provideSalesForecastHeaderMasterContext, type SalesForecastHeaderRowRec
 import { getSalesForecastHeaderList, getSalesForecastHeaderById, createSalesForecastHeader, updateSalesForecastHeader, deleteSalesForecastHeaderById, deleteSalesForecastHeaderBatch, getSalesForecastHeaderTemplate, importSalesForecastHeader, exportSalesForecastHeader, updateSalesForecastHeaderStatus } from '@/api/logistics/manufacturing/mds/salesForecastHeader.api'
 import type { SalesForecastHeader, SalesForecastHeaderQuery } from '@/types/logistics/manufacturing/mds/salesForecastHeader.types'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
-import { taktExcelEntityNames } from '@/utils/naming'
+import { taktExcelEntityNames, taktHeaderLineWorkbookNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
+import { readRecordId, readErrorMessage, readRecordField, copyUnknownRecord, adaptGeneratedRecord, readRecordIdList, readExportDownload, readTemplateBlob } from '@/utils/taktExternalNormalize'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 
 import {
@@ -623,7 +529,7 @@ import {
   SALESFORECASTHEADER_QUERY_STRING_FIELDS,
   SALESFORECASTHEADER_QUERY_FIELDS,
   SALESFORECASTHEADER_SELF_I18N_KEY,
-} from './composables/useSalesForecastHeaderI18n'
+} from './composables/useSalesForecastI18n'
 
 /** 实体字段 i18n（标签/占位符统一入口） */
 const pi = useSalesForecastHeaderI18n()
@@ -632,6 +538,8 @@ const pi = useSalesForecastHeaderI18n()
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktSalesForecastHeader')
+/** 主子表工作簿：文件名去掉 Header；模板主表 sheet 带 Tpl */
+const workbookNames = taktHeaderLineWorkbookNames('TaktSalesForecastHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -689,28 +597,10 @@ function hasAnyListQueryFilter(): boolean {
       return true
     }
   }
-  if (form.receiveVersionNo !== undefined && form.receiveVersionNo !== null) {
-    return true
-  }
-  if (form.totalQuantity !== undefined && form.totalQuantity !== null) {
-    return true
-  }
-  if (form.totalAmount !== undefined && form.totalAmount !== null) {
-    return true
-  }
-  if (form.convertedQuantity !== undefined && form.convertedQuantity !== null) {
-    return true
-  }
-  if (form.convertedAmount !== undefined && form.convertedAmount !== null) {
-    return true
-  }
-  if (form.plannedProductionTime !== undefined && form.plannedProductionTime !== null) {
+  if (form.planMonth !== undefined && form.planMonth !== null) {
     return true
   }
   if (form.planStatus !== undefined && form.planStatus !== null) {
-    return true
-  }
-  if (form.convertedStatus !== undefined && form.convertedStatus !== null) {
     return true
   }
   if (form.approvalStatus !== undefined && form.approvalStatus !== null) {
@@ -730,14 +620,8 @@ function createEmptyAdvancedQueryForm() {
   >
   return {
     ...form,
-    receiveVersionNo: undefined as number | undefined,
-    totalQuantity: undefined as number | undefined,
-    totalAmount: undefined as number | undefined,
-    convertedQuantity: undefined as number | undefined,
-    convertedAmount: undefined as number | undefined,
-    plannedProductionTime: undefined as number | undefined,
-  planStatus: undefined as number | undefined,
-    convertedStatus: undefined as number | undefined,
+    planMonth: undefined as number | undefined,
+    planStatus: undefined as number | undefined,
     approvalStatus: undefined as number | undefined,  }
 }
 /** 高级查询表单模型 */
@@ -778,7 +662,7 @@ function applyListPeriod(query: object): void {
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
 const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = provideSalesForecastHeaderMasterContext()
+const { selecmedMasterRow } = provideSalesForecastHeaderMasterContext(listPeriodRange)
 const salesForecastLinePanelRef = ref<InstanceType<typeof SalesForecastLinePanel> | null>(null)
 
 /**
@@ -806,29 +690,11 @@ function buildListQuery(overrides?: Partial<SalesForecastHeaderQuery>): SalesFor
   for (const key of SALESFORECASTHEADER_QUERY_STRING_FIELDS) {
     assignTrimmed(key, form[key])
   }
-  if (form.receiveVersionNo !== undefined && form.receiveVersionNo !== null) {
-    query.receiveVersionNo = form.receiveVersionNo
-  }
-  if (form.totalQuantity !== undefined && form.totalQuantity !== null) {
-    query.totalQuantity = form.totalQuantity
-  }
-  if (form.totalAmount !== undefined && form.totalAmount !== null) {
-    query.totalAmount = form.totalAmount
-  }
-  if (form.convertedQuantity !== undefined && form.convertedQuantity !== null) {
-    query.convertedQuantity = form.convertedQuantity
-  }
-  if (form.convertedAmount !== undefined && form.convertedAmount !== null) {
-    query.convertedAmount = form.convertedAmount
-  }
-  if (form.plannedProductionTime !== undefined && form.plannedProductionTime !== null) {
-    query.plannedProductionTime = form.plannedProductionTime
+  if (form.planMonth !== undefined && form.planMonth !== null) {
+    query.planMonth = form.planMonth
   }
   if (form.planStatus !== undefined && form.planStatus !== null) {
     query.planStatus = form.planStatus
-  }
-  if (form.convertedStatus !== undefined && form.convertedStatus !== null) {
-    query.convertedStatus = form.convertedStatus
   }
   if (form.approvalStatus !== undefined && form.approvalStatus !== null) {
     query.approvalStatus = form.approvalStatus
@@ -934,13 +800,64 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'receiveDate') ?? ''
   },
   {
-    title: pi.label('receiveVersionNo'),
-    dataIndex: 'receiveVersionNo',
-    key: 'receiveVersionNo',
+    title: pi.label('fiscalYear'),
+    dataIndex: 'fiscalYear',
+    key: 'fiscalYear',
     width: 120,
     resizable: true,
     ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'receiveVersionNo') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'fiscalYear') ?? ''
+  },
+  {
+    title: pi.label('planMonth'),
+    dataIndex: 'planMonth',
+    key: 'planMonth',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'planMonth') ?? ''
+  },
+  {
+    title: pi.label('currencyCode'),
+    dataIndex: 'currencyCode',
+    key: 'currencyCode',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+  },
+  {
+    title: pi.label('supplierCode'),
+    dataIndex: 'supplierCode',
+    key: 'supplierCode',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'supplierCode') ?? ''
+  },
+  {
+    title: pi.label('supplierName1'),
+    dataIndex: 'supplierName1',
+    key: 'supplierName1',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'supplierName1') ?? ''
+  },
+  {
+    title: pi.label('planVersionCode'),
+    dataIndex: 'planVersionCode',
+    key: 'planVersionCode',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+  },
+  {
+    title: pi.label('planVersionName'),
+    dataIndex: 'planVersionName',
+    key: 'planVersionName',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
   },
   {
     title: pi.label('salesProduct'),
@@ -952,138 +869,13 @@ const columns = computed<TableColumnsType>(() => [
     customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'salesProduct') ?? ''
   },
   {
-    title: pi.label('productCategoryCode'),
-    dataIndex: 'productCategoryCode',
-    key: 'productCategoryCode',
+    title: pi.label('planDescription'),
+    dataIndex: 'planDescription',
+    key: 'planDescription',
     width: 120,
     resizable: true,
     ellipsis: true,
-  },
-  {
-    title: pi.label('profitCenterCode'),
-    dataIndex: 'profitCenterCode',
-    key: 'profitCenterCode',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'profitCenterCode') ?? ''
-  },
-  {
-    title: pi.label('modelCode'),
-    dataIndex: 'modelCode',
-    key: 'modelCode',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'modelCode') ?? ''
-  },
-  {
-    title: pi.label('materialCode'),
-    dataIndex: 'materialCode',
-    key: 'materialCode',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'materialCode') ?? ''
-  },
-  {
-    title: pi.label('materialDescription'),
-    dataIndex: 'materialDescription',
-    key: 'materialDescription',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'materialDescription') ?? ''
-  },
-  {
-    title: pi.label('plannedBatch'),
-    dataIndex: 'plannedBatch',
-    key: 'plannedBatch',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'plannedBatch') ?? ''
-  },
-  {
-    title: pi.label('customerCode'),
-    dataIndex: 'customerCode',
-    key: 'customerCode',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'customerCode') ?? ''
-  },
-  {
-    title: pi.label('customerName1'),
-    dataIndex: 'customerName1',
-    key: 'customerName1',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'customerName1') ?? ''
-  },
-  {
-    title: pi.label('plannerGroupCode'),
-    dataIndex: 'plannerGroupCode',
-    key: 'plannerGroupCode',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'plannerGroupCode') ?? ''
-  },
-  {
-    title: pi.label('plannerGroupName'),
-    dataIndex: 'plannerGroupName',
-    key: 'plannerGroupName',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'plannerGroupName') ?? ''
-  },
-  {
-    title: pi.label('totalQuantity'),
-    dataIndex: 'totalQuantity',
-    key: 'totalQuantity',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'totalQuantity') ?? ''
-  },
-  {
-    title: pi.label('totalAmount'),
-    dataIndex: 'totalAmount',
-    key: 'totalAmount',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'totalAmount') ?? ''
-  },
-  {
-    title: pi.label('convertedQuantity'),
-    dataIndex: 'convertedQuantity',
-    key: 'convertedQuantity',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'convertedQuantity') ?? ''
-  },
-  {
-    title: pi.label('convertedAmount'),
-    dataIndex: 'convertedAmount',
-    key: 'convertedAmount',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'convertedAmount') ?? ''
-  },
-  {
-    title: pi.label('plannedProductionTime'),
-    dataIndex: 'plannedProductionTime',
-    key: 'plannedProductionTime',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'plannedProductionTime') ?? ''
+    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'planDescription') ?? ''
   },
   {
     title: pi.label('planStatus'),
@@ -1092,23 +884,6 @@ const columns = computed<TableColumnsType>(() => [
     width: 120,
     resizable: true,
     ellipsis: true,
-  },
-  {
-    title: pi.label('convertedStatus'),
-    dataIndex: 'convertedStatus',
-    key: 'convertedStatus',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-  },
-  {
-    title: pi.label('planDescription'),
-    dataIndex: 'planDescription',
-    key: 'planDescription',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: Record<string, unknown> }) => getSalesForecastHeaderField(record, 'planDescription') ?? ''
   },
   CreateActionColumn({
     actions: [
@@ -1133,15 +908,13 @@ const columns = computed<TableColumnsType>(() => [
 ])
 
 /** 表格 row-key（优先实体主键字段） */
-const getSalesForecastHeaderId = (record: SalesForecastHeaderRowRecord): string => {
-  return readRecordId(record, entityIdName)
-}
+const getSalesForecastHeaderId = (record: SalesForecastHeaderRowRecord): string => readRecordId(record, entityIdName)
 /**
  * 读取行字段值
  * @param record 行数据
  * @param field 字段名
  */
-const getSalesForecastHeaderField = (record: Record<string, unknown>, field: string): unknown => record?.[field]
+const getSalesForecastHeaderField = (record: Record<string, unknown>, field: string): unknown => record[field]
 /**
  * 供 TaktDictTag 等组件使用的标量字典值
  * @param record 行数据
@@ -1230,44 +1003,34 @@ function handleReset() {
   queryKeyword.value = ''
   resetListPeriod()
   advancedQueryForm.value = {
-  cultureCode: '',
   salesForecastCode: '',
   planDateStart: '',
   planDateEnd: '',
   receiveDateStart: '',
   receiveDateEnd: '',
-  receiveVersionNo: undefined as number | undefined,
+  fiscalYear: '',
+  planMonth: undefined as number | undefined,
+  currencyCode: '',
+  supplierCode: '',
+  supplierName1: '',
+  planVersionCode: '',
+  planVersionName: '',
   salesProduct: '',
-  productCategoryCode: '',
-  profitCenterCode: '',
-  modelCode: '',
-  materialCode: '',
-  materialDescription: '',
-  plannedBatch: '',
-  customerCode: '',
-  customerName1: '',
-  plannerGroupCode: '',
-  plannerGroupName: '',
-  totalQuantity: undefined as number | undefined,
-  totalAmount: undefined as number | undefined,
-  convertedQuantity: undefined as number | undefined,
-  convertedAmount: undefined as number | undefined,
-  plannedProductionTime: undefined as number | undefined,
-  planStatus: undefined as number | undefined,
-  convertedStatus: undefined as number | undefined,
   planDescription: '',
+  planStatus: undefined as number | undefined,
+  cultureCode: '',
+  extField: '',
+  remark: '',
   approvalStatus: undefined as number | undefined,
+  flowInstanceId: '',
   initiatorId: '',
   initiatedAtStart: '',
   initiatedAtEnd: '',
   approvedBy: '',
   approvedAtStart: '',
   approvedAtEnd: '',
-  flowInstanceId: '',
   createdAtStart: '',
   createdAtEnd: '',
-  extField: '',
-  remark: '',
   }
   currentPage.value = getTaktDefaultPageIndex()
   loadData()
@@ -1382,11 +1145,11 @@ async function handleExport() {
     const exportMeta = await exportSalesForecastHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      workbookNames.exportFileBase
     )
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const fallbackBase = `${workbookNames.exportFileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
     const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
       contentDisposition: download.contentDisposition,
@@ -1444,6 +1207,7 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = readRecordIdList(selecmedRows.value, entityIdName)
+      if (ids.length === 0) return
       await deleteSalesForecastHeaderBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       selecmedRowKeys.value = []
@@ -1492,44 +1256,34 @@ function handleAdvancedQuerySubmit() {
 
 function handleAdvancedQueryReset() {
   advancedQueryForm.value = {
-  cultureCode: '',
   salesForecastCode: '',
   planDateStart: '',
   planDateEnd: '',
   receiveDateStart: '',
   receiveDateEnd: '',
-  receiveVersionNo: undefined as number | undefined,
+  fiscalYear: '',
+  planMonth: undefined as number | undefined,
+  currencyCode: '',
+  supplierCode: '',
+  supplierName1: '',
+  planVersionCode: '',
+  planVersionName: '',
   salesProduct: '',
-  productCategoryCode: '',
-  profitCenterCode: '',
-  modelCode: '',
-  materialCode: '',
-  materialDescription: '',
-  plannedBatch: '',
-  customerCode: '',
-  customerName1: '',
-  plannerGroupCode: '',
-  plannerGroupName: '',
-  totalQuantity: undefined as number | undefined,
-  totalAmount: undefined as number | undefined,
-  convertedQuantity: undefined as number | undefined,
-  convertedAmount: undefined as number | undefined,
-  plannedProductionTime: undefined as number | undefined,
-  planStatus: undefined as number | undefined,
-  convertedStatus: undefined as number | undefined,
   planDescription: '',
+  planStatus: undefined as number | undefined,
+  cultureCode: '',
+  extField: '',
+  remark: '',
   approvalStatus: undefined as number | undefined,
+  flowInstanceId: '',
   initiatorId: '',
   initiatedAtStart: '',
   initiatedAtEnd: '',
   approvedBy: '',
   approvedAtStart: '',
   approvedAtEnd: '',
-  flowInstanceId: '',
   createdAtStart: '',
   createdAtEnd: '',
-  extField: '',
-  remark: '',
   }
 }
 

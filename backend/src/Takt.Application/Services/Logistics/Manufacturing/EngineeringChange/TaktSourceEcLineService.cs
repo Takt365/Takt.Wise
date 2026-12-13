@@ -255,7 +255,7 @@ public class TaktSourceEcLineService : TaktServiceBase, ITaktSourceEcLineService
     public async Task<(string fileName, byte[] content)> GetSourceEcLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSourceEcLineTemplateDto>(
-            sheetName ?? "设变来源子导入模板",
+            sheetName ?? "SourceEcLineTpl",
             fileName ?? "设变来源子导入模板.xlsx");
     }
 
@@ -270,7 +270,7 @@ public class TaktSourceEcLineService : TaktServiceBase, ITaktSourceEcLineService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSourceEcLineImportDto>(fileStream, sheetName ?? "设变来源子导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSourceEcLineImportDto>(fileStream, sheetName ?? "SourceEcLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -335,7 +335,7 @@ public class TaktSourceEcLineService : TaktServiceBase, ITaktSourceEcLineService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSourceEcLineExportDto>(),
-                sheetName ?? "设变来源子数据",
+                sheetName ?? "SourceEcLine",
                 fileName ?? "设变来源子导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -344,13 +344,13 @@ public class TaktSourceEcLineService : TaktServiceBase, ITaktSourceEcLineService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSourceEcLineExportDto>(),
-                sheetName ?? "设变来源子数据",
+                sheetName ?? "SourceEcLine",
                 fileName ?? "设变来源子导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSourceEcLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "设变来源子数据",
+            sheetName ?? "SourceEcLine",
             fileName ?? "设变来源子导出.xlsx");
     }
 

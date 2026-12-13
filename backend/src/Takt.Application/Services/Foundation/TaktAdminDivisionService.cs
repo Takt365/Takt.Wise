@@ -343,7 +343,7 @@ public class TaktAdminDivisionService : TaktServiceBase, ITaktAdminDivisionServi
     public async Task<(string fileName, byte[] content)> GetAdminDivisionTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktAdminDivisionTemplateDto>(
-            sheetName ?? "行政区划导入模板",
+            sheetName ?? "AdminDivisionTpl",
             fileName ?? "行政区划导入模板.xlsx");
     }
 
@@ -358,7 +358,7 @@ public class TaktAdminDivisionService : TaktServiceBase, ITaktAdminDivisionServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktAdminDivisionImportDto>(fileStream, sheetName ?? "行政区划导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktAdminDivisionImportDto>(fileStream, sheetName ?? "AdminDivisionTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -416,7 +416,7 @@ public class TaktAdminDivisionService : TaktServiceBase, ITaktAdminDivisionServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAdminDivisionExportDto>(),
-                sheetName ?? "行政区划数据",
+                sheetName ?? "AdminDivision",
                 fileName ?? "行政区划导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -425,13 +425,13 @@ public class TaktAdminDivisionService : TaktServiceBase, ITaktAdminDivisionServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAdminDivisionExportDto>(),
-                sheetName ?? "行政区划数据",
+                sheetName ?? "AdminDivision",
                 fileName ?? "行政区划导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktAdminDivisionExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "行政区划数据",
+            sheetName ?? "AdminDivision",
             fileName ?? "行政区划导出.xlsx");
     }
 

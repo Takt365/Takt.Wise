@@ -217,7 +217,7 @@ public class TaktVisitorHeaderService : TaktServiceBase, ITaktVisitorHeaderServi
     public async Task<(string fileName, byte[] content)> GetVisitorTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktVisitorHeaderTemplateDto>(
-            sheetName ?? "来访接待导入模板",
+            sheetName ?? "VisitorHeaderTpl",
             fileName ?? "来访接待导入模板.xlsx");
     }
 
@@ -232,7 +232,7 @@ public class TaktVisitorHeaderService : TaktServiceBase, ITaktVisitorHeaderServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktVisitorHeaderImportDto>(fileStream, sheetName ?? "来访接待导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktVisitorHeaderImportDto>(fileStream, sheetName ?? "VisitorHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -283,7 +283,7 @@ public class TaktVisitorHeaderService : TaktServiceBase, ITaktVisitorHeaderServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktVisitorHeaderExportDto>(),
-                sheetName ?? "来访接待数据",
+                sheetName ?? "VisitorHeader",
                 fileName ?? "来访接待导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -292,13 +292,13 @@ public class TaktVisitorHeaderService : TaktServiceBase, ITaktVisitorHeaderServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktVisitorHeaderExportDto>(),
-                sheetName ?? "来访接待数据",
+                sheetName ?? "VisitorHeader",
                 fileName ?? "来访接待导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktVisitorHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "来访接待数据",
+            sheetName ?? "VisitorHeader",
             fileName ?? "来访接待导出.xlsx");
     }
 

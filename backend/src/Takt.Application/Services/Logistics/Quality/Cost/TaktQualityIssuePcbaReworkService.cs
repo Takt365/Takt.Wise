@@ -250,7 +250,7 @@ public class TaktQualityIssuePcbaReworkService : TaktServiceBase, ITaktQualityIs
     public async Task<(string fileName, byte[] content)> GetQualityIssuePcbaReworkTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktQualityIssuePcbaReworkTemplateDto>(
-            sheetName ?? "质量问题PCBA不良改修费用明细导入模板",
+            sheetName ?? "QualityIssuePcbaReworkTpl",
             fileName ?? "质量问题PCBA不良改修费用明细导入模板.xlsx");
     }
 
@@ -265,7 +265,7 @@ public class TaktQualityIssuePcbaReworkService : TaktServiceBase, ITaktQualityIs
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktQualityIssuePcbaReworkImportDto>(fileStream, sheetName ?? "质量问题PCBA不良改修费用明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktQualityIssuePcbaReworkImportDto>(fileStream, sheetName ?? "QualityIssuePcbaReworkTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -326,7 +326,7 @@ public class TaktQualityIssuePcbaReworkService : TaktServiceBase, ITaktQualityIs
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityIssuePcbaReworkExportDto>(),
-                sheetName ?? "质量问题PCBA不良改修费用明细数据",
+                sheetName ?? "QualityIssuePcbaRework",
                 fileName ?? "质量问题PCBA不良改修费用明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -335,13 +335,13 @@ public class TaktQualityIssuePcbaReworkService : TaktServiceBase, ITaktQualityIs
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityIssuePcbaReworkExportDto>(),
-                sheetName ?? "质量问题PCBA不良改修费用明细数据",
+                sheetName ?? "QualityIssuePcbaRework",
                 fileName ?? "质量问题PCBA不良改修费用明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktQualityIssuePcbaReworkExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "质量问题PCBA不良改修费用明细数据",
+            sheetName ?? "QualityIssuePcbaRework",
             fileName ?? "质量问题PCBA不良改修费用明细导出.xlsx");
     }
 

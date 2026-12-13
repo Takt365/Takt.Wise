@@ -16,6 +16,12 @@
 </script>
 
 <style lang="css">
+.takt-action-column-tooltip-host {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
 .takt-action-column {
   padding-left: 4px;
   padding-right: 4px;

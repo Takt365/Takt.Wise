@@ -217,7 +217,7 @@ public class TaktAssyDefectHeaderService : TaktServiceBase, ITaktAssyDefectHeade
     public async Task<(string fileName, byte[] content)> GetAssyDefectHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktAssyDefectHeaderTemplateDto>(
-            sheetName ?? "组立不良日报导入模板",
+            sheetName ?? "AssyDefectHeaderTpl",
             fileName ?? "组立不良日报导入模板.xlsx");
     }
 
@@ -232,7 +232,7 @@ public class TaktAssyDefectHeaderService : TaktServiceBase, ITaktAssyDefectHeade
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktAssyDefectHeaderImportDto>(fileStream, sheetName ?? "组立不良日报导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktAssyDefectHeaderImportDto>(fileStream, sheetName ?? "AssyDefectHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -283,7 +283,7 @@ public class TaktAssyDefectHeaderService : TaktServiceBase, ITaktAssyDefectHeade
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAssyDefectHeaderExportDto>(),
-                sheetName ?? "组立不良日报数据",
+                sheetName ?? "AssyDefectHeader",
                 fileName ?? "组立不良日报导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -292,13 +292,13 @@ public class TaktAssyDefectHeaderService : TaktServiceBase, ITaktAssyDefectHeade
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAssyDefectHeaderExportDto>(),
-                sheetName ?? "组立不良日报数据",
+                sheetName ?? "AssyDefectHeader",
                 fileName ?? "组立不良日报导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktAssyDefectHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "组立不良日报数据",
+            sheetName ?? "AssyDefectHeader",
             fileName ?? "组立不良日报导出.xlsx");
     }
 

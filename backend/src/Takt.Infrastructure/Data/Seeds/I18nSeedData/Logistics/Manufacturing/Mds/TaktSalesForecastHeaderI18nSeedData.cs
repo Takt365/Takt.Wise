@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Mds
 // 文件名称：TaktSalesForecastHeaderI18nSeedData.cs
-// 创建时间：2026-12-04
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：TaktSalesForecastHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
@@ -91,13 +91,13 @@ public class TaktSalesForecastHeaderI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.salesforecastheader._self", "zh-HK", "销售预测主表信息_hk", "实体名称"),
 
             // entity.salesforecastheader.salesforecastcode
-            new CultureLineSeedItem("entity.salesforecastheader.salesforecastcode", "en-US", "销售预测编码_us", "销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；每周更新，自然年+两位周次+当周两位流水，如 20264901）"),
+            new CultureLineSeedItem("entity.salesforecastheader.salesforecastcode", "en-US", "销售预测编码_us", "销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；同一周不同供应商使用不同编码：自然年+两位年内周次+两位月内周次+两位序号，月内周次取该周周四：1～7日为01、8～14日为02、15～21日为03、22～28日为04、29～31日为05；如 2026 年第 48 周、11 月 24 日所在周为月内第 4 周、序号 01：2026480401）"),
             // entity.salesforecastheader.salesforecastcode
-            new CultureLineSeedItem("entity.salesforecastheader.salesforecastcode", "ja-JP", "销售预测编码_jp", "销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；每周更新，自然年+两位周次+当周两位流水，如 20264901）"),
+            new CultureLineSeedItem("entity.salesforecastheader.salesforecastcode", "ja-JP", "销售预测编码_jp", "销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；同一周不同供应商使用不同编码：自然年+两位年内周次+两位月内周次+两位序号，月内周次取该周周四：1～7日为01、8～14日为02、15～21日为03、22～28日为04、29～31日为05；如 2026 年第 48 周、11 月 24 日所在周为月内第 4 周、序号 01：2026480401）"),
             // entity.salesforecastheader.salesforecastcode
-            new CultureLineSeedItem("entity.salesforecastheader.salesforecastcode", "zh-CN", "销售预测编码", "销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；每周更新，自然年+两位周次+当周两位流水，如 20264901）"),
+            new CultureLineSeedItem("entity.salesforecastheader.salesforecastcode", "zh-CN", "销售预测编码", "销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；同一周不同供应商使用不同编码：自然年+两位年内周次+两位月内周次+两位序号，月内周次取该周周四：1～7日为01、8～14日为02、15～21日为03、22～28日为04、29～31日为05；如 2026 年第 48 周、11 月 24 日所在周为月内第 4 周、序号 01：2026480401）"),
             // entity.salesforecastheader.salesforecastcode
-            new CultureLineSeedItem("entity.salesforecastheader.salesforecastcode", "zh-HK", "销售预测编码_hk", "销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；每周更新，自然年+两位周次+当周两位流水，如 20264901）"),
+            new CultureLineSeedItem("entity.salesforecastheader.salesforecastcode", "zh-HK", "销售预测编码_hk", "销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；同一周不同供应商使用不同编码：自然年+两位年内周次+两位月内周次+两位序号，月内周次取该周周四：1～7日为01、8～14日为02、15～21日为03、22～28日为04、29～31日为05；如 2026 年第 48 周、11 月 24 日所在周为月内第 4 周、序号 01：2026480401）"),
 
             // entity.salesforecastheader.plandate
             new CultureLineSeedItem("entity.salesforecastheader.plandate", "en-US", "计划编制日期_us", "计划编制日期（与接收日期分离）"),

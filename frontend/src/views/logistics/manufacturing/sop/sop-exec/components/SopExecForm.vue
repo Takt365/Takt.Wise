@@ -28,18 +28,6 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
-              <a-col :span="12">
-                <a-form-item
-                  :label="t('common.page.entity.culturecode')"
-                  name="cultureCode"
-                >
-                  <a-input
-                    v-model:value="formState.cultureCode"
-                    disabled
-                    :placeholder="t('common.page.form.placeholder.input')"
-                  />
-                </a-form-item>
-              </a-col>
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.sopexecheader.productionorderid')"
@@ -279,6 +267,18 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
+            <a-col :span="12">
+                <a-form-item
+                  :label="t('common.page.entity.culturecode')"
+                  name="cultureCode"
+                >
+                  <a-input
+                    v-model:value="formState.cultureCode"
+                    disabled
+                    :placeholder="t('common.page.form.placeholder.input')"
+                  />
+                </a-form-item>
+              </a-col>
             <a-col :span="24">
               <a-form-item
                 name="extField"
@@ -748,7 +748,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","productionOrderId","workOrderCode","serialNumber","materialCode","routingLineId","processSegmentType","workstationId","employeeHeaderId","sopDocHeaderId","sopDocRevisionId","revision","startedAt","endedAt","selfCheckResult","execStatus","currentSopDocStepId","extField","remark"]
+const formFields = ["productionOrderId","workOrderCode","serialNumber","materialCode","routingLineId","processSegmentType","workstationId","employeeHeaderId","sopDocHeaderId","sopDocRevisionId","revision","startedAt","endedAt","selfCheckResult","execStatus","currentSopDocStepId","tenantCode","companyCode","cultureCode","extField","remark"]
 
 /** sopExecStep 子表行（表单 Tab 内嵌） */
 const childSopExecStepRows = ref<Record<string, unknown>[]>([])
@@ -1116,7 +1116,6 @@ watch(
     delete next.steps
     delete next.scans
     delete next.arguments
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()

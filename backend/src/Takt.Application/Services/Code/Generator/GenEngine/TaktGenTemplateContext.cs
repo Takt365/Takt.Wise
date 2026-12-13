@@ -1372,6 +1372,17 @@ public class TaktGenHeaderTemplateModel
     }
 
     /// <summary>
+    /// Excel 工作表名，最长 31。
+    /// </summary>
+    /// <param name="name">实体短名或模板短名</param>
+    /// <returns>可用工作表名</returns>
+    private static string ExcelSheetName(string name)
+    {
+        var cleaned = string.IsNullOrWhiteSpace(name) ? "Data" : name.Trim();
+        return cleaned.Length <= 31 ? cleaned : cleaned[..31];
+    }
+
+    /// <summary>
     /// 根据 GenFunction 功能键列表，向表模型追加服务方法描述符（接口+实现）及私有方法（如 QueryExpression）。
     /// </summary>
     /// <param name="m">表级模板模型</param>
@@ -1494,7 +1505,7 @@ public class TaktGenHeaderTemplateModel
                 MethodName = $"Get{ep}TemplateAsync",
                 Signature = "string? sheetName, string? fileName",
                 ReturnType = "Task<(string fileName, byte[] content)>",
-                Body = "return await TaktExcelHelper.GenerateTemplateAsync<" + entity + "TemplateDto>(\n            sheetName ?? \"" + funcName + "导入模板\",\n            fileName ?? \"" + funcName + "导入模板.xlsx\"\n        );"
+                Body = "return await TaktExcelHelper.GenerateTemplateAsync<" + entity + "TemplateDto>(\n            sheetName ?? \"" + ExcelSheetName(ep + "Tpl") + "\",\n            fileName ?? \"" + funcName + "导入模板.xlsx\"\n        );"
             });
         }
         if (keys.Any(k => k.Equals("Import", StringComparison.Ordinal)))
@@ -1506,7 +1517,7 @@ public class TaktGenHeaderTemplateModel
                 MethodName = $"Import{ep}Async",
                 Signature = "Stream fileStream, string? sheetName",
                 ReturnType = "Task<(int success, int fail, List<string> errors)>",
-                Body = "var errors = new List<string>();\n        int success = 0;\n        int fail = 0;\n        var excelSheet = ResolveExcelSheetName(sheetName, nameof(" + entity + "));\n        var importData = await TaktExcelHelper.ImportAsync<" + entity + "ImportDto>(fileStream, excelSheet);\n        if (importData == null || importData.Count == 0)\n        {\n            AddImportError(errors, \"validation.importExcelNoData\");\n            return (0, 0, errors);\n        }\n        var rowIndex = 0;\n        foreach (var item in importData)\n        {\n            rowIndex++;\n            try\n            {\n                var e = item.Adapt<" + entity + ">();\n                await " + repo + ".CreateAsync(e);\n                success++;\n            }\n            catch (Exception ex)\n            {\n                fail++;\n                AddImportError(errors, \"validation.importRowUnhandledException\", rowIndex, GetLocalizedExceptionMessage(ex));\n            }\n        }\n        return (success, fail, errors);"
+                Body = "var errors = new List<string>();\n        int success = 0;\n        int fail = 0;\n        var importData = await TaktExcelHelper.ImportAsync<" + entity + "ImportDto>(fileStream, sheetName ?? \"" + ExcelSheetName(ep + "Tpl") + "\");\n        if (importData == null || importData.Count == 0)\n        {\n            AddImportError(errors, \"validation.importExcelNoData\");\n            return (0, 0, errors);\n        }\n        var rowIndex = 0;\n        foreach (var item in importData)\n        {\n            rowIndex++;\n            try\n            {\n                var e = item.Adapt<" + entity + ">();\n                await " + repo + ".CreateAsync(e);\n                success++;\n            }\n            catch (Exception ex)\n            {\n                fail++;\n                AddImportError(errors, \"validation.importRowUnhandledException\", rowIndex, GetLocalizedExceptionMessage(ex));\n            }\n        }\n        return (success, fail, errors);"
             });
         }
         if (keys.Any(k => k.Equals("Export", StringComparison.Ordinal)))
@@ -1518,7 +1529,7 @@ public class TaktGenHeaderTemplateModel
                 MethodName = $"Export{ep}Async",
                 Signature = $"{entity}QueryDto? query, string? sheetName, string? fileName",
                 ReturnType = "Task<(string fileName, byte[] content)>",
-                Body = "var predicate = QueryExpression(query ?? new " + entity + "QueryDto());\n        var list = await " + repo + ".GetListForExportAsync(predicate);\n        if (list == null || list.Count == 0)\n        {\n            return await TaktExcelHelper.ExportAsync(\n                new List<" + entity + "ExportDto>(),\n                sheetName ?? \"" + funcName + "数据\",\n                fileName ?? \"" + funcName + "导出.xlsx\");\n        }\n        var exportData = list.Adapt<List<" + entity + "ExportDto>();\n        return await TaktExcelHelper.ExportAsync(\n            exportData,\n            sheetName ?? \"" + funcName + "数据\",\n            fileName ?? \"" + funcName + "导出.xlsx\");"
+                Body = "var predicate = QueryExpression(query ?? new " + entity + "QueryDto());\n        var list = await " + repo + ".GetListForExportAsync(predicate);\n        if (list == null || list.Count == 0)\n        {\n            return await TaktExcelHelper.ExportAsync(\n                new List<" + entity + "ExportDto>(),\n                sheetName ?? \"" + ExcelSheetName(ep) + "\",\n                fileName ?? \"" + funcName + "导出.xlsx\");\n        }\n        var exportData = list.Adapt<List<" + entity + "ExportDto>();\n        return await TaktExcelHelper.ExportAsync(\n            exportData,\n            sheetName ?? \"" + ExcelSheetName(ep) + "\",\n            fileName ?? \"" + funcName + "导出.xlsx\");"
             });
         }
     }

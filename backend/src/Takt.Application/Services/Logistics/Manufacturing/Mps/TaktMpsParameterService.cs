@@ -226,7 +226,7 @@ public class TaktMpsParameterService : TaktServiceBase, ITaktMpsParameterService
     public async Task<(string fileName, byte[] content)> GetMpsParameterTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMpsParameterTemplateDto>(
-            sheetName ?? "MPS参数设置导入模板",
+            sheetName ?? "MpsParameterTpl",
             fileName ?? "MPS参数设置导入模板.xlsx");
     }
 
@@ -241,7 +241,7 @@ public class TaktMpsParameterService : TaktServiceBase, ITaktMpsParameterService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMpsParameterImportDto>(fileStream, sheetName ?? "MPS参数设置导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMpsParameterImportDto>(fileStream, sheetName ?? "MpsParameterTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -292,7 +292,7 @@ public class TaktMpsParameterService : TaktServiceBase, ITaktMpsParameterService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMpsParameterExportDto>(),
-                sheetName ?? "MPS参数设置数据",
+                sheetName ?? "MpsParameter",
                 fileName ?? "MPS参数设置导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -301,13 +301,13 @@ public class TaktMpsParameterService : TaktServiceBase, ITaktMpsParameterService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMpsParameterExportDto>(),
-                sheetName ?? "MPS参数设置数据",
+                sheetName ?? "MpsParameter",
                 fileName ?? "MPS参数设置导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMpsParameterExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "MPS参数设置数据",
+            sheetName ?? "MpsParameter",
             fileName ?? "MPS参数设置导出.xlsx");
     }
 

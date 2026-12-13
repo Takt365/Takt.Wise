@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mds/sales-forecast/components -->
 <!-- 文件名称：SalesForecastHeaderForm.vue -->
-<!-- 功能描述：销售预测实体维护弹窗内嵌表单（上主下从各占约 1/2 级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：销售预测主表维护弹窗内嵌表单（上主下从各占约 1/2 级联保存）。由 generate-vue-header-line-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -24,22 +24,11 @@
     >
       <a-tab-pane
         key="tab-0"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (1/4)'"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (1/3)'"
         force-render
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
-            <a-col :span="12">
-              <a-form-item :label="pi.label('plannedProductionTime')" name="plannedProductionTime">
-                <a-input-number
-                  v-model:value="formState.plannedProductionTime"
-                  :placeholder="pi.ph('plannedProductionTime')"
-                  :min="0"
-                  :precision="0"
-                  style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
             <a-col :span="12">
               <a-form-item
                 :label="pi.label('plantCode')"
@@ -49,19 +38,6 @@
                   v-model:value="formState.plantCode"
                   api-url="TaktPlants/options"
                   :placeholder="pi.ph('plantCode')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
                   disabled
                 />
               </a-form-item>
@@ -120,17 +96,108 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('receiveVersionNo')"
-                name="receiveVersionNo"
+                :label="pi.label('fiscalYear')"
+                name="fiscalYear"
+              >
+                <a-input
+                  v-model:value="formState.fiscalYear"
+                  :placeholder="pi.ph('fiscalYear')"
+                  show-count
+                  :maxlength="6"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('planMonth')"
+                name="planMonth"
               >
                 <a-input-number
-                  v-model:value="formState.receiveVersionNo"
-                  :placeholder="pi.ph('receiveVersionNo')"
+                  v-model:value="formState.planMonth"
+                  :placeholder="pi.ph('planMonth')"
                   style="width: 100%"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
+              <a-form-item
+                :label="pi.label('currencyCode')"
+                name="currencyCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.currencyCode"
+                  dict-type="accounting_financial_currency_code"
+                  :placeholder="pi.ph('currencyCode')"
+                  :disabled="!!formData?.salesForecastHeaderId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('supplierCode')"
+                name="supplierCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.supplierCode"
+                  api-url="TaktSuppliers/options"
+                  :placeholder="pi.ph('supplierCode')"
+                  :disabled="!!formData?.salesForecastHeaderId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('supplierName1')"
+                name="supplierName1"
+              >
+                <a-input
+                  v-model:value="formState.supplierName1"
+                  :placeholder="pi.ph('supplierName1')"
+                  show-count
+                  :maxlength="140"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-1"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (2/3)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('planVersionCode')"
+                name="planVersionCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.planVersionCode"
+                  dict-type="logistics_manufacturing_mds_plan_version"
+                  :placeholder="pi.ph('planVersionCode')"
+                  :disabled="!!formData?.salesForecastHeaderId"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('planVersionName')"
+                name="planVersionName"
+              >
+                <a-input
+                  v-model:value="formState.planVersionName"
+                  :placeholder="pi.ph('planVersionName')"
+                  show-count
+                  :maxlength="40"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
               <a-form-item
                 :label="pi.label('salesProduct')"
                 name="salesProduct"
@@ -141,234 +208,6 @@
                   show-count
                   :maxlength="7"
                   allow-clear
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('productCategoryCode')"
-                name="productCategoryCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.productCategoryCode"
-                  dict-type="logistics_manufacturing_mds_product_category"
-                  :placeholder="pi.ph('productCategoryCode')"
-                  :disabled="!!formData?.salesForecastHeaderId"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('profitCenterCode')"
-                name="profitCenterCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.profitCenterCode"
-                  api-url="TaktProfitCenters/options"
-                  :placeholder="pi.ph('profitCenterCode')"
-                  :disabled="!!formData?.salesForecastHeaderId"
-                />
-              </a-form-item>
-            </a-col>
-          </a-row>
-        </div>
-      </a-tab-pane>
-      <a-tab-pane
-        key="tab-1"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (2/4)'"
-        force-render
-      >
-        <div :class="formContentClass">
-          <a-row :gutter="24">
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('modelCode')"
-                name="modelCode"
-              >
-                <a-input
-                  v-model:value="formState.modelCode"
-                  :placeholder="pi.ph('modelCode')"
-                  show-count
-                  :maxlength="40"
-                  allow-clear
-                  :disabled="!!formData?.salesForecastHeaderId"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('materialCode')"
-                name="materialCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.materialCode"
-                  api-url="TaktMaterialPlants/options"
-                  :placeholder="pi.ph('materialCode')"
-                  :disabled="!!formData?.salesForecastHeaderId"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="24">
-              <a-form-item
-                :label="pi.label('materialDescription')"
-                name="materialDescription"
-              >
-                <a-textarea
-                  v-model:value="formState.materialDescription"
-                  :placeholder="pi.ph('materialDescription')"
-                  :rows="2"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('plannedBatch')"
-                name="plannedBatch"
-              >
-                <a-input
-                  v-model:value="formState.plannedBatch"
-                  :placeholder="pi.ph('plannedBatch')"
-                  show-count
-                  :maxlength="40"
-                  allow-clear
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('customerCode')"
-                name="customerCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.customerCode"
-                  api-url="TaktCustomers/options"
-                  :placeholder="pi.ph('customerCode')"
-                  :disabled="!!formData?.salesForecastHeaderId"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('customerName1')"
-                name="customerName1"
-              >
-                <a-input
-                  v-model:value="formState.customerName1"
-                  :placeholder="pi.ph('customerName1')"
-                  show-count
-                  :maxlength="140"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('plannerGroupCode')"
-                name="plannerGroupCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.plannerGroupCode"
-                  api-url="TaktApsGroups/options"
-                  :api-params="{ apsGroupCategory: 1 }"
-                  :placeholder="pi.ph('plannerGroupCode')"
-                  :disabled="!!formData?.salesForecastHeaderId"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('plannerGroupName')"
-                name="plannerGroupName"
-              >
-                <a-input
-                  v-model:value="formState.plannerGroupName"
-                  :placeholder="pi.ph('plannerGroupName')"
-                  show-count
-                  :maxlength="80"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('totalQuantity')"
-                name="totalQuantity"
-              >
-                <a-input-number
-                  v-model:value="formState.totalQuantity"
-                  :placeholder="pi.ph('totalQuantity')"
-                  style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
-                :label="pi.label('totalAmount')"
-                name="totalAmount"
-              >
-                <a-input-number
-                  v-model:value="formState.totalAmount"
-                  :placeholder="pi.ph('totalAmount')"
-                  style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-          </a-row>
-        </div>
-      </a-tab-pane>
-      <a-tab-pane
-        key="tab-2"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (3/4)'"
-        force-render
-      >
-        <div :class="formContentClass">
-          <a-row :gutter="24">
-            <a-col :span="24">
-              <a-form-item
-                :label="pi.label('convertedQuantity')"
-                name="convertedQuantity"
-              >
-                <a-input-number
-                  v-model:value="formState.convertedQuantity"
-                  :placeholder="pi.ph('convertedQuantity')"
-                  style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="24">
-              <a-form-item
-                :label="pi.label('convertedAmount')"
-                name="convertedAmount"
-              >
-                <a-input-number
-                  v-model:value="formState.convertedAmount"
-                  :placeholder="pi.ph('convertedAmount')"
-                  style="width: 100%"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="24">
-              <a-form-item
-                :label="pi.label('planStatus')"
-                name="planStatus"
-              >
-                <TaktSelect
-                  v-model:value="formState.planStatus"
-                  dict-type="sys_normal_disable"
-                  :placeholder="pi.ph('planStatus')"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="24">
-              <a-form-item
-                :label="pi.label('convertedStatus')"
-                name="convertedStatus"
-              >
-                <TaktSelect
-                  v-model:value="formState.convertedStatus"
-                  dict-type="sys_convert_status"
-                  :placeholder="pi.ph('convertedStatus')"
                 />
               </a-form-item>
             </a-col>
@@ -384,12 +223,24 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('planStatus')"
+                name="planStatus"
+              >
+                <TaktSelect
+                  v-model:value="formState.planStatus"
+                  dict-type="sys_normal_disable"
+                  :placeholder="pi.ph('planStatus')"
+                />
+              </a-form-item>
+            </a-col>
           </a-row>
         </div>
       </a-tab-pane>
       <a-tab-pane
-        key="tab-3"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (4/4)'"
+        key="tab-2"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (3/3)'"
         force-render
       >
         <div :class="formContentClass">
@@ -417,6 +268,19 @@
                   v-model:value="formState.companyCode"
                   api-url="TaktCompanies/options"
                   :placeholder="pi.ph('companyCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
                   disabled
                 />
               </a-form-item>
@@ -462,6 +326,78 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvalStatus')" name="approvalStatus">
+                <TaktSelect
+                  v-model:value="formState.approvalStatus"
+                  dict-type="sys_approval_status"
+                  :placeholder="pi.ph('approvalStatus')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('flowInstanceId')" name="flowInstanceId">
+                <a-input
+                  v-model:value="formState.flowInstanceId"
+                  :placeholder="pi.ph('flowInstanceId')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('initiatorId')" name="initiatorId">
+                <a-input
+                  v-model:value="formState.initiatorId"
+                  :placeholder="pi.ph('initiatorId')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('initiatedAt')" name="initiatedAt">
+                <a-date-picker
+                  v-model:value="formState.initiatedAt"
+                  class="w-full"
+                  show-time
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvalOpinion')" name="approvalOpinion">
+                <a-textarea
+                  v-model:value="formState.approvalOpinion"
+                  :placeholder="pi.ph('approvalOpinion')"
+                  :rows="4"
+                  show-count
+                  :maxlength="500"
+                  allow-clear
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvedBy')" name="approvedBy">
+                <a-input
+                  v-model:value="formState.approvedBy"
+                  :placeholder="pi.ph('approvedBy')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="pi.label('approvedAt')" name="approvedAt">
+                <a-date-picker
+                  v-model:value="formState.approvedAt"
+                  class="w-full"
+                  show-time
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
           </a-row>
         </div>
       </a-tab-pane>
@@ -487,13 +423,35 @@
       section-border
       class="w-full min-h-0 min-w-0 flex-1"
     >
-      <template #cell-fiscalYear="{ record }">
+      <template #cell-productCategoryCode="{ record }">
         <TaktSelect
-          v-model:value="record.fiscalYear"
-          api-url="TaktFinancialPeriods/options"
+          v-model:value="record.productCategoryCode"
+          dict-type="logistics_manufacturing_mds_product_category"
           class="w-full"
           :get-popup-container="getSelectPopupContainer"
-          :placeholder="salesForecastLinePi.queryPh('fiscalYear', 'select')"
+          :placeholder="salesForecastLinePi.ph('productCategoryCode')"
+          :disabled="loading"
+          allow-clear
+        />
+      </template>
+      <template #cell-profitCenterCode="{ record }">
+        <TaktSelect
+          v-model:value="record.profitCenterCode"
+          api-url="TaktProfitCenters/options"
+          class="w-full"
+          :get-popup-container="getSelectPopupContainer"
+          :placeholder="salesForecastLinePi.queryPh('profitCenterCode', 'select')"
+          :disabled="loading"
+          allow-clear
+        />
+      </template>
+      <template #cell-materialCode="{ record }">
+        <TaktSelect
+          v-model:value="record.materialCode"
+          api-url="TaktMaterialPlants/options"
+          class="w-full"
+          :get-popup-container="getSelectPopupContainer"
+          :placeholder="salesForecastLinePi.queryPh('materialCode', 'select')"
           :disabled="loading"
           allow-clear
         />
@@ -516,14 +474,14 @@
 
 <script setup lang="ts">
 /**
- * Takt销售预测实体维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
+ * 销售预测主表维护表单 · 由 generate-vue-header-line-from-api.cjs 根据 types/api 生成
  * @module views/logistics/manufacturing/mds/sales-forecast/components
  */
+import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 
 import { useI18n } from 'vue-i18n'
-import { copyUnknownRecord, readUnknownRecordList } from '@/utils/taktExternalNormalize'
 import type { Rule } from 'ant-design-vue/es/form'
-import { useSalesForecastHeaderI18n } from '../composables/useSalesForecastHeaderI18n'
+import { useSalesForecastHeaderI18n } from '../composables/useSalesForecastI18n'
 
 /** 实体字段 i18n */
 const pi = useSalesForecastHeaderI18n()
@@ -544,7 +502,7 @@ const tenantStore = useTenantStore()
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；只读）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -570,7 +528,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","numberingRuleCode","salesForecastCode","planDate","receiveDate","receiveVersionNo","salesProduct","productCategoryCode","profitCenterCode","modelCode","materialCode","materialDescription","plannedBatch","customerCode","customerName1","plannerGroupCode","plannerGroupName","totalQuantity","totalAmount","convertedQuantity","convertedAmount","planStatus","convertedStatus","planDescription","extField","remark"]
+const formFields = ["plantCode","numberingRuleCode","salesForecastCode","planDate","receiveDate","fiscalYear","planMonth","currencyCode","supplierCode","supplierName1","planVersionCode","planVersionName","salesProduct","planDescription","planStatus","tenantCode","companyCode","cultureCode","extField","remark","approvalStatus","flowInstanceId","initiatorId","initiatedAt","approvalOpinion","approvedBy","approvedAt"]
 
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
@@ -614,18 +572,24 @@ const salesForecastLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
     width: 140,
   },
   {
-    key: 'fiscalYear',
-    title: salesForecastLinePi.label('fiscalYear'),
+    key: 'productCategoryCode',
+    title: salesForecastLinePi.label('productCategoryCode'),
     width: 140,
   },
   {
-    key: 'planMonth',
-    title: salesForecastLinePi.label('planMonth'),
+    key: 'profitCenterCode',
+    title: salesForecastLinePi.label('profitCenterCode'),
     width: 140,
   },
   {
-    key: 'versionNo',
-    title: salesForecastLinePi.label('versionNo'),
+    key: 'modelCode',
+    title: salesForecastLinePi.label('modelCode'),
+    editor: 'input',
+    width: 140,
+  },
+  {
+    key: 'materialCode',
+    title: salesForecastLinePi.label('materialCode'),
     width: 140,
   },
   {
@@ -639,24 +603,25 @@ const salesForecastLineFormColumns = computed<TaktEditableTableColumn[]>(() => [
     width: 140,
   },
   {
-    key: 'convertedQuantity',
-    title: salesForecastLinePi.label('convertedQuantity'),
-    width: 140,
-  },
-  {
-    key: 'estimatedUnitPrice',
-    title: salesForecastLinePi.label('estimatedUnitPrice'),
-    width: 140,
-  },
-  {
-    key: 'estimatedAmount',
-    title: salesForecastLinePi.label('estimatedAmount'),
-    width: 140,
-  },
-  {
     key: 'isObsolete',
     title: salesForecastLinePi.label('isObsolete'),
     width: 140,
+  },
+  {
+    key: 'extField',
+    title: salesForecastLinePi.label('extField'),
+    editor: 'textarea',
+    rows: 2,
+    placeholder: t('common.page.form.placeholder.extfield'),
+    width: 180,
+  },
+  {
+    key: 'remark',
+    title: salesForecastLinePi.label('remark'),
+    editor: 'textarea',
+    rows: 2,
+    placeholder: salesForecastLinePi.ph('remark'),
+    width: 180,
   },
 ])
 
@@ -669,15 +634,15 @@ function syncChildRowsFromFormData(val: Partial<SalesForecastHeaderCreate & { sa
 function createDefaultSalesForecastLineRow(): Record<string, unknown> {
   return {
     lineNumber: allocateNextSalesForecastLineLineNumber(),
-    fiscalYear: '',
-    planMonth: 0,
-    versionNo: 0,
+    productCategoryCode: '',
+    profitCenterCode: '',
+    modelCode: '',
+    materialCode: '',
     planQuantity: 0,
     planQuantityDelta: 0,
-    convertedQuantity: 0,
-    estimatedUnitPrice: 0,
-    estimatedAmount: 0,
     isObsolete: 0,
+    extField: '',
+    remark: '',
   }
 }
 
@@ -797,9 +762,8 @@ onBeforeUnmount(() => {
 
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
-  plannedProductionTime: 0,
-  planStatus: 1,
-  convertedStatus: 0
+  currencyCode: "CNY",
+  planStatus: 1
 }
 
 /** 写入表单默认值（新增 / resetFields / 弹窗再次打开时） */
@@ -833,7 +797,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
     delete next.lines
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
@@ -911,19 +874,47 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
-  receiveVersionNo: [{
+  fiscalYear: [
+    {
+      required: true,
+      message: pi.ph('fiscalYear'),
+      trigger: 'blur'
+    }
+  ],
+  planMonth: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('receiveVersionNo'))
+        return Promise.reject(pi.ph('planMonth'))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('receiveVersionNo'))
+        return Promise.reject(pi.ph('planMonth'))
       }
       return Promise.resolve()
     },
     trigger: 'change'
   }],
+  currencyCode: [
+    {
+      required: true,
+      message: pi.ph('currencyCode'),
+      trigger: 'change'
+    }
+  ],
+  supplierCode: [
+    {
+      required: true,
+      message: pi.ph('supplierCode'),
+      trigger: 'change'
+    }
+  ],
+  planVersionCode: [
+    {
+      required: true,
+      message: pi.ph('planVersionCode'),
+      trigger: 'change'
+    }
+  ],
   salesProduct: [
     {
       required: true,
@@ -931,72 +922,6 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'blur'
     }
   ],
-  productCategoryCode: [
-    {
-      required: true,
-      message: pi.ph('productCategoryCode'),
-      trigger: 'change'
-    }
-  ],
-  materialCode: [
-    {
-      required: true,
-      message: pi.ph('materialCode'),
-      trigger: 'change'
-    }
-  ],
-  totalQuantity: [{
-    validator: async (_rule, value) => {
-      if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('totalQuantity'))
-      }
-      const num = typeof value === 'number' ? value : Number(value)
-      if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('totalQuantity'))
-      }
-      return Promise.resolve()
-    },
-    trigger: 'change'
-  }],
-  totalAmount: [{
-    validator: async (_rule, value) => {
-      if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('totalAmount'))
-      }
-      const num = typeof value === 'number' ? value : Number(value)
-      if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('totalAmount'))
-      }
-      return Promise.resolve()
-    },
-    trigger: 'change'
-  }],
-  convertedQuantity: [{
-    validator: async (_rule, value) => {
-      if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('convertedQuantity'))
-      }
-      const num = typeof value === 'number' ? value : Number(value)
-      if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('convertedQuantity'))
-      }
-      return Promise.resolve()
-    },
-    trigger: 'change'
-  }],
-  convertedAmount: [{
-    validator: async (_rule, value) => {
-      if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('convertedAmount'))
-      }
-      const num = typeof value === 'number' ? value : Number(value)
-      if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('convertedAmount'))
-      }
-      return Promise.resolve()
-    },
-    trigger: 'change'
-  }],
   planStatus: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
@@ -1005,19 +930,6 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
         return Promise.reject(pi.ph('planStatus'))
-      }
-      return Promise.resolve()
-    },
-    trigger: 'change'
-  }],
-  convertedStatus: [{
-    validator: async (_rule, value) => {
-      if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('convertedStatus'))
-      }
-      const num = typeof value === 'number' ? value : Number(value)
-      if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('convertedStatus'))
       }
       return Promise.resolve()
     },
@@ -1035,54 +947,14 @@ async function validate() {
 /** 映射为 Create/Update DTO */
 function getValues(): Record<string, unknown> {
   const payload = buildSubmitPayload() as Record<string, unknown>
-  if ('receiveVersionNo' in payload) {
-    const rawreceiveVersionNo = payload.receiveVersionNo
-    if (rawreceiveVersionNo === undefined || rawreceiveVersionNo === null || rawreceiveVersionNo === '') {
-      delete payload.receiveVersionNo
+  if ('planMonth' in payload) {
+    const rawplanMonth = payload.planMonth
+    if (rawplanMonth === undefined || rawplanMonth === null || rawplanMonth === '') {
+      delete payload.planMonth
     } else {
-      const numreceiveVersionNo = typeof rawreceiveVersionNo === 'number' ? rawreceiveVersionNo : Number(rawreceiveVersionNo)
-      if (Number.isFinite(numreceiveVersionNo)) payload.receiveVersionNo = numreceiveVersionNo
-      else delete payload.receiveVersionNo
-    }
-  }
-  if ('totalQuantity' in payload) {
-    const rawtotalQuantity = payload.totalQuantity
-    if (rawtotalQuantity === undefined || rawtotalQuantity === null || rawtotalQuantity === '') {
-      delete payload.totalQuantity
-    } else {
-      const numtotalQuantity = typeof rawtotalQuantity === 'number' ? rawtotalQuantity : Number(rawtotalQuantity)
-      if (Number.isFinite(numtotalQuantity)) payload.totalQuantity = numtotalQuantity
-      else delete payload.totalQuantity
-    }
-  }
-  if ('totalAmount' in payload) {
-    const rawtotalAmount = payload.totalAmount
-    if (rawtotalAmount === undefined || rawtotalAmount === null || rawtotalAmount === '') {
-      delete payload.totalAmount
-    } else {
-      const numtotalAmount = typeof rawtotalAmount === 'number' ? rawtotalAmount : Number(rawtotalAmount)
-      if (Number.isFinite(numtotalAmount)) payload.totalAmount = numtotalAmount
-      else delete payload.totalAmount
-    }
-  }
-  if ('convertedQuantity' in payload) {
-    const rawconvertedQuantity = payload.convertedQuantity
-    if (rawconvertedQuantity === undefined || rawconvertedQuantity === null || rawconvertedQuantity === '') {
-      delete payload.convertedQuantity
-    } else {
-      const numconvertedQuantity = typeof rawconvertedQuantity === 'number' ? rawconvertedQuantity : Number(rawconvertedQuantity)
-      if (Number.isFinite(numconvertedQuantity)) payload.convertedQuantity = numconvertedQuantity
-      else delete payload.convertedQuantity
-    }
-  }
-  if ('convertedAmount' in payload) {
-    const rawconvertedAmount = payload.convertedAmount
-    if (rawconvertedAmount === undefined || rawconvertedAmount === null || rawconvertedAmount === '') {
-      delete payload.convertedAmount
-    } else {
-      const numconvertedAmount = typeof rawconvertedAmount === 'number' ? rawconvertedAmount : Number(rawconvertedAmount)
-      if (Number.isFinite(numconvertedAmount)) payload.convertedAmount = numconvertedAmount
-      else delete payload.convertedAmount
+      const numplanMonth = typeof rawplanMonth === 'number' ? rawplanMonth : Number(rawplanMonth)
+      if (Number.isFinite(numplanMonth)) payload.planMonth = numplanMonth
+      else delete payload.planMonth
     }
   }
   if ('planStatus' in payload) {
@@ -1093,16 +965,6 @@ function getValues(): Record<string, unknown> {
       const numplanStatus = typeof rawplanStatus === 'number' ? rawplanStatus : Number(rawplanStatus)
       if (Number.isFinite(numplanStatus)) payload.planStatus = numplanStatus
       else delete payload.planStatus
-    }
-  }
-  if ('convertedStatus' in payload) {
-    const rawconvertedStatus = payload.convertedStatus
-    if (rawconvertedStatus === undefined || rawconvertedStatus === null || rawconvertedStatus === '') {
-      delete payload.convertedStatus
-    } else {
-      const numconvertedStatus = typeof rawconvertedStatus === 'number' ? rawconvertedStatus : Number(rawconvertedStatus)
-      if (Number.isFinite(numconvertedStatus)) payload.convertedStatus = numconvertedStatus
-      else delete payload.convertedStatus
     }
   }
   if ('sortOrder' in payload) delete payload.sortOrder
@@ -1126,7 +988,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.salesForecastHeaderId)
+  if (!props.formData?.salesForecastHeaderId) {
+    applyScopeDefaults(formState, true)
+  }
   childSalesForecastLineRows.value = []
   salesForecastLineTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

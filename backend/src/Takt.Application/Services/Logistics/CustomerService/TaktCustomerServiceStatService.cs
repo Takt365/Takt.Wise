@@ -53,7 +53,11 @@ public class TaktCustomerServiceStatService : TaktServiceBase, ITaktCustomerServ
         _customerServiceContractRepository = customerServiceContractRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 服务请求统计（数据看板）
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>请求统计</returns>
     public async Task<TaktServiceRequestStatDto> GetServiceRequestStatAsync(TaktServiceRequestStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
@@ -76,7 +80,11 @@ public class TaktCustomerServiceStatService : TaktServiceBase, ITaktCustomerServ
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 服务订单统计（数据看板）
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>订单统计</returns>
     public async Task<TaktServiceOrderStatDto> GetServiceOrderStatAsync(TaktServiceOrderStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
@@ -101,7 +109,11 @@ public class TaktCustomerServiceStatService : TaktServiceBase, ITaktCustomerServ
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 服务工单统计（数据看板）
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>工单统计</returns>
     public async Task<TaktServiceTicketStatDto> GetServiceTicketStatAsync(TaktServiceTicketStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
@@ -142,7 +154,11 @@ public class TaktCustomerServiceStatService : TaktServiceBase, ITaktCustomerServ
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 服务合同统计（数据看板）
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>合同统计</returns>
     public async Task<TaktServiceContractStatDto> GetServiceContractStatAsync(TaktServiceContractStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);

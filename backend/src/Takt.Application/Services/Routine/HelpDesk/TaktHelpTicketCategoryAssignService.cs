@@ -203,7 +203,7 @@ public class TaktHelpTicketCategoryAssignService : TaktServiceBase, ITaktHelpTic
     public async Task<(string fileName, byte[] content)> GetTicketCategoryAssignTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktTicketCategoryAssignTemplateDto>(
-            sheetName ?? "工单分类默认处理人导入模板",
+            sheetName ?? "TicketCategoryAssignTpl",
             fileName ?? "工单分类默认处理人导入模板.xlsx");
     }
 
@@ -218,7 +218,7 @@ public class TaktHelpTicketCategoryAssignService : TaktServiceBase, ITaktHelpTic
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktTicketCategoryAssignImportDto>(fileStream, sheetName ?? "工单分类默认处理人导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktTicketCategoryAssignImportDto>(fileStream, sheetName ?? "TicketCategoryAssignTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -263,13 +263,13 @@ public class TaktHelpTicketCategoryAssignService : TaktServiceBase, ITaktHelpTic
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktTicketCategoryAssignExportDto>(),
-                sheetName ?? "工单分类默认处理人数据",
+                sheetName ?? "HelpTicketCategoryAssign",
                 fileName ?? "工单分类默认处理人导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktTicketCategoryAssignExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "工单分类默认处理人数据",
+            sheetName ?? "HelpTicketCategoryAssign",
             fileName ?? "工单分类默认处理人导出.xlsx");
     }
 

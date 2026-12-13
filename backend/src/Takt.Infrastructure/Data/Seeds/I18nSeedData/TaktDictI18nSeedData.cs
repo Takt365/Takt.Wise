@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData
 // 文件名称：TaktDictI18nSeedData.cs
-// 创建时间：2026-12-04
+// 创建时间：2026-12-12
 // 创建人：Takt365(Cursor AI)
 // 功能描述：字典项国际化翻译种子（dict.* 键，与 TaktDictLineSeedData I18nKey 对齐）
 // 
@@ -4276,6 +4276,15 @@ public class TaktDictI18nSeedData : ITaktSeedDataCoordinator
             ("dict.sys.numbering.date.format.yyyyq", "zh-CN", "年季(YYYYQ)", "编码日期格式.年季"),
             // dict.sys.numbering.date.format.yyyyq
             ("dict.sys.numbering.date.format.yyyyq", "zh-HK", "年季(YYYYQ)_hk", "编码日期格式.年季"),
+
+            // dict.sys.numbering.date.format.yyyywwmw
+            ("dict.sys.numbering.date.format.yyyywwmw", "en-US", "年内周+月内周(YYYYWWMW)_us", "编码日期格式.年内周加月内周"),
+            // dict.sys.numbering.date.format.yyyywwmw
+            ("dict.sys.numbering.date.format.yyyywwmw", "ja-JP", "年内周+月内周(YYYYWWMW)_jp", "编码日期格式.年内周加月内周"),
+            // dict.sys.numbering.date.format.yyyywwmw
+            ("dict.sys.numbering.date.format.yyyywwmw", "zh-CN", "年内周+月内周(YYYYWWMW)", "编码日期格式.年内周加月内周"),
+            // dict.sys.numbering.date.format.yyyywwmw
+            ("dict.sys.numbering.date.format.yyyywwmw", "zh-HK", "年内周+月内周(YYYYWWMW)_hk", "编码日期格式.年内周加月内周"),
 
             // dict.sys.online.status.0
             ("dict.sys.online.status.0", "en-US", "在线_us", "在线状态.在线"),
@@ -20388,31 +20397,40 @@ public class TaktDictI18nSeedData : ITaktSeedDataCoordinator
             ("dict.logistics.manufacturing.ec.te.status.3", "zh-HK", "完成_hk", "设变技术课状态.完成"),
 
             // dict.logistics.manufacturing.mds.product.category.cad
-            ("dict.logistics.manufacturing.mds.product.category.cad", "en-US", "CAD_us", "销售预测产品类别.CAD"),
+            ("dict.logistics.manufacturing.mds.product.category.cad", "en-US", "CAD_us", "销售预测产品类别.CAD；高级音响/2U20"),
             // dict.logistics.manufacturing.mds.product.category.cad
-            ("dict.logistics.manufacturing.mds.product.category.cad", "ja-JP", "CAD_jp", "销售预测产品类别.CAD"),
+            ("dict.logistics.manufacturing.mds.product.category.cad", "ja-JP", "CAD_jp", "销售预测产品类别.CAD；高级音响/2U20"),
             // dict.logistics.manufacturing.mds.product.category.cad
-            ("dict.logistics.manufacturing.mds.product.category.cad", "zh-CN", "CAD", "销售预测产品类别.CAD"),
+            ("dict.logistics.manufacturing.mds.product.category.cad", "zh-CN", "CAD", "销售预测产品类别.CAD；高级音响/2U20"),
             // dict.logistics.manufacturing.mds.product.category.cad
-            ("dict.logistics.manufacturing.mds.product.category.cad", "zh-HK", "CAD_hk", "销售预测产品类别.CAD"),
+            ("dict.logistics.manufacturing.mds.product.category.cad", "zh-HK", "CAD_hk", "销售预测产品类别.CAD；高级音响/2U20"),
 
             // dict.logistics.manufacturing.mds.product.category.isd
-            ("dict.logistics.manufacturing.mds.product.category.isd", "en-US", "ISD_us", "销售预测产品类别.ISD"),
+            ("dict.logistics.manufacturing.mds.product.category.isd", "en-US", "ISD_us", "销售预测产品类别.ISD；信息设备/4U30"),
             // dict.logistics.manufacturing.mds.product.category.isd
-            ("dict.logistics.manufacturing.mds.product.category.isd", "ja-JP", "ISD_jp", "销售预测产品类别.ISD"),
+            ("dict.logistics.manufacturing.mds.product.category.isd", "ja-JP", "ISD_jp", "销售预测产品类别.ISD；信息设备/4U30"),
             // dict.logistics.manufacturing.mds.product.category.isd
-            ("dict.logistics.manufacturing.mds.product.category.isd", "zh-CN", "ISD", "销售预测产品类别.ISD"),
+            ("dict.logistics.manufacturing.mds.product.category.isd", "zh-CN", "ISD", "销售预测产品类别.ISD；信息设备/4U30"),
             // dict.logistics.manufacturing.mds.product.category.isd
-            ("dict.logistics.manufacturing.mds.product.category.isd", "zh-HK", "ISD_hk", "销售预测产品类别.ISD"),
+            ("dict.logistics.manufacturing.mds.product.category.isd", "zh-HK", "ISD_hk", "销售预测产品类别.ISD；信息设备/4U30"),
 
             // dict.logistics.manufacturing.mds.product.category.pad
-            ("dict.logistics.manufacturing.mds.product.category.pad", "en-US", "PAD_us", "销售预测产品类别.PAD"),
+            ("dict.logistics.manufacturing.mds.product.category.pad", "en-US", "PAD_us", "销售预测产品类别.PAD；专业音响设备/3U10"),
             // dict.logistics.manufacturing.mds.product.category.pad
-            ("dict.logistics.manufacturing.mds.product.category.pad", "ja-JP", "PAD_jp", "销售预测产品类别.PAD"),
+            ("dict.logistics.manufacturing.mds.product.category.pad", "ja-JP", "PAD_jp", "销售预测产品类别.PAD；专业音响设备/3U10"),
             // dict.logistics.manufacturing.mds.product.category.pad
-            ("dict.logistics.manufacturing.mds.product.category.pad", "zh-CN", "PAD", "销售预测产品类别.PAD"),
+            ("dict.logistics.manufacturing.mds.product.category.pad", "zh-CN", "PAD", "销售预测产品类别.PAD；专业音响设备/3U10"),
             // dict.logistics.manufacturing.mds.product.category.pad
-            ("dict.logistics.manufacturing.mds.product.category.pad", "zh-HK", "PAD_hk", "销售预测产品类别.PAD"),
+            ("dict.logistics.manufacturing.mds.product.category.pad", "zh-HK", "PAD_hk", "销售预测产品类别.PAD；专业音响设备/3U10"),
+
+            // dict.logistics.manufacturing.mds.product.category.ems
+            ("dict.logistics.manufacturing.mds.product.category.ems", "en-US", "EMS_us", "销售预测产品类别.EMS；EMS"),
+            // dict.logistics.manufacturing.mds.product.category.ems
+            ("dict.logistics.manufacturing.mds.product.category.ems", "ja-JP", "EMS_jp", "销售预测产品类别.EMS；EMS"),
+            // dict.logistics.manufacturing.mds.product.category.ems
+            ("dict.logistics.manufacturing.mds.product.category.ems", "zh-CN", "EMS", "销售预测产品类别.EMS；EMS"),
+            // dict.logistics.manufacturing.mds.product.category.ems
+            ("dict.logistics.manufacturing.mds.product.category.ems", "zh-HK", "EMS_hk", "销售预测产品类别.EMS；EMS"),
 
             // dict.logistics.manufacturing.mds.plan.version.001
             ("dict.logistics.manufacturing.mds.plan.version.001", "en-US", "4月计划_us", "销售预测计划版本.4月计划"),

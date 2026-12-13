@@ -31,7 +31,7 @@ namespace Takt.Domain.Entities.Logistics.Manufacturing.Mds;
 public class TaktSalesForecastHeader : TaktApprovalEntityBase
 {
     /// <summary>
-    /// 销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；每周更新，自然年+两位周次+当周两位流水，如 20264901）
+    /// 销售预测编码（租户+公司+工厂内业务唯一；前端表单选择编码规则后自动通过 TaktNumbering 销售预测编码规则生成并展示，非手输；单据类型菜单：销售预测；同一周不同供应商使用不同编码：自然年+两位年内周次+两位月内周次+两位序号，月内周次取该周周四：1～7日为01、8～14日为02、15～21日为03、22～28日为04、29～31日为05；如 2026 年第 48 周、11 月 24 日所在周为月内第 4 周、序号 01：2026480401）
     /// </summary>
     [SugarColumn(ColumnName = "sales_plan_code", ColumnDescription = "销售预测编码", ColumnDataType = "nvarchar", Length = 20, IsNullable = false)]
     public string SalesForecastCode { get; set; } = string.Empty;

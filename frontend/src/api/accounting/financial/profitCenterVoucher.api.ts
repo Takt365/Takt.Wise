@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/accounting/financial
 // 文件名称：profitCenterVoucher.api.ts
-// 创建时间：2026-12-03
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：accounting/financial 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -34,7 +34,7 @@ const PROFIT_CENTER_VOUCHER_API_BASE = 'TaktProfitCenterVouchers';
 
 /**
  * 获取利润中心凭证列表（分页）
- * @param {any} queryDto 查询DTO
+ * @param {ProfitCenterVoucherQuery} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<ProfitCenterVoucher>>} 分页结果
  */
 export function getProfitCenterVoucherList(queryDto: ProfitCenterVoucherQuery): Promise<TaktPagedResult<ProfitCenterVoucher>> {
@@ -180,7 +180,7 @@ export function importProfitCenterVoucher(file: globalThis.File, sheetName?: str
 
 /**
  * 导出利润中心凭证
- * @param {any} query query
+ * @param {ProfitCenterVoucherQuery} query query
  * @param {string} sheetName sheetName
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件

@@ -189,7 +189,7 @@ public class TaktSopExecStepService : TaktServiceBase, ITaktSopExecStepService
     public async Task<(string fileName, byte[] content)> GetSopExecStepTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSopExecStepTemplateDto>(
-            sheetName ?? "SOP工步执行明细导入模板",
+            sheetName ?? "SopExecStepTpl",
             fileName ?? "SOP工步执行明细导入模板.xlsx");
     }
 
@@ -204,7 +204,7 @@ public class TaktSopExecStepService : TaktServiceBase, ITaktSopExecStepService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSopExecStepImportDto>(fileStream, sheetName ?? "SOP工步执行明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSopExecStepImportDto>(fileStream, sheetName ?? "SopExecStepTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -243,7 +243,7 @@ public class TaktSopExecStepService : TaktServiceBase, ITaktSopExecStepService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopExecStepExportDto>(),
-                sheetName ?? "SOP工步执行明细数据",
+                sheetName ?? "SopExecStep",
                 fileName ?? "SOP工步执行明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -252,13 +252,13 @@ public class TaktSopExecStepService : TaktServiceBase, ITaktSopExecStepService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopExecStepExportDto>(),
-                sheetName ?? "SOP工步执行明细数据",
+                sheetName ?? "SopExecStep",
                 fileName ?? "SOP工步执行明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSopExecStepExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "SOP工步执行明细数据",
+            sheetName ?? "SopExecStep",
             fileName ?? "SOP工步执行明细导出.xlsx");
     }
 

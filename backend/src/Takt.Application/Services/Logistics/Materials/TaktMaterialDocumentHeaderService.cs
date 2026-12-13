@@ -217,7 +217,7 @@ public class TaktMaterialDocumentHeaderService : TaktServiceBase, ITaktMaterialD
     public async Task<(string fileName, byte[] content)> GetMaterialDocumentHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMaterialDocumentHeaderTemplateDto>(
-            sheetName ?? "物料凭证导入模板",
+            sheetName ?? "MaterialDocumentHeaderTpl",
             fileName ?? "物料凭证导入模板.xlsx");
     }
 
@@ -232,7 +232,7 @@ public class TaktMaterialDocumentHeaderService : TaktServiceBase, ITaktMaterialD
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMaterialDocumentHeaderImportDto>(fileStream, sheetName ?? "物料凭证导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMaterialDocumentHeaderImportDto>(fileStream, sheetName ?? "MaterialDocumentHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -283,7 +283,7 @@ public class TaktMaterialDocumentHeaderService : TaktServiceBase, ITaktMaterialD
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaterialDocumentHeaderExportDto>(),
-                sheetName ?? "物料凭证数据",
+                sheetName ?? "MaterialDocumentHeader",
                 fileName ?? "物料凭证导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -292,13 +292,13 @@ public class TaktMaterialDocumentHeaderService : TaktServiceBase, ITaktMaterialD
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaterialDocumentHeaderExportDto>(),
-                sheetName ?? "物料凭证数据",
+                sheetName ?? "MaterialDocumentHeader",
                 fileName ?? "物料凭证导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMaterialDocumentHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "物料凭证数据",
+            sheetName ?? "MaterialDocumentHeader",
             fileName ?? "物料凭证导出.xlsx");
     }
 

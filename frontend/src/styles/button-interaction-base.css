@@ -4,46 +4,51 @@
  * 文件名称：button-interaction-base.css
  * 创建时间：2026-06-01
  * 创建人：Takt365(Cursor AI)
- * 功能描述：-button-* 通用交互（布局/hover/禁用/plain/圆形；配色 token 见 button-base.css）
+ * 功能描述：takt-button-* 通用交互（布局/hover/禁用/plain/圆形；配色见 button-base；plain/下拉字色走 --takt-btn-ink 适配明暗主题对比度）
  *
  * 版权信息：Copyright (c) 2025 Takt  All rights reserved.
  * 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
  * ======================================== */
 
-/* ---------- 操作列下拉：字色 / hover（与 plain-borderless 同源 --takt-btn-tone） ---------- */
+/*
+ * --takt-btn-ink：动作色与当前主题字色混合。
+ * 明亮主题拉深浅色 tone；暗色主题提亮深色 tone，保证 plain / 操作列下拉 idle 可读。
+ */
+/* ---------- 基础布局与过渡 ---------- */
+[class*='takt-button-'],
+.takt-button {
+  --takt-btn-ink: color-mix(in srgb, var(--takt-btn-tone) 58%, var(--ant-color-text) 42%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+/* ---------- 操作列下拉：字色 / hover（与 plain-borderless 同源 --takt-btn-ink） ---------- */
 .takt-action-column-dropdown-menu [class*='takt-button-'].ant-menu-item,
 .takt-action-column-dropdown [class*='takt-button-'].ant-menu-item,
 .takt-action-column-dropdown-menu [class*='takt-button-'].ant-dropdown-menu-item,
 .takt-action-column-dropdown [class*='takt-button-'].ant-dropdown-menu-item {
-  color: var(--takt-btn-tone) !important;
+  color: var(--takt-btn-ink) !important;
 }
 
 .takt-action-column-dropdown-menu [class*='takt-button-'].ant-menu-item:is(:hover, .ant-menu-item-active):not(.ant-menu-item-disabled),
 .takt-action-column-dropdown [class*='takt-button-'].ant-menu-item:is(:hover, .ant-menu-item-active):not(.ant-menu-item-disabled),
 .takt-action-column-dropdown-menu [class*='takt-button-'].ant-dropdown-menu-item:hover:not(.ant-dropdown-menu-item-disabled),
 .takt-action-column-dropdown [class*='takt-button-'].ant-dropdown-menu-item:hover:not(.ant-dropdown-menu-item-disabled) {
-  background-color: var(--takt-btn-tone) !important;
-  color: var(--takt-btn-fg-solid) !important;
+  background-color: var(--takt-btn-ink) !important;
+  color: var(--ant-color-bg-container) !important;
 }
 
 .takt-action-column-dropdown-menu [class*='takt-button-'].ant-menu-item:is(:hover, .ant-menu-item-active):not(.ant-menu-item-disabled) :is(i, svg, .anticon),
 .takt-action-column-dropdown [class*='takt-button-'].ant-menu-item:is(:hover, .ant-menu-item-active):not(.ant-menu-item-disabled) :is(i, svg, .anticon) {
-  color: var(--takt-btn-fg-solid) !important;
+  color: var(--ant-color-bg-container) !important;
 }
 
 .takt-action-column-dropdown-menu [class*='takt-button-'].ant-menu-item :is(i, svg, .anticon),
 .takt-action-column-dropdown [class*='takt-button-'].ant-menu-item :is(i, svg, .anticon) {
   color: currentColor;
-}
-
-/* ---------- 基础布局与过渡 ---------- */
-[class*='takt-button-'],
-.takt-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
 }
 
 [class*='takt-button-']:is(:focus, :focus-visible, :active) {
@@ -145,15 +150,15 @@
 [class*='takt-button-'].takt-button-plain {
   background-color: transparent !important;
   border: 1px solid currentColor !important;
-  border-color: var(--takt-btn-tone) !important;
-  color: var(--takt-btn-tone) !important;
+  border-color: var(--takt-btn-ink) !important;
+  color: var(--takt-btn-ink) !important;
 }
 
 .ant-btn[class*='takt-button-']:is(.takt-button-plain, .ant-btn-text, .ant-btn-link, .ant-btn-ghost):is(:hover, :focus, :focus-visible, :active):not(:disabled, .ant-btn-disabled, .ant-btn-loading) {
-  background-color: var(--takt-btn-tone) !important;
-  border-color: var(--takt-btn-tone) !important;
+  background-color: var(--takt-btn-ink) !important;
+  border-color: var(--takt-btn-ink) !important;
   border-width: 1px !important;
-  color: var(--takt-btn-fg-solid) !important;
+  color: var(--ant-color-bg-container) !important;
   outline: none;
   box-shadow: none;
 }
@@ -161,10 +166,10 @@
 /* Plain 选中态（工具栏右侧筛选等）：与 hover 同色，依赖各 .takt-button-{action} 的 --takt-btn-* */
 .ant-btn[class*='takt-button-'].takt-button-plain.takt-button-plain-active:not(:disabled, .ant-btn-disabled, .ant-btn-loading),
 [class*='takt-button-'].takt-button-plain.takt-button-plain-active:not(:disabled, .ant-btn-disabled, .ant-btn-loading) {
-  background-color: var(--takt-btn-tone) !important;
-  border-color: var(--takt-btn-tone) !important;
+  background-color: var(--takt-btn-ink) !important;
+  border-color: var(--takt-btn-ink) !important;
   border-width: 1px !important;
-  color: var(--takt-btn-fg-solid) !important;
+  color: var(--ant-color-bg-container) !important;
 }
 
 .ant-btn[class*='takt-button-']:is(.takt-button-plain, .ant-btn-text, .ant-btn-link, .ant-btn-ghost):is(:disabled, .ant-btn-disabled),
@@ -192,7 +197,7 @@
   gap: 0;
   background-color: transparent !important;
   border: 1px solid currentColor !important;
-  border-color: var(--takt-btn-tone) !important;
+  border-color: var(--takt-btn-ink) !important;
 }
 
 [class*='takt-button-'].takt-button-plain.takt-button-plain-icon-only.ant-btn-lg {
@@ -213,15 +218,15 @@
   background-color: transparent !important;
   border: none !important;
   border-width: 0 !important;
-  color: var(--takt-btn-tone) !important;
+  color: var(--takt-btn-ink) !important;
   gap: 8px;
 }
 
 .ant-btn[class*='takt-button-'].takt-button-plain-borderless:is(:hover, :focus, :focus-visible, :active):not(:disabled, .ant-btn-disabled, .ant-btn-loading) {
-  background-color: var(--takt-btn-tone) !important;
+  background-color: var(--takt-btn-ink) !important;
   border-color: transparent !important;
   border-width: 0 !important;
-  color: var(--takt-btn-fg-solid) !important;
+  color: var(--ant-color-bg-container) !important;
   outline: none;
   box-shadow: none;
 }

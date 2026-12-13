@@ -295,7 +295,7 @@ public class TaktEcPurService : TaktServiceBase, ITaktEcPurService
     public async Task<(string fileName, byte[] content)> GetEcPurTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEcPurTemplateDto>(
-            sheetName ?? "设变采购执行导入模板",
+            sheetName ?? "EcPurTpl",
             fileName ?? "设变采购执行导入模板.xlsx");
     }
 
@@ -310,7 +310,7 @@ public class TaktEcPurService : TaktServiceBase, ITaktEcPurService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEcPurImportDto>(fileStream, sheetName ?? "设变采购执行导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEcPurImportDto>(fileStream, sheetName ?? "EcPurTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -370,13 +370,13 @@ public class TaktEcPurService : TaktServiceBase, ITaktEcPurService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEcPurExportDto>(),
-                sheetName ?? "设变采购执行数据",
+                sheetName ?? "EcPur",
                 fileName ?? "设变采购执行导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEcPurExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "设变采购执行数据",
+            sheetName ?? "EcPur",
             fileName ?? "设变采购执行导出.xlsx");
     }
 

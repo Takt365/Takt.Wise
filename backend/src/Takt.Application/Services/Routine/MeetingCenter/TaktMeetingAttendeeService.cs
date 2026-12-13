@@ -230,7 +230,7 @@ public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeS
     public async Task<(string fileName, byte[] content)> GetMeetingAttendeeTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMeetingAttendeeTemplateDto>(
-            sheetName ?? "参会人员导入模板",
+            sheetName ?? "MeetingAttendeeTpl",
             fileName ?? "参会人员导入模板.xlsx");
     }
 
@@ -245,7 +245,7 @@ public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMeetingAttendeeImportDto>(fileStream, sheetName ?? "参会人员导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMeetingAttendeeImportDto>(fileStream, sheetName ?? "MeetingAttendeeTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -298,7 +298,7 @@ public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMeetingAttendeeExportDto>(),
-                sheetName ?? "参会人员数据",
+                sheetName ?? "MeetingAttendee",
                 fileName ?? "参会人员导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -307,13 +307,13 @@ public class TaktMeetingAttendeeService : TaktServiceBase, ITaktMeetingAttendeeS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMeetingAttendeeExportDto>(),
-                sheetName ?? "参会人员数据",
+                sheetName ?? "MeetingAttendee",
                 fileName ?? "参会人员导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMeetingAttendeeExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "参会人员数据",
+            sheetName ?? "MeetingAttendee",
             fileName ?? "参会人员导出.xlsx");
     }
 

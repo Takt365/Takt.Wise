@@ -88,10 +88,17 @@ internal sealed class TaktEcDeptExecPipeline<TEntity> : ITaktEcDeptExecPipeline
         _afterBind = afterBind;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 部门编码（TaktDept.DeptCode；本表固定课别，如 D0420）
+    /// </summary>
     public string DeptCode { get; }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 按设变单号与执行去重键查询
+    /// </summary>
+    /// <param name="ecCode">设变单号</param>
+    /// <param name="grainKey">执行去重键</param>
+    /// <returns>执行行；没有时 null</returns>
     public async Task<object?> QueryByGrainAsync(string ecCode, string grainKey)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(ecCode);
@@ -99,7 +106,11 @@ internal sealed class TaktEcDeptExecPipeline<TEntity> : ITaktEcDeptExecPipeline
         return await _repository.FirstAsync(x => x.EcCode == ecCode && SqlFunc.ToString(x.EcGrainKey) == grainKey);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 按设变单号查询
+    /// </summary>
+    /// <param name="ecCode">设变单号</param>
+    /// <returns>执行行</returns>
     public async Task<List<object>> QueryByEcCodeAsync(string ecCode)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(ecCode);
@@ -107,7 +118,15 @@ internal sealed class TaktEcDeptExecPipeline<TEntity> : ITaktEcDeptExecPipeline
         return list.Cast<object>().ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 新建或复用后同步明细冗余字段。控制范围只在新建时写入。
+    /// </summary>
+    /// <param name="detail">设变明细</param>
+    /// <param name="existing">已有执行行；空则新建</param>
+    /// <param name="lineNumber">新建行号</param>
+    /// <param name="applyNotRelatedAuto">是否写入无关自动完成</param>
+    /// <param name="masterControlScope">技术课主表控制范围</param>
+    /// <returns>绑定后的执行实体</returns>
     public object Bind(TaktEcDetail detail, object? existing, int lineNumber, bool applyNotRelatedAuto, int masterControlScope)
     {
         ArgumentNullException.ThrowIfNull(detail);
@@ -121,7 +140,9 @@ internal sealed class TaktEcDeptExecPipeline<TEntity> : ITaktEcDeptExecPipeline
         return exec;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 保存
+    /// </summary>
     public async Task<object> SaveAsync(object exec, bool isNew)
     {
         var entity = exec as TEntity ?? throw new ArgumentException("执行实体类型与部门链路不匹配", nameof(exec));
@@ -133,7 +154,9 @@ internal sealed class TaktEcDeptExecPipeline<TEntity> : ITaktEcDeptExecPipeline
         return entity;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 按设变单号删除
+    /// </summary>
     public Task DeleteByEcCodeAsync(string ecCode)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(ecCode);

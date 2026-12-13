@@ -189,7 +189,7 @@ public class TaktEmployeeReassignmentService : TaktServiceBase, ITaktEmployeeRea
     public async Task<(string fileName, byte[] content)> GetEmployeeReassignmentTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEmployeeReassignmentTemplateDto>(
-            sheetName ?? "员工调动导入模板",
+            sheetName ?? "EmployeeReassignmentTpl",
             fileName ?? "员工调动导入模板.xlsx");
     }
 
@@ -204,7 +204,7 @@ public class TaktEmployeeReassignmentService : TaktServiceBase, ITaktEmployeeRea
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeReassignmentImportDto>(fileStream, sheetName ?? "员工调动导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeReassignmentImportDto>(fileStream, sheetName ?? "EmployeeReassignmentTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -243,7 +243,7 @@ public class TaktEmployeeReassignmentService : TaktServiceBase, ITaktEmployeeRea
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeReassignmentExportDto>(),
-                sheetName ?? "员工调动数据",
+                sheetName ?? "EmployeeReassignment",
                 fileName ?? "员工调动导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -252,13 +252,13 @@ public class TaktEmployeeReassignmentService : TaktServiceBase, ITaktEmployeeRea
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeReassignmentExportDto>(),
-                sheetName ?? "员工调动数据",
+                sheetName ?? "EmployeeReassignment",
                 fileName ?? "员工调动导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEmployeeReassignmentExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "员工调动数据",
+            sheetName ?? "EmployeeReassignment",
             fileName ?? "员工调动导出.xlsx");
     }
 

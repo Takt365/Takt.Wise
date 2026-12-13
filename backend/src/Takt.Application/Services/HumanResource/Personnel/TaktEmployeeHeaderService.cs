@@ -156,23 +156,31 @@ public class TaktEmployeeHeaderService : TaktServiceBase, ITaktEmployeeHeaderSer
         return dto;    }
 
     /// <summary>
-    /// 获取员工选项列表（DictValue=Id，ExtValue=EmployeeName）
+    /// 获取员工选项列表（DictValue=Id，ExtValue=EmployeeName；仅试用期/正式，排除离职/退休）
     /// </summary>
-    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
-    /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
+    /// <param name="plantCode">工厂代码（可选；员工主档无工厂列，保留签名兼容，忽略）</param>
+    /// <param name="keyword">搜索关键字（可选，模糊匹配编码/姓名）</param>
     /// <returns>下拉选项</returns>
     public async Task<List<TaktSelectOption>> GetEmployeeHeaderOptionsAsync(string? plantCode = null, string? keyword = null)
     {
         EnsureThreeLayerContext();
+        // 字典 humanresource_personnel_employee_status：1=试用期 2=正式 3=离职 4=退休（❌ 勿当 sys_normal_disable 只取 1）
+        _ = plantCode;
+        var normalizedKeyword = keyword?.Trim();
         var list = await _employeeRepository.GetListAsync(
-            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.EmployeeStatus == 1,
-            x => x.EmployeeName ?? string.Empty,
+            x => x.TenantCode == CurrentTenantCode
+                && x.CompanyCode == CurrentCompanyCode
+                && (x.EmployeeStatus == 1 || x.EmployeeStatus == 2)
+                && (string.IsNullOrEmpty(normalizedKeyword)
+                    || (x.EmployeeCode != null && x.EmployeeCode.Contains(normalizedKeyword))
+                    || (x.EmployeeName != null && x.EmployeeName.Contains(normalizedKeyword))),
+            x => x.EmployeeName!,
             false);
         return list.Select(e => new TaktSelectOption
         {
-            DictValue = e.Id,
-            DictLabel = e.EmployeeName ?? e.EmployeeCode,
-            ExtValue = e.EmployeeName,
+            DictValue = e.Id.ToString(),
+            DictLabel = string.IsNullOrWhiteSpace(e.EmployeeName) ? e.EmployeeCode : e.EmployeeName,
+            ExtValue = e.EmployeeCode,
         }).ToList();
     }
 
@@ -338,7 +346,7 @@ public class TaktEmployeeHeaderService : TaktServiceBase, ITaktEmployeeHeaderSer
     public async Task<(string fileName, byte[] content)> GetEmployeeHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEmployeeHeaderTemplateDto>(
-            sheetName ?? "员工导入模板",
+            sheetName ?? "EmployeeHeaderTpl",
             fileName ?? "员工导入模板.xlsx");
     }
 
@@ -353,7 +361,7 @@ public class TaktEmployeeHeaderService : TaktServiceBase, ITaktEmployeeHeaderSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeHeaderImportDto>(fileStream, sheetName ?? "员工导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeHeaderImportDto>(fileStream, sheetName ?? "EmployeeHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -404,7 +412,7 @@ public class TaktEmployeeHeaderService : TaktServiceBase, ITaktEmployeeHeaderSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeHeaderExportDto>(),
-                sheetName ?? "员工数据",
+                sheetName ?? "EmployeeHeader",
                 fileName ?? "员工导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -413,13 +421,13 @@ public class TaktEmployeeHeaderService : TaktServiceBase, ITaktEmployeeHeaderSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeHeaderExportDto>(),
-                sheetName ?? "员工数据",
+                sheetName ?? "EmployeeHeader",
                 fileName ?? "员工导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEmployeeHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "员工数据",
+            sheetName ?? "EmployeeHeader",
             fileName ?? "员工导出.xlsx");
     }
 

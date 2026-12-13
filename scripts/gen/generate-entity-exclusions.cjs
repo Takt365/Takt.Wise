@@ -29,6 +29,11 @@ const RBAC_ASSOCIATION_ENTITY_SHORT_NAMES = new Set([
 
 /**
  * 无实体、手工维护的独立应用服务（跳过服务/控制器脚本扫描）
+ *
+ * 硬规则（12-crud §六·五 / 15-codegen §5.0）：
+ * 凡不属于标准 CRUD 十一项的扩展能力，必须全栈独立（OpsDtos + OpsService + OpsController
+ * + 前端 {biz}Ops.types.ts / {biz}Ops.api.ts），并在此登记；禁止写进可被 generate-* 覆盖的 CRUD 文件。
+ * 参照：TaktHelpTicketWorkflow、TaktMailTicketOps。
  */
 const MANUAL_STANDALONE_SERVICE_ENTITY_NAMES = new Set([
   'TaktAuth',
@@ -38,6 +43,7 @@ const MANUAL_STANDALONE_SERVICE_ENTITY_NAMES = new Set([
   'TaktProductionOrderFormFill',
   'TaktCustomerServiceStat',
   'TaktHelpTicketWorkflow',
+  'TaktMailTicketOps',
 ]);
 
 /**
@@ -152,7 +158,11 @@ function entityShortFromDtoFileName(dtoFileName) {
 /**
  * 含大量手工商业务方法的应用服务实体（禁止 generate-services / generate-controllers 覆盖）
  * 扫描阶段仍须能定位 ITaktXxxService；跳过逻辑在 process 阶段（与 generate-services-from-dtos 一致）
- * 附加 API 放同目录 *Extra*.cs 或本服务手工商文件；流水线仅生成标准 CRUD 时请勿列入本表
+ *
+ * 硬规则：扩展 API **不得**写在 CRUD 服务「扩展区」指望 generate 保留——须独立 Ops/Workflow/Stat
+ * 并登记 MANUAL_STANDALONE（见上）。本表仅用于：Create/Update 等标准方法内含不可再生钩子
+ * （如 MailTicket 调 Ops 校验/写历史）时保护整份 CRUD 服务不被覆盖。
+ *
  * BillOfMaterialHeader：BOM 展开见独立 Explosion；
  * DictLine：CreateDictSnapshotAsync / GetDataDictAllAsync；
  * Configurable：运行时查询；EcTe / AssyOutputHeader：来源导入扩展；FlowInstance：实例统计
@@ -168,6 +178,7 @@ const MANUAL_SERVICE_ENTITY_SHORT_NAMES = new Set([
   'EcTe',
   'AssyOutputHeader',
   'FlowInstance',
+  'MailTicket',
 ]);
 
 /**

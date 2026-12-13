@@ -15,9 +15,9 @@ export default {
     app: {
       title: "TaktWise",
       name: "TaktWise",
-      productcode: "TP-MES-PRO",
+      productcode: "mes-local-ent",
       slogan: "お客様のテンポに、ラインを合わせる。",//"タクト駆動のスマート製造",
-      tagline: "タクトを計算 · バランスを見る · ラインを調整",//"実用 · シンプル · 柔軟",
+      tagline: "タクトを計算 · バランスを調整 · ラインを安定",//"実用 · シンプル · 柔軟",
     },
     api: {
       connect: {

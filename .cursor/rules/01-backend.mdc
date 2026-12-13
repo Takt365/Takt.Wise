@@ -299,9 +299,11 @@ HTTP 路由、权限末段与前端 API 完整映射见 `@.cursor/rules/12-crud.
 ## 九、Agent 约束
 
 - 新建控制器/服务：先读参照文件；CRUD 全栈基线见 `@.cursor/rules/12-crud.mdc`（单表/主子表/树表均须）；清单 `.cursor/skills/12-crud/`
+- **非标准 CRUD 扩展（硬规则）**：DTO/Service/Controller **必须**独立（`12-crud` §六·五）；登记 `MANUAL_STANDALONE`；参照 `TaktMailTicketOps` / `TaktHelpTicketWorkflow`
 - 禁止无 `Takt` 前缀的类/文件名
 - 禁止控制器内写 SqlSugar 查询
 - 私有方法（`QueryExpression`、`FillXxxDto`）也需完整 XML 注释
+- **禁止 `/// <inheritdoc />`**（实现类/override/显式接口实现均不例外）：实现类公共方法必须自带完整 `<summary>`、`<param>`、`<returns>`，与接口一致（`00-project` §二 §3）
 - 控制器必须复数、应用服务必须单数（见 §三、§四、§八）
 - 新增 i18n 种子：强制执行 `00-project` §1.6；新增菜单/按钮权限：强制执行 §1.7
 - 新建/修改工具类（Helper/Utils）：见 `@.cursor/rules/04-utils-csharp.mdc`

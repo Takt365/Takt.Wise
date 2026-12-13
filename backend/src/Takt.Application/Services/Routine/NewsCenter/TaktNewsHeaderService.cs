@@ -14,6 +14,7 @@ using System.Linq.Expressions;
 using Mapster;
 using SqlSugar;
 using Takt.Application.Dtos.Routine.NewsCenter;
+using Takt.Application.Services.Foundation;
 using Takt.Domain.Entities.Routine.NewsCenter;
 using Takt.Domain.Interfaces;
 using Takt.Domain.Repositories;
@@ -32,6 +33,7 @@ public class TaktNewsHeaderService : TaktServiceBase, ITaktNewsHeaderService
     private readonly ITaktApprovalRepository<TaktNewsHeader> _newsRepository;
     private readonly ITaktSortOrderGenerator _sortOrderGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
+    private readonly ITaktPublishAudienceNotifyService _publishAudienceNotifyService;
 
     /// <summary>
     /// 构造函数
@@ -39,12 +41,14 @@ public class TaktNewsHeaderService : TaktServiceBase, ITaktNewsHeaderService
     /// <param name="newsRepository">新闻中心仓储</param>
     /// <param name="sortOrderGenerator">排序号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
+    /// <param name="publishAudienceNotifyService">发布受众站内信</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktNewsHeaderService(
         ITaktApprovalRepository<TaktNewsHeader> newsRepository,
         ITaktSortOrderGenerator sortOrderGenerator,
         ITaktUniqueValidator uniqueValidator,
+        ITaktPublishAudienceNotifyService publishAudienceNotifyService,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -52,6 +56,7 @@ public class TaktNewsHeaderService : TaktServiceBase, ITaktNewsHeaderService
         _newsRepository = newsRepository;
         _sortOrderGenerator = sortOrderGenerator;
         _uniqueValidator = uniqueValidator;
+        _publishAudienceNotifyService = publishAudienceNotifyService;
     }
 
     /// <summary>
@@ -212,9 +217,38 @@ public class TaktNewsHeaderService : TaktServiceBase, ITaktNewsHeaderService
         {
             throw new TaktBusinessException("新闻中心不存在");
         }
+        var oldStatus = entity.NewsStatus;
         entity.NewsStatus = dto.NewsStatus;
         await _newsRepository.UpdateAsync(entity);
+        if (dto.NewsStatus == 1 && oldStatus != 1)
+        {
+            await NotifyNewsPublishedAsync(entity);
+        }
         return await GetNewsByIdAsync(dto.NewsHeaderId) ?? throw new TaktBusinessException("新闻中心不存在");
+    }
+
+    /// <summary>
+    /// 新闻发布后按 TargetScope 落库站内信（通用受众通知）
+    /// </summary>
+    /// <param name="entity">新闻实体</param>
+    /// <returns>异步任务</returns>
+    private async Task NotifyNewsPublishedAsync(TaktNewsHeader entity)
+    {
+        var body = !string.IsNullOrWhiteSpace(entity.NewsSummary)
+            ? entity.NewsSummary!.Trim()
+            : TaktStringHelper.Truncate(TaktStringHelper.RemoveHtmlTags(entity.NewsContent ?? string.Empty), 200);
+        await _publishAudienceNotifyService.NotifyAudienceAsync(new TaktPublishAudienceNotifyRequest
+        {
+            TargetScope = entity.TargetScope,
+            TargetDepartments = entity.TargetDepartments,
+            TargetUsers = entity.TargetUsers,
+            MessageTitle = $"【新闻】{entity.NewsTitle}",
+            MessageContent = string.IsNullOrWhiteSpace(body)
+                ? $"新闻「{entity.NewsTitle}」已发布，请登录系统查看。"
+                : body,
+            MessageExtData = $"{{\"biz\":\"news\",\"id\":\"{entity.Id}\",\"code\":\"{entity.NewsCode}\"}}",
+            PlantCode = entity.PlantCode
+        });
     }
 
     /// <summary>
@@ -243,7 +277,7 @@ public class TaktNewsHeaderService : TaktServiceBase, ITaktNewsHeaderService
     public async Task<(string fileName, byte[] content)> GetNewsTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktNewsHeaderTemplateDto>(
-            sheetName ?? "新闻中心导入模板",
+            sheetName ?? "NewsHeaderTpl",
             fileName ?? "新闻中心导入模板.xlsx");
     }
 
@@ -258,7 +292,7 @@ public class TaktNewsHeaderService : TaktServiceBase, ITaktNewsHeaderService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktNewsHeaderImportDto>(fileStream, sheetName ?? "新闻中心导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktNewsHeaderImportDto>(fileStream, sheetName ?? "NewsHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -315,7 +349,7 @@ public class TaktNewsHeaderService : TaktServiceBase, ITaktNewsHeaderService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktNewsHeaderExportDto>(),
-                sheetName ?? "新闻中心数据",
+                sheetName ?? "NewsHeader",
                 fileName ?? "新闻中心导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -324,13 +358,13 @@ public class TaktNewsHeaderService : TaktServiceBase, ITaktNewsHeaderService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktNewsHeaderExportDto>(),
-                sheetName ?? "新闻中心数据",
+                sheetName ?? "NewsHeader",
                 fileName ?? "新闻中心导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktNewsHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "新闻中心数据",
+            sheetName ?? "NewsHeader",
             fileName ?? "新闻中心导出.xlsx");
     }
 

@@ -47,7 +47,7 @@ export default {
     },
     confirm: {
       resume: "プロセス「{name}」を再開しますか？",
-      revoke: "プロセス「{name}」を取り消しますか？",
+      revoke: "プロセス「{name}」を下書きに戻しますか？戻した後に修正して再提出できます。",
     },
     msg: {
       suspend: {

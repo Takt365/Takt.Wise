@@ -34,9 +34,14 @@ description: >-
 - [ ] 6. 列表/详情/导入导出：实现要点见 01-backend §五；路由/权限见 12-crud §三
 - [ ] 7. i18n 种子 + 菜单 Permission（00-project §1.6 / §1.7）
 - [ ] 8. 分页：QueryExpression + GetPagedAsync；pageSize clamp（06-overflow-csharp）
-- [ ] 9. XML 注释：类、公开方法、QueryExpression/FillXxxDto；实体字段 summary 含字典/冗余等，ColumnDescription 保持短标题
+- [ ] 9. XML 注释：类、公开方法（实现类自带完整 summary/param/returns，❌ 禁止 `<inheritdoc />`）、QueryExpression/FillXxxDto；实体字段 summary 含字典/冗余等，ColumnDescription 保持短标题
 - [ ] 10. 空行：03-format-blank-lines
+- [ ] 11. 非 CRUD 扩展：独立 OpsDtos/Service/Controller + `MANUAL_STANDALONE`（12-crud §六·五）
 ```
+
+## 非标准 CRUD 扩展（硬规则）
+
+扩展能力（非十一项 CRUD）**禁止**写入可生成的 `Takt{Biz}Dtos` / `Takt{Biz}Service` / `Takt{Biz}sController`。须独立 `*Ops*`（或 Workflow/Stat）全套并登记 `MANUAL_STANDALONE`。参照：`TaktMailTicketOps`、`TaktHelpTicketWorkflow`。
 
 ## 分层铁律
 

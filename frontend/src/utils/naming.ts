@@ -30,6 +30,39 @@ export function taktDefaultExcelSheetName(entityTypeName: string): string {
   return n;
 }
 
+/** Excel 工作表名最长 31，与后端 toExcelSheetName 一致 */
+const TAKT_EXCEL_SHEET_NAME_MAX = 31;
+
+/**
+ * Excel 工作表名：去掉非法字符，最长 31。
+ * @param {string} name 原始工作表名
+ * @returns {string} 可写入工作簿的工作表名
+ */
+export function taktExcelSheetName(name: string): string {
+  const cleaned = (name || 'Data').replace(/[\\/?*[\]:]/g, ' ').replace(/\s+/g, ' ').trim() || 'Data';
+  return cleaned.length > TAKT_EXCEL_SHEET_NAME_MAX ? cleaned.slice(0, TAKT_EXCEL_SHEET_NAME_MAX) : cleaned;
+}
+
+/** 主子表工作簿：模板 sheet、模板文件基名、导出文件基名 */
+export type TaktHeaderLineWorkbookNames = { templateSheet: string; fileBase: string; exportFileBase: string };
+
+/**
+ * 主子表工作簿命名。
+ * 模板文件含主表和子表，基名去掉 Header 再加 Tpl（SalesForecastTpl）；模板主表 sheet 为实体短名 + Tpl。
+ * 导出同样含主表和子表，文件基名只去掉 Header（SalesForecast），不加 Tpl。
+ * @param {string} entityTypeName 主表实体类名，如 TaktSalesForecastHeader
+ * @returns {TaktHeaderLineWorkbookNames} 模板 sheet、模板文件基名、导出文件基名（均不含扩展名和时间戳）
+ */
+export function taktHeaderLineWorkbookNames(entityTypeName: string): TaktHeaderLineWorkbookNames {
+  const short = taktDefaultExcelSheetName(entityTypeName);
+  const biz = short.length > 6 && short.endsWith('Header') ? short.slice(0, -6) : short;
+  return {
+    templateSheet: taktExcelSheetName(`${short}Tpl`),
+    fileBase: `${biz}Tpl`,
+    exportFileBase: biz,
+  };
+}
+
 /** Excel 导出 sheet 名与文件基名 */
 export type TaktExcelEntityNames = { sheet: string; fileBase: string };
 

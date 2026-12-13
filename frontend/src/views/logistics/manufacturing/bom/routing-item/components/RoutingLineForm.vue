@@ -270,7 +270,16 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
-            <a-col :span="24">
+                        <a-col :span="24">
+              <a-form-item :label="pi.label('plantCode')" name="plantCode">
+                <a-input
+                  v-model:value="formState.plantCode"
+                  :placeholder="pi.ph('plantCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+<a-col :span="24">
               <a-form-item
                 :label="pi.label('tenantCode')"
                 name="tenantCode"
@@ -438,7 +447,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","routingHeaderId","routingCode","lineNumber","baseUnit","baseQuantity","standardMinutes","timeUnit","standardShorts","pointsUnit","pointsToMinutesRate","convertedMinutes","setupMinutes","teardownMinutes","isInspection","processDescription","processSegmentType","extJson","isObsolete","extField","remark"]
+const formFields = ["routingHeaderId","routingCode","lineNumber","baseUnit","baseQuantity","standardMinutes","timeUnit","standardShorts","pointsUnit","pointsToMinutesRate","convertedMinutes","setupMinutes","teardownMinutes","isInspection","processDescription","processSegmentType","extJson","isObsolete","plantCode","tenantCode","companyCode","cultureCode","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { useRoutingLineArgumentI18n } from '../composables/useRoutingLineArgumentI18n'
@@ -571,7 +580,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
     delete next.arguments
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
@@ -836,7 +844,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.routingLineId)
+  if (!props.formData?.routingLineId) {
+    applyScopeDefaults(formState, true)
+  }
   childRoutingLineArgumentRows.value = []
   routingLineArgumentTableRef.value?.resetRows?.()
   activeTab.value = 'tab-0'

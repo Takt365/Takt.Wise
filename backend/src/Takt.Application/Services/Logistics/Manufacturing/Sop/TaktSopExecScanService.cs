@@ -189,7 +189,7 @@ public class TaktSopExecScanService : TaktServiceBase, ITaktSopExecScanService
     public async Task<(string fileName, byte[] content)> GetSopExecScanTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSopExecScanTemplateDto>(
-            sheetName ?? "SOP物料扫码记录导入模板",
+            sheetName ?? "SopExecScanTpl",
             fileName ?? "SOP物料扫码记录导入模板.xlsx");
     }
 
@@ -204,7 +204,7 @@ public class TaktSopExecScanService : TaktServiceBase, ITaktSopExecScanService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSopExecScanImportDto>(fileStream, sheetName ?? "SOP物料扫码记录导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSopExecScanImportDto>(fileStream, sheetName ?? "SopExecScanTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -243,7 +243,7 @@ public class TaktSopExecScanService : TaktServiceBase, ITaktSopExecScanService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopExecScanExportDto>(),
-                sheetName ?? "SOP物料扫码记录数据",
+                sheetName ?? "SopExecScan",
                 fileName ?? "SOP物料扫码记录导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -252,13 +252,13 @@ public class TaktSopExecScanService : TaktServiceBase, ITaktSopExecScanService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopExecScanExportDto>(),
-                sheetName ?? "SOP物料扫码记录数据",
+                sheetName ?? "SopExecScan",
                 fileName ?? "SOP物料扫码记录导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSopExecScanExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "SOP物料扫码记录数据",
+            sheetName ?? "SopExecScan",
             fileName ?? "SOP物料扫码记录导出.xlsx");
     }
 

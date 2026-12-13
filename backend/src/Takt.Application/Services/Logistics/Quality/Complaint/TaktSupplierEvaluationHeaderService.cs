@@ -262,7 +262,7 @@ public class TaktSupplierEvaluationHeaderService : TaktServiceBase, ITaktSupplie
     public async Task<(string fileName, byte[] content)> GetSupplierEvaluationHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSupplierEvaluationHeaderTemplateDto>(
-            sheetName ?? "供应商评价考核导入模板",
+            sheetName ?? "SupplierEvaluationHeaderTpl",
             fileName ?? "供应商评价考核导入模板.xlsx");
     }
 
@@ -277,7 +277,7 @@ public class TaktSupplierEvaluationHeaderService : TaktServiceBase, ITaktSupplie
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSupplierEvaluationHeaderImportDto>(fileStream, sheetName ?? "供应商评价考核导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSupplierEvaluationHeaderImportDto>(fileStream, sheetName ?? "SupplierEvaluationHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -335,7 +335,7 @@ public class TaktSupplierEvaluationHeaderService : TaktServiceBase, ITaktSupplie
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSupplierEvaluationHeaderExportDto>(),
-                sheetName ?? "供应商评价考核数据",
+                sheetName ?? "SupplierEvaluationHeader",
                 fileName ?? "供应商评价考核导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -344,13 +344,13 @@ public class TaktSupplierEvaluationHeaderService : TaktServiceBase, ITaktSupplie
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSupplierEvaluationHeaderExportDto>(),
-                sheetName ?? "供应商评价考核数据",
+                sheetName ?? "SupplierEvaluationHeader",
                 fileName ?? "供应商评价考核导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSupplierEvaluationHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "供应商评价考核数据",
+            sheetName ?? "SupplierEvaluationHeader",
             fileName ?? "供应商评价考核导出.xlsx");
     }
 

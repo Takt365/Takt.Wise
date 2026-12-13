@@ -44,6 +44,12 @@ public interface ITaktSystemPropertyService
     Task<List<TaktSelectOption>> GetSystemPropertyOptionsAsync(string? plantCode = null, string? keyword = null);
 
     /// <summary>
+    /// 获取应用文案系统属性（common.page.app.*；允许未登录，按当前租户与公司请求头读取）
+    /// </summary>
+    /// <returns>属性键与多语言 JSON 值</returns>
+    Task<List<TaktAppSystemPropertyDto>> GetAppSystemPropertiesAsync();
+
+    /// <summary>
     /// 创建系统属性
     /// </summary>
     /// <param name="dto">创建DTO</param>

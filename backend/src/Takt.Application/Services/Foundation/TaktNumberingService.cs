@@ -285,7 +285,7 @@ public class TaktNumberingService : TaktServiceBase, ITaktNumberingService
     public async Task<(string fileName, byte[] content)> GetNumberingTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktNumberingTemplateDto>(
-            sheetName ?? "编码规则导入模板",
+            sheetName ?? "NumberingTpl",
             fileName ?? "编码规则导入模板.xlsx");
     }
 
@@ -301,7 +301,7 @@ public class TaktNumberingService : TaktServiceBase, ITaktNumberingService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktNumberingImportDto>(fileStream, sheetName ?? "编码规则导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktNumberingImportDto>(fileStream, sheetName ?? "NumberingTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -357,13 +357,13 @@ public class TaktNumberingService : TaktServiceBase, ITaktNumberingService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktNumberingExportDto>(),
-                sheetName ?? "编码规则数据",
+                sheetName ?? "Numbering",
                 fileName ?? "编码规则导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktNumberingExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "编码规则数据",
+            sheetName ?? "Numbering",
             fileName ?? "编码规则导出.xlsx");
     }
 

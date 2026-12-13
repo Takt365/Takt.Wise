@@ -16,17 +16,20 @@ export type TripHeaderRowRecord = TripHeader | Record<string, unknown>
 export interface TripHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<TripHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const tripHeaderMasterContextKey: InjectionKey<TripHeaderMasterContext> = Symbol('tripMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {TripHeaderMasterContext} 主表上下文
  */
-export function provideTripHeaderMasterContext(): TripHeaderMasterContext {
+export function provideTripHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): TripHeaderMasterContext {
   const selecmedMasterRow = ref<TripHeaderRowRecord | null>(null)
-  const ctx: TripHeaderMasterContext = { selecmedMasterRow }
+  const ctx: TripHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(tripHeaderMasterContextKey, ctx)
   return ctx
 }

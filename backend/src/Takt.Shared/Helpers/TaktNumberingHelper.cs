@@ -122,6 +122,7 @@ public static class TaktNumberingHelper
             "yyyy" => Assign("Annually", out resetPeriod),
             "yyyyq" => Assign("Quarterly", out resetPeriod),
             "yyyyww" => Assign("Weekly", out resetPeriod),
+            "yyyywwmw" => Assign("Weekly", out resetPeriod),
             "yyyyMM" => Assign("Monthly", out resetPeriod),
             "yyyymm" => Assign("Monthly", out resetPeriod),
             "yyyyMMdd" => Assign("Daily", out resetPeriod),
@@ -684,6 +685,7 @@ public static class TaktNumberingHelper
             "yyyy" => time.ToString("yyyy"),
             "yyyyq" => FormatYearQuarter(time),
             "yyyyww" => FormatYearWeek(time),
+            "yyyywwmw" => FormatYearWeekMonthWeek(time),
             "yyyymm" => time.ToString("yyyyMM"),
             "yyyymmdd" => time.ToString("yyyyMMdd"),
             "yyyymmddhh" => time.ToString("yyyyMMddHH"),
@@ -703,7 +705,7 @@ public static class TaktNumberingHelper
     }
 
     /// <summary>
-    /// 自然年加两位周次（ISO 周，周一为一周之始；如 202649）
+    /// 自然年加两位周次（ISO 周，周一为一周之始；如 202648）
     /// </summary>
     /// <param name="time">参考时间</param>
     /// <returns>yyyy + 两位周次</returns>
@@ -714,15 +716,40 @@ public static class TaktNumberingHelper
     }
 
     /// <summary>
+    /// 自然年 + 两位年内周次 + 两位月内周次（如 20264804）。
+    /// 年内周次为 ISO 周。月内周次取该周周四的日历日：1～7 为 01，8～14 为 02，15～21 为 03，22～28 为 04，29～31 为 05。
+    /// 同一周内任意一天得到同一编码。2026 年第 48 周的周四是 11 月 26 日，11 月 24 日也在这一周，属月内第 4 周。
+    /// </summary>
+    /// <param name="time">参考时间</param>
+    /// <returns>yyyy + 两位年内周次 + 两位月内周次</returns>
+    public static string FormatYearWeekMonthWeek(DateTime time)
+    {
+        var thursday = GetIsoWeekThursday(time);
+        var (year, week) = GetIsoYearWeek(thursday);
+        var monthWeek = (thursday.Day - 1) / 7 + 1;
+        return $"{year:0000}{week:00}{monthWeek:00}";
+    }
+
+    /// <summary>
+    /// 该日所在 ISO 周的周四（周次与周年都由周四决定）
+    /// </summary>
+    /// <param name="time">参考时间</param>
+    /// <returns>周四的日期</returns>
+    private static DateTime GetIsoWeekThursday(DateTime time)
+    {
+        var date = time.Date;
+        var day = date.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)date.DayOfWeek;
+        return date.AddDays(4 - day);
+    }
+
+    /// <summary>
     /// ISO 周年与周次（周四所在自然年；周次 1～53）
     /// </summary>
     /// <param name="time">参考时间</param>
     /// <returns>周年与周次</returns>
     public static (int Year, int Week) GetIsoYearWeek(DateTime time)
     {
-        var date = time.Date;
-        var day = date.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)date.DayOfWeek;
-        var thursday = date.AddDays(4 - day);
+        var thursday = GetIsoWeekThursday(time);
         var year = thursday.Year;
         var yearStart = new DateTime(year, 1, 1);
         var yearStartDay = yearStart.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)yearStart.DayOfWeek;

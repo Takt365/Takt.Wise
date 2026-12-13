@@ -97,6 +97,38 @@
           </a-form-item>
 
           <a-form-item
+            :label="t('common.page.entity.tenantcode')"
+            name="tenantCode"
+          >
+            <a-input
+              v-model:value="mainFormState.tenantCode"
+              disabled
+            />
+          </a-form-item>
+
+          <a-form-item
+            name="extField"
+            class="takt-form-item-ext-field"
+          >
+            <template #label>
+              <span class="takt-form-ext-field-label">
+                <a-tooltip :title="t('common.page.entity.extfieldhint')" placement="top">
+                  <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+                </a-tooltip>
+                <span>{{ t('common.page.entity.extfield') }}</span>
+              </span>
+            </template>
+            <a-textarea
+              v-model:value="mainFormState.extField"
+              :placeholder="t('common.page.form.placeholder.extfield')"
+              :rows="4"
+              show-count
+              :maxlength="400"
+              allow-clear
+            />
+          </a-form-item>
+
+          <a-form-item
             :label="t('common.page.entity.remark')"
             name="remark"
           >
@@ -297,6 +329,8 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { RiQuestionLine } from '@remixicon/vue'
+import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { adaptGeneratedRecord } from '@/utils/taktExternalNormalize'
 import { PlusOutlined } from '@ant-design/icons-vue'
 import type { Rule } from 'ant-design-vue/es/form'
@@ -305,11 +339,13 @@ import type { DictHeader, DictHeaderCreate, DictHeaderUpdate } from '@/types/fou
 import type { DictLine } from '@/types/foundation/dictLine.types'
 
 const { t } = useI18n()
+const tenantStore = useTenantStore()
 
 /** 主表表单状态：`DictHeaderCreate` 中 `dictScript`/`remark` 为可选时推断为 `string | undefined`，与 `a-textarea` 在 exactOptionalPropertyTypes 下要求的 `value: string | number` 不兼容，故在此收窄为必填 `string`（空串表示无内容）。 */
-type DictHeaderMainFormState = Omit<DictHeaderCreate, 'dictScript' | 'remark'> & {
+type DictHeaderMainFormState = Omit<DictHeaderCreate, 'dictScript' | 'remark' | 'extField'> & {
   dictScript: string
   remark: string
+  extField: string
   dictHeaderId?: string
 }
 
@@ -392,6 +428,8 @@ const mainFormState = reactive<DictHeaderMainFormState>({
   dictScript: '',
   isBuiltIn: 1,
   dictStatus: 1,
+  tenantCode: '',
+  extField: '',
   remark: ''
 })
 
@@ -503,6 +541,8 @@ watch(
         dictScript: newData.dictScript || '',
         isBuiltIn: newData.isBuiltIn ?? 1,
         dictStatus: newData.dictStatus ?? 1,
+        tenantCode: newData.tenantCode || tenantStore.tenantCode || '',
+        extField: newData.extField || '',
         remark: newData.remark || ''
       })
 
@@ -518,6 +558,8 @@ watch(
         dictScript: '',
         isBuiltIn: 1,
         dictStatus: 1,
+        tenantCode: tenantStore.tenantCode || '',
+        extField: '',
         remark: ''
       })
       lines.value = []
@@ -578,6 +620,8 @@ const getFormData = (): DictHeaderCreate | DictHeaderUpdate => {
     dictScript: mainFormState.dictScript || undefined,
     isBuiltIn: mainFormState.isBuiltIn,
     dictStatus: mainFormState.dictStatus,
+    tenantCode: mainFormState.tenantCode || tenantStore.tenantCode || '',
+    extField: mainFormState.extField || undefined,
     remark: mainFormState.remark || undefined,
     lines: lines.value
       .filter(item => item.dictLabel && item.dictValue) // 过滤空数据

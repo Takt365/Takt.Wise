@@ -16,17 +16,20 @@ export type AccountingVoucherHeaderRowRecord = AccountingVoucherHeader | Record<
 export interface AccountingVoucherHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<AccountingVoucherHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const accountingVoucherHeaderMasterContextKey: InjectionKey<AccountingVoucherHeaderMasterContext> = Symbol('voucherMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {AccountingVoucherHeaderMasterContext} 主表上下文
  */
-export function provideAccountingVoucherHeaderMasterContext(): AccountingVoucherHeaderMasterContext {
+export function provideAccountingVoucherHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): AccountingVoucherHeaderMasterContext {
   const selecmedMasterRow = ref<AccountingVoucherHeaderRowRecord | null>(null)
-  const ctx: AccountingVoucherHeaderMasterContext = { selecmedMasterRow }
+  const ctx: AccountingVoucherHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(accountingVoucherHeaderMasterContextKey, ctx)
   return ctx
 }

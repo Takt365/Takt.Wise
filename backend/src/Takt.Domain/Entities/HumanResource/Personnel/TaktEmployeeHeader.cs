@@ -96,9 +96,9 @@ public class TaktEmployeeHeader : TaktCompanyEntityBase
     [SugarColumn(ColumnName = "is_built_in", ColumnDescription = "内置", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int IsBuiltIn { get; set; } = 0;
     /// <summary>
-    /// 头像URL（展示用；档案附件明细见 EmployeeAttachments）
+    /// 头像（AccessUrl；表单 TaktUploadFile avatar 上传回写；档案附件明细见 EmployeeAttachments）
     /// </summary>
-    [SugarColumn(ColumnName = "avatar", ColumnDescription = "头像URL", ColumnDataType = "varchar", Length = 500, IsNullable = true)]
+    [SugarColumn(ColumnName = "avatar", ColumnDescription = "头像", ColumnDataType = "varchar", Length = 500, IsNullable = true)]
     public string? Avatar { get; set; }
 
     // ========================================

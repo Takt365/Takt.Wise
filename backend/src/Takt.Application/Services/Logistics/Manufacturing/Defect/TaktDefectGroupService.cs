@@ -267,7 +267,7 @@ public class TaktDefectGroupService : TaktServiceBase, ITaktDefectGroupService
     public async Task<(string fileName, byte[] content)> GetDefectGroupTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktDefectGroupTemplateDto>(
-            sheetName ?? "不良组主数据导入模板",
+            sheetName ?? "DefectGroupTpl",
             fileName ?? "不良组主数据导入模板.xlsx");
     }
 
@@ -282,7 +282,7 @@ public class TaktDefectGroupService : TaktServiceBase, ITaktDefectGroupService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktDefectGroupImportDto>(fileStream, sheetName ?? "不良组主数据导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktDefectGroupImportDto>(fileStream, sheetName ?? "DefectGroupTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -342,7 +342,7 @@ public class TaktDefectGroupService : TaktServiceBase, ITaktDefectGroupService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktDefectGroupExportDto>(),
-                sheetName ?? "不良组主数据数据",
+                sheetName ?? "DefectGroup",
                 fileName ?? "不良组主数据导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -351,13 +351,13 @@ public class TaktDefectGroupService : TaktServiceBase, ITaktDefectGroupService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktDefectGroupExportDto>(),
-                sheetName ?? "不良组主数据数据",
+                sheetName ?? "DefectGroup",
                 fileName ?? "不良组主数据导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktDefectGroupExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "不良组主数据数据",
+            sheetName ?? "DefectGroup",
             fileName ?? "不良组主数据导出.xlsx");
     }
 

@@ -159,6 +159,7 @@ public sealed class TaktQuartzJobExecutor
             finally
             {
                 stopwatch.Stop();
+                executeMessage = TaktQuartzSqlResultReader.PrefixSummarySubject(task.TaskName, executeMessage);
                 try
                 {
                     executionLog = await PersistExecutionResultAsync(
@@ -368,6 +369,7 @@ public sealed class TaktQuartzJobExecutor
             out var periodKey)
             ? periodKey
             : null;
+        var salesForecastCode = TaktQuartzSyncExecuteParamsHelper.TryReadSalesForecastCode(executeParams);
         using var runScope = TaktQuartzRunScope.Begin(sourceDatabase, targetDatabase, costingPeriod);
         var isSyncScript = IsQuartzSyncSqlScript(task.SqlScript);
         if (isSyncScript)
@@ -411,6 +413,7 @@ public sealed class TaktQuartzJobExecutor
             sourceDatabase,
             targetDatabase,
             costingPeriod,
+            salesForecastCode,
             cancellationToken);
         if (isSyncScript && !string.IsNullOrWhiteSpace(targetDatabase))
         {
@@ -421,6 +424,8 @@ public sealed class TaktQuartzJobExecutor
             // 脚本里未写库名的对象原来落在当前连接（目标库）。会话改到源库后，这些写入必须显式指向目标库。
             sql = QualifyUnqualifiedTargetObjects(sql, targetDatabase);
         }
+        // 任务脚本不按租户、公司隔离。原始命令不走 TaktQuartzContext 的 OnExecutingChangeSql，执行前去掉这两类等值条件。
+        sql = TaktQuartzContext.OmitTenantCompanyPredicates(sql);
         var dbHint = FormatRunDatabaseHint(sourceDatabase, targetDatabase, costingPeriod);
         TaktQuartzJobExecutionLogger.LogProgress(
             $"SQL 已解析，路径={task.SqlScript}，SqlLength={sql.Length}，Tenant={sqlTenantCode}，Company={task.CompanyCode}",

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/logistics/manufacturing/mds
 // 文件名称：salesForecastHeader.api.ts
-// 创建时间：2026-11-09
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/manufacturing/mds 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -35,7 +35,7 @@ const SALES_FORECAST_HEADER_API_BASE = 'TaktSalesForecastHeaders';
 
 /**
  * 获取销售预测列表（分页）
- * @param {any} queryDto 查询DTO
+ * @param {SalesForecastHeaderQuery} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<SalesForecastHeader>>} 分页结果
  */
 export function getSalesForecastHeaderList(queryDto: SalesForecastHeaderQuery): Promise<TaktPagedResult<SalesForecastHeader>> {
@@ -194,7 +194,7 @@ export function importSalesForecastHeader(file: globalThis.File, sheetName?: str
 
 /**
  * 导出销售预测
- * @param {any} query query
+ * @param {SalesForecastHeaderQuery} query query
  * @param {string} sheetName sheetName
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件

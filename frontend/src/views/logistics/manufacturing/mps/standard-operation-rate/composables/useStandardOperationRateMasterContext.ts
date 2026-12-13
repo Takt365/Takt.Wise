@@ -13,17 +13,20 @@ import type { StandardOperationRate } from '@/types/logistics/manufacturing/mps/
 export interface StandardOperationRateMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<StandardOperationRate | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const standardOperationRateMasterContextKey: InjectionKey<StandardOperationRateMasterContext> = Symbol('standard-operation-rateMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {StandardOperationRateMasterContext} 主表上下文
  */
-export function provideStandardOperationRateMasterContext(): StandardOperationRateMasterContext {
+export function provideStandardOperationRateMasterContext(listPeriodRange?: Ref<[string, string] | null>): StandardOperationRateMasterContext {
   const selecmedMasterRow = ref<StandardOperationRate | null>(null)
-  const ctx: StandardOperationRateMasterContext = { selecmedMasterRow }
+  const ctx: StandardOperationRateMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(standardOperationRateMasterContextKey, ctx)
   return ctx
 }

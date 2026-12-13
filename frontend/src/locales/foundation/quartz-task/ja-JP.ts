@@ -24,6 +24,8 @@ export default {
       accountingPeriodPlaceholder: '会計期間を選択',
       accountingPeriodRequired: '会計期間を選択してください',
       sourceHint: '選択したソース DB の会計期間で利益センター伝票を集計し材料費を計算します。新規は未登録行のみ。再計算は既存行を上書きし、変更前後の全項目を拡張フィールドへ追記します。',
+      targetPeriodModalTitle: 'ターゲット DB と会計期間を選択',
+      targetPeriodHint: 'ターゲット DB と会計期間の両方が必須です。その期間で数量または金額が負の行だけ絶対値にします。期間なしの Cron は当月を使います。',
       scope: 'このタスクは会社 {company}、工場 {plant} のみを対象にします。',
     },
     executeDb: {
@@ -34,6 +36,10 @@ export default {
       targetRequired: 'ターゲットデータベースを選択してください',
       hintTargetOnly: 'ソースは固定（または同一 DB 回填）です。書き込み先のテナント DB を選択してください。',
       hintSourceTarget: 'ステージング元と書き込み先テナント DB を選択してください。Cron は ExecuteParams に同キーが必要です。',
+      salesForecastCode: '販売予測コード',
+      salesForecastCodePlaceholder: '販売予測コードを入力',
+      salesForecastCodeRequired: '販売予測コードを入力してください',
+      hintSalesForecast: 'ターゲット DB と販売予測コードを指定します。',
     },
     signalr: {
       executeSucceeded: 'タスク {code} 実行成功（{duration}ms）',

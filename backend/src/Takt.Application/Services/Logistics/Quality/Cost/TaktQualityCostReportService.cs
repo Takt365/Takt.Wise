@@ -47,25 +47,46 @@ public class TaktQualityCostReportService : TaktServiceBase, ITaktQualityCostRep
         _db = db;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 当前页签工厂
+    /// </summary>
+    /// <param name="statTab">页签</param>
+    /// <param name="keyword">关键字</param>
+    /// <returns>选项</returns>
     public Task<List<TaktSelectOption>> GetQualityCostReportPlantOptionsAsync(string? statTab, string? keyword = null)
     {
         return DistinctAsync(statTab, null, keyword, "plant");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 当前页签维度
+    /// </summary>
+    /// <param name="statTab">页签</param>
+    /// <param name="plantCode">工厂</param>
+    /// <param name="keyword">关键字</param>
+    /// <returns>选项</returns>
     public Task<List<TaktSelectOption>> GetQualityCostReportDimensionOptionsAsync(string? statTab, string? plantCode, string? keyword = null)
     {
         return DistinctAsync(statTab, plantCode, keyword, "dimension");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 当前页签币种
+    /// </summary>
+    /// <param name="statTab">页签</param>
+    /// <param name="plantCode">工厂</param>
+    /// <param name="keyword">关键字</param>
+    /// <returns>选项</returns>
     public Task<List<TaktSelectOption>> GetQualityCostReportCurrencyOptionsAsync(string? statTab, string? plantCode, string? keyword = null)
     {
         return DistinctAsync(statTab, plantCode, keyword, "currency");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 分页查询
+    /// </summary>
+    /// <param name="queryDto">查询</param>
+    /// <returns>结果</returns>
     public async Task<TaktQualityCostReportResultDto> GetQualityCostReportListAsync(TaktQualityCostReportQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
@@ -81,7 +102,13 @@ public class TaktQualityCostReportService : TaktServiceBase, ITaktQualityCostRep
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导出
+    /// </summary>
+    /// <param name="query">查询</param>
+    /// <param name="sheetName">工作表</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportQualityCostReportAsync(
         TaktQualityCostReportQueryDto query,
         string? sheetName = null,

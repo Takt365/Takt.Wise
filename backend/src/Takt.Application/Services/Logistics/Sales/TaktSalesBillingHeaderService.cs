@@ -239,7 +239,7 @@ public class TaktSalesBillingHeaderService : TaktServiceBase, ITaktSalesBillingH
     public async Task<(string fileName, byte[] content)> GetSalesBillingHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSalesBillingHeaderTemplateDto>(
-            sheetName ?? "销售开票导入模板",
+            sheetName ?? "SalesBillingHeaderTpl",
             fileName ?? "销售开票导入模板.xlsx");
     }
 
@@ -254,7 +254,7 @@ public class TaktSalesBillingHeaderService : TaktServiceBase, ITaktSalesBillingH
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSalesBillingHeaderImportDto>(fileStream, sheetName ?? "销售开票导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSalesBillingHeaderImportDto>(fileStream, sheetName ?? "SalesBillingHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -304,7 +304,7 @@ public class TaktSalesBillingHeaderService : TaktServiceBase, ITaktSalesBillingH
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesBillingHeaderExportDto>(),
-                sheetName ?? "销售开票数据",
+                sheetName ?? "SalesBillingHeader",
                 fileName ?? "销售开票导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -313,13 +313,13 @@ public class TaktSalesBillingHeaderService : TaktServiceBase, ITaktSalesBillingH
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesBillingHeaderExportDto>(),
-                sheetName ?? "销售开票数据",
+                sheetName ?? "SalesBillingHeader",
                 fileName ?? "销售开票导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSalesBillingHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "销售开票数据",
+            sheetName ?? "SalesBillingHeader",
             fileName ?? "销售开票导出.xlsx");
     }
 

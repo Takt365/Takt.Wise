@@ -31,8 +31,17 @@ public static class TaktQuartzSyncExecuteParamsHelper
     /// </summary>
     public const string TargetDatabaseKey = "targetDatabase";
 
+    /// <summary>
+    /// 销售预测编码 JSON 键（属性 SalesForecastCode，列 sales_plan_code）
+    /// </summary>
+    public const string SalesForecastCodeKey = "salesForecastCode";
+
     private static readonly Regex DatabaseNamePattern = new(
         @"^[A-Za-z][A-Za-z0-9_]*$",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly Regex SalesForecastCodePattern = new(
+        @"^[A-Za-z0-9]{1,20}$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     /// <summary>
@@ -71,6 +80,43 @@ public static class TaktQuartzSyncExecuteParamsHelper
         catch (JsonException)
         {
             return (null, null);
+        }
+    }
+
+    /// <summary>
+    /// 读取销售预测编码。空表示不按编码过滤。
+    /// </summary>
+    /// <param name="executeParams">任务执行参数</param>
+    /// <returns>销售预测编码；未提供则为 null</returns>
+    /// <exception cref="ArgumentException">编码含非法字符或超过 20 位</exception>
+    public static string? TryReadSalesForecastCode(string? executeParams)
+    {
+        if (string.IsNullOrWhiteSpace(executeParams))
+        {
+            return null;
+        }
+        try
+        {
+            var token = JToken.Parse(executeParams.Trim());
+            if (token is not JObject root)
+            {
+                return null;
+            }
+            var code = TryGetStringProperty(root, SalesForecastCodeKey, "SalesForecastCode");
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                return null;
+            }
+            code = code.Trim();
+            if (!SalesForecastCodePattern.IsMatch(code))
+            {
+                throw new ArgumentException($"非法销售预测编码: {code}");
+            }
+            return code;
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 

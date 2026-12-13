@@ -75,6 +75,11 @@ public class TaktFlowFormBusinessBinding
     public string? BusinessStatusColumn { get; set; }
 
     /// <summary>
+    /// 草稿/撤回回草稿业务状态值（未配置时撤回回写可回退 SubmitAllowed 首项）
+    /// </summary>
+    public int? StatusDraft { get; set; }
+
+    /// <summary>
     /// 审批中业务状态值
     /// </summary>
     public int? StatusInProgress { get; set; }

@@ -28,6 +28,49 @@
         <div :class="formContentClass">
           <a-row :gutter="24">
 
+            <a-col :span="24">
+              <a-form-item
+                :label="t('entity.leave.relatedplant')"
+                name="plantCode"
+              >
+                <a-input
+                  v-model:value="formState.plantCode"
+                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.leave.relatedplant') })"
+                  show-count
+                  :maxlength="4"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.tenantcode')" name="tenantCode">
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.tenantcode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.companycode')" name="companyCode">
+                <TaktSelect
+                  v-model:value="formState.companyCode"
+                  api-url="TaktCompanies/options"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.companycode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.culturecode')" name="cultureCode">
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.culturecode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.leave.employeeid')"
@@ -109,6 +152,16 @@
                 />
               </a-form-item>
             </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-1"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (2/2)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.leave.enddate')"
@@ -122,16 +175,6 @@
                 />
               </a-form-item>
             </a-col>
-          </a-row>
-        </div>
-      </a-tab-pane>
-      <a-tab-pane
-        key="tab-1"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (2/2)'"
-        force-render
-      >
-        <div :class="formContentClass">
-          <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
                 :label="t('entity.leave.reason')"
@@ -143,20 +186,6 @@
                   show-count
                   :maxlength="500"
                   allow-clear
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="24">
-              <a-form-item
-                :label="t('entity.leave.relatedplant')"
-                name="plantCode"
-              >
-                <a-input
-                  v-model:value="formState.plantCode"
-                  :placeholder="t('common.page.form.placeholder.required', { field: t('entity.leave.relatedplant') })"
-                  show-count
-                  :maxlength="4"
-                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -268,7 +297,79 @@
                 />
               </a-form-item>
             </a-col>
-          </a-row>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.approvalstatus')" name="approvalStatus">
+                <TaktSelect
+                  v-model:value="formState.approvalStatus"
+                  dict-type="sys_approval_status"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.approvalstatus') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.flowinstanceid')" name="flowInstanceId">
+                <a-input
+                  v-model:value="formState.flowInstanceId"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.flowinstanceid') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.initiatorid')" name="initiatorId">
+                <a-input
+                  v-model:value="formState.initiatorId"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.initiatorid') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.initiatedat')" name="initiatedAt">
+                <a-date-picker
+                  v-model:value="formState.initiatedAt"
+                  class="w-full"
+                  show-time
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.approvalopinion')" name="approvalOpinion">
+                <a-textarea
+                  v-model:value="formState.approvalOpinion"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.approvalopinion') })"
+                  :rows="4"
+                  show-count
+                  :maxlength="500"
+                  allow-clear
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.approvedby')" name="approvedBy">
+                <a-input
+                  v-model:value="formState.approvedBy"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.approvedby') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.approvedat')" name="approvedAt">
+                <a-date-picker
+                  v-model:value="formState.approvedAt"
+                  class="w-full"
+                  show-time
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+</a-row>
         </div>
       </a-tab-pane>
     </a-tabs>
@@ -322,7 +423,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","employeeHeaderId","employeeName","deptId","deptName","leaveType","startDate","endDate","reason","plantCode","Attachments","handlingBy","handlingAt","handlingComment","leaveStatus","extField","remark"]
+const formFields = ["plantCode","tenantCode","companyCode","cultureCode","employeeHeaderId","employeeName","deptId","deptName","leaveType","startDate","endDate","reason","Attachments","handlingBy","handlingAt","handlingComment","leaveStatus","extField","remark","approvalStatus","flowInstanceId","initiatorId","initiatedAt","approvalOpinion","approvedBy","approvedAt"]
 
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
@@ -367,7 +468,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -484,7 +584,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.leaveId)
+  if (!props.formData?.leaveId) {
+    applyScopeDefaults(formState, true)
+  }
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

@@ -211,7 +211,7 @@ public class TaktConfigurableFieldService : TaktServiceBase, ITaktConfigurableFi
     public async Task<(string fileName, byte[] content)> GetConfigurableFieldTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktConfigurableFieldTemplateDto>(
-            sheetName ?? "定制报表输出字段导入模板",
+            sheetName ?? "ConfigurableFieldTpl",
             fileName ?? "定制报表输出字段导入模板.xlsx");
     }
 
@@ -226,7 +226,7 @@ public class TaktConfigurableFieldService : TaktServiceBase, ITaktConfigurableFi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktConfigurableFieldImportDto>(fileStream, sheetName ?? "定制报表输出字段导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktConfigurableFieldImportDto>(fileStream, sheetName ?? "ConfigurableFieldTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -270,7 +270,7 @@ public class TaktConfigurableFieldService : TaktServiceBase, ITaktConfigurableFi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktConfigurableFieldExportDto>(),
-                sheetName ?? "定制报表输出字段数据",
+                sheetName ?? "ConfigurableField",
                 fileName ?? "定制报表输出字段导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -279,13 +279,13 @@ public class TaktConfigurableFieldService : TaktServiceBase, ITaktConfigurableFi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktConfigurableFieldExportDto>(),
-                sheetName ?? "定制报表输出字段数据",
+                sheetName ?? "ConfigurableField",
                 fileName ?? "定制报表输出字段导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktConfigurableFieldExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "定制报表输出字段数据",
+            sheetName ?? "ConfigurableField",
             fileName ?? "定制报表输出字段导出.xlsx");
     }
 

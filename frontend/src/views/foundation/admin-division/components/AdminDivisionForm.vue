@@ -287,7 +287,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","countryCode","divisionCode","divisionName","divisionPath","postalCode","currencyCode","phoneCode","isBuiltIn","divisionStatus","extField","remark"]
+const formFields = ["countryCode","divisionCode","divisionName","divisionPath","postalCode","currencyCode","phoneCode","isBuiltIn","divisionStatus","tenantCode","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -339,7 +339,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       normalizeTreeParentId(formState)
       formRef.value?.clearValidate()
@@ -478,7 +477,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.adminDivisionId)
+  if (!props.formData?.adminDivisionId) {
+    applyScopeDefaults(formState, true)
+  }
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

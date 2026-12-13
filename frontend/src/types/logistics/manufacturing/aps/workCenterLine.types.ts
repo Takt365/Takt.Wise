@@ -16,7 +16,7 @@ import type {
 } from '@/types/common.types';
 
 /**
- * 工作中心资源（设备/人员/模具等）
+ * 工作中心资源（设备/人员/模具装备等）
  * 对应前端 TaktWorkCenterLineDto
  * 继承 TaktCompanyDtoBase
  * 对应前端 WorkCenterLine
@@ -54,7 +54,7 @@ export interface WorkCenterLine extends CompanyDtoBase {
   resourceName: string;
 
   /**
-   * 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）
+   * 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）
    */
   resourceType: number;
 
@@ -123,7 +123,7 @@ export interface WorkCenterLineQuery extends TaktPagedQuery {
   resourceName?: string;
 
   /**
-   * 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）
+   * 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）
    */
   resourceType?: number;
 
@@ -216,7 +216,7 @@ export interface WorkCenterLineCreate {
   resourceName: string;
 
   /**
-   * 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）
+   * 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）
    */
   resourceType: number;
 
@@ -326,7 +326,7 @@ export interface WorkCenterLineTemplate {
   resourceName?: string;
 
   /**
-   * 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）
+   * 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）
    */
   resourceType?: number;
 
@@ -404,7 +404,7 @@ export interface WorkCenterLineImport {
   resourceName?: string;
 
   /**
-   * 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）
+   * 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）
    */
   resourceType?: number;
 
@@ -482,7 +482,7 @@ export interface WorkCenterLineExport {
   resourceName: string;
 
   /**
-   * 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具）
+   * 资源类型（字典 work_center_resource_type；0=设备，1=人员，2=模具装备）
    */
   resourceType: number;
 

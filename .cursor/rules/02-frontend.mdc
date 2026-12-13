@@ -307,6 +307,7 @@ export default { title: '用户管理' };
 ## 十、Agent 约束
 
 - 新建页面：先确认 `api/`、`types/`、`views/` 与后端模块一致；CRUD 全栈基线见 `@.cursor/rules/12-crud.mdc`（单表/主子表/树表均须）；清单 `.cursor/skills/12-crud/`
+- **非标准 CRUD 扩展（硬规则）**：前端 `types`/`api` **必须**独立文件（如 `mailTicketOps.api.ts`）；禁止写入可被 `generate-from-backend` 覆盖的 `{biz}.api.ts` / `{biz}.types.ts`（`12-crud` §六·五）
 - 导出 API、composable 须完整 JSDoc（见 `00-project`）
 - 新建 `.vue` 须 8 行 HTML 文件头
 - **所有新 UI 必须用 Ant Design Vue 4 组件 + Tailwind 工具类**；不得生成大块 scoped CSS

@@ -216,3 +216,27 @@ export function exportExpenseHeader(
     responseType: 'blob',
   });
 }
+
+/**
+ * 提交费用单审批 — SubmitExpenseHeaderForApprovalAsync
+ * @param id 费用单主键
+ * @returns {Promise<ExpenseHeader>} 提交后的费用单
+ */
+export function submitExpenseHeaderForApproval(id: string): Promise<ExpenseHeader> {
+  return request({
+    url: `${EXPENSE_HEADER_API_BASE}/${id}/submit`,
+    method: 'post',
+  });
+}
+
+/**
+ * 撤回费用单审批 — WithdrawExpenseHeaderAsync
+ * @param id 费用单主键
+ * @returns {Promise<ExpenseHeader>} 撤回后的费用单
+ */
+export function withdrawExpenseHeader(id: string): Promise<ExpenseHeader> {
+  return request({
+    url: `${EXPENSE_HEADER_API_BASE}/${id}/withdraw`,
+    method: 'post',
+  });
+}

@@ -227,7 +227,7 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
     public async Task<(string fileName, byte[] content)> GetMaintenanceHistoryTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMaintenanceHistoryTemplateDto>(
-            sheetName ?? "设备维护履历导入模板",
+            sheetName ?? "MaintenanceHistoryTpl",
             fileName ?? "设备维护履历导入模板.xlsx");
     }
 
@@ -242,7 +242,7 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMaintenanceHistoryImportDto>(fileStream, sheetName ?? "设备维护履历导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMaintenanceHistoryImportDto>(fileStream, sheetName ?? "MaintenanceHistoryTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -295,7 +295,7 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaintenanceHistoryExportDto>(),
-                sheetName ?? "设备维护履历数据",
+                sheetName ?? "MaintenanceHistory",
                 fileName ?? "设备维护履历导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -304,13 +304,13 @@ public class TaktMaintenanceHistoryService : TaktServiceBase, ITaktMaintenanceHi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMaintenanceHistoryExportDto>(),
-                sheetName ?? "设备维护履历数据",
+                sheetName ?? "MaintenanceHistory",
                 fileName ?? "设备维护履历导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMaintenanceHistoryExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "设备维护履历数据",
+            sheetName ?? "MaintenanceHistory",
             fileName ?? "设备维护履历导出.xlsx");
     }
 

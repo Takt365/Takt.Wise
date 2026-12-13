@@ -234,7 +234,7 @@ public class TaktMasterProductionScheduleHeaderHeaderService : TaktServiceBase, 
     public async Task<(string fileName, byte[] content)> GetMasterProductionScheduleHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMasterProductionScheduleHeaderHeaderTemplateDto>(
-            sheetName ?? "主生产计划MPS头导入模板",
+            sheetName ?? "MasterProductionScheduleHeaderH",
             fileName ?? "主生产计划MPS头导入模板.xlsx");
     }
 
@@ -249,7 +249,7 @@ public class TaktMasterProductionScheduleHeaderHeaderService : TaktServiceBase, 
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMasterProductionScheduleHeaderHeaderImportDto>(fileStream, sheetName ?? "主生产计划MPS头导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMasterProductionScheduleHeaderHeaderImportDto>(fileStream, sheetName ?? "MasterProductionScheduleHeaderH");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -300,7 +300,7 @@ public class TaktMasterProductionScheduleHeaderHeaderService : TaktServiceBase, 
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMasterProductionScheduleHeaderHeaderExportDto>(),
-                sheetName ?? "主生产计划MPS头数据",
+                sheetName ?? "MasterProductionScheduleHeaderH",
                 fileName ?? "主生产计划MPS头导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -309,13 +309,13 @@ public class TaktMasterProductionScheduleHeaderHeaderService : TaktServiceBase, 
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMasterProductionScheduleHeaderHeaderExportDto>(),
-                sheetName ?? "主生产计划MPS头数据",
+                sheetName ?? "MasterProductionScheduleHeaderH",
                 fileName ?? "主生产计划MPS头导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMasterProductionScheduleHeaderHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "主生产计划MPS头数据",
+            sheetName ?? "MasterProductionScheduleHeaderH",
             fileName ?? "主生产计划MPS头导出.xlsx");
     }
 

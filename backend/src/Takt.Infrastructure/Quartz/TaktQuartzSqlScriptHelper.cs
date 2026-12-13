@@ -39,6 +39,11 @@ public static class TaktQuartzSqlScriptHelper
     public const string CostingPeriodPlaceholder = "{{CostingPeriod}}";
 
     /// <summary>
+    /// 销售预测编码占位符（列 sales_plan_code；可空表示不按编码过滤）
+    /// </summary>
+    public const string SalesForecastCodePlaceholder = "{{SalesForecastCode}}";
+
+    /// <summary>
     /// 解析为可执行 SQL：SqlScript 必须为相对 wwwroot 的 .sql 路径，读文件后替换占位符
     /// </summary>
     /// <param name="sqlScript">相对路径，如 Quartz/sync_mat.sql</param>
@@ -49,6 +54,7 @@ public static class TaktQuartzSqlScriptHelper
     /// <param name="sourceDatabase">源库名（脚本含 SourceDatabase 占位时必填）</param>
     /// <param name="targetDatabase">目标库名（脚本含 TargetDatabase 占位时必填）</param>
     /// <param name="costingPeriod">核算月 yyyy-MM（脚本含 CostingPeriod 占位时替换；可空）</param>
+    /// <param name="salesForecastCode">销售预测编码（脚本含 SalesForecastCode 占位时替换；可空）</param>
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>可执行 SQL 文本</returns>
     /// <exception cref="ArgumentException">路径为空或格式非法、缺库名</exception>
@@ -63,6 +69,7 @@ public static class TaktQuartzSqlScriptHelper
         string? sourceDatabase = null,
         string? targetDatabase = null,
         string? costingPeriod = null,
+        string? salesForecastCode = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sqlScript);
@@ -83,7 +90,8 @@ public static class TaktQuartzSqlScriptHelper
             plantCode,
             sourceDatabase,
             targetDatabase,
-            costingPeriod);
+            costingPeriod,
+            salesForecastCode);
     }
 
     /// <summary>
@@ -123,7 +131,7 @@ public static class TaktQuartzSqlScriptHelper
     }
 
     /// <summary>
-    /// 替换 {{TenantCode}} / {{CompanyCode}} / {{CultureCode}} / {{PlantCode}} / {{SyncUserId}} / {{SourceDatabase}} / {{TargetDatabase}} / {{CostingPeriod}}
+    /// 替换 {{TenantCode}} / {{CompanyCode}} / {{CultureCode}} / {{PlantCode}} / {{SyncUserId}} / {{SourceDatabase}} / {{TargetDatabase}} / {{CostingPeriod}} / {{SalesForecastCode}}
     /// </summary>
     /// <param name="sqlTemplate">SQL 模板</param>
     /// <param name="tenantCode">租户编码</param>
@@ -133,6 +141,7 @@ public static class TaktQuartzSqlScriptHelper
     /// <param name="sourceDatabase">源库名</param>
     /// <param name="targetDatabase">目标库名</param>
     /// <param name="costingPeriod">核算月 yyyy-MM（可空）</param>
+    /// <param name="salesForecastCode">销售预测编码（可空；空则不按编码过滤）</param>
     /// <returns>绑定后的 SQL</returns>
     public static string BindPlaceholders(
         string sqlTemplate,
@@ -142,7 +151,8 @@ public static class TaktQuartzSqlScriptHelper
         string? plantCode = null,
         string? sourceDatabase = null,
         string? targetDatabase = null,
-        string? costingPeriod = null)
+        string? costingPeriod = null,
+        string? salesForecastCode = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sqlTemplate);
         ArgumentException.ThrowIfNullOrWhiteSpace(tenantCode);
@@ -151,6 +161,13 @@ public static class TaktQuartzSqlScriptHelper
         var needsTarget = sqlTemplate.Contains(TargetDatabasePlaceholder, StringComparison.Ordinal);
         var needsPlant = sqlTemplate.Contains("{{PlantCode}}", StringComparison.Ordinal);
         var needsCostingPeriod = sqlTemplate.Contains(CostingPeriodPlaceholder, StringComparison.Ordinal);
+        var needsSalesForecastCode = sqlTemplate.Contains(SalesForecastCodePlaceholder, StringComparison.Ordinal);
+        if (needsSalesForecastCode
+            && !string.IsNullOrWhiteSpace(salesForecastCode)
+            && !System.Text.RegularExpressions.Regex.IsMatch(salesForecastCode.Trim(), "^[A-Za-z0-9]{1,20}$"))
+        {
+            throw new ArgumentException($"非法销售预测编码: {salesForecastCode}", nameof(salesForecastCode));
+        }
         if (needsSource)
         {
             if (string.IsNullOrWhiteSpace(sourceDatabase))
@@ -184,7 +201,8 @@ public static class TaktQuartzSqlScriptHelper
             && !sqlTemplate.Contains("{{SyncUserId}}", StringComparison.Ordinal)
             && !needsSource
             && !needsTarget
-            && !needsCostingPeriod)
+            && !needsCostingPeriod
+            && !needsSalesForecastCode)
         {
             return sqlTemplate;
         }
@@ -220,6 +238,11 @@ public static class TaktQuartzSqlScriptHelper
         {
             var period = string.IsNullOrWhiteSpace(costingPeriod) ? string.Empty : costingPeriod.Trim();
             result = result.Replace(CostingPeriodPlaceholder, Esc(period), StringComparison.Ordinal);
+        }
+        if (needsSalesForecastCode)
+        {
+            var code = string.IsNullOrWhiteSpace(salesForecastCode) ? string.Empty : salesForecastCode.Trim();
+            result = result.Replace(SalesForecastCodePlaceholder, Esc(code), StringComparison.Ordinal);
         }
         return result;
     }

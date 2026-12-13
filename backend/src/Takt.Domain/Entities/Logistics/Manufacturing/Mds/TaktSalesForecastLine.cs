@@ -46,7 +46,7 @@ public class TaktSalesForecastLine : TaktCompanyEntityBase
     public int LineNumber { get; set; } = 0;
 
     /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=产品类别编码）
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）
     /// </summary>
     [SugarColumn(ColumnName = "product_category_code", ColumnDescription = "产品类别", ColumnDataType = "nvarchar", Length = 4, IsNullable = false)]
     public string ProductCategoryCode { get; set; } = string.Empty;

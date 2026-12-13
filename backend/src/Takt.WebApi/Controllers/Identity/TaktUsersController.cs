@@ -10,10 +10,15 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 using Takt.Application.Dtos.Identity;
 using Takt.Application.Services.Identity;
+using Takt.Infrastructure.Services;
 using Takt.Shared.Constants;
+using Takt.Shared.Options;
 
 namespace Takt.WebApi.Controllers.Identity;
 
@@ -25,14 +30,77 @@ namespace Takt.WebApi.Controllers.Identity;
 public class TaktUsersController : TaktControllerBase
 {
     private readonly ITaktUserService _userService;
+    private readonly ITaktUserPasswordTemporaryService _passwordTemporaryService;
+    private readonly TaktTenantContextOptions _tenantContextOptions;
 
     /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="userService">用户服务</param>
-    public TaktUsersController(ITaktUserService userService)
+    /// <param name="passwordTemporaryService">密码一次性链接服务</param>
+    /// <param name="tenantContextOptions">租户上下文配置（匿名链接请求写入租户请求头）</param>
+    public TaktUsersController(
+        ITaktUserService userService,
+        ITaktUserPasswordTemporaryService passwordTemporaryService,
+        IOptions<TaktTenantContextOptions> tenantContextOptions)
     {
         _userService = userService;
+        _passwordTemporaryService = passwordTemporaryService;
+        _tenantContextOptions = tenantContextOptions.Value;
+    }
+
+    /// <summary>
+    /// 凭邮件一次性链接令牌获取系统生成的密码（匿名；取回后链接立即失效）
+    /// </summary>
+    /// <param name="dto">令牌、租户编码</param>
+    /// <returns>登录名与密码</returns>
+    [AllowAnonymous]
+    [EnableRateLimiting(TaktRateLimitPolicyNames.Login)]
+    [HttpPost("password-temporary/retrieve")]
+    public async Task<IActionResult> RetrieveUserPasswordTemporaryAsync([FromBody] TaktUserPasswordTemporaryRetrieveDto dto)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(dto.TenantCode))
+            {
+                return BadRequest("链接无效或已失效");
+            }
+
+            TaktUserContext.ApplyRequestTenantCompanyHeaders(HttpContext, dto.TenantCode, null, _tenantContextOptions);
+            var result = await _passwordTemporaryService.RetrieveAsync(dto);
+            return Success(result, "获取成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
+    /// <summary>
+    /// 凭邮件一次性链接令牌自行设置新密码（匿名；设置后链接立即失效）
+    /// </summary>
+    /// <param name="dto">令牌、租户编码、新密码、确认密码</param>
+    /// <returns>登录名</returns>
+    [AllowAnonymous]
+    [EnableRateLimiting(TaktRateLimitPolicyNames.Login)]
+    [HttpPost("password-temporary/set")]
+    public async Task<IActionResult> SetUserPasswordByTemporaryAsync([FromBody] TaktUserPasswordTemporarySetDto dto)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(dto.TenantCode))
+            {
+                return BadRequest("链接无效或已失效");
+            }
+
+            TaktUserContext.ApplyRequestTenantCompanyHeaders(HttpContext, dto.TenantCode, null, _tenantContextOptions);
+            var result = await _passwordTemporaryService.SetPasswordAsync(dto);
+            return Success(result, "密码设置成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
     }
 
     /// <summary>

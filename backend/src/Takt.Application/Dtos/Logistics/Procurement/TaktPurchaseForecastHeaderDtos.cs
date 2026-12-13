@@ -61,7 +61,7 @@ public class TaktPurchaseForecastHeaderDto : TaktApprovalDtoBase
     public string SalesProduct { get; set; } = string.Empty;
 
     /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS；四阶第 2 层）
     /// </summary>
     public string ProductCategoryCode { get; set; } = string.Empty;
 
@@ -224,7 +224,7 @@ public class TaktPurchaseForecastHeaderQueryDto : TaktPagedQuery
     public string? SalesProduct { get; set; } = string.Empty;
 
     /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS；四阶第 2 层）
     /// </summary>
     public string? ProductCategoryCode { get; set; } = string.Empty;
 
@@ -439,9 +439,9 @@ public class TaktPurchaseForecastHeaderCreateDto
     public string SalesProduct { get; set; } = string.Empty;
 
     /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS；四阶第 2 层）
     /// </summary>
-    [Required(ErrorMessage = "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）不能为空")]
+    [Required(ErrorMessage = "产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS；四阶第 2 层）不能为空")]
     public string ProductCategoryCode { get; set; } = string.Empty;
 
     /// <summary>
@@ -652,7 +652,7 @@ public class TaktPurchaseForecastHeaderTemplateDto
     public string? SalesProduct { get; set; } = string.Empty;
 
     /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS；四阶第 2 层）
     /// </summary>
     public string? ProductCategoryCode { get; set; } = string.Empty;
 
@@ -756,6 +756,16 @@ public class TaktPurchaseForecastHeaderTemplateDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 /// <summary>
@@ -809,7 +819,7 @@ public class TaktPurchaseForecastHeaderImportDto
     public string? SalesProduct { get; set; } = string.Empty;
 
     /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS；四阶第 2 层）
     /// </summary>
     public string? ProductCategoryCode { get; set; } = string.Empty;
 
@@ -913,6 +923,16 @@ public class TaktPurchaseForecastHeaderImportDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 // ========================================
@@ -972,7 +992,7 @@ public class TaktPurchaseForecastHeaderExportDto
     public string SalesProduct { get; set; } = string.Empty;
 
     /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS；四阶第 2 层）
     /// </summary>
     public string ProductCategoryCode { get; set; } = string.Empty;
 

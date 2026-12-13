@@ -198,7 +198,7 @@ public class TaktTalentHiringService : TaktServiceBase, ITaktTalentHiringService
     public async Task<(string fileName, byte[] content)> GetTalentHiringTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktTalentHiringTemplateDto>(
-            sheetName ?? "正式录用导入模板",
+            sheetName ?? "TalentHiringTpl",
             fileName ?? "正式录用导入模板.xlsx");
     }
 
@@ -213,7 +213,7 @@ public class TaktTalentHiringService : TaktServiceBase, ITaktTalentHiringService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktTalentHiringImportDto>(fileStream, sheetName ?? "正式录用导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktTalentHiringImportDto>(fileStream, sheetName ?? "TalentHiringTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -250,7 +250,7 @@ public class TaktTalentHiringService : TaktServiceBase, ITaktTalentHiringService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktTalentHiringExportDto>(),
-                sheetName ?? "正式录用数据",
+                sheetName ?? "TalentHiring",
                 fileName ?? "正式录用导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -259,13 +259,13 @@ public class TaktTalentHiringService : TaktServiceBase, ITaktTalentHiringService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktTalentHiringExportDto>(),
-                sheetName ?? "正式录用数据",
+                sheetName ?? "TalentHiring",
                 fileName ?? "正式录用导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktTalentHiringExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "正式录用数据",
+            sheetName ?? "TalentHiring",
             fileName ?? "正式录用导出.xlsx");
     }
 

@@ -112,7 +112,14 @@ public class TaktStandardOperationTimeService : TaktServiceBase, ITaktStandardOp
         }).ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 获取标准工时物料编码去重选项（工序描述包含关键字，默认「制一」；组立返工等场景）
+    /// </summary>
+    /// <param name="plantCode">工厂代码（可选）</param>
+    /// <param name="operationDescContains">工序描述包含（默认 制一）</param>
+    /// <param name="keyword">物料编码模糊关键字（可选）</param>
+    /// <param name="prodDate">生产日期（可选；未传按当天过滤有效期）</param>
+    /// <returns>下拉选项（DictValue/DictLabel=MaterialCode，ExtValue=PlantCode）</returns>
     public async Task<List<TaktSelectOption>> GetStandardOperationTimeMaterialOptionsAsync(
         string? plantCode = null,
         string? operationDescContains = null,
@@ -172,7 +179,13 @@ public class TaktStandardOperationTimeService : TaktServiceBase, ITaktStandardOp
         return effectiveRows.Adapt<List<TaktStandardOperationTimeDto>>();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 按多物料一次取当前有效标准工时（单次查询；禁止对同一连接 Task.WhenAll）
+    /// </summary>
+    /// <param name="materialCodes">物料编码集合</param>
+    /// <param name="plantCode">工厂代码（可选）</param>
+    /// <param name="prodDate">生产日期（可选；未传时按当天）</param>
+    /// <returns>物料编码 → 有效标准工时 DTO</returns>
     public async Task<Dictionary<string, List<TaktStandardOperationTimeDto>>> GetStandardOperationTimeByMaterialsAsync(
         IReadOnlyCollection<string> materialCodes,
         string? plantCode = null,
@@ -406,7 +419,7 @@ public class TaktStandardOperationTimeService : TaktServiceBase, ITaktStandardOp
     public async Task<(string fileName, byte[] content)> GetStandardOperationTimeTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktStandardOperationTimeTemplateDto>(
-            sheetName ?? "标准工时导入模板",
+            sheetName ?? "StandardOperationTimeTpl",
             fileName ?? "标准工时导入模板.xlsx");
     }
 
@@ -421,7 +434,7 @@ public class TaktStandardOperationTimeService : TaktServiceBase, ITaktStandardOp
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktStandardOperationTimeImportDto>(fileStream, sheetName ?? "标准工时导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktStandardOperationTimeImportDto>(fileStream, sheetName ?? "StandardOperationTimeTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -474,13 +487,13 @@ public class TaktStandardOperationTimeService : TaktServiceBase, ITaktStandardOp
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktStandardOperationTimeExportDto>(),
-                sheetName ?? "标准工时数据",
+                sheetName ?? "StandardOperationTime",
                 fileName ?? "标准工时导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktStandardOperationTimeExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "标准工时数据",
+            sheetName ?? "StandardOperationTime",
             fileName ?? "标准工时导出.xlsx");
     }
 

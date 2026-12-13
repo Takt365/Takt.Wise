@@ -75,11 +75,11 @@
       @ok="handleFormSubmit"
     >
       <a-form ref="formRef" :model="formState" :rules="rules" layout="horizontal" label-align="right">
-        <a-form-item :label="t('entity.helpticketheader.title')" name="title">
-          <a-input v-model:value="formState.title" size="small" allow-clear />
+        <a-form-item :label="t('entity.helpticketheader.tickettitle')" name="ticketTitle">
+          <a-input v-model:value="formState.ticketTitle" size="small" allow-clear />
         </a-form-item>
-        <a-form-item :label="t('entity.helpticketheader.content')" name="content">
-          <a-textarea v-model:value="formState.content" :rows="3" size="small" />
+        <a-form-item :label="t('entity.helpticketheader.ticketcontent')" name="ticketContent">
+          <a-textarea v-model:value="formState.ticketContent" :rows="3" size="small" />
         </a-form-item>
         <a-form-item :label="t('entity.helpticketheader.urgency')" name="urgency">
           <TaktSelect
@@ -106,11 +106,11 @@
         <a-form-item :label="t('entity.helpticketheader.categorycode')" name="categoryCode">
           <a-input v-model:value="formState.categoryCode" size="small" allow-clear />
         </a-form-item>
-        <a-form-item :label="t('entity.helpticketheader.assetcode')" name="equipCode">
+        <a-form-item :label="t('entity.helpticketheader.equipcode')" name="equipCode">
           <TaktSelect
             v-model:value="formState.equipCode"
             :options="assetOptions"
-            :placeholder="t('common.page.form.placeholder.select', { field: t('entity.helpticketheader.assetcode') })"
+            :placeholder="t('common.page.form.placeholder.select', { field: t('entity.helpticketheader.equipcode') })"
             size="small"
             allow-clear
           />
@@ -195,8 +195,8 @@ const formRef = ref()
 const formModalWidthPx = useTaktContentModalWidth()
 /** 新建表单模型 */
 const formState = ref<TicketSubmit>({
-  title: '',
-  content: '',
+  ticketTitle: '',
+  ticketContent: '',
   urgency: 3,
   impact: 3,
   categoryCode: '',
@@ -210,16 +210,16 @@ const computedPriority = computed(() =>
 const assetOptions = ref<Array<{ label: string; value: string }>>([])
 /** 新建表单规则 */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  title: [{ required: true, message: t('common.page.form.placeholder.required', { field: t('entity.helpticketheader.title') }), trigger: 'blur' }],
+  ticketTitle: [{ required: true, message: t('common.page.form.placeholder.required', { field: t('entity.helpticketheader.tickettitle') }), trigger: 'blur' }],
 }))
 /** 表格列 */
 const columns = computed<TableColumnsType>(() => [
-  { title: t('entity.helpticketheader.no'), dataIndex: 'ticketCode', key: 'ticketCode', width: 140, ellipsis: true },
-  { title: t('entity.helpticketheader.title'), dataIndex: 'title', key: 'title', width: 200, ellipsis: true },
-  { title: t('entity.helpticketheader.status'), dataIndex: 'ticketStatus', key: 'ticketStatus', width: 120 },
+  { title: t('entity.helpticketheader.ticketcode'), dataIndex: 'ticketCode', key: 'ticketCode', width: 140, ellipsis: true },
+  { title: t('entity.helpticketheader.tickettitle'), dataIndex: 'ticketTitle', key: 'ticketTitle', width: 200, ellipsis: true },
+  { title: t('entity.helpticketheader.ticketstatus'), dataIndex: 'ticketStatus', key: 'ticketStatus', width: 120 },
   { title: t('entity.helpticketheader.priority'), dataIndex: 'priority', key: 'priority', width: 100 },
   { title: t('entity.helpticketheader.categorycode'), dataIndex: 'categoryCode', key: 'categoryCode', width: 120, ellipsis: true },
-  { title: t('entity.helpticketheader.assetcode'), dataIndex: 'equipCode', key: 'equipCode', width: 120, ellipsis: true },
+  { title: t('entity.helpticketheader.equipcode'), dataIndex: 'equipCode', key: 'equipCode', width: 120, ellipsis: true },
   { title: t('common.page.entity.createdat'), dataIndex: 'createdAt', key: 'createdAt', width: 160, ellipsis: true }])
 /** row-key */
 const getTicketId = (record: HelpTicketHeader): string => record.helpTicketHeaderId ?? ''
@@ -298,7 +298,7 @@ function handlePaginationSizeChange(_current: number, size: number) {
 
 /** 新建工单 */
 function handleCreate() {
-  formState.value = { title: '', content: '', urgency: 3, impact: 3, categoryCode: '', equipCode: '' }
+  formState.value = { ticketTitle: '', ticketContent: '', urgency: 3, impact: 3, categoryCode: '', equipCode: '' }
   formVisible.value = true
 }
 /** 加载资产选项 */

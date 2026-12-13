@@ -107,7 +107,7 @@ INSERT INTO [takt_logistics_manufacturing_ec_source]
  [source_user_manual_revision],[source_promotion_manual_revision],
  [source_standard_document_revision],[source_information_release],
  [source_cost_change],[source_unit_cost],
- [source_mold_modification_cost],[source_related_drawing],
+ [source_tooling_modification_cost],[source_related_drawing],
  [source_ec_content],[tenant_code],[company_code],
  [created_by],[created_at],[updated_by],[updated_at],[is_deleted])
 OUTPUT INSERTED.[id], INSERTED.[source_ec_no] INTO #main_inserted

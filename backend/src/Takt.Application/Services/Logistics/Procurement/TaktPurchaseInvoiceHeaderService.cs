@@ -217,7 +217,7 @@ public class TaktPurchaseInvoiceHeaderService : TaktServiceBase, ITaktPurchaseIn
     public async Task<(string fileName, byte[] content)> GetPurchaseInvoiceHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPurchaseInvoiceHeaderTemplateDto>(
-            sheetName ?? "采购发票导入模板",
+            sheetName ?? "PurchaseInvoiceHeaderTpl",
             fileName ?? "采购发票导入模板.xlsx");
     }
 
@@ -232,7 +232,7 @@ public class TaktPurchaseInvoiceHeaderService : TaktServiceBase, ITaktPurchaseIn
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseInvoiceHeaderImportDto>(fileStream, sheetName ?? "采购发票导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseInvoiceHeaderImportDto>(fileStream, sheetName ?? "PurchaseInvoiceHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -283,7 +283,7 @@ public class TaktPurchaseInvoiceHeaderService : TaktServiceBase, ITaktPurchaseIn
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseInvoiceHeaderExportDto>(),
-                sheetName ?? "采购发票数据",
+                sheetName ?? "PurchaseInvoiceHeader",
                 fileName ?? "采购发票导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -292,13 +292,13 @@ public class TaktPurchaseInvoiceHeaderService : TaktServiceBase, ITaktPurchaseIn
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseInvoiceHeaderExportDto>(),
-                sheetName ?? "采购发票数据",
+                sheetName ?? "PurchaseInvoiceHeader",
                 fileName ?? "采购发票导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPurchaseInvoiceHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "采购发票数据",
+            sheetName ?? "PurchaseInvoiceHeader",
             fileName ?? "采购发票导出.xlsx");
     }
 

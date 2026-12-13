@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Dtos.Logistics.Procurement
 // 文件名称：TaktPurchaseOrderHeaderDtos.cs
-// 创建时间：2026-11-12
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：PurchaseOrderHeader 模块 DTO（由 generate-dtos-from-entity.cjs 根据 TaktPurchaseOrderHeader 生成，请按需审阅）
 // 
@@ -36,7 +36,7 @@ public class TaktPurchaseOrderHeaderDto : TaktCompanyDtoBase
     public long PurchaseOrderHeaderId { get; set; }
 
     /// <summary>
-    /// 采购订单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购订单编码规则生成并展示，非手输；单据类型菜单：采购订单）
+    /// 采购订单编码（前缀 43 + 8 位序号 00000001～99999999，共 10 位，按自然年重置；创建时由规则 LG-PUR-ORD 生成）
     /// </summary>
     public string PurchaseOrderCode { get; set; } = string.Empty;
 
@@ -76,12 +76,12 @@ public class TaktPurchaseOrderHeaderDto : TaktCompanyDtoBase
     public string? PricingProcedure { get; set; } = string.Empty;
 
     /// <summary>
-    /// 订单总数量（基本单位数量）
+    /// 订单总数量（未作废明细订购数量合计，小数 4 位，保存时回填）
     /// </summary>
     public decimal TotalQuantity { get; set; }
 
     /// <summary>
-    /// 订单总金额（精确到分，存储为整数，单位为分）
+    /// 订单总金额（未作废明细采购金额合计，小数 2 位，保存时回填）
     /// </summary>
     public decimal TotalAmount { get; set; }
 
@@ -96,12 +96,12 @@ public class TaktPurchaseOrderHeaderDto : TaktCompanyDtoBase
     public decimal ExchangeRate { get; set; }
 
     /// <summary>
-    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；必填。税费按 ExtValue 百分比计算）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
     /// </summary>
     public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税费总金额（明细税费合计，保存时回填，小数 2 位）
+    /// 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
     /// </summary>
     public decimal TaxAmount { get; set; }
 
@@ -174,7 +174,7 @@ public class TaktPurchaseOrderHeaderQueryDto : TaktPagedQuery
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购订单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购订单编码规则生成并展示，非手输；单据类型菜单：采购订单）
+    /// 采购订单编码（前缀 43 + 8 位序号 00000001～99999999，共 10 位，按自然年重置；创建时由规则 LG-PUR-ORD 生成）
     /// </summary>
     public string? PurchaseOrderCode { get; set; } = string.Empty;
 
@@ -219,12 +219,12 @@ public class TaktPurchaseOrderHeaderQueryDto : TaktPagedQuery
     public string? PricingProcedure { get; set; } = string.Empty;
 
     /// <summary>
-    /// 订单总数量（基本单位数量）
+    /// 订单总数量（未作废明细订购数量合计，小数 4 位，保存时回填）
     /// </summary>
     public decimal? TotalQuantity { get; set; }
 
     /// <summary>
-    /// 订单总金额（精确到分，存储为整数，单位为分）
+    /// 订单总金额（未作废明细采购金额合计，小数 2 位，保存时回填）
     /// </summary>
     public decimal? TotalAmount { get; set; }
 
@@ -239,12 +239,12 @@ public class TaktPurchaseOrderHeaderQueryDto : TaktPagedQuery
     public decimal? ExchangeRate { get; set; }
 
     /// <summary>
-    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；必填。税费按 ExtValue 百分比计算）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
     /// </summary>
-    public string TaxCode { get; set; } = string.Empty;
+    public string? TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税费总金额（明细税费合计，保存时回填，小数 2 位）
+    /// 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
     /// </summary>
     public decimal? TaxAmount { get; set; }
 
@@ -329,15 +329,10 @@ public class TaktPurchaseOrderHeaderCreateDto
     public string PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购订单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购订单编码规则生成并展示，非手输；单据类型菜单：采购订单）
+    /// 采购订单编码（前缀 43 + 8 位序号 00000001～99999999，共 10 位，按自然年重置；创建时由规则 LG-PUR-ORD 生成）
     /// </summary>
-    [Required(ErrorMessage = "采购订单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购订单编码规则生成并展示，非手输；单据类型菜单：采购订单）不能为空")]
+    [Required(ErrorMessage = "采购订单编码（前缀 43 + 8 位序号 00000001～99999999，共 10 位，按自然年重置；创建时由规则 LG-PUR-ORD 生成）不能为空")]
     public string PurchaseOrderCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 编码规则编码（前端表单从 TaktNumberings/options 选择；对应 TaktNumbering.RuleCode；不落库）
-    /// </summary>
-    public string? NumberingRuleCode { get; set; }
 
     /// <summary>
     /// 供应商编码（选项 TaktSuppliers/options；DictValue=SupplierCode）
@@ -377,12 +372,12 @@ public class TaktPurchaseOrderHeaderCreateDto
     public string? PricingProcedure { get; set; } = string.Empty;
 
     /// <summary>
-    /// 订单总数量（基本单位数量）
+    /// 订单总数量（未作废明细订购数量合计，小数 4 位，保存时回填）
     /// </summary>
     public decimal TotalQuantity { get; set; }
 
     /// <summary>
-    /// 订单总金额（精确到分，存储为整数，单位为分）
+    /// 订单总金额（未作废明细采购金额合计，小数 2 位，保存时回填）
     /// </summary>
     public decimal TotalAmount { get; set; }
 
@@ -398,12 +393,13 @@ public class TaktPurchaseOrderHeaderCreateDto
     public decimal ExchangeRate { get; set; }
 
     /// <summary>
-    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；必填。税费按 ExtValue 百分比计算）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
     /// </summary>
+    [Required(ErrorMessage = "税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）不能为空")]
     public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税费总金额（明细税费合计，保存时回填，小数 2 位）
+    /// 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
     /// </summary>
     public decimal TaxAmount { get; set; }
 
@@ -514,27 +510,12 @@ public class TaktPurchaseOrderHeaderStatusDto
 public class TaktPurchaseOrderHeaderTemplateDto
 {
     /// <summary>
-    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-    /// </summary>
-    public string? TenantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-    /// </summary>
-    public string? CompanyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-    /// </summary>
-    public string? CultureCode { get; set; } = string.Empty;
-
-    /// <summary>
     /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购订单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购订单编码规则生成并展示，非手输；单据类型菜单：采购订单）
+    /// 采购订单编码（前缀 43 + 8 位序号 00000001～99999999，共 10 位，按自然年重置；创建时由规则 LG-PUR-ORD 生成）
     /// </summary>
     public string? PurchaseOrderCode { get; set; } = string.Empty;
 
@@ -574,12 +555,12 @@ public class TaktPurchaseOrderHeaderTemplateDto
     public string? PricingProcedure { get; set; } = string.Empty;
 
     /// <summary>
-    /// 订单总数量（基本单位数量）
+    /// 订单总数量（未作废明细订购数量合计，小数 4 位，保存时回填）
     /// </summary>
     public decimal? TotalQuantity { get; set; }
 
     /// <summary>
-    /// 订单总金额（精确到分，存储为整数，单位为分）
+    /// 订单总金额（未作废明细采购金额合计，小数 2 位，保存时回填）
     /// </summary>
     public decimal? TotalAmount { get; set; }
 
@@ -594,12 +575,12 @@ public class TaktPurchaseOrderHeaderTemplateDto
     public decimal? ExchangeRate { get; set; }
 
     /// <summary>
-    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；必填。税费按 ExtValue 百分比计算）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
     /// </summary>
-    public string TaxCode { get; set; } = string.Empty;
+    public string? TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税费总金额（明细税费合计，保存时回填，小数 2 位）
+    /// 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
     /// </summary>
     public decimal? TaxAmount { get; set; }
 
@@ -634,9 +615,19 @@ public class TaktPurchaseOrderHeaderTemplateDto
     public int? DeliveryStatus { get; set; }
 
     /// <summary>
-    /// 订单明细列表（主子表关系，一个订单可以有多个明细）（子表，级联保存）
+    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
     /// </summary>
-    public List<TaktPurchaseOrderLineCreateDto>? Lines { get; set; }
+    public string? TenantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+    /// </summary>
+    public string? CompanyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 扩展字段JSON
@@ -647,6 +638,17 @@ public class TaktPurchaseOrderHeaderTemplateDto
     /// 备注
     /// </summary>
     public string? Remark { get; set; }
+
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 
 }
 
@@ -656,27 +658,12 @@ public class TaktPurchaseOrderHeaderTemplateDto
 public class TaktPurchaseOrderHeaderImportDto
 {
     /// <summary>
-    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-    /// </summary>
-    public string? TenantCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-    /// </summary>
-    public string? CompanyCode { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-    /// </summary>
-    public string? CultureCode { get; set; } = string.Empty;
-
-    /// <summary>
     /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
     /// </summary>
     public string? PlantCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购订单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购订单编码规则生成并展示，非手输；单据类型菜单：采购订单）
+    /// 采购订单编码（前缀 43 + 8 位序号 00000001～99999999，共 10 位，按自然年重置；创建时由规则 LG-PUR-ORD 生成）
     /// </summary>
     public string? PurchaseOrderCode { get; set; } = string.Empty;
 
@@ -716,12 +703,12 @@ public class TaktPurchaseOrderHeaderImportDto
     public string? PricingProcedure { get; set; } = string.Empty;
 
     /// <summary>
-    /// 订单总数量（基本单位数量）
+    /// 订单总数量（未作废明细订购数量合计，小数 4 位，保存时回填）
     /// </summary>
     public decimal? TotalQuantity { get; set; }
 
     /// <summary>
-    /// 订单总金额（精确到分，存储为整数，单位为分）
+    /// 订单总金额（未作废明细采购金额合计，小数 2 位，保存时回填）
     /// </summary>
     public decimal? TotalAmount { get; set; }
 
@@ -736,12 +723,12 @@ public class TaktPurchaseOrderHeaderImportDto
     public decimal? ExchangeRate { get; set; }
 
     /// <summary>
-    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；必填。税费按 ExtValue 百分比计算）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
     /// </summary>
-    public string TaxCode { get; set; } = string.Empty;
+    public string? TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税费总金额（明细税费合计，保存时回填，小数 2 位）
+    /// 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
     /// </summary>
     public decimal? TaxAmount { get; set; }
 
@@ -776,9 +763,19 @@ public class TaktPurchaseOrderHeaderImportDto
     public int? DeliveryStatus { get; set; }
 
     /// <summary>
-    /// 订单明细列表（主子表关系，一个订单可以有多个明细）（子表，级联保存）
+    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
     /// </summary>
-    public List<TaktPurchaseOrderLineCreateDto>? Lines { get; set; }
+    public string? TenantCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+    /// </summary>
+    public string? CompanyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+    /// </summary>
+    public string? CultureCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 扩展字段JSON
@@ -789,6 +786,17 @@ public class TaktPurchaseOrderHeaderImportDto
     /// 备注
     /// </summary>
     public string? Remark { get; set; }
+
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 
 }
 
@@ -824,7 +832,7 @@ public class TaktPurchaseOrderHeaderExportDto
     public string CultureCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 采购订单编码（租户+公司+工厂内唯一；前端表单选择编码规则后自动通过 TaktNumbering 采购订单编码规则生成并展示，非手输；单据类型菜单：采购订单）
+    /// 采购订单编码（前缀 43 + 8 位序号 00000001～99999999，共 10 位，按自然年重置；创建时由规则 LG-PUR-ORD 生成）
     /// </summary>
     public string PurchaseOrderCode { get; set; } = string.Empty;
 
@@ -864,12 +872,12 @@ public class TaktPurchaseOrderHeaderExportDto
     public string? PricingProcedure { get; set; } = string.Empty;
 
     /// <summary>
-    /// 订单总数量（基本单位数量）
+    /// 订单总数量（未作废明细订购数量合计，小数 4 位，保存时回填）
     /// </summary>
     public decimal TotalQuantity { get; set; }
 
     /// <summary>
-    /// 订单总金额（精确到分，存储为整数，单位为分）
+    /// 订单总金额（未作废明细采购金额合计，小数 2 位，保存时回填）
     /// </summary>
     public decimal TotalAmount { get; set; }
 
@@ -884,12 +892,12 @@ public class TaktPurchaseOrderHeaderExportDto
     public decimal ExchangeRate { get; set; }
 
     /// <summary>
-    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；必填。税费按 ExtValue 百分比计算）
+    /// 税码（字典 accounting_tax_code；DictValue=J0/J2 等；ExtValue=税率百分比整数；必填。明细税费按该百分比 × 未税金额回填）
     /// </summary>
     public string TaxCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 税费总金额（明细税费合计，保存时回填，小数 2 位）
+    /// 税费总金额（未作废明细税费合计，保存时回填，小数 2 位）
     /// </summary>
     public decimal TaxAmount { get; set; }
 

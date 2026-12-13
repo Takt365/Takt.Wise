@@ -94,14 +94,15 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
+                :label="pi.label('tenantCode')"
+                name="tenantCode"
               >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  api-url="TaktCultureHeaders/options"
-                  :placeholder="pi.ph('cultureCode')"
-                  :disabled="!!formData?.materialDescriptionId"
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="pi.ph('tenantCode')"
+                  show-count
+                  :maxlength="20"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -117,14 +118,13 @@
           <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
-                :label="pi.label('tenantCode')"
-                name="tenantCode"
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
               >
-                <a-input
-                  v-model:value="formState.tenantCode"
-                  :placeholder="pi.ph('tenantCode')"
-                  show-count
-                  :maxlength="20"
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  api-url="TaktCultureHeaders/options"
+                  :placeholder="pi.ph('cultureCode')"
                   disabled
                 />
               </a-form-item>
@@ -236,7 +236,17 @@ const formRef = ref()
 const formState = reactive<Record<string, unknown>>({})
 /** 表单字段默认值（无字典默认项） */
 function applyFormDefaults(target: Record<string, unknown>) {
-  void target
+  if (!target.tenantCode) target.tenantCode = tenantStore.tenantCode
+  if (!target.companyCode) target.companyCode = tenantStore.companyCode
+  if (!target.cultureCode) target.cultureCode = userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? ''
+  if (!target.plantCode) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.plantCode = nextPlant
+  }
+  if (!target.relatedPlant) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) target.relatedPlant = nextPlant
+  }
 }
 
 /** 编辑态灌入 formData；新增态恢复默认值（须含 materialDescriptionId 才视为编辑） */
@@ -247,7 +257,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -318,7 +327,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.materialDescriptionId)
+  if (!props.formData?.materialDescriptionId) {
+    applyScopeDefaults(formState, true)
+  }
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

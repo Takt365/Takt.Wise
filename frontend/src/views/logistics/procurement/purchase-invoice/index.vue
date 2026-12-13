@@ -83,7 +83,28 @@
       @advanced-query="handleAdvancedQuery"
       @column-setting="handleColumnSetting"
       @refresh="handleRefresh"
-        />
+        >
+          <template #before-import>
+            <a-button
+              v-permission="'logistics:procurement:purchase:invoice:run'"
+              class="takt-button-run"
+              :disabled="selecmedRowKeys.length !== 1"
+              :loading="threeWayMatchLoading"
+              @click="handleThreeWayMatch"
+            >
+              {{ t('logistics.procurement.purchase-invoice.page.threeWayMatch') }}
+            </a-button>
+            <a-button
+              v-permission="'logistics:procurement:purchase:invoice:generate'"
+              class="takt-button-generate"
+              :disabled="selecmedRowKeys.length !== 1"
+              :loading="createPayableLoading"
+              @click="handleCreatePayable"
+            >
+              {{ t('logistics.procurement.purchase-invoice.page.createPayable') }}
+            </a-button>
+          </template>
+        </TaktToolsBar>
       </template>
       <!-- 字典/开关列渲染 -->
       <template #bodyCell="{ column, record }">
@@ -148,16 +169,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('purchaseInvoiceCode')">
       <a-form-item :label="pi.queryLabel('purchaseInvoiceCode')">
         <a-input
@@ -453,25 +464,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -515,8 +514,49 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
       </template>
     </TaktQueryDrawer>
+
+    <TaktModal
+      v-model:open="threeWayMatchVisible"
+      :title="t('logistics.procurement.purchase-invoice.page.threeWayMatchTitle')"
+      :footer="null"
+      :width="960"
+    >
+      <p class="mb-2">
+        {{ t('logistics.procurement.purchase-invoice.page.threeWayMatchStatus') }}:
+        {{ threeWayMatchResult?.matchStatus }}
+      </p>
+      <a-table
+        size="small"
+        :pagination="false"
+        :columns="threeWayMatchColumns"
+        :data-source="threeWayMatchResult?.lines ?? []"
+        row-key="lineNumber"
+      />
+    </TaktModal>
 
     <!-- 导入对话框 -->
     <TaktModal
@@ -531,8 +571,8 @@
         v-if="importVisible"
         :entity-i18n-key="PURCHASEINVOICEHEADER_SELF_I18N_KEY"
         file-type="xlsx"
-        :sheet-name="excelNames.sheet"
-        :template-file-name="excelNames.fileBase"
+        :sheet-name="workbookNames.templateSheet"
+        :template-file-name="workbookNames.fileBase"
         :download-template="handleDownloadTemplate"
         :import-file="handleImportFile"
         :max-size="10"
@@ -572,9 +612,15 @@ import PurchaseInvoiceHeaderForm from './components/PurchaseInvoiceHeaderForm.vu
 import PurchaseInvoiceLinePanel from './components/PurchaseInvoiceLinePanel.vue'
 import { providePurchaseInvoiceHeaderMasterContext, type PurchaseInvoiceHeaderRowRecord } from './composables/usePurchaseInvoiceHeaderMasterContext'
 import { getPurchaseInvoiceHeaderList, getPurchaseInvoiceHeaderById, createPurchaseInvoiceHeader, updatePurchaseInvoiceHeader, deletePurchaseInvoiceHeaderById, deletePurchaseInvoiceHeaderBatch, getPurchaseInvoiceHeaderTemplate, importPurchaseInvoiceHeader, exportPurchaseInvoiceHeader } from '@/api/logistics/procurement/purchaseInvoiceHeader.api'
+import { getPurchaseInvoiceLineList } from '@/api/logistics/procurement/purchaseInvoiceLine.api'
+import {
+  matchThreeWay,
+  createPayableFromPurchaseInvoice,
+  type ThreeWayMatchResult,
+} from '@/api/logistics/procurement/procurementChain.api'
 import type { PurchaseInvoiceHeader, PurchaseInvoiceHeaderQuery } from '@/types/logistics/procurement/purchaseInvoiceHeader.types'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
-import { taktExcelEntityNames } from '@/utils/naming'
+import { taktExcelEntityNames, taktHeaderLineWorkbookNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -594,6 +640,8 @@ const pi = usePurchaseInvoiceHeaderI18n()
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktPurchaseInvoiceHeader')
+/** 主子表工作簿：文件名去掉 Header；模板主表 sheet 带 Tpl */
+const workbookNames = taktHeaderLineWorkbookNames('TaktPurchaseInvoiceHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -617,6 +665,27 @@ const selecmedRow = ref<PurchaseInvoiceHeaderRowRecord | null>(null)
 const selecmedRows = ref<PurchaseInvoiceHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
+/** 三单匹配 loading */
+const threeWayMatchLoading = ref(false)
+/** 三单匹配弹窗 */
+const threeWayMatchVisible = ref(false)
+/** 三单匹配结果 */
+const threeWayMatchResult = ref<ThreeWayMatchResult | null>(null)
+/** 生成应付 loading */
+const createPayableLoading = ref(false)
+/** 三单匹配表格列 */
+const threeWayMatchColumns = computed(() => [
+  { title: t('logistics.procurement.purchase-invoice.page.colLine'), dataIndex: 'lineNumber', key: 'lineNumber', width: 72 },
+  { title: t('logistics.procurement.purchase-invoice.page.colMaterial'), dataIndex: 'materialCode', key: 'materialCode', width: 120 },
+  { title: t('logistics.procurement.purchase-invoice.page.colPoQty'), dataIndex: 'poQuantity', key: 'poQuantity', width: 100 },
+  { title: t('logistics.procurement.purchase-invoice.page.colGrQty'), dataIndex: 'goodsReceiptQuantity', key: 'goodsReceiptQuantity', width: 100 },
+  { title: t('logistics.procurement.purchase-invoice.page.colInvQty'), dataIndex: 'invoiceQuantity', key: 'invoiceQuantity', width: 100 },
+  { title: t('logistics.procurement.purchase-invoice.page.colPoAmt'), dataIndex: 'poAmount', key: 'poAmount', width: 100 },
+  { title: t('logistics.procurement.purchase-invoice.page.colInvAmt'), dataIndex: 'invoiceAmount', key: 'invoiceAmount', width: 100 },
+  { title: t('logistics.procurement.purchase-invoice.page.colQtyVar'), dataIndex: 'qtyVariance', key: 'qtyVariance', width: 90 },
+  { title: t('logistics.procurement.purchase-invoice.page.colAmtVar'), dataIndex: 'amountVariance', key: 'amountVariance', width: 90 },
+  { title: t('logistics.procurement.purchase-invoice.page.colStatus'), dataIndex: 'lineMatchStatus', key: 'lineMatchStatus', width: 110 },
+])
 
 /** 新增/编辑弹窗是否打开 */
 const formVisible = ref(false)
@@ -724,7 +793,7 @@ function applyListPeriod(query: object): void {
 /** Pinia：字典缓存（列表/查询 dict-type 渲染前预热） */
 const dictLineStore = useDictLineStore()
 /** 主表选中行上下文（右侧明细面板读取） */
-const { selecmedMasterRow } = providePurchaseInvoiceHeaderMasterContext()
+const { selecmedMasterRow } = providePurchaseInvoiceHeaderMasterContext(listPeriodRange)
 const purchaseInvoiceLinePanelRef = ref<InstanceType<typeof PurchaseInvoiceLinePanel> | null>(null)
 
 /**
@@ -1322,11 +1391,11 @@ async function handleExport() {
     const exportMeta = await exportPurchaseInvoiceHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      workbookNames.exportFileBase
     )
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const fallbackBase = `${workbookNames.exportFileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
     const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
       contentDisposition: download.contentDisposition,
@@ -1372,6 +1441,74 @@ async function handleDeleteOne(record: PurchaseInvoiceHeaderRowRecord) {
   })
 }
 /** 批量删除选中行 */
+/**
+ * 解析发票关联的采购订单编码（行优先，其次抬头参照）
+ * @param invoiceId 发票主键
+ * @returns {Promise<string>} 采购订单编码
+ */
+async function resolvePurchaseOrderCodeForInvoice(invoiceId: string): Promise<string> {
+  const lineResult = await getPurchaseInvoiceLineList({
+    purchaseInvoiceHeaderId: invoiceId,
+    pageIndex: 1,
+    pageSize: 50,
+  } as never)
+  const lines = lineResult?.data ?? []
+  const fromLine = lines.map((x) => x.purchaseOrderCode).find((x) => !!x?.trim())
+  if (fromLine?.trim()) {
+    return fromLine.trim()
+  }
+  const refCode = String(readRecordField(selecmedRow.value ?? {}, 'referenceCode') ?? '').trim()
+  return refCode
+}
+
+/**
+ * 三单匹配：打开只读结果 Modal
+ */
+async function handleThreeWayMatch() {
+  if (selecmedRowKeys.value.length !== 1) {
+    return
+  }
+  const invoiceId = String(selecmedRowKeys.value[0])
+  threeWayMatchLoading.value = true
+  try {
+    const poCode = await resolvePurchaseOrderCodeForInvoice(invoiceId)
+    if (!poCode) {
+      message.warning(t('logistics.procurement.purchase-invoice.page.threeWayMatchNeedPo'))
+      return
+    }
+    threeWayMatchResult.value = await matchThreeWay(poCode)
+    threeWayMatchVisible.value = true
+  } finally {
+    threeWayMatchLoading.value = false
+  }
+}
+
+/**
+ * 发票生成应付凭证
+ */
+async function handleCreatePayable() {
+  if (selecmedRowKeys.value.length !== 1) {
+    return
+  }
+  const invoiceId = String(selecmedRowKeys.value[0])
+  Modal.confirm({
+    title: t('logistics.procurement.purchase-invoice.page.createPayableConfirmTitle'),
+    content: t('logistics.procurement.purchase-invoice.page.createPayableConfirmContent'),
+    okText: t('common.page.button.confirm'),
+    cancelText: t('common.page.button.cancel'),
+    onOk: async () => {
+      createPayableLoading.value = true
+      try {
+        await createPayableFromPurchaseInvoice(invoiceId)
+        message.success(t('logistics.procurement.purchase-invoice.page.createPayableSuccess'))
+        await loadData()
+      } finally {
+        createPayableLoading.value = false
+      }
+    },
+  })
+}
+
 async function handleDelete() {
   if (selecmedRows.value.length === 0) {
     message.warning(t('common.tip.select.to.action', { action: t('common.page.button.delete'), entity: pi.self() }))

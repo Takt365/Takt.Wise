@@ -42,6 +42,7 @@ Vue 3 `<script setup>` + TS | Ant Design Vue 4 `a-*` | Tailwind 4 | Pinia | vue-
 - [ ] 9. loading：async/await + 表格 loading
 - [ ] 10. 租户/公司切换：`useTableRefresh(loadData)`（见 `13-vue-view` §2.4）
 - [ ] 11. 空行：03-format-blank-lines
+- [ ] 12. 非 CRUD 扩展：独立 `{biz}Ops.types.ts` / `{biz}Ops.api.ts`（12-crud §六·五）
 ```
 
 ## 参照模块
@@ -72,8 +73,8 @@ Vue 3 `<script setup>` + TS | Ant Design Vue 4 `a-*` | Tailwind 4 | Pinia | vue-
 
 ## 交叉规则
 
-- **CRUD 基线（强制）**：`12-crud`
-- **代码生成**：`15-codegen`（Vue 步骤见 `13-vue-view` / `14-vue-form`）
+- **CRUD 基线（强制）**：`12-crud`（含 §六·五 扩展全栈独立）
+- **代码生成**：`15-codegen`（Vue 步骤见 `13-vue-view` / `14-vue-form`；扩展登记 `MANUAL_STANDALONE`）
 - **视图/表单（强制）**：`13-vue-view`、`14-vue-form`
 - utils：`05-utils-vue`
 - 溢出/虚拟列表/主键：`07-overflow-vue`、`08-overflow-fullstack`

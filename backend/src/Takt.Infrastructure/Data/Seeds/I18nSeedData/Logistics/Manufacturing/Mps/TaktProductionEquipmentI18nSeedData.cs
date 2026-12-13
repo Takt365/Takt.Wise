@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Mps
 // 文件名称：TaktProductionEquipmentI18nSeedData.cs
-// 创建时间：2026-12-04
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：TaktProductionEquipment 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
@@ -261,14 +261,14 @@ public class TaktProductionEquipmentI18nSeedData : ITaktSeedDataCoordinator
             // entity.productionequipment.setupminutes
             new CultureLineSeedItem("entity.productionequipment.setupminutes", "zh-HK", "准备时间分钟_hk", "准备时间（分钟；通用调试）"),
 
-            // entity.productionequipment.moldchangeminutes
-            new CultureLineSeedItem("entity.productionequipment.moldchangeminutes", "en-US", "换模时间分钟_us", "换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）"),
-            // entity.productionequipment.moldchangeminutes
-            new CultureLineSeedItem("entity.productionequipment.moldchangeminutes", "ja-JP", "换模时间分钟_jp", "换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）"),
-            // entity.productionequipment.moldchangeminutes
-            new CultureLineSeedItem("entity.productionequipment.moldchangeminutes", "zh-CN", "换模时间分钟", "换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）"),
-            // entity.productionequipment.moldchangeminutes
-            new CultureLineSeedItem("entity.productionequipment.moldchangeminutes", "zh-HK", "换模时间分钟_hk", "换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）"),
+            // entity.productionequipment.toolingchangeminutes
+            new CultureLineSeedItem("entity.productionequipment.toolingchangeminutes", "en-US", "换模时间分钟_us", "换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）"),
+            // entity.productionequipment.toolingchangeminutes
+            new CultureLineSeedItem("entity.productionequipment.toolingchangeminutes", "ja-JP", "换模时间分钟_jp", "换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）"),
+            // entity.productionequipment.toolingchangeminutes
+            new CultureLineSeedItem("entity.productionequipment.toolingchangeminutes", "zh-CN", "换模时间分钟", "换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）"),
+            // entity.productionequipment.toolingchangeminutes
+            new CultureLineSeedItem("entity.productionequipment.toolingchangeminutes", "zh-HK", "换模时间分钟_hk", "换模时间（分钟；SMED，冲压 10–30min，注塑 15–60min）"),
 
             // entity.productionequipment.materialchangeminutes
             new CultureLineSeedItem("entity.productionequipment.materialchangeminutes", "en-US", "换料时间分钟_us", "换料时间（分钟；注塑料筒清洗等）"),
@@ -360,41 +360,41 @@ public class TaktProductionEquipmentI18nSeedData : ITaktSeedDataCoordinator
             // entity.productionequipment.maxdimensionaltolerance
             new CultureLineSeedItem("entity.productionequipment.maxdimensionaltolerance", "zh-HK", "最大成型公差_hk", "最大成型公差（mm）"),
 
-            // entity.productionequipment.maxmolddimension
-            new CultureLineSeedItem("entity.productionequipment.maxmolddimension", "en-US", "最大模具尺寸_us", "最大模具尺寸（L×W×H）"),
-            // entity.productionequipment.maxmolddimension
-            new CultureLineSeedItem("entity.productionequipment.maxmolddimension", "ja-JP", "最大模具尺寸_jp", "最大模具尺寸（L×W×H）"),
-            // entity.productionequipment.maxmolddimension
-            new CultureLineSeedItem("entity.productionequipment.maxmolddimension", "zh-CN", "最大模具尺寸", "最大模具尺寸（L×W×H）"),
-            // entity.productionequipment.maxmolddimension
-            new CultureLineSeedItem("entity.productionequipment.maxmolddimension", "zh-HK", "最大模具尺寸_hk", "最大模具尺寸（L×W×H）"),
+            // entity.productionequipment.maxtoolingdimension
+            new CultureLineSeedItem("entity.productionequipment.maxtoolingdimension", "en-US", "最大模具装备尺寸_us", "最大模具装备尺寸（L×W×H）"),
+            // entity.productionequipment.maxtoolingdimension
+            new CultureLineSeedItem("entity.productionequipment.maxtoolingdimension", "ja-JP", "最大模具装备尺寸_jp", "最大模具装备尺寸（L×W×H）"),
+            // entity.productionequipment.maxtoolingdimension
+            new CultureLineSeedItem("entity.productionequipment.maxtoolingdimension", "zh-CN", "最大模具装备尺寸", "最大模具装备尺寸（L×W×H）"),
+            // entity.productionequipment.maxtoolingdimension
+            new CultureLineSeedItem("entity.productionequipment.maxtoolingdimension", "zh-HK", "最大模具装备尺寸_hk", "最大模具装备尺寸（L×W×H）"),
 
-            // entity.productionequipment.minmolddimension
-            new CultureLineSeedItem("entity.productionequipment.minmolddimension", "en-US", "最小模具尺寸_us", "最小模具尺寸（L×W×H）"),
-            // entity.productionequipment.minmolddimension
-            new CultureLineSeedItem("entity.productionequipment.minmolddimension", "ja-JP", "最小模具尺寸_jp", "最小模具尺寸（L×W×H）"),
-            // entity.productionequipment.minmolddimension
-            new CultureLineSeedItem("entity.productionequipment.minmolddimension", "zh-CN", "最小模具尺寸", "最小模具尺寸（L×W×H）"),
-            // entity.productionequipment.minmolddimension
-            new CultureLineSeedItem("entity.productionequipment.minmolddimension", "zh-HK", "最小模具尺寸_hk", "最小模具尺寸（L×W×H）"),
+            // entity.productionequipment.mintoolingdimension
+            new CultureLineSeedItem("entity.productionequipment.mintoolingdimension", "en-US", "最小模具装备尺寸_us", "最小模具装备尺寸（L×W×H）"),
+            // entity.productionequipment.mintoolingdimension
+            new CultureLineSeedItem("entity.productionequipment.mintoolingdimension", "ja-JP", "最小模具装备尺寸_jp", "最小模具装备尺寸（L×W×H）"),
+            // entity.productionequipment.mintoolingdimension
+            new CultureLineSeedItem("entity.productionequipment.mintoolingdimension", "zh-CN", "最小模具装备尺寸", "最小模具装备尺寸（L×W×H）"),
+            // entity.productionequipment.mintoolingdimension
+            new CultureLineSeedItem("entity.productionequipment.mintoolingdimension", "zh-HK", "最小模具装备尺寸_hk", "最小模具装备尺寸（L×W×H）"),
 
-            // entity.productionequipment.maxmoldweightton
-            new CultureLineSeedItem("entity.productionequipment.maxmoldweightton", "en-US", "模具重量上限吨_us", "模具重量上限（ton）"),
-            // entity.productionequipment.maxmoldweightton
-            new CultureLineSeedItem("entity.productionequipment.maxmoldweightton", "ja-JP", "模具重量上限吨_jp", "模具重量上限（ton）"),
-            // entity.productionequipment.maxmoldweightton
-            new CultureLineSeedItem("entity.productionequipment.maxmoldweightton", "zh-CN", "模具重量上限吨", "模具重量上限（ton）"),
-            // entity.productionequipment.maxmoldweightton
-            new CultureLineSeedItem("entity.productionequipment.maxmoldweightton", "zh-HK", "模具重量上限吨_hk", "模具重量上限（ton）"),
+            // entity.productionequipment.maxtoolingweightton
+            new CultureLineSeedItem("entity.productionequipment.maxtoolingweightton", "en-US", "模具装备重量上限吨_us", "模具装备重量上限（ton）"),
+            // entity.productionequipment.maxtoolingweightton
+            new CultureLineSeedItem("entity.productionequipment.maxtoolingweightton", "ja-JP", "模具装备重量上限吨_jp", "模具装备重量上限（ton）"),
+            // entity.productionequipment.maxtoolingweightton
+            new CultureLineSeedItem("entity.productionequipment.maxtoolingweightton", "zh-CN", "模具装备重量上限吨", "模具装备重量上限（ton）"),
+            // entity.productionequipment.maxtoolingweightton
+            new CultureLineSeedItem("entity.productionequipment.maxtoolingweightton", "zh-HK", "模具装备重量上限吨_hk", "模具装备重量上限（ton）"),
 
-            // entity.productionequipment.moldheightrange
-            new CultureLineSeedItem("entity.productionequipment.moldheightrange", "en-US", "模具厚度范围_us", "模具厚度范围（冲压闭合高度/注塑模板间距）"),
-            // entity.productionequipment.moldheightrange
-            new CultureLineSeedItem("entity.productionequipment.moldheightrange", "ja-JP", "模具厚度范围_jp", "模具厚度范围（冲压闭合高度/注塑模板间距）"),
-            // entity.productionequipment.moldheightrange
-            new CultureLineSeedItem("entity.productionequipment.moldheightrange", "zh-CN", "模具厚度范围", "模具厚度范围（冲压闭合高度/注塑模板间距）"),
-            // entity.productionequipment.moldheightrange
-            new CultureLineSeedItem("entity.productionequipment.moldheightrange", "zh-HK", "模具厚度范围_hk", "模具厚度范围（冲压闭合高度/注塑模板间距）"),
+            // entity.productionequipment.toolingheightrange
+            new CultureLineSeedItem("entity.productionequipment.toolingheightrange", "en-US", "模具装备厚度范围_us", "模具装备厚度范围（冲压闭合高度/注塑模板间距）"),
+            // entity.productionequipment.toolingheightrange
+            new CultureLineSeedItem("entity.productionequipment.toolingheightrange", "ja-JP", "模具装备厚度范围_jp", "模具装备厚度范围（冲压闭合高度/注塑模板间距）"),
+            // entity.productionequipment.toolingheightrange
+            new CultureLineSeedItem("entity.productionequipment.toolingheightrange", "zh-CN", "模具装备厚度范围", "模具装备厚度范围（冲压闭合高度/注塑模板间距）"),
+            // entity.productionequipment.toolingheightrange
+            new CultureLineSeedItem("entity.productionequipment.toolingheightrange", "zh-HK", "模具装备厚度范围_hk", "模具装备厚度范围（冲压闭合高度/注塑模板间距）"),
 
             // entity.productionequipment.ejectiontype
             new CultureLineSeedItem("entity.productionequipment.ejectiontype", "en-US", "顶出方式_us", "顶出方式（字典 logistics_ejection_type；0=机械 1=液压 2=气动）"),
@@ -423,23 +423,23 @@ public class TaktProductionEquipmentI18nSeedData : ITaktSeedDataCoordinator
             // entity.productionequipment.cavitycount
             new CultureLineSeedItem("entity.productionequipment.cavitycount", "zh-HK", "工位穴数_hk", "工位数/穴数（CavityCount；一出几，产能折算关键）"),
 
-            // entity.productionequipment.quickmoldchange
-            new CultureLineSeedItem("entity.productionequipment.quickmoldchange", "en-US", "快速换模_us", "快速换模（字典 sys_yes_no）"),
-            // entity.productionequipment.quickmoldchange
-            new CultureLineSeedItem("entity.productionequipment.quickmoldchange", "ja-JP", "快速换模_jp", "快速换模（字典 sys_yes_no）"),
-            // entity.productionequipment.quickmoldchange
-            new CultureLineSeedItem("entity.productionequipment.quickmoldchange", "zh-CN", "快速换模", "快速换模（字典 sys_yes_no）"),
-            // entity.productionequipment.quickmoldchange
-            new CultureLineSeedItem("entity.productionequipment.quickmoldchange", "zh-HK", "快速换模_hk", "快速换模（字典 sys_yes_no）"),
+            // entity.productionequipment.quicktoolingchange
+            new CultureLineSeedItem("entity.productionequipment.quicktoolingchange", "en-US", "快速换模_us", "快速换模（字典 sys_yes_no）"),
+            // entity.productionequipment.quicktoolingchange
+            new CultureLineSeedItem("entity.productionequipment.quicktoolingchange", "ja-JP", "快速换模_jp", "快速换模（字典 sys_yes_no）"),
+            // entity.productionequipment.quicktoolingchange
+            new CultureLineSeedItem("entity.productionequipment.quicktoolingchange", "zh-CN", "快速换模", "快速换模（字典 sys_yes_no）"),
+            // entity.productionequipment.quicktoolingchange
+            new CultureLineSeedItem("entity.productionequipment.quicktoolingchange", "zh-HK", "快速换模_hk", "快速换模（字典 sys_yes_no）"),
 
-            // entity.productionequipment.moldcode
-            new CultureLineSeedItem("entity.productionequipment.moldcode", "en-US", "模具编码_us", "模具编码（模具主数据关联）"),
-            // entity.productionequipment.moldcode
-            new CultureLineSeedItem("entity.productionequipment.moldcode", "ja-JP", "模具编码_jp", "模具编码（模具主数据关联）"),
-            // entity.productionequipment.moldcode
-            new CultureLineSeedItem("entity.productionequipment.moldcode", "zh-CN", "模具编码", "模具编码（模具主数据关联）"),
-            // entity.productionequipment.moldcode
-            new CultureLineSeedItem("entity.productionequipment.moldcode", "zh-HK", "模具编码_hk", "模具编码（模具主数据关联）"),
+            // entity.productionequipment.toolingcode
+            new CultureLineSeedItem("entity.productionequipment.toolingcode", "en-US", "模具装备编码_us", "模具装备编码（模具装备主数据关联）"),
+            // entity.productionequipment.toolingcode
+            new CultureLineSeedItem("entity.productionequipment.toolingcode", "ja-JP", "模具装备编码_jp", "模具装备编码（模具装备主数据关联）"),
+            // entity.productionequipment.toolingcode
+            new CultureLineSeedItem("entity.productionequipment.toolingcode", "zh-CN", "模具装备编码", "模具装备编码（模具装备主数据关联）"),
+            // entity.productionequipment.toolingcode
+            new CultureLineSeedItem("entity.productionequipment.toolingcode", "zh-HK", "模具装备编码_hk", "模具装备编码（模具装备主数据关联）"),
 
             // entity.productionequipment.ratedtonnage
             new CultureLineSeedItem("entity.productionequipment.ratedtonnage", "en-US", "额定吨位_us", "额定吨位（ton；冲压）"),

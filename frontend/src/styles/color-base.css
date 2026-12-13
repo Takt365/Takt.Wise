@@ -118,6 +118,58 @@
   --takt-jp-kogecha: #b98c46; /* 36.黄唐茶 */
   --takt-jp-nezumi: #888e7e; /* 37.利休鼠 */
 
+  /* 按钮去重派生色（保证各 action hex 唯一；勿手改编号） */
+  --takt-unique-001: #a68f3a;
+  --takt-unique-002: #87cb52;
+  --takt-unique-003: #218343;
+  --takt-unique-004: #26a7ba;
+  --takt-unique-005: #3e4be0;
+  --takt-unique-006: #6b1291;
+  --takt-unique-007: #9f4172;
+  --takt-unique-008: #c57659;
+  --takt-unique-009: #797e26;
+  --takt-unique-010: #43b42d;
+  --takt-unique-011: #45d9a0;
+  --takt-unique-012: #175d8c;
+  --takt-unique-013: #3919c8;
+  --takt-unique-014: #bb60be;
+  --takt-unique-015: #792a3e;
+  --takt-unique-016: #ad7434;
+  --takt-unique-017: #a7d24b;
+  --takt-unique-018: #1c8727;
+  --takt-unique-019: #1fc1ae;
+  --takt-unique-020: #3772e6;
+  --takt-unique-021: #4e2f74;
+  --takt-unique-022: #a63a8d;
+  --takt-unique-023: #cb5452;
+  --takt-unique-024: #836f21;
+  --takt-unique-025: #64ba26;
+  --takt-unique-026: #3ee079;
+  --takt-unique-027: #127e91;
+  --takt-unique-028: #41479f;
+  --takt-unique-029: #a659c5;
+  --takt-unique-030: #7e2652;
+  --takt-unique-031: #b4532d;
+  --takt-unique-032: #cfd945;
+  --takt-unique-033: #288c17;
+  --takt-unique-034: #19c888;
+  --takt-unique-035: #6097be;
+  --takt-unique-036: #3a2a79;
+  --takt-unique-037: #ab34ad;
+  --takt-unique-038: #d24b6b;
+  --takt-unique-039: #87571c;
+  --takt-unique-040: #8bc11f;
+  --takt-unique-041: #37e64c;
+  --takt-unique-042: #2f746d;
+  --takt-unique-043: #3a5ca6;
+  --takt-unique-044: #8b52cb;
+  --takt-unique-045: #83216a;
+  --takt-unique-046: #ba2b26;
+  --takt-unique-047: #e0c23e;
+  --takt-unique-048: #5c3d91;
+  --takt-unique-049: #8b4513;
+  --takt-unique-050: #2f6b4f;
+
   /* 著名色彩（11种） */
   --takt-mars-green: #008C8C; /* 1.马尔斯绿 */
   --takt-tiffany-blue: #81D8D0; /* 2.蒂芙尼蓝 #A5D3D4*/

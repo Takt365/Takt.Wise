@@ -226,7 +226,7 @@ public class TaktMrpParameterService : TaktServiceBase, ITaktMrpParameterService
     public async Task<(string fileName, byte[] content)> GetMrpParameterTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMrpParameterTemplateDto>(
-            sheetName ?? "MRP参数设置导入模板",
+            sheetName ?? "MrpParameterTpl",
             fileName ?? "MRP参数设置导入模板.xlsx");
     }
 
@@ -241,7 +241,7 @@ public class TaktMrpParameterService : TaktServiceBase, ITaktMrpParameterService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMrpParameterImportDto>(fileStream, sheetName ?? "MRP参数设置导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMrpParameterImportDto>(fileStream, sheetName ?? "MrpParameterTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -292,7 +292,7 @@ public class TaktMrpParameterService : TaktServiceBase, ITaktMrpParameterService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMrpParameterExportDto>(),
-                sheetName ?? "MRP参数设置数据",
+                sheetName ?? "MrpParameter",
                 fileName ?? "MRP参数设置导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -301,13 +301,13 @@ public class TaktMrpParameterService : TaktServiceBase, ITaktMrpParameterService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMrpParameterExportDto>(),
-                sheetName ?? "MRP参数设置数据",
+                sheetName ?? "MrpParameter",
                 fileName ?? "MRP参数设置导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMrpParameterExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "MRP参数设置数据",
+            sheetName ?? "MrpParameter",
             fileName ?? "MRP参数设置导出.xlsx");
     }
 

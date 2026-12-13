@@ -238,7 +238,7 @@ public class TaktAssetService : TaktServiceBase, ITaktAssetService
     public async Task<(string fileName, byte[] content)> GetAssetTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktAssetTemplateDto>(
-            sheetName ?? "资产导入模板",
+            sheetName ?? "AssetTpl",
             fileName ?? "资产导入模板.xlsx");
     }
 
@@ -253,7 +253,7 @@ public class TaktAssetService : TaktServiceBase, ITaktAssetService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktAssetImportDto>(fileStream, sheetName ?? "资产导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktAssetImportDto>(fileStream, sheetName ?? "AssetTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -303,7 +303,7 @@ public class TaktAssetService : TaktServiceBase, ITaktAssetService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAssetExportDto>(),
-                sheetName ?? "资产数据",
+                sheetName ?? "Asset",
                 fileName ?? "资产导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -312,13 +312,13 @@ public class TaktAssetService : TaktServiceBase, ITaktAssetService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAssetExportDto>(),
-                sheetName ?? "资产数据",
+                sheetName ?? "Asset",
                 fileName ?? "资产导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktAssetExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "资产数据",
+            sheetName ?? "Asset",
             fileName ?? "资产导出.xlsx");
     }
 

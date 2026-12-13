@@ -192,7 +192,7 @@ public class TaktPerfObjectiveService : TaktServiceBase, ITaktPerfObjectiveServi
     public async Task<(string fileName, byte[] content)> GetPerfObjectiveTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPerfObjectiveTemplateDto>(
-            sheetName ?? "绩效目标导入模板",
+            sheetName ?? "PerfObjectiveTpl",
             fileName ?? "绩效目标导入模板.xlsx");
     }
 
@@ -207,7 +207,7 @@ public class TaktPerfObjectiveService : TaktServiceBase, ITaktPerfObjectiveServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPerfObjectiveImportDto>(fileStream, sheetName ?? "绩效目标导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPerfObjectiveImportDto>(fileStream, sheetName ?? "PerfObjectiveTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -245,13 +245,13 @@ public class TaktPerfObjectiveService : TaktServiceBase, ITaktPerfObjectiveServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPerfObjectiveExportDto>(),
-                sheetName ?? "绩效目标数据",
+                sheetName ?? "PerfObjective",
                 fileName ?? "绩效目标导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPerfObjectiveExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "绩效目标数据",
+            sheetName ?? "PerfObjective",
             fileName ?? "绩效目标导出.xlsx");
     }
 

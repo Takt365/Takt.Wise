@@ -232,10 +232,10 @@ export function getQuartzRelationIssuePage(
 }
 
 /**
- * 导出孤儿明细与空头凭证 CSV
+ * 导出孤儿明细与空头凭证 Excel
  * @param {string} script 脚本文件名
  * @param {string} sourceDatabase 源库
- * @returns {Promise<Blob>} CSV
+ * @returns {Promise<Blob>} xlsx；超行数上限时为 zip
  */
 export function exportQuartzRelationIssue(script: string, sourceDatabase: string): Promise<Blob> {
   return request<Blob>({
@@ -243,6 +243,7 @@ export function exportQuartzRelationIssue(script: string, sourceDatabase: string
     method: 'get',
     params: { script, sourceDatabase },
     responseType: 'blob',
+    returnBinaryMeta: true,
   });
 }
 

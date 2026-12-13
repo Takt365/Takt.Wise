@@ -26,6 +26,9 @@ import type {
   UpdateMyProfileResult,
   UpdateUser,
   User,
+  UserPasswordTemporaryRetrieveResult,
+  UserPasswordTemporarySetDto,
+  UserPasswordTemporarySetResult,
   UserStatus,
   UserUnlock
 } from '@/types/identity/user.types';
@@ -329,5 +332,41 @@ export function exportUserData(
       exportName
     },
     responseType: 'blob',
+  });
+}
+
+/**
+ * 凭邮件一次性链接获取系统生成的密码（匿名；取回后链接立即失效）
+ * @param {string} token 链接令牌
+ * @param {string} tenantCode 租户编码（链接参数）
+ * @param {string} userName 登录名（身份验证，须与链接所属账号一致）
+ * @returns {Promise<UserPasswordTemporaryRetrieveResult>} 登录名与密码
+ */
+export function retrieveUserPasswordTemporary(
+  token: string,
+  tenantCode: string,
+  userName: string
+): Promise<UserPasswordTemporaryRetrieveResult> {
+  return request<UserPasswordTemporaryRetrieveResult>({
+    url: `${USER_API_BASE}/password-temporary/retrieve`,
+    method: 'post',
+    data: { token, tenantCode, userName },
+    skipTokenRefresh: true,
+    skipLoginAuthError: true,
+  });
+}
+
+/**
+ * 凭邮件一次性链接自行设置新密码（匿名；设置后链接立即失效）
+ * @param {UserPasswordTemporarySetDto} data 令牌、租户编码、登录名（身份验证）、新密码、确认密码
+ * @returns {Promise<UserPasswordTemporarySetResult>} 登录名
+ */
+export function setUserPasswordByTemporary(data: UserPasswordTemporarySetDto): Promise<UserPasswordTemporarySetResult> {
+  return request<UserPasswordTemporarySetResult>({
+    url: `${USER_API_BASE}/password-temporary/set`,
+    method: 'post',
+    data,
+    skipTokenRefresh: true,
+    skipLoginAuthError: true,
   });
 }

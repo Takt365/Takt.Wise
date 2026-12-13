@@ -13,17 +13,20 @@ import type { SopDocHeader } from '@/types/logistics/manufacturing/sop/docHeader
 export interface SopDocMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<SopDocHeader | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const sopDocMasterContextKey: InjectionKey<SopDocMasterContext> = Symbol('docMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {SopDocMasterContext} 主表上下文
  */
-export function provideSopDocMasterContext(): SopDocMasterContext {
+export function provideSopDocMasterContext(listPeriodRange?: Ref<[string, string] | null>): SopDocMasterContext {
   const selecmedMasterRow = ref<SopDocHeader | null>(null)
-  const ctx: SopDocMasterContext = { selecmedMasterRow }
+  const ctx: SopDocMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(sopDocMasterContextKey, ctx)
   return ctx
 }

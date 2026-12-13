@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/logistics/manufacturing/mds
 // 文件名称：salesForecastLine.types.ts
-// 创建时间：2026-11-09
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/manufacturing/mds 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -16,7 +16,7 @@ import type {
 } from '@/types/common.types';
 
 /**
- * Takt销售预测明细（一行 = 主表物料在某财年某月的一个版本；版本号 1～20；产品/类别/利润中心/机种/物料在主表）
+ * 销售预测明细。一行一个物料的预测数量。财年、计划月份与计划版本在主表。
  * 对应前端 TaktSalesForecastLineDto
  * 继承 TaktCompanyDtoBase
  * 对应前端 SalesForecastLine
@@ -39,7 +39,7 @@ export interface SalesForecastLine extends CompanyDtoBase {
   salesForecastHeaderName?: string;
 
   /**
-   * 销售预测编码（冗余：按对应 Id 取主数据名称联动）
+   * 销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）
    */
   salesForecastCode: string;
 
@@ -49,44 +49,39 @@ export interface SalesForecastLine extends CompanyDtoBase {
   lineNumber: number;
 
   /**
-   * 财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）
+   * 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）
    */
-  fiscalYear: string;
+  productCategoryCode: string;
 
   /**
-   * 计划月份（1～12）
+   * 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
    */
-  planMonth: number;
+  profitCenterCode: string;
 
   /**
-   * 版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）
+   * 机种编码
    */
-  versionNo: number;
+  modelCode: string;
 
   /**
-   * 计划数量（本版本）
+   * 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）
+   */
+  materialCode: string;
+
+  /**
+   * 物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）
+   */
+  materialDescription: string;
+
+  /**
+   * 预测数量（本主表财年、计划月份下的销售数量）
    */
   planQuantity: number;
 
   /**
-   * 计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）
+   * 预测增减（本版本数量减上一版本同物料数量）
    */
   planQuantityDelta: number;
-
-  /**
-   * 已转生产/销售数量（基本单位数量）
-   */
-  convertedQuantity: number;
-
-  /**
-   * 预计单价
-   */
-  estimatedUnitPrice: number;
-
-  /**
-   * 预计金额
-   */
-  estimatedAmount: number;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -129,7 +124,7 @@ export interface SalesForecastLineQuery extends TaktPagedQuery {
   salesForecastHeaderId?: string;
 
   /**
-   * 销售预测编码（冗余：按对应 Id 取主数据名称联动）
+   * 销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）
    */
   salesForecastCode?: string;
 
@@ -139,44 +134,39 @@ export interface SalesForecastLineQuery extends TaktPagedQuery {
   lineNumber?: number;
 
   /**
-   * 财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）
+   * 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）
    */
-  fiscalYear?: string;
+  productCategoryCode?: string;
 
   /**
-   * 计划月份（1～12）
+   * 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
    */
-  planMonth?: number;
+  profitCenterCode?: string;
 
   /**
-   * 版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）
+   * 机种编码
    */
-  versionNo?: number;
+  modelCode?: string;
 
   /**
-   * 计划数量（本版本）
+   * 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）
+   */
+  materialCode?: string;
+
+  /**
+   * 物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）
+   */
+  materialDescription?: string;
+
+  /**
+   * 预测数量（本主表财年、计划月份下的销售数量）
    */
   planQuantity?: number;
 
   /**
-   * 计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）
+   * 预测增减（本版本数量减上一版本同物料数量）
    */
   planQuantityDelta?: number;
-
-  /**
-   * 已转生产/销售数量（基本单位数量）
-   */
-  convertedQuantity?: number;
-
-  /**
-   * 预计单价
-   */
-  estimatedUnitPrice?: number;
-
-  /**
-   * 预计金额
-   */
-  estimatedAmount?: number;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -238,7 +228,7 @@ export interface SalesForecastLineCreate {
   salesForecastHeaderId: string;
 
   /**
-   * 销售预测编码（冗余：按对应 Id 取主数据名称联动）
+   * 销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）
    */
   salesForecastCode: string;
 
@@ -248,44 +238,39 @@ export interface SalesForecastLineCreate {
   lineNumber: number;
 
   /**
-   * 财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）
+   * 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）
    */
-  fiscalYear: string;
+  productCategoryCode: string;
 
   /**
-   * 计划月份（1～12）
+   * 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
    */
-  planMonth: number;
+  profitCenterCode: string;
 
   /**
-   * 版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）
+   * 机种编码
    */
-  versionNo: number;
+  modelCode: string;
 
   /**
-   * 计划数量（本版本）
+   * 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）
+   */
+  materialCode: string;
+
+  /**
+   * 物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）
+   */
+  materialDescription: string;
+
+  /**
+   * 预测数量（本主表财年、计划月份下的销售数量）
    */
   planQuantity: number;
 
   /**
-   * 计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）
+   * 预测增减（本版本数量减上一版本同物料数量）
    */
   planQuantityDelta: number;
-
-  /**
-   * 已转生产/销售数量（基本单位数量）
-   */
-  convertedQuantity: number;
-
-  /**
-   * 预计单价
-   */
-  estimatedUnitPrice: number;
-
-  /**
-   * 预计金额
-   */
-  estimatedAmount: number;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
@@ -346,6 +331,66 @@ export interface SalesForecastLineObsolete {
  */
 export interface SalesForecastLineTemplate {
   /**
+   * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
+   */
+  plantCode?: string;
+
+  /**
+   * 销售预测ID（主子表关系，序列化为 string 以避免 Javascript 精度问题）
+   */
+  salesForecastHeaderId?: string;
+
+  /**
+   * 销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）
+   */
+  salesForecastCode?: string;
+
+  /**
+   * 行号（固定步长=10）
+   */
+  lineNumber?: number;
+
+  /**
+   * 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）
+   */
+  productCategoryCode?: string;
+
+  /**
+   * 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
+   */
+  profitCenterCode?: string;
+
+  /**
+   * 机种编码
+   */
+  modelCode?: string;
+
+  /**
+   * 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）
+   */
+  materialCode?: string;
+
+  /**
+   * 物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）
+   */
+  materialDescription?: string;
+
+  /**
+   * 预测数量（本主表财年、计划月份下的销售数量）
+   */
+  planQuantity?: number;
+
+  /**
+   * 预测增减（本版本数量减上一版本同物料数量）
+   */
+  planQuantityDelta?: number;
+
+  /**
+   * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
+   */
+  isObsolete?: number;
+
+  /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
   tenantCode?: string;
@@ -359,71 +404,6 @@ export interface SalesForecastLineTemplate {
    * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
-
-  /**
-   * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
-   */
-  plantCode?: string;
-
-  /**
-   * 销售预测ID（主子表关系，序列化为 string 以避免 Javascript 精度问题）
-   */
-  salesForecastHeaderId?: string;
-
-  /**
-   * 销售预测编码（冗余：按对应 Id 取主数据名称联动）
-   */
-  salesForecastCode?: string;
-
-  /**
-   * 行号（固定步长=10）
-   */
-  lineNumber?: number;
-
-  /**
-   * 财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）
-   */
-  fiscalYear?: string;
-
-  /**
-   * 计划月份（1～12）
-   */
-  planMonth?: number;
-
-  /**
-   * 版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）
-   */
-  versionNo?: number;
-
-  /**
-   * 计划数量（本版本）
-   */
-  planQuantity?: number;
-
-  /**
-   * 计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）
-   */
-  planQuantityDelta?: number;
-
-  /**
-   * 已转生产/销售数量（基本单位数量）
-   */
-  convertedQuantity?: number;
-
-  /**
-   * 预计单价
-   */
-  estimatedUnitPrice?: number;
-
-  /**
-   * 预计金额
-   */
-  estimatedAmount?: number;
-
-  /**
-   * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
-   */
-  isObsolete?: number;
 
   /**
    * 扩展字段JSON
@@ -445,6 +425,66 @@ export interface SalesForecastLineTemplate {
  */
 export interface SalesForecastLineImport {
   /**
+   * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
+   */
+  plantCode?: string;
+
+  /**
+   * 销售预测ID（主子表关系，序列化为 string 以避免 Javascript 精度问题）
+   */
+  salesForecastHeaderId?: string;
+
+  /**
+   * 销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）
+   */
+  salesForecastCode?: string;
+
+  /**
+   * 行号（固定步长=10）
+   */
+  lineNumber?: number;
+
+  /**
+   * 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）
+   */
+  productCategoryCode?: string;
+
+  /**
+   * 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
+   */
+  profitCenterCode?: string;
+
+  /**
+   * 机种编码
+   */
+  modelCode?: string;
+
+  /**
+   * 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）
+   */
+  materialCode?: string;
+
+  /**
+   * 物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）
+   */
+  materialDescription?: string;
+
+  /**
+   * 预测数量（本主表财年、计划月份下的销售数量）
+   */
+  planQuantity?: number;
+
+  /**
+   * 预测增减（本版本数量减上一版本同物料数量）
+   */
+  planQuantityDelta?: number;
+
+  /**
+   * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
+   */
+  isObsolete?: number;
+
+  /**
    * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
    */
   tenantCode?: string;
@@ -458,71 +498,6 @@ export interface SalesForecastLineImport {
    * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
    */
   cultureCode?: string;
-
-  /**
-   * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
-   */
-  plantCode?: string;
-
-  /**
-   * 销售预测ID（主子表关系，序列化为 string 以避免 Javascript 精度问题）
-   */
-  salesForecastHeaderId?: string;
-
-  /**
-   * 销售预测编码（冗余：按对应 Id 取主数据名称联动）
-   */
-  salesForecastCode?: string;
-
-  /**
-   * 行号（固定步长=10）
-   */
-  lineNumber?: number;
-
-  /**
-   * 财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）
-   */
-  fiscalYear?: string;
-
-  /**
-   * 计划月份（1～12）
-   */
-  planMonth?: number;
-
-  /**
-   * 版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）
-   */
-  versionNo?: number;
-
-  /**
-   * 计划数量（本版本）
-   */
-  planQuantity?: number;
-
-  /**
-   * 计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）
-   */
-  planQuantityDelta?: number;
-
-  /**
-   * 已转生产/销售数量（基本单位数量）
-   */
-  convertedQuantity?: number;
-
-  /**
-   * 预计单价
-   */
-  estimatedUnitPrice?: number;
-
-  /**
-   * 预计金额
-   */
-  estimatedAmount?: number;
-
-  /**
-   * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）
-   */
-  isObsolete?: number;
 
   /**
    * 扩展字段JSON
@@ -569,7 +544,7 @@ export interface SalesForecastLineExport {
   salesForecastHeaderId: string;
 
   /**
-   * 销售预测编码（冗余：按对应 Id 取主数据名称联动）
+   * 销售预测编码（冗余：按 SalesForecastHeaderId 取主表 SalesForecastCode）
    */
   salesForecastCode: string;
 
@@ -579,44 +554,39 @@ export interface SalesForecastLineExport {
   lineNumber: number;
 
   /**
-   * 财年（选项 TaktFinancialPeriods/options；DictValue=FinancialYearCode，如 FY2027）
+   * 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS）
    */
-  fiscalYear: string;
+  productCategoryCode: string;
 
   /**
-   * 计划月份（1～12）
+   * 利润中心（选项 TaktProfitCenters/options；DictValue=ProfitCenterCode）
    */
-  planMonth: number;
+  profitCenterCode: string;
 
   /**
-   * 版本号（同一财年同一月 1～20；每个版本一行，挂在销售预测主表下）
+   * 机种编码
    */
-  versionNo: number;
+  modelCode: string;
 
   /**
-   * 计划数量（本版本）
+   * 物料编码（选项 TaktMaterialPlants/options；DictValue=MaterialCode）
+   */
+  materialCode: string;
+
+  /**
+   * 物料描述（冗余：按 MaterialCode、PlantCode 取 TaktMaterialPlant.MaterialDescription 联动）
+   */
+  materialDescription: string;
+
+  /**
+   * 预测数量（本主表财年、计划月份下的销售数量）
    */
   planQuantity: number;
 
   /**
-   * 计划增减（本版本数量 − 同月上一版本数量；版本 1 相对 0；服务层写入，禁止手改）
+   * 预测增减（本版本数量减上一版本同物料数量）
    */
   planQuantityDelta: number;
-
-  /**
-   * 已转生产/销售数量（基本单位数量）
-   */
-  convertedQuantity: number;
-
-  /**
-   * 预计单价
-   */
-  estimatedUnitPrice: number;
-
-  /**
-   * 预计金额
-   */
-  estimatedAmount: number;
 
   /**
    * 是否作废（字典 sys_yes_no；0=否 1=是；编辑移除子行时标记作废）

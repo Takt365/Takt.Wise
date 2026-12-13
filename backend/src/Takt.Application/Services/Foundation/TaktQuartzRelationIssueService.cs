@@ -4,12 +4,13 @@
 // 文件名称：TaktQuartzRelationIssueService.cs
 // 创建时间：2026-11-04
 // 创建人：Takt365(Cursor AI)
-// 功能描述：同步前用 SqlSugar Ado 对源表做 LEFT HASH JOIN，只投影编码/行号/主键；有问题则中止同步，清单分页与分批导出
+// 功能描述：同步前用 SqlSugar Ado 对源表做 LEFT HASH JOIN，只投影编码/行号/主键；有问题则中止同步，清单分页与 xlsx 导出（单元格按源列类型写入）
 //
 // 版权信息：Copyright (c) 2026 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
+using System.Data;
 using System.Globalization;
 using System.Text;
 using SqlSugar;
@@ -44,13 +45,13 @@ public interface ITaktQuartzRelationIssueService
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 按主键分批写出两类问题行的 CSV（不把全量装入内存）
+    /// 按主键分批读取两类问题行，导出 xlsx。单元格保留源列 CLR 类型（字符串、整数）；超过单表行数上限时打包 zip
     /// </summary>
     /// <param name="script">脚本文件名</param>
     /// <param name="sourceDatabase">源库</param>
     /// <param name="cancellationToken">取消令牌</param>
-    /// <returns>文件名与临时文件路径（调用方读完后删除）</returns>
-    Task<(string FileName, string TempPath)> ExportRelationIssueCsvAsync(
+    /// <returns>文件名与文件内容</returns>
+    Task<(string FileName, byte[] Content)> ExportRelationIssueAsync(
         string script,
         string? sourceDatabase,
         CancellationToken cancellationToken = default);
@@ -64,6 +65,18 @@ public sealed class TaktQuartzRelationIssueService : ITaktQuartzRelationIssueSer
     private const int ProbeTimeoutSeconds = 180;
     private const int ExportBatchSize = 20000;
     private const string Marker = "QUARTZ_RELATION";
+    /// <summary>
+    /// Excel 数值为 IEEE754，超过该绝对值的整数无法精确落格
+    /// </summary>
+    private const long ExcelExactIntegerMax = 9007199254740991L;
+    private static readonly string[] ExportColumnKeys = ["businessCode", "lineNumber", "rowId"];
+    private static readonly string[] ExportColumnLabels = ["业务编码", "行号", "主键"];
+    private static readonly Dictionary<string, double> ExportColumnWidths = new()
+    {
+        ["businessCode"] = 22d,
+        ["lineNumber"] = 12d,
+        ["rowId"] = 24d,
+    };
 
     private static readonly RelSpec[] Specs =
     [
@@ -89,7 +102,13 @@ public sealed class TaktQuartzRelationIssueService : ITaktQuartzRelationIssueSer
         _db = db;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 同步开始前核对。有孤儿明细或空头凭证时抛出，消息以 QUARTZ_RELATION|脚本|库名| 开头
+    /// </summary>
+    /// <param name="sourceDatabase">源库；设变脚本可空</param>
+    /// <param name="scriptPath">任务 SqlScript，如 Quartz/sync_po.sql</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>任务</returns>
     public async Task ThrowIfBrokenAsync(string? sourceDatabase, string? scriptPath, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -121,7 +140,12 @@ public sealed class TaktQuartzRelationIssueService : ITaktQuartzRelationIssueSer
         }
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 分页读取某一类问题行（服务端 OFFSET，每页不超过分页上限）
+    /// </summary>
+    /// <param name="query">脚本、源库、类型、页码</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>分页结果</returns>
     public async Task<TaktPagedResult<TaktQuartzRelationIssueRowDto>> GetRelationIssuePageAsync(
         TaktQuartzRelationIssueQueryDto query,
         CancellationToken cancellationToken = default)
@@ -156,8 +180,14 @@ public sealed class TaktQuartzRelationIssueService : ITaktQuartzRelationIssueSer
         }
     }
 
-    /// <inheritdoc />
-    public async Task<(string FileName, string TempPath)> ExportRelationIssueCsvAsync(
+    /// <summary>
+    /// 按主键分批读取两类问题行，导出 xlsx。单元格保留源列 CLR 类型（字符串、整数）；超过单表行数上限时打包 zip
+    /// </summary>
+    /// <param name="script">脚本文件名</param>
+    /// <param name="sourceDatabase">源库</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>文件名与文件内容</returns>
+    public async Task<(string FileName, byte[] Content)> ExportRelationIssueAsync(
         string script,
         string? sourceDatabase,
         CancellationToken cancellationToken = default)
@@ -168,24 +198,20 @@ public sealed class TaktQuartzRelationIssueService : ITaktQuartzRelationIssueSer
         {
             throw new ArgumentException($"不支持的同步脚本: {script}");
         }
-        var fileName = spec.ScriptFile.Replace(".sql", "", StringComparison.OrdinalIgnoreCase) + "_relation.csv";
-        var path = Path.Combine(Path.GetTempPath(), "takt-relation-" + Guid.NewGuid().ToString("N") + ".csv");
         var previous = _db.Ado.CommandTimeOut;
         _db.Ado.CommandTimeOut = ProbeTimeoutSeconds;
         try
         {
-            await using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
-            await using var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
-            await writer.WriteLineAsync("issue_kind,business_code,line_number,row_id").ConfigureAwait(false);
-            await WriteKindAsync(writer, spec, database, "orphan", cancellationToken).ConfigureAwait(false);
-            await WriteKindAsync(writer, spec, database, "empty", cancellationToken).ConfigureAwait(false);
-            await writer.FlushAsync(cancellationToken).ConfigureAwait(false);
-            return (fileName, path);
-        }
-        catch
-        {
-            TryDelete(path);
-            throw;
+            var orphan = await CollectKindAsync(spec, database, "orphan", cancellationToken).ConfigureAwait(false);
+            var empty = await CollectKindAsync(spec, database, "empty", cancellationToken).ConfigureAwait(false);
+            var baseName = spec.ScriptFile.Replace(".sql", "", StringComparison.OrdinalIgnoreCase) + "_relation";
+            var (fileName, content) = await TaktExcelHelper.ExportDictionarySheetsAsync(
+            [
+                BuildExportSheet("孤儿明细", orphan),
+                BuildExportSheet("空头凭证", empty),
+            ],
+            baseName).ConfigureAwait(false);
+            return (fileName, content);
         }
         finally
         {
@@ -194,60 +220,69 @@ public sealed class TaktQuartzRelationIssueService : ITaktQuartzRelationIssueSer
     }
 
     /// <summary>
-    /// 按主键向后分批写入一类问题行
+    /// 按主键向后分批收集一类问题行。单元格值为源列 CLR 类型，不先转成字符串
     /// </summary>
-    private async Task WriteKindAsync(
-        StreamWriter writer,
+    private async Task<List<IReadOnlyDictionary<string, object?>>> CollectKindAsync(
         RelSpec spec,
         string database,
         string kind,
         CancellationToken cancellationToken)
     {
+        var rows = new List<IReadOnlyDictionary<string, object?>>();
         if (!spec.HasRowId)
         {
             var skip = 0;
             while (true)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var page = await ReadPageAsync(spec, database, kind, skip, ExportBatchSize, cancellationToken).ConfigureAwait(false);
-                if (page.Count == 0)
+                var table = await QueryPageTableAsync(spec, database, kind, skip, ExportBatchSize, cancellationToken).ConfigureAwait(false);
+                if (table.Rows.Count == 0)
                 {
-                    return;
+                    return rows;
                 }
-                foreach (var row in page)
+                AppendExportRows(rows, table);
+                if (table.Rows.Count < ExportBatchSize)
                 {
-                    await WriteCsvRowAsync(writer, kind, row).ConfigureAwait(false);
+                    return rows;
                 }
-                if (page.Count < ExportBatchSize)
-                {
-                    return;
-                }
-                skip = checked(skip + page.Count);
+                skip = checked(skip + table.Rows.Count);
             }
         }
         long lastId = 0;
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var batch = await ReadKeysetAsync(spec, database, kind, lastId, ExportBatchSize, cancellationToken).ConfigureAwait(false);
-            if (batch.Count == 0)
+            var table = await QueryKeysetTableAsync(spec, database, kind, lastId, ExportBatchSize, cancellationToken).ConfigureAwait(false);
+            if (table.Rows.Count == 0)
             {
-                return;
+                return rows;
             }
-            foreach (var row in batch)
+            AppendExportRows(rows, table);
+            if (table.Rows.Count < ExportBatchSize)
             {
-                await WriteCsvRowAsync(writer, kind, row).ConfigureAwait(false);
+                return rows;
             }
-            if (!spec.HasRowId || batch.Count < ExportBatchSize)
+            if (!TryReadLastKey(table, out var parsed) || parsed <= lastId)
             {
-                return;
-            }
-            if (!long.TryParse(batch[^1].RowId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) || parsed <= lastId)
-            {
-                return;
+                return rows;
             }
             lastId = parsed;
         }
+    }
+
+    /// <summary>
+    /// 组装一张关系清单工作表
+    /// </summary>
+    private static TaktExcelDictionarySheet BuildExportSheet(string sheetName, List<IReadOnlyDictionary<string, object?>> rows)
+    {
+        return new TaktExcelDictionarySheet
+        {
+            SheetName = sheetName,
+            Rows = rows,
+            ColumnKeys = ExportColumnKeys,
+            ColumnLabels = ExportColumnLabels,
+            ColumnWidths = ExportColumnWidths,
+        };
     }
 
     /// <summary>
@@ -288,19 +323,33 @@ public sealed class TaktQuartzRelationIssueService : ITaktQuartzRelationIssueSer
         int take,
         CancellationToken cancellationToken)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        var sql = BuildSql(spec, database, kind, "page");
-        var table = await _db.Ado.GetDataTableAsync(
-            sql,
-            new SugarParameter("@skip", skip),
-            new SugarParameter("@take", take)).ConfigureAwait(false);
+        var table = await QueryPageTableAsync(spec, database, kind, skip, take, cancellationToken).ConfigureAwait(false);
         return MapRows(table, kind);
     }
 
     /// <summary>
-    /// 主键大于 lastId 的下一批
+    /// 偏移分页的原始结果。列类型与源列一致
     /// </summary>
-    private async Task<List<TaktQuartzRelationIssueRowDto>> ReadKeysetAsync(
+    private async Task<DataTable> QueryPageTableAsync(
+        RelSpec spec,
+        string database,
+        string kind,
+        int skip,
+        int take,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var sql = BuildSql(spec, database, kind, "page");
+        return await _db.Ado.GetDataTableAsync(
+            sql,
+            new SugarParameter("@skip", skip),
+            new SugarParameter("@take", take)).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// 主键大于 lastId 的下一批原始结果
+    /// </summary>
+    private async Task<DataTable> QueryKeysetTableAsync(
         RelSpec spec,
         string database,
         string kind,
@@ -309,18 +358,11 @@ public sealed class TaktQuartzRelationIssueService : ITaktQuartzRelationIssueSer
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!spec.HasRowId)
-        {
-            return lastId > 0
-                ? []
-                : await ReadPageAsync(spec, database, kind, 0, take, cancellationToken).ConfigureAwait(false);
-        }
         var sql = BuildSql(spec, database, kind, "keyset");
-        var table = await _db.Ado.GetDataTableAsync(
+        return await _db.Ado.GetDataTableAsync(
             sql,
             new SugarParameter("@lastId", lastId),
             new SugarParameter("@take", take)).ConfigureAwait(false);
-        return MapRows(table, kind);
     }
 
     /// <summary>
@@ -403,11 +445,11 @@ public sealed class TaktQuartzRelationIssueService : ITaktQuartzRelationIssueSer
         var missing = kind == "orphan" ? "h." + headerCode + " IS NULL" : "i." + itemCode + " IS NULL";
         var side = kind == "orphan" ? "i" : "h";
         var lineExpr = spec.LineColumn == null || kind == "empty"
-            ? "CAST(N'' AS NVARCHAR(40))"
-            : "CAST(" + side + "." + Bracket(spec.LineColumn) + " AS NVARCHAR(40))";
+            ? "CAST(NULL AS INT)"
+            : side + "." + Bracket(spec.LineColumn);
         var idExpr = spec.HasRowId
-            ? "CAST(" + side + ".[id] AS BIGINT)"
-            : "CAST(0 AS BIGINT)";
+            ? side + ".[id]"
+            : "CAST(NULL AS BIGINT)";
         var order = spec.HasRowId ? side + ".[id]" : side + "." + (kind == "orphan" ? itemCode : headerCode);
         var projection = side + "." + (kind == "orphan" ? itemCode : headerCode) + " AS [business_code], " + lineExpr + " AS [line_number], " + idExpr + " AS [row_id]";
         if (mode == "count")
@@ -462,48 +504,65 @@ public sealed class TaktQuartzRelationIssueService : ITaktQuartzRelationIssueSer
     }
 
     /// <summary>
-    /// 写一行 CSV
+    /// 把一页原始行追加为导出字典。值保持 DataTable 中的 CLR 类型
     /// </summary>
-    private static Task WriteCsvRowAsync(StreamWriter writer, string kind, TaktQuartzRelationIssueRowDto row)
+    private static void AppendExportRows(List<IReadOnlyDictionary<string, object?>> rows, DataTable table)
     {
-        return writer.WriteLineAsync(string.Join(',',
-            Csv(kind),
-            Csv(row.BusinessCode),
-            Csv(row.LineNumber),
-            Csv(row.RowId)));
-    }
-
-    /// <summary>
-    /// CSV 字段转义
-    /// </summary>
-    private static string Csv(string? value)
-    {
-        var text = value ?? string.Empty;
-        if (text.Contains('"') || text.Contains(',') || text.Contains('\n') || text.Contains('\r'))
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(table);
+        foreach (DataRow dataRow in table.Rows)
         {
-            return "\"" + text.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
-        }
-        return text;
-    }
-
-    /// <summary>
-    /// 删除临时导出文件。失败时忽略
-    /// </summary>
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
+            rows.Add(new Dictionary<string, object?>
             {
-                File.Delete(path);
-            }
+                ["businessCode"] = ToExcelCell(dataRow["business_code"]),
+                ["lineNumber"] = ToExcelCell(dataRow["line_number"]),
+                ["rowId"] = ToExcelCell(dataRow["row_id"]),
+            });
         }
-        catch (IOException)
+    }
+
+    /// <summary>
+    /// 取本批最后一行主键，供键集分页
+    /// </summary>
+    private static bool TryReadLastKey(DataTable table, out long key)
+    {
+        key = 0;
+        if (table.Rows.Count == 0)
         {
+            return false;
         }
-        catch (UnauthorizedAccessException)
+        var value = table.Rows[^1]["row_id"];
+        if (value == null || value == DBNull.Value)
         {
+            return false;
         }
+        if (value is long number)
+        {
+            key = number;
+            return true;
+        }
+        if (value is int intKey)
+        {
+            key = intKey;
+            return true;
+        }
+        return long.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Integer, CultureInfo.InvariantCulture, out key);
+    }
+
+    /// <summary>
+    /// 导出单元格。空值为 null；字符串与整数原样写入。超过 Excel 精确整数范围的 bigint 用十进制文本，避免双精度舍入
+    /// </summary>
+    private static object? ToExcelCell(object? value)
+    {
+        if (value == null || value == DBNull.Value)
+        {
+            return null;
+        }
+        if (value is long number && (number > ExcelExactIntegerMax || number < -ExcelExactIntegerMax))
+        {
+            return number.ToString(CultureInfo.InvariantCulture);
+        }
+        return value;
     }
 
     /// <summary>

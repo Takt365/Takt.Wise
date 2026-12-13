@@ -220,8 +220,9 @@ public static class TaktEntityAuditExtensions
         ArgumentNullException.ThrowIfNull(entity);
         var userId = ResolveOperatorUserId(operatorUserId);
         var now = timestamp ?? DateTime.Now;
-        entity.CreatedBy = userId;
-        entity.CreatedAt = now;
+        KeepOrStampCreatedAudit(entity.CreatedBy, entity.CreatedAt, userId, now, out var createdBy, out var createdAt);
+        entity.CreatedBy = createdBy;
+        entity.CreatedAt = createdAt;
         entity.UpdatedBy = userId;
         entity.UpdatedAt = now;
         entity.IsDeleted = 0;
@@ -237,8 +238,9 @@ public static class TaktEntityAuditExtensions
         ArgumentNullException.ThrowIfNull(entity);
         var userId = ResolveOperatorUserId(operatorUserId);
         var now = timestamp ?? DateTime.Now;
-        entity.CreatedBy = userId;
-        entity.CreatedAt = now;
+        KeepOrStampCreatedAudit(entity.CreatedBy, entity.CreatedAt, userId, now, out var createdBy, out var createdAt);
+        entity.CreatedBy = createdBy;
+        entity.CreatedAt = createdAt;
         entity.UpdatedBy = userId;
         entity.UpdatedAt = now;
         entity.IsDeleted = 0;
@@ -254,13 +256,41 @@ public static class TaktEntityAuditExtensions
         ArgumentNullException.ThrowIfNull(entity);
         var userId = ResolveOperatorUserId(operatorUserId);
         var now = timestamp ?? DateTime.Now;
-        entity.CreatedBy = userId;
-        entity.CreatedAt = now;
+        KeepOrStampCreatedAudit(entity.CreatedBy, entity.CreatedAt, userId, now, out var createdBy, out var createdAt);
+        entity.CreatedBy = createdBy;
+        entity.CreatedAt = createdAt;
         entity.UpdatedBy = userId;
         entity.UpdatedAt = now;
         entity.IsDeleted = 0;
         entity.DeletedBy = null;
         entity.DeletedAt = null;
+    }
+
+    /// <summary>
+    /// 导入模板已填创建人时保留创建人与创建时间；未填则写入本次操作人与当前时间。
+    /// </summary>
+    /// <param name="currentCreatedBy">实体上已有的创建人</param>
+    /// <param name="currentCreatedAt">实体上已有的创建时间</param>
+    /// <param name="userId">本次操作人</param>
+    /// <param name="now">本次时间</param>
+    /// <param name="createdBy">写回的创建人</param>
+    /// <param name="createdAt">写回的创建时间</param>
+    private static void KeepOrStampCreatedAudit(
+        long currentCreatedBy,
+        DateTime currentCreatedAt,
+        long userId,
+        DateTime now,
+        out long createdBy,
+        out DateTime createdAt)
+    {
+        if (currentCreatedBy == 0)
+        {
+            createdBy = userId;
+            createdAt = now;
+            return;
+        }
+        createdBy = currentCreatedBy;
+        createdAt = currentCreatedAt == default ? now : currentCreatedAt;
     }
 
     private static void ApplyUpdateCore(

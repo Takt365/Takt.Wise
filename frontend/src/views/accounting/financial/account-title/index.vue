@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/accounting/financial/account-title -->
 <!-- 文件名称：index.vue -->
-<!-- 功能描述：会计科目实体树表管理页（左右树表，超阈值懒加载+virtual，无分页），由 generate-vue-tree-from-api.cjs 自动生成 -->
+<!-- 功能描述：会计科目实体树表管理页（仅 tree API；右表选中后展示子孙），由 generate-vue-tree-from-api.cjs 自动生成 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -29,7 +29,7 @@
       <TaktTreeLeftToolsBar
         v-model:expanded="treeExpanded"
         :loading="loading"
-        @search="reloadLeftTreeRoots"
+        @search="loadData"
       />
       <TaktTreeRightToolsBar
         create-permission="accounting:financial:account:title:create"
@@ -66,7 +66,7 @@
       />
     </div>
 
-    <!-- 左树右表（均为树表：懒加载+virtual，无分页） -->
+    <!-- 左树右表：左导航树；右表仅在选中后展示该节点全部子孙树 -->
     <div class="accounting-financial-account-title-tree-table-wrap">
       <TaktTreeLeftTable
         v-model:expanded-keys="treeExpandedKeys"
@@ -77,6 +77,8 @@
         :loading="loading"
         :virtual="true"
         :draggable="true"
+        :accordion="false"
+        :expand-action="false"
         :load-data="useLazyTree ? handleLeftTreeLoadData : undefined"
         @tree-select="handleTreeSelect"
         @tree-drop="handleTreeDrop"
@@ -191,16 +193,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('accountTitleCode')">
       <a-form-item :label="pi.queryLabel('accountTitleCode')">
         <a-input
@@ -382,25 +374,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -441,6 +421,28 @@
             show-count
             :maxlength="400"
             allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -486,25 +488,24 @@
 
 <script setup lang="ts">
 /**
- * 会计科目实体树表管理页 · 左右均为树表：超阈值懒加载+virtual，无分页
+ * 会计科目实体树表管理页 · 左树选中后右表展示该节点+直接子级（更深展开懒加载）；默认右表为空
  * @module views/accounting/financial/account-title
  */
 import { message, Modal } from 'ant-design-vue'
-import { adaptGeneratedRecord, copyUnknownRecord, keepPresent, readErrorMessage, readObjectList, readRecordField, readRecordId, readRecordIdList, readTemplateBlob, readExportDownload } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { useI18n } from 'vue-i18n'
-import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
-import { ensureTaktPaginationConfigAsync, getTaktMaxPageSize } from '@/utils/taktPaged'
-import { shouldUseTreeLazyLoad } from '@/utils/taktLargeData'
 import {
-  buildTaktTreeFromFlat,
   filterTaktTreeTableNodes,
   collectTaktTreeTableExpandableKeys,
-  findTaktTreeTableSubtree,
+  expandTaktLazyTreeFully,
+  runWithTaktTreeLoadConcurrency,
+  taktTreeExpandedKeysEqual,
   taktTreeTableNodeKey,
+  type TaktTreeTableNode,
 } from '@/utils/taktTreeTable'
 import { useTableRefresh } from '@/composables/useTableRefresh'
+import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import {
   mapLazyTreeNodes,
   mergeLoadedChildren,
@@ -512,13 +513,14 @@ import {
   type TaktLazyTreeNode,
 } from '@/composables/useLazyTree'
 import AccountTitleForm from './components/AccountTitleForm.vue'
-import { getAccountTitleList, getAccountTitleTree, getAccountTitleById, createAccountTitle, updateAccountTitle, deleteAccountTitleById, deleteAccountTitleBatch, getAccountTitleTemplate, importAccountTitle, exportAccountTitle, updateAccountTitleStatus, updateAccountTitleSort } from '@/api/accounting/financial/accountTitle.api'
+import { getAccountTitleTree, getAccountTitleById, createAccountTitle, updateAccountTitle, deleteAccountTitleById, deleteAccountTitleBatch, getAccountTitleTemplate, importAccountTitle, exportAccountTitle, updateAccountTitleStatus, updateAccountTitleSort } from '@/api/accounting/financial/accountTitle.api'
 import type { AccountTitle, AccountTitleTree, AccountTitleUpdate } from '@/types/accounting/financial/accountTitle.types'
 import type { TreeDropPayload } from '@/components/business/TaktTreeLeftTable/index.vue'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
+import { keepPresent, readObjectList, copyUnknownRecord, readRecordId, readRecordField, readErrorMessage, adaptGeneratedRecord, readRecordIdList, readExportDownload, readTemplateBlob } from '@/utils/taktExternalNormalize'
 import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -686,8 +688,6 @@ function matchesAccountTitleRightQuery(record: Record<string, unknown>): boolean
     const k = kw.toLowerCase()
     if (!String(record.accountTitleName ?? '').toLowerCase().includes(k) && !String(record.accountTitleCode ?? '').toLowerCase().includes(k)) return false
   }
-  if (advancedQueryForm.value.cultureCode && !String(record.cultureCode ?? '').includes(String(advancedQueryForm.value.cultureCode))) return false
-  if (advancedQueryForm.value.plantCode && !String(record.plantCode ?? '').includes(String(advancedQueryForm.value.plantCode))) return false
   if (advancedQueryForm.value.accountTitleCode && !String(record.accountTitleCode ?? '').includes(String(advancedQueryForm.value.accountTitleCode))) return false
   if (advancedQueryForm.value.accountTitleName && !String(record.accountTitleName ?? '').includes(String(advancedQueryForm.value.accountTitleName))) return false
   if (advancedQueryForm.value.parentId && !String(record.parentId ?? '').includes(String(advancedQueryForm.value.parentId))) return false
@@ -706,10 +706,11 @@ function matchesAccountTitleRightQuery(record: Record<string, unknown>): boolean
   if (advancedQueryForm.value.validToStart && !String(record.validToStart ?? '').includes(String(advancedQueryForm.value.validToStart))) return false
   if (advancedQueryForm.value.validToEnd && !String(record.validToEnd ?? '').includes(String(advancedQueryForm.value.validToEnd))) return false
   if (advancedQueryForm.value.accountTitleStatus !== undefined && record.accountTitleStatus !== advancedQueryForm.value.accountTitleStatus) return false
-  if (advancedQueryForm.value.createdAtStart && !String(record.createdAtStart ?? '').includes(String(advancedQueryForm.value.createdAtStart))) return false
-  if (advancedQueryForm.value.createdAtEnd && !String(record.createdAtEnd ?? '').includes(String(advancedQueryForm.value.createdAtEnd))) return false
+  if (advancedQueryForm.value.cultureCode && !String(record.cultureCode ?? '').includes(String(advancedQueryForm.value.cultureCode))) return false
   if (advancedQueryForm.value.extField && !String(record.extField ?? '').includes(String(advancedQueryForm.value.extField))) return false
   if (advancedQueryForm.value.remark && !String(record.remark ?? '').includes(String(advancedQueryForm.value.remark))) return false
+  if (advancedQueryForm.value.createdAtStart && !String(record.createdAtStart ?? '').includes(String(advancedQueryForm.value.createdAtStart))) return false
+  if (advancedQueryForm.value.createdAtEnd && !String(record.createdAtEnd ?? '').includes(String(advancedQueryForm.value.createdAtEnd))) return false
   return true
 }
 
@@ -733,30 +734,14 @@ function mapAccountTitleRightTreeNodes(rows: AccountTitleTree[]): Record<string,
   return (rows ?? []).map((row) => {
     const rec = row as Record<string, unknown>
     const id = String(rec.accountTitleId ?? '')
+    const rawChildren = Array.isArray(rec.children) ? rec.children as AccountTitleTree[] : []
+    const children = rawChildren.length > 0 ? mapAccountTitleRightTreeNodes(rawChildren) : undefined
     return {
       ...rec,
       key: id,
-      _hasChildren: !taktIsLeafFlag(rec.isLeaf),
-      children: undefined,
-    }
-  })
-}
-
-/**
- * 全量树映射为左侧 a-tree 节点（低于阈值、已带 children）
- * @param nodes 树节点
- */
-function mapAccountTitleFullTreeToLeft(nodes: Record<string, unknown>[]): TaktLazyTreeNode[] {
-  return (nodes ?? []).map((node) => {
-    const rawChildren = Array.isArray(node.children) ? node.children as Record<string, unknown>[] : []
-    const children = rawChildren.length > 0 ? mapAccountTitleFullTreeToLeft(rawChildren) : undefined
-    return {
-      ...node,
-      key: String(node.accountTitleId ?? node.key ?? ''),
-      title: String(node.accountTitleName || node.accountTitleCode || node.accountTitleId || ''),
-      isLeaf: children == null || children.length === 0,
       children,
-    } as TaktLazyTreeNode
+      _hasChildren: (children != null && children.length > 0) || !taktIsLeafFlag(rec.isLeaf),
+    }
   })
 }
 
@@ -775,7 +760,7 @@ function filterTreeByKeyword(nodes: TaktLazyTreeNode[], keyword: string): TaktLa
       .map((node) => {
         const title = String(node.title ?? '').toLowerCase()
         const matched = title.includes(k)
-        const filteredChildren = node.children?.length ? filter(node.children as TaktLazyTreeNode[]) : undefined
+        const filteredChildren = node.children?.length ? filter(node.children) : undefined
         const hasMatchInChildren = filteredChildren != null && filteredChildren.length > 0
         if (matched || hasMatchInChildren) {
           if (filteredChildren != null && filteredChildren.length > 0) {
@@ -797,23 +782,36 @@ const filteredTreeData = computed(() =>
 )
 
 /**
- * 收集已加载且有子节点的 key（展开全部仅作用于已加载层）
+ * 收集左侧可展开 key（含尚未拉子的非叶子，供工具栏一次展开逐层 loadData）
  * @param nodes 树节点
  */
 function collectTreeExpandableKeys(nodes: Array<Record<string, unknown>>): (string | number)[] {
-  return collectTaktTreeTableExpandableKeys(nodes, (node) => taktTreeTableNodeKey(node, 'accountTitleId'))
+  return collectTaktTreeTableExpandableKeys(
+    nodes,
+    (node) => taktTreeTableNodeKey(node, 'accountTitleId'),
+    { includeUnloaded: true },
+  )
 }
 
 /**
- * 当前右侧树的父级 ID（左侧选中；未选中则为根 0）
- * @returns {string} parentId
+ * 展开态下把「当前树中全部可展开节点」写入 expandedKeys（子节点 load 完后会再触发，直至拉齐）
  */
-function getRightListParentId(): string {
+function applyLeftTreeExpandKeys() {
+  const next = collectTreeExpandableKeys(filteredTreeData.value)
+  if (taktTreeExpandedKeysEqual(treeExpandedKeys.value, next)) return
+  treeExpandedKeys.value = next
+}
+
+/**
+ * 当前左侧选中节点 Id；未选中返回 null（右表必须为空）
+ * @returns {string | null} 选中节点 Id
+ */
+function getSelecmedTreeNodeId(): string | null {
   const keys = selecmedTreeKeys.value
   if (keys.length > 0 && keys[keys.length - 1] != null) {
     return String(keys[keys.length - 1])
   }
-  return '0'
+  return null
 }
 
 /** 从树 API 响应中取出一层节点 */
@@ -821,31 +819,38 @@ function unwrapAccountTitleTree(res: unknown): AccountTitleTree[] {
   return readObjectList<AccountTitleTree>(res)
 }
 
-/** 从 list API 响应中取出行与总数 */
-function unwrapAccountTitleList(res: unknown): { items: AccountTitle[]; total: number } {
-  const r = res as { data?: AccountTitle[]; Data?: AccountTitle[]; items?: AccountTitle[]; total?: number; Total?: number }
-  const items = Array.isArray((res as { data?: AccountTitle[] })?.data)
-    ? (res as { data: AccountTitle[] }).data
-    : Array.isArray(r?.Data)
-      ? r.Data
-      : Array.isArray(r?.items)
-        ? r.items
-        : []
-  const total = Number(r?.total ?? r?.Total ?? items.length) || 0
-  return { items, total }
-}
-
 /**
- * 加载右侧树（懒加载：当前父级直接子节点一层，可再展开）
+ * 加载右侧树：仅 tree API；未选中则空；选中则该节点 + 直接子级一层（更深靠展开懒加载）
  */
 async function loadRightTree() {
-  if (!useLazyTree.value) return
-  listLoading.value = true
-  try {
-    const trees = unwrapAccountTitleTree(await getAccountTitleTree(getRightListParentId(), true))
-    tableTreeData.value = mapAccountTitleRightTreeNodes(trees)
+  const selecmedId = getSelecmedTreeNodeId()
+  if (!selecmedId) {
+    tableTreeData.value = []
     tableExpandedRowKeys.value = []
     tableExpanded.value = false
+    return
+  }
+  listLoading.value = true
+  try {
+    const detail = copyUnknownRecord(await getAccountTitleById(selecmedId))
+    const childRows = unwrapAccountTitleTree(await getAccountTitleTree(selecmedId, true))
+    const mappedChildren = mapAccountTitleRightTreeNodes(childRows)
+    const children = mappedChildren.length > 0 ? mappedChildren : undefined
+    const root: Record<string, unknown> = {
+      ...detail,
+      key: selecmedId,
+      children,
+      _hasChildren: (children?.length ?? 0) > 0 || !taktIsLeafFlag(detail.isLeaf),
+    }
+    tableTreeData.value = [root]
+    // 选中仅加载一层：取消「全部展开」任务；不触发全量子树请求（更深靠行内懒加载 / 工具栏）
+    rightExpandEpoch += 1
+    if (tableExpanded.value) {
+      tableExpanded.value = false
+      await nextTick()
+    }
+    tableExpandedRowKeys.value =
+      (children?.length ?? 0) > 0 || root._hasChildren === true ? [selecmedId] : []
   } catch (error: unknown) {
     logger.error('[AccountTitle] 加载右侧树失败', undefined, error)
     message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
@@ -856,39 +861,35 @@ async function loadRightTree() {
 }
 
 /**
- * 右侧树展开：再拉一层子节点
- * @param record 当前行
+ * 按父级 Id 拉取并合并右侧一层子节点
+ * @param parentId 父节点 Id
  */
-async function handleRightTreeLoadChildren(record: Record<string, unknown>) {
-  const id = getAccountTitleId(record)
-  if (!id) return
-  const trees = unwrapAccountTitleTree(await getAccountTitleTree(id, true))
+async function loadRightChildrenByParentId(parentId: string) {
+  if (!parentId) return
+  const trees = unwrapAccountTitleTree(await getAccountTitleTree(parentId, true))
   const children = mapAccountTitleRightTreeNodes(trees)
   tableTreeData.value = mergeLoadedChildren(
     tableTreeData.value as TaktLazyTreeNode[],
-    id,
+    parentId,
     children as TaktLazyTreeNode[],
     { keyField: 'accountTitleId' },
   )
 }
 
 /**
- * 低于阈值：list 全量后在前端组树，左右共用
- * @param total 记录总数
+ * 右侧树展开：再拉一层子节点（懒加载，并发受限）
+ * @param record 当前行
  */
-async function loadFullTreeFromList(total: number) {
-  const pageSize = Math.max(total, getTaktMaxPageSize())
-  const { items } = unwrapAccountTitleList(await getAccountTitleList({
-    pageIndex: 1,
-    pageSize,
-  }))
-  const tree = buildTaktTreeFromFlat(items as Record<string, unknown>[], 'accountTitleId')
-  tableTreeData.value = tree
-  entityTreeData.value = mapAccountTitleFullTreeToLeft(tree)
+async function handleRightTreeLoadChildren(record: Record<string, unknown>) {
+  const id = getAccountTitleId(record)
+  if (!id) return
+  await runWithTaktTreeLoadConcurrency(async () => {
+    await loadRightChildrenByParentId(id)
+  })
 }
 
 /**
- * 加载左侧树根节点（parentId=0，一层）
+ * 加载左侧树根节点（仅 GET tree?parentId=0，一层）
  */
 async function reloadLeftTreeRoots() {
   const trees = unwrapAccountTitleTree(await getAccountTitleTree('0', true))
@@ -916,7 +917,24 @@ async function reloadLeftTreeChildren(parentKey: string) {
 }
 
 /**
- * 左侧树懒加载子节点
+ * 按父级 Id 拉取并合并左侧一层子节点
+ * @param parentId 父节点 Id
+ * @returns {Promise<TaktLazyTreeNode[]>} 子节点
+ */
+async function loadLeftChildrenByParentId(parentId: string): Promise<TaktLazyTreeNode[]> {
+  if (!parentId) return []
+  const trees = unwrapAccountTitleTree(await getAccountTitleTree(parentId, true))
+  const children = mapAccountTitleLazyNodes(trees)
+  entityTreeData.value = mergeLoadedChildren(
+    entityTreeData.value,
+    parentId,
+    children,
+  ) as TaktLazyTreeNode[]
+  return children
+}
+
+/**
+ * 左侧树懒加载子节点（Ant Design loadData；并发受限）
  * @param treeNode Ant Design Tree 节点
  */
 async function handleLeftTreeLoadData(treeNode: Record<string, unknown>) {
@@ -924,24 +942,14 @@ async function handleLeftTreeLoadData(treeNode: Record<string, unknown>) {
   const key = dataRef.key ?? treeNode.key
   if (key == null) return
   if (Array.isArray(dataRef.children) && dataRef.children.length > 0) return
-  const trees = unwrapAccountTitleTree(await getAccountTitleTree(String(key), true))
-  const children = mapAccountTitleLazyNodes(trees)
-  dataRef.children = children
-  entityTreeData.value = mergeLoadedChildren(
-    entityTreeData.value,
-    String(key),
-    children,
-  ) as TaktLazyTreeNode[]
+  await runWithTaktTreeLoadConcurrency(async () => {
+    dataRef.children = await loadLeftChildrenByParentId(String(key))
+  })
 }
 
-/** 右侧展示树：懒加载用已拉节点；全量树时按左侧选中取子树 */
+/** 右侧展示树：未选中为空；选中后为该节点+直接子级（仅 tree API） */
 const tableDisplayTree = computed(() => {
-  if (useLazyTree.value) return tableTreeData.value
-  const keys = selecmedTreeKeys.value
-  if (keys.length > 0 && keys[keys.length - 1] != null) {
-    const sub = findTaktTreeTableSubtree(tableTreeData.value, keys[keys.length - 1], 'accountTitleId')
-    if (sub.length > 0) return sub
-  }
+  if (!getSelecmedTreeNodeId()) return []
   return tableTreeData.value
 })
 
@@ -951,19 +959,61 @@ const tableFilteredTree = computed(() =>
 )
 
 /**
- * 同步右侧树表全部展开/收缩
+ * 同步右侧树表 expandable keys（展开态；含未加载非叶子）
  */
 function applyAccountTitleTableExpandState() {
-  tableExpandedRowKeys.value = tableExpanded.value
-    ? collectTaktTreeTableExpandableKeys(tableFilteredTree.value, (node) =>
-        taktTreeTableNodeKey(node, 'accountTitleId'),
-      )
-    : []
+  if (!tableExpanded.value) {
+    tableExpandedRowKeys.value = []
+    return
+  }
+  const next = collectTaktTreeTableExpandableKeys(
+    tableFilteredTree.value,
+    (node) => taktTreeTableNodeKey(node, 'accountTitleId'),
+    { includeUnloaded: true },
+  )
+  if (!taktTreeExpandedKeysEqual(tableExpandedRowKeys.value, next)) {
+    tableExpandedRowKeys.value = next
+  }
 }
 
-watch(tableExpanded, applyAccountTitleTableExpandState)
+/** 右侧工具栏展开任务世代 */
+let rightExpandEpoch = 0
+
+/**
+ * 右侧一次全部展开：仅工具栏触发；按层拉齐当前右表子树（选中节点不会自动走此路径）
+ */
+async function expandRightTreeFully() {
+  const epoch = (rightExpandEpoch += 1)
+  await expandTaktLazyTreeFully({
+    getNodes: () => tableFilteredTree.value as TaktTreeTableNode[],
+    getKey: (node) => taktTreeTableNodeKey(node, 'accountTitleId'),
+    setExpandedKeys: (keys) => {
+      if (epoch !== rightExpandEpoch) return
+      if (!taktTreeExpandedKeysEqual(tableExpandedRowKeys.value, keys)) {
+        tableExpandedRowKeys.value = keys
+      }
+    },
+    loadChildren: async (parentId) => {
+      await loadRightChildrenByParentId(parentId)
+    },
+    isActive: () => tableExpanded.value && epoch === rightExpandEpoch,
+  })
+}
+
+/** 右侧工具栏展开/收缩：展开才全量拉齐；选中节点不经过此 watch */
+watch(tableExpanded, async (expanded) => {
+  if (!expanded) {
+    rightExpandEpoch += 1
+    tableExpandedRowKeys.value = []
+    return
+  }
+  await expandRightTreeFully()
+})
+
 watch(tableFilteredTree, () => {
-  if (tableExpanded.value) applyAccountTitleTableExpandState()
+  if (tableExpanded.value) {
+    applyAccountTitleTableExpandState()
+  }
 })
 
 /**
@@ -983,6 +1033,7 @@ function buildAccountTitleUpdateDto(
     cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
     plantCode: accountTitle.plantCode,
     accountTitleCode: accountTitle.accountTitleCode,
+    numberingRuleCode: accountTitle.numberingRuleCode,
     accountTitleName: accountTitle.accountTitleName,
     parentId: overrides.parentId,
     accountTitleType: accountTitle.accountTitleType,
@@ -1051,53 +1102,64 @@ const handleTreeDrop = async (payload: TreeDropPayload) => {
   }
 }
 
+/** 左侧工具栏展开任务世代（收缩或再次展开时作废上一次全量展开） */
+let leftExpandEpoch = 0
+
 /** 左侧树关键字搜索（仅过滤已加载节点） */
 const handleTreeQuerySearch = () => {
   if (treeExpanded.value) {
-    treeExpandedKeys.value = collectTreeExpandableKeys(filteredTreeData.value)
+    applyLeftTreeExpandKeys()
   }
 }
 
-/** 左侧展开/收缩：仅展开已加载节点 */
-watch(treeExpanded, (expanded) => {
-  if (expanded) {
-    treeExpandedKeys.value = collectTreeExpandableKeys(filteredTreeData.value)
-  } else {
+/** 左侧工具栏展开/收缩：一次展开主动按层拉齐全部非叶子（不再依赖多次点击） */
+watch(treeExpanded, async (expanded) => {
+  if (!expanded) {
+    leftExpandEpoch += 1
     treeExpandedKeys.value = []
+    return
   }
+  const epoch = (leftExpandEpoch += 1)
+  await nextTick()
+  if (epoch !== leftExpandEpoch || !treeExpanded.value) return
+  await expandTaktLazyTreeFully({
+    getNodes: () => filteredTreeData.value as TaktTreeTableNode[],
+    getKey: (node) => taktTreeTableNodeKey(node, 'accountTitleId'),
+    setExpandedKeys: (keys) => {
+      if (epoch !== leftExpandEpoch) return
+      if (!taktTreeExpandedKeysEqual(treeExpandedKeys.value, keys)) {
+        treeExpandedKeys.value = keys
+      }
+    },
+    loadChildren: async (parentId) => {
+      await loadLeftChildrenByParentId(parentId)
+    },
+    isActive: () => treeExpanded.value && epoch === leftExpandEpoch,
+  })
 })
 
-/** 过滤后的左侧树变化且处于展开态时，同步 expandable keys */
+/** 三角展开 loadData 后：若工具栏仍为展开态，补齐 expandable keys */
 watch(filteredTreeData, () => {
   if (treeExpanded.value) {
-    treeExpandedKeys.value = collectTreeExpandableKeys(filteredTreeData.value)
+    applyLeftTreeExpandKeys()
   }
 })
 
-/** 左侧树选中：懒加载时换源拉右侧树；全量树时仅过滤子树 */
+/** 左侧树选中：右表展示该节点+直接子级；取消选中则右表清空 */
 const handleTreeSelect = (selecmedKeys: (string | number)[]) => {
   selecmedTreeKeys.value = selecmedKeys
-  if (useLazyTree.value) {
-    void loadRightTree()
-  }
+  void loadRightTree()
 }
 
 /** 表格行记录（实体 DTO 或 ant-design-vue 模板 loose record） */
 type AccountTitleRowRecord = AccountTitle | Record<string, unknown>
 
 /** 表格 row-key（优先实体主键字段） */
-const getAccountTitleId = (record: AccountTitleRowRecord): string => {
-  if (record != null && 'accountTitleId' in record && (record as Record<string, unknown>).accountTitleId != null) {
-    return String((record as Record<string, unknown>).accountTitleId)
-  }
-  if (record != null && 'id' in record && (record as Record<string, unknown>).id != null) {
-    return String((record as Record<string, unknown>).id)
-  }
-  return ''
-}
+const getAccountTitleId = (record: AccountTitleRowRecord): string =>
+  readRecordId(record, 'accountTitleId') || readRecordId(record, 'id')
 /** 读取行字段值 */
 const getAccountTitleField = (record: AccountTitleRowRecord, field: string): unknown =>
-  (record as Record<string, unknown>)?.[field]
+  readRecordField(record, field)
 /** 供 TaktDictTag 等组件使用的标量字典值 */
 const getAccountTitleDictValue = (
   record: AccountTitleRowRecord,
@@ -1114,6 +1176,7 @@ const toAccountTitleNumber = (value: string | number | undefined | null): number
   const num = Number(value ?? 0)
   return Number.isFinite(num) ? num : 0
 }
+
 
 
 /** 表格列定义（i18n 随 locale 变化） */
@@ -1305,17 +1368,19 @@ const rowSelection = computed(() => ({
   },
 }))
 
-/** 加载左右树：一律 parentId 一层懒加载 */
+/** 加载左树：仅 GET …/tree?parentId=0；默认不选中、右表为空（禁止走 list） */
 async function loadData() {
   loading.value = true
   try {
     useLazyTree.value = true
+    selecmedTreeKeys.value = []
+    tableTreeData.value = []
+    tableExpandedRowKeys.value = []
+    tableExpanded.value = false
     await reloadLeftTreeRoots()
-    await loadRightTree()
   } catch (error: unknown) {
     logger.error('[AccountTitle] 加载树数据失败', undefined, error)
     message.error(readErrorMessage(error, t('common.feedback.load.data.failed')))
-    useLazyTree.value = true
     entityTreeData.value = []
     tableTreeData.value = []
   } finally {
@@ -1324,14 +1389,13 @@ async function loadData() {
 }
 
 /**
- * CRUD / 状态变更后刷新左右树
+ * CRUD / 状态变更后：刷新左树当前层 + 按选中重载右表（仅 tree）
  */
 async function refreshAfterMutation() {
   loading.value = true
   try {
-    useLazyTree.value = true
-    const parentKey = getRightListParentId()
-    await reloadLeftTreeChildren(parentKey)
+    const selecmedId = getSelecmedTreeNodeId()
+    await reloadLeftTreeChildren(selecmedId ?? '0')
     await loadRightTree()
   } catch (error: unknown) {
     logger.error('[AccountTitle] 刷新失败', undefined, error)
@@ -1349,6 +1413,7 @@ const handleReset = () => {
   queryKeyword.value = ''
   advancedQueryForm.value = createEmptyAdvancedQueryForm()
 }
+
 
 /**
  * 行内状态切换
@@ -1461,12 +1526,14 @@ async function handleDelete() {
     cancelText: t('common.page.button.cancel'),
     onOk: async () => {
       const ids = readRecordIdList(selecmedRows.value, entityIdName)
+      if (ids.length === 0) return
       await deleteAccountTitleBatch(ids)
       message.success(t('common.feedback.deleted', { target: pi.self() }))
       await refreshAfterMutation()
     }
   })
 }
+
 
 /** 打开导入对话框 */
 function handleImport() {
@@ -1571,9 +1638,8 @@ function handleTableChange() {}
 /** 列宽拖拽回调占位 */
 function handleResizeColumn() {}
 
-/** 页面挂载：拉左右树（超阈值自动懒加载） */
-onMounted(async () => {
-  await ensureTaktPaginationConfigAsync()
+/** 页面挂载：仅拉左树根（tree API）；右表待选中 */
+onMounted(() => {
   void dictLineStore.loadAllDictLineAsync()
   void loadData()
 })

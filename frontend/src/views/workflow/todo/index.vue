@@ -68,7 +68,10 @@
           <div class="todo-modal__section-title">
             {{ t('workflow.instance.page.task.form.content') }}
           </div>
-          <TaskFormContent :detail="taskDetail" />
+          <TaskFormContent
+            :detail="taskDetail"
+            context="todo"
+          />
           <TaktFlowAddSign
             :detail="taskDetail"
             :allow-reduce="!!taskDetail?.canVerify"
@@ -116,7 +119,10 @@
           <div class="todo-modal__section-title">
             {{ t('workflow.instance.page.task.form.content') }}
           </div>
-          <TaskFormContent :detail="taskDetail" />
+          <TaskFormContent
+            :detail="taskDetail"
+            context="todo"
+          />
           <TaktFlowAddSign
             :detail="taskDetail"
             :allow-reduce="!!taskDetail?.canVerify"
@@ -150,7 +156,10 @@
           <div class="todo-modal__section-title">
             {{ t('workflow.instance.page.task.form.content') }}
           </div>
-          <TaskFormContent :detail="taskDetail" />
+          <TaskFormContent
+            :detail="taskDetail"
+            context="todo"
+          />
           <TaktFlowAddSign
             :detail="taskDetail"
             :allow-reduce="!!taskDetail?.canVerify"

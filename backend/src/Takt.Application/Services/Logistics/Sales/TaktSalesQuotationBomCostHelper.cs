@@ -96,30 +96,30 @@ public static class TaktSalesQuotationBomCostHelper
     }
 
     /// <summary>
-    /// 模具金额（数量 × 单价）
+    /// 模具装备金额（数量 × 单价）
     /// </summary>
-    /// <param name="moldQuantity">模具数量</param>
-    /// <param name="moldUnitPrice">模具单价</param>
-    /// <returns>模具金额</returns>
-    public static decimal CalculateMoldAmount(decimal moldQuantity, decimal moldUnitPrice)
+    /// <param name="toolingQuantity">模具装备数量</param>
+    /// <param name="toolingUnitPrice">模具装备单价</param>
+    /// <returns>模具装备金额</returns>
+    public static decimal CalculateToolingAmount(decimal toolingQuantity, decimal toolingUnitPrice)
     {
-        return TaktBomMaterialCostLineCostHelper.RoundCost(moldQuantity * moldUnitPrice);
+        return TaktBomMaterialCostLineCostHelper.RoundCost(toolingQuantity * toolingUnitPrice);
     }
 
     /// <summary>
-    /// 单件模具费：分摊产量&gt;0 时 = 金额÷产量；否则用手填 unitMoldCost
+    /// 单件模具装备费：分摊产量&gt;0 时 = 金额÷产量；否则用手填 unitToolingCost
     /// </summary>
-    /// <param name="moldAmount">模具金额</param>
+    /// <param name="toolingAmount">模具装备金额</param>
     /// <param name="amortizationQuantity">分摊产量</param>
-    /// <param name="unitMoldCost">手填单件模具费</param>
-    /// <returns>单件模具费</returns>
-    public static decimal ResolveUnitMoldCost(decimal moldAmount, decimal amortizationQuantity, decimal unitMoldCost)
+    /// <param name="unitToolingCost">手填单件模具装备费</param>
+    /// <returns>单件模具装备费</returns>
+    public static decimal ResolveUnitToolingCost(decimal toolingAmount, decimal amortizationQuantity, decimal unitToolingCost)
     {
         if (amortizationQuantity > 0m)
         {
-            return TaktBomMaterialCostLineCostHelper.RoundCost(moldAmount / amortizationQuantity);
+            return TaktBomMaterialCostLineCostHelper.RoundCost(toolingAmount / amortizationQuantity);
         }
-        return TaktBomMaterialCostLineCostHelper.RoundCost(unitMoldCost < 0m ? 0m : unitMoldCost);
+        return TaktBomMaterialCostLineCostHelper.RoundCost(unitToolingCost < 0m ? 0m : unitToolingCost);
     }
 
     /// <summary>
@@ -156,7 +156,7 @@ public static class TaktSalesQuotationBomCostHelper
     }
 
     /// <summary>
-    /// 合成单件成本（材料+人工+制造+包装+运输+报关+模具+开发+管理+风险）
+    /// 合成单件成本（材料+人工+制造+包装+运输+报关+模具装备+开发+管理+风险）
     /// </summary>
     /// <param name="materialCost">材料费</param>
     /// <param name="laborCost">人工费</param>
@@ -164,7 +164,7 @@ public static class TaktSalesQuotationBomCostHelper
     /// <param name="packagingCost">包装费</param>
     /// <param name="transportationCost">运输费</param>
     /// <param name="customsCost">报关费</param>
-    /// <param name="moldCost">模具费</param>
+    /// <param name="toolingCost">模具装备费</param>
     /// <param name="developmentCost">开发费</param>
     /// <param name="managementCost">管理费</param>
     /// <param name="riskCost">风险费</param>
@@ -176,7 +176,7 @@ public static class TaktSalesQuotationBomCostHelper
         decimal packagingCost,
         decimal transportationCost,
         decimal customsCost,
-        decimal moldCost,
+        decimal toolingCost,
         decimal developmentCost,
         decimal managementCost,
         decimal riskCost)
@@ -188,7 +188,7 @@ public static class TaktSalesQuotationBomCostHelper
             + packagingCost
             + transportationCost
             + customsCost
-            + moldCost
+            + toolingCost
             + developmentCost
             + managementCost
             + riskCost);

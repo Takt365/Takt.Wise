@@ -211,7 +211,7 @@ public class TaktGenLineService : TaktServiceBase, ITaktGenLineService
     public async Task<(string fileName, byte[] content)> GetGenLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktGenLineTemplateDto>(
-            sheetName ?? "代码生成数据表列配置导入模板",
+            sheetName ?? "GenLineTpl",
             fileName ?? "代码生成数据表列配置导入模板.xlsx");
     }
 
@@ -226,7 +226,7 @@ public class TaktGenLineService : TaktServiceBase, ITaktGenLineService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktGenLineImportDto>(fileStream, sheetName ?? "代码生成数据表列配置导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktGenLineImportDto>(fileStream, sheetName ?? "GenLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -285,7 +285,7 @@ public class TaktGenLineService : TaktServiceBase, ITaktGenLineService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktGenLineExportDto>(),
-                sheetName ?? "代码生成数据表列配置数据",
+                sheetName ?? "GenLine",
                 fileName ?? "代码生成数据表列配置导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -294,13 +294,13 @@ public class TaktGenLineService : TaktServiceBase, ITaktGenLineService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktGenLineExportDto>(),
-                sheetName ?? "代码生成数据表列配置数据",
+                sheetName ?? "GenLine",
                 fileName ?? "代码生成数据表列配置导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktGenLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "代码生成数据表列配置数据",
+            sheetName ?? "GenLine",
             fileName ?? "代码生成数据表列配置导出.xlsx");
     }
 

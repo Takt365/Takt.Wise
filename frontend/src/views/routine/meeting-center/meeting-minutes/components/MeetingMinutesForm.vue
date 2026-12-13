@@ -20,18 +20,6 @@
       <a-row :gutter="24">
         <a-col :span="12">
           <a-form-item
-            :label="t('common.page.entity.culturecode')"
-            name="cultureCode"
-          >
-            <a-input
-              v-model:value="formState.cultureCode"
-              disabled
-              :placeholder="t('common.page.form.placeholder.input')"
-            />
-          </a-form-item>
-        </a-col>
-        <a-col :span="12">
-          <a-form-item
             :label="t('entity.meetingminutes.meetingid')"
             name="meetingHeaderId"
           >
@@ -167,6 +155,46 @@
               show-count
               :maxlength="1000"
               disabled
+            />
+          </a-form-item>
+        </a-col>
+                <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.plantcode')" name="plantCode">
+            <a-input
+              v-model:value="formState.plantCode"
+              :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.plantcode') })"
+              disabled
+            />
+          </a-form-item>
+        </a-col>
+        <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.tenantcode')" name="tenantCode">
+            <a-input
+              v-model:value="formState.tenantCode"
+              :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.tenantcode') })"
+              disabled
+            />
+          </a-form-item>
+        </a-col>
+        <a-col :span="24">
+          <a-form-item :label="t('common.page.entity.companycode')" name="companyCode">
+            <TaktSelect
+              v-model:value="formState.companyCode"
+              api-url="TaktCompanies/options"
+              :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.companycode') })"
+              disabled
+            />
+          </a-form-item>
+        </a-col>
+<a-col :span="12">
+          <a-form-item
+            :label="t('common.page.entity.culturecode')"
+            name="cultureCode"
+          >
+            <a-input
+              v-model:value="formState.cultureCode"
+              disabled
+              :placeholder="t('common.page.form.placeholder.input')"
             />
           </a-form-item>
         </a-col>
@@ -436,7 +464,6 @@ watch(
     Object.keys(formState).forEach((k) => delete formState[k])
     if (val?.meetingMinutesId) {
       const next = copyUnknownRecord(val)
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     } else {
       if (val && typeof val === 'object' && Object.keys(val).length > 0) {
@@ -535,7 +562,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.meetingMinutesId)
+  if (!props.formData?.meetingMinutesId) {
+    applyScopeDefaults(formState, true)
+  }
   applyMasterRowDefaults()
   syncFilesFileListFromFormState()
   formRef.value?.clearValidate()

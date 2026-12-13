@@ -95,7 +95,7 @@ public interface ITaktFlowEngineService
     /// <returns>详情</returns>
     Task<TaktFlowInstanceDetailDto?> GetFlowInstanceDetailByIdAsync(long instanceId);
     /// <summary>
-    /// 撤回流程（发起人）
+    /// 撤回流程（发起人）：仅 Running → Draft（Form_Draft），可改表单后再次 start-from-draft
     /// </summary>
     /// <param name="instanceCode">实例编码</param>
     /// <returns>任务</returns>

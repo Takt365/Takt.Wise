@@ -260,7 +260,7 @@ public class TaktQuartzTaskService : TaktServiceBase, ITaktQuartzTaskService
     public async Task<(string fileName, byte[] content)> GetQuartzTaskTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktQuartzTaskTemplateDto>(
-            sheetName ?? "定时任务导入模板",
+            sheetName ?? "QuartzTaskTpl",
             fileName ?? "定时任务导入模板.xlsx");
     }
 
@@ -275,7 +275,7 @@ public class TaktQuartzTaskService : TaktServiceBase, ITaktQuartzTaskService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktQuartzTaskImportDto>(fileStream, sheetName ?? "定时任务导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktQuartzTaskImportDto>(fileStream, sheetName ?? "QuartzTaskTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -326,7 +326,7 @@ public class TaktQuartzTaskService : TaktServiceBase, ITaktQuartzTaskService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQuartzTaskExportDto>(),
-                sheetName ?? "定时任务数据",
+                sheetName ?? "QuartzTask",
                 fileName ?? "定时任务导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -335,13 +335,13 @@ public class TaktQuartzTaskService : TaktServiceBase, ITaktQuartzTaskService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQuartzTaskExportDto>(),
-                sheetName ?? "定时任务数据",
+                sheetName ?? "QuartzTask",
                 fileName ?? "定时任务导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktQuartzTaskExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "定时任务数据",
+            sheetName ?? "QuartzTask",
             fileName ?? "定时任务导出.xlsx");
     }
 

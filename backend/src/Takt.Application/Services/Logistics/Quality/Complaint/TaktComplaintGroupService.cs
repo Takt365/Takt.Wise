@@ -305,7 +305,7 @@ public class TaktComplaintGroupService : TaktServiceBase, ITaktComplaintGroupSer
     public async Task<(string fileName, byte[] content)> GetComplaintGroupTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktComplaintGroupTemplateDto>(
-            sheetName ?? "客诉组主数据导入模板",
+            sheetName ?? "ComplaintGroupTpl",
             fileName ?? "客诉组主数据导入模板.xlsx");
     }
 
@@ -320,7 +320,7 @@ public class TaktComplaintGroupService : TaktServiceBase, ITaktComplaintGroupSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktComplaintGroupImportDto>(fileStream, sheetName ?? "客诉组主数据导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktComplaintGroupImportDto>(fileStream, sheetName ?? "ComplaintGroupTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -381,7 +381,7 @@ public class TaktComplaintGroupService : TaktServiceBase, ITaktComplaintGroupSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktComplaintGroupExportDto>(),
-                sheetName ?? "客诉组主数据数据",
+                sheetName ?? "ComplaintGroup",
                 fileName ?? "客诉组主数据导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -390,13 +390,13 @@ public class TaktComplaintGroupService : TaktServiceBase, ITaktComplaintGroupSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktComplaintGroupExportDto>(),
-                sheetName ?? "客诉组主数据数据",
+                sheetName ?? "ComplaintGroup",
                 fileName ?? "客诉组主数据导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktComplaintGroupExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "客诉组主数据数据",
+            sheetName ?? "ComplaintGroup",
             fileName ?? "客诉组主数据导出.xlsx");
     }
 

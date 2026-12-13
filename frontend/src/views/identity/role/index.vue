@@ -218,6 +218,25 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('extField')">
+      <a-form-item :label="t('common.page.entity.extfield')">
+        <a-input
+          v-model:value="advancedQueryForm.extField"
+          :placeholder="t('common.page.form.placeholder.required', { field: t('common.page.entity.extfield') })"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('remark')">
+      <a-form-item :label="t('common.page.entity.remark')">
+        <a-textarea
+          v-model:value="advancedQueryForm.remark"
+          :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.remark') })"
+          :rows="2"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
       <div v-show="isFieldVisible('createdAtStart')">
       <a-form-item :label="t('common.page.entity.createdatstart')">
         <a-date-picker
@@ -237,25 +256,6 @@
           value-format="YYYY-MM-DD HH:mm:ss"
           show-time
           style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('extField')">
-      <a-form-item :label="t('common.page.entity.extfield')">
-        <a-input
-          v-model:value="advancedQueryForm.extField"
-          :placeholder="t('common.page.form.placeholder.required', { field: t('common.page.entity.extfield') })"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('remark')">
-      <a-form-item :label="t('common.page.entity.remark')">
-        <a-textarea
-          v-model:value="advancedQueryForm.remark"
-          :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.remark') })"
-          :rows="2"
-          allow-clear
         />
       </a-form-item>
       </div>

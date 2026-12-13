@@ -16,17 +16,20 @@ export type PurchaseForecastHeaderRowRecord = PurchaseForecastHeader | Record<st
 export interface PurchaseForecastHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<PurchaseForecastHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const purchaseForecastHeaderMasterContextKey: InjectionKey<PurchaseForecastHeaderMasterContext> = Symbol('purchase-forecastMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {PurchaseForecastHeaderMasterContext} 主表上下文
  */
-export function providePurchaseForecastHeaderMasterContext(): PurchaseForecastHeaderMasterContext {
+export function providePurchaseForecastHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): PurchaseForecastHeaderMasterContext {
   const selecmedMasterRow = ref<PurchaseForecastHeaderRowRecord | null>(null)
-  const ctx: PurchaseForecastHeaderMasterContext = { selecmedMasterRow }
+  const ctx: PurchaseForecastHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(purchaseForecastHeaderMasterContextKey, ctx)
   return ctx
 }

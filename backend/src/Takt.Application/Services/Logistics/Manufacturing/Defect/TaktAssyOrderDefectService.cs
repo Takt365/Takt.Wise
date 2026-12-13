@@ -209,7 +209,7 @@ public class TaktAssyOrderDefectService : TaktServiceBase, ITaktAssyOrderDefectS
     public async Task<(string fileName, byte[] content)> GetAssyOrderDefectTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktAssyOrderDefectTemplateDto>(
-            sheetName ?? "组立工单不良统计导入模板",
+            sheetName ?? "AssyOrderDefectTpl",
             fileName ?? "组立工单不良统计导入模板.xlsx");
     }
 
@@ -224,7 +224,7 @@ public class TaktAssyOrderDefectService : TaktServiceBase, ITaktAssyOrderDefectS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktAssyOrderDefectImportDto>(fileStream, sheetName ?? "组立工单不良统计导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktAssyOrderDefectImportDto>(fileStream, sheetName ?? "AssyOrderDefectTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -276,13 +276,13 @@ public class TaktAssyOrderDefectService : TaktServiceBase, ITaktAssyOrderDefectS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAssyOrderDefectExportDto>(),
-                sheetName ?? "组立工单不良统计数据",
+                sheetName ?? "AssyOrderDefect",
                 fileName ?? "组立工单不良统计导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktAssyOrderDefectExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "组立工单不良统计数据",
+            sheetName ?? "AssyOrderDefect",
             fileName ?? "组立工单不良统计导出.xlsx");
     }
 

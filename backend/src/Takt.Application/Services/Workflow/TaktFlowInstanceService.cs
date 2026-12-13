@@ -159,6 +159,13 @@ public class TaktFlowInstanceService : TaktServiceBase, ITaktFlowInstanceService
         {
             throw new TaktBusinessException("流程实例不存在");
         }
+        // Form_Draft：发起人改 FrmData 仅允许草稿态（含撤回回草稿）
+        if (!string.IsNullOrWhiteSpace(dto.FrmData)
+            && entity.StartUserId == CurrentUserId
+            && entity.InstanceStatus != (int)TaktFlowInstanceStatus.Draft)
+        {
+            throw new TaktBusinessException("仅草稿状态可编辑表单，请先撤回或新建草稿");
+        }
         dto.Adapt(entity);
         var isUnique_ix_flow_instance_code_unique = await _uniqueValidator.IsUniqueAsync(
             _flowInstanceRepository,
@@ -240,7 +247,7 @@ public class TaktFlowInstanceService : TaktServiceBase, ITaktFlowInstanceService
     public async Task<(string fileName, byte[] content)> GetFlowInstanceTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktFlowInstanceTemplateDto>(
-            sheetName ?? "流程实例导入模板",
+            sheetName ?? "FlowInstanceTpl",
             fileName ?? "流程实例导入模板.xlsx");
     }
 
@@ -255,7 +262,7 @@ public class TaktFlowInstanceService : TaktServiceBase, ITaktFlowInstanceService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktFlowInstanceImportDto>(fileStream, sheetName ?? "流程实例导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktFlowInstanceImportDto>(fileStream, sheetName ?? "FlowInstanceTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -306,13 +313,13 @@ public class TaktFlowInstanceService : TaktServiceBase, ITaktFlowInstanceService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktFlowInstanceExportDto>(),
-                sheetName ?? "流程实例数据",
+                sheetName ?? "FlowInstance",
                 fileName ?? "流程实例导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktFlowInstanceExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "流程实例数据",
+            sheetName ?? "FlowInstance",
             fileName ?? "流程实例导出.xlsx");
     }
 

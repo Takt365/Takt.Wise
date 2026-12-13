@@ -62,7 +62,7 @@ public class TaktPurchaseForecastHeader : TaktApprovalEntityBase
     public string SalesProduct { get; set; } = "Product";
 
     /// <summary>
-    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD；四阶第 2 层）
+    /// 产品类别（字典 logistics_manufacturing_mds_product_category；DictValue=CAD/ISD/PAD/EMS；ExtLabel=利润中心名称，ExtValue=利润中心编码：CAD=高级音响/2U20，ISD=信息设备/4U30，PAD=专业音响设备/3U10，EMS=EMS；四阶第 2 层）
     /// </summary>
     [SugarColumn(ColumnName = "product_category_code", ColumnDescription = "产品类别", ColumnDataType = "nvarchar", Length = 4, IsNullable = false)]
     public string ProductCategoryCode { get; set; } = string.Empty;

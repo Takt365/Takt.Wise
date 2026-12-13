@@ -17,6 +17,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using System.Text;
 using SqlSugar;
+using Takt.Infrastructure.Data.Context;
 using Takt.Shared.Constants;
 
 namespace Takt.Infrastructure.Quartz;
@@ -69,7 +70,8 @@ public static class TaktQuartzSqlResultReader
             }
         });
         await using var command = connection.CreateCommand();
-        command.CommandText = sql;
+        // 原始 DbCommand 不经过 SqlSugar OnExecutingChangeSql，这里与 TaktQuartzContext 一样去掉租户、公司等值条件。
+        command.CommandText = TaktQuartzContext.OmitTenantCompanyPredicates(sql);
         command.CommandType = CommandType.Text;
         command.CommandTimeout = db.Ado.CommandTimeOut >= 0
             ? db.Ado.CommandTimeOut
@@ -130,10 +132,14 @@ public static class TaktQuartzSqlResultReader
                     continue;
                 }
                 var hasMergeStats = HasColumn(reader, "source_count");
+                var hasQueriedCount = HasColumn(reader, "queried_count");
                 scopes.Add(new SyncScopeCounts
                 {
                     Scope = ReadString(reader, "scope"),
                     HasMergeStats = hasMergeStats,
+                    HasBackfillStats = hasQueriedCount,
+                    PeriodCode = ReadString(reader, "period_code"),
+                    QueriedCount = hasQueriedCount ? ReadInt(reader, "queried_count") : null,
                     SourceRawCount = HasColumn(reader, "source_raw_count")
                         ? ReadInt(reader, "source_raw_count")
                         : HasColumn(reader, "sap_raw_count")
@@ -258,6 +264,16 @@ public static class TaktQuartzSqlResultReader
                     AppendScopePart(sb, ref wrotePart,
                         "机种撞键跳过=" + scope.ModelClashSkippedCount.Value.ToString(CultureInfo.InvariantCulture));
                 }
+                if (scope.HasBackfillStats)
+                {
+                    var periodText = string.IsNullOrWhiteSpace(scope.PeriodCode) ? "-" : scope.PeriodCode.Trim();
+                    AppendScopePart(sb, ref wrotePart, "期间=" + periodText);
+                    AppendScopePart(sb, ref wrotePart,
+                        "查询=" + (scope.QueriedCount ?? 0).ToString(CultureInfo.InvariantCulture));
+                    AppendScopePart(sb, ref wrotePart,
+                        "更新=" + scope.UpdateCount.ToString(CultureInfo.InvariantCulture));
+                    continue;
+                }
                 if (!scope.HasMergeStats)
                 {
                     continue;
@@ -312,6 +328,97 @@ public static class TaktQuartzSqlResultReader
             return $"SQL 脚本执行成功，路径={path}，{string.Join("，", parts)}";
         }
         return $"SQL 脚本执行成功，路径={path}（无行数汇总结果集；请确认脚本末尾输出 summary_tag={TaktQuartzConstants.SqlSyncSummaryTag}）";
+    }
+
+    /// <summary>
+    /// 在 SQL 摘要前加上数据表称呼，使用户先看到这次写的是哪张表
+    /// </summary>
+    /// <param name="taskName">定时任务名称</param>
+    /// <param name="message">原始执行摘要</param>
+    /// <returns>带表称呼的摘要；非 SQL 摘要保持原样</returns>
+    public static string PrefixSummarySubject(string? taskName, string? message)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            return message ?? string.Empty;
+        }
+        if (!message.StartsWith("SQL ", StringComparison.Ordinal))
+        {
+            return message;
+        }
+        var subject = FormatSummarySubject(taskName);
+        if (string.IsNullOrWhiteSpace(subject))
+        {
+            return message;
+        }
+        return subject + "，" + message;
+    }
+
+    /// <summary>
+    /// 由任务名称得到摘要开头的数据表称呼
+    /// </summary>
+    /// <param name="taskName">定时任务名称</param>
+    /// <returns>表称呼；主子表为「业务名主子表(Header/Line)」</returns>
+    public static string FormatSummarySubject(string? taskName)
+    {
+        if (string.IsNullOrWhiteSpace(taskName))
+        {
+            return string.Empty;
+        }
+        var name = taskName.Trim();
+        var colon = name.IndexOf('：');
+        if (colon > 0 && colon <= 6)
+        {
+            var prefix = name[..colon];
+            if (prefix is "源数据同步" or "回填" or "更新" or "新增" or "重算" or "示例")
+            {
+                name = name[(colon + 1)..].Trim();
+            }
+        }
+        name = ReplaceIgnoreCase(name, "(HEADER/LINE)", "主子表(Header/Line)");
+        name = ReplaceIgnoreCase(name, "（HEADER/LINE）", "主子表(Header/Line)");
+        name = ReplaceIgnoreCase(name, "（HEADER/LINE)", "主子表(Header/Line)");
+        name = ReplaceIgnoreCase(name, "(HEADER/LINE）", "主子表(Header/Line)");
+        var headerLabel = name.Contains("主表", StringComparison.Ordinal) ? "(Header)" : "主表(Header)";
+        name = ReplaceIgnoreCase(name, "(HEADER)", headerLabel);
+        name = ReplaceIgnoreCase(name, "（HEADER）", headerLabel);
+        name = ReplaceIgnoreCase(name, "（HEADER)", headerLabel);
+        name = ReplaceIgnoreCase(name, "(HEADER）", headerLabel);
+        var lineLabel = name.Contains("明细", StringComparison.Ordinal) || name.Contains("子表", StringComparison.Ordinal)
+            ? "(Line)"
+            : "子表(Line)";
+        name = ReplaceIgnoreCase(name, "(LINE)", lineLabel);
+        name = ReplaceIgnoreCase(name, "（LINE）", lineLabel);
+        name = ReplaceIgnoreCase(name, "（LINE)", lineLabel);
+        name = ReplaceIgnoreCase(name, "(LINE）", lineLabel);
+        return name.Trim();
+    }
+
+    /// <summary>
+    /// 忽略大小写替换全部出现的记号
+    /// </summary>
+    /// <param name="value">原文</param>
+    /// <param name="token">待替换记号</param>
+    /// <param name="replacement">替换文案</param>
+    /// <returns>替换后的文本</returns>
+    private static string ReplaceIgnoreCase(string value, string token, string replacement)
+    {
+        var index = value.IndexOf(token, StringComparison.OrdinalIgnoreCase);
+        if (index < 0)
+        {
+            return value;
+        }
+        var sb = new StringBuilder();
+        var start = 0;
+        while (index >= 0)
+        {
+            sb.Append(value, start, index - start);
+            sb.Append(replacement);
+            start = index + token.Length;
+            index = value.IndexOf(token, start, StringComparison.OrdinalIgnoreCase);
+        }
+        sb.Append(value, start, value.Length - start);
+        return sb.ToString();
     }
 
     /// <summary>
@@ -620,6 +727,18 @@ public static class TaktQuartzSqlResultReader
     {
         public string Scope { get; init; } = string.Empty;
         public bool HasMergeStats { get; init; }
+        /// <summary>
+        /// 回填摘要（脚本输出 queried_count；按期间写查询数、更新数）
+        /// </summary>
+        public bool HasBackfillStats { get; init; }
+        /// <summary>
+        /// 会计期间（yyyy-MM，或多期间合计的起止）
+        /// </summary>
+        public string PeriodCode { get; init; } = string.Empty;
+        /// <summary>
+        /// 本期间查到的待回填行数
+        /// </summary>
+        public int? QueriedCount { get; init; }
         public int? SourceRawCount { get; init; }
         public int SourceCount { get; init; }
         public int? SkippedEmptyCount { get; init; }

@@ -250,7 +250,7 @@ public class TaktQualityAssuranceCalibrationService : TaktServiceBase, ITaktQual
     public async Task<(string fileName, byte[] content)> GetQualityAssuranceCalibrationTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktQualityAssuranceCalibrationTemplateDto>(
-            sheetName ?? "品质业务设备校正费用明细导入模板",
+            sheetName ?? "QualityAssuranceCalibrationTpl",
             fileName ?? "品质业务设备校正费用明细导入模板.xlsx");
     }
 
@@ -265,7 +265,7 @@ public class TaktQualityAssuranceCalibrationService : TaktServiceBase, ITaktQual
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktQualityAssuranceCalibrationImportDto>(fileStream, sheetName ?? "品质业务设备校正费用明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktQualityAssuranceCalibrationImportDto>(fileStream, sheetName ?? "QualityAssuranceCalibrationTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -326,7 +326,7 @@ public class TaktQualityAssuranceCalibrationService : TaktServiceBase, ITaktQual
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityAssuranceCalibrationExportDto>(),
-                sheetName ?? "品质业务设备校正费用明细数据",
+                sheetName ?? "QualityAssuranceCalibration",
                 fileName ?? "品质业务设备校正费用明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -335,13 +335,13 @@ public class TaktQualityAssuranceCalibrationService : TaktServiceBase, ITaktQual
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityAssuranceCalibrationExportDto>(),
-                sheetName ?? "品质业务设备校正费用明细数据",
+                sheetName ?? "QualityAssuranceCalibration",
                 fileName ?? "品质业务设备校正费用明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktQualityAssuranceCalibrationExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "品质业务设备校正费用明细数据",
+            sheetName ?? "QualityAssuranceCalibration",
             fileName ?? "品质业务设备校正费用明细导出.xlsx");
     }
 

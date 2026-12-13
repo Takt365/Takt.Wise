@@ -59,11 +59,11 @@ description: >-
 |------|--------|
 | 命名/权限/i18n | `00-project` §1 |
 | **全新写法（禁兼容迁移）** | `00-project` §1.9 |
-| CRUD 全栈基线 | `12-crud` |
+| CRUD 全栈基线 | `12-crud`（含 **§六·五 非 CRUD 扩展全栈独立**） |
 | 后端/前端专域 | `01-backend` / `02-frontend` |
 | 表形态扩展 | `10-header-line` / `11-tree-table`（**叠加** 12-crud） |
 | Vue 视图/表单 | `13-vue-view` / `14-vue-form` |
-| 代码生成 | `15-codegen` |
+| 代码生成 | `15-codegen`（含 **§5.0 / MANUAL_STANDALONE**） |
 | 权限/翻译键 | `16-permission-i18n` |
 | 通用字段长度 | `17-field-length` |
 | 溢出 | `06` / `07` / `08` |
@@ -115,6 +115,7 @@ description: >-
 
 - ❌ **全局禁止** `<see cref="…"/>`；用纯文字写类型/字段（见 `00-project` §二 §3）
 - ✅ `summary` / `param` / `returns`；交叉引用写「TaktXxx 主键」「关联表单 FormCode」等
+- ❌ **全局禁止** `/// <inheritdoc />`（含 `<inheritdoc/>`、`cref` 形式；实现类、override、显式接口实现均不例外）；实现类公共方法须自带完整 summary/param/returns，与接口一致（见 `00-project` §二 §3）
 
 ## 写入前必检
 
@@ -122,7 +123,7 @@ description: >-
 - [ ] 角色/UI：C#+Ant Design Vue 20年+标准；优先 `a-*` → `Takt*`（全组件通用，禁平行 UI）
 - [ ] 空行：遵守 03-format-blank-lines（无隔行空行）
 - [ ] 命名：C# 有 Takt 前缀；方法带实体前缀
-- [ ] XML：无 <see cref>（00-project §二 §3）
+- [ ] XML：无 <see cref>、无 <inheritdoc />（00-project §二 §3）
 - [ ] i18n/权限：键格式符合上表
 - [ ] 实体/DTO：Domain 实体禁 enum（00-project §1.8.1）
 - [ ] scripts/：仅 .cjs；禁止 PowerShell（00-project §6.1）

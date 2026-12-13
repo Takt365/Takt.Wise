@@ -16,17 +16,20 @@ export type SerialOutboundHeaderRowRecord = SerialOutboundHeader | Record<string
 export interface SerialOutboundHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<SerialOutboundHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const serialOutboundHeaderMasterContextKey: InjectionKey<SerialOutboundHeaderMasterContext> = Symbol('outboundMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {SerialOutboundHeaderMasterContext} 主表上下文
  */
-export function provideSerialOutboundHeaderMasterContext(): SerialOutboundHeaderMasterContext {
+export function provideSerialOutboundHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): SerialOutboundHeaderMasterContext {
   const selecmedMasterRow = ref<SerialOutboundHeaderRowRecord | null>(null)
-  const ctx: SerialOutboundHeaderMasterContext = { selecmedMasterRow }
+  const ctx: SerialOutboundHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(serialOutboundHeaderMasterContextKey, ctx)
   return ctx
 }

@@ -211,7 +211,7 @@ public class TaktConfigurableGroupByService : TaktServiceBase, ITaktConfigurable
     public async Task<(string fileName, byte[] content)> GetConfigurableGroupByTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktConfigurableGroupByTemplateDto>(
-            sheetName ?? "定制报表分组导入模板",
+            sheetName ?? "ConfigurableGroupByTpl",
             fileName ?? "定制报表分组导入模板.xlsx");
     }
 
@@ -226,7 +226,7 @@ public class TaktConfigurableGroupByService : TaktServiceBase, ITaktConfigurable
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktConfigurableGroupByImportDto>(fileStream, sheetName ?? "定制报表分组导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktConfigurableGroupByImportDto>(fileStream, sheetName ?? "ConfigurableGroupByTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -270,7 +270,7 @@ public class TaktConfigurableGroupByService : TaktServiceBase, ITaktConfigurable
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktConfigurableGroupByExportDto>(),
-                sheetName ?? "定制报表分组数据",
+                sheetName ?? "ConfigurableGroupBy",
                 fileName ?? "定制报表分组导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -279,13 +279,13 @@ public class TaktConfigurableGroupByService : TaktServiceBase, ITaktConfigurable
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktConfigurableGroupByExportDto>(),
-                sheetName ?? "定制报表分组数据",
+                sheetName ?? "ConfigurableGroupBy",
                 fileName ?? "定制报表分组导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktConfigurableGroupByExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "定制报表分组数据",
+            sheetName ?? "ConfigurableGroupBy",
             fileName ?? "定制报表分组导出.xlsx");
     }
 

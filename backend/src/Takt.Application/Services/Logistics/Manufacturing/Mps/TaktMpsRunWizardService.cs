@@ -225,7 +225,7 @@ public class TaktMpsRunWizardService : TaktServiceBase, ITaktMpsRunWizardService
     public async Task<(string fileName, byte[] content)> GetMpsRunWizardTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMpsRunWizardTemplateDto>(
-            sheetName ?? "MPS运算向导导入模板",
+            sheetName ?? "MpsRunWizardTpl",
             fileName ?? "MPS运算向导导入模板.xlsx");
     }
 
@@ -240,7 +240,7 @@ public class TaktMpsRunWizardService : TaktServiceBase, ITaktMpsRunWizardService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMpsRunWizardImportDto>(fileStream, sheetName ?? "MPS运算向导导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMpsRunWizardImportDto>(fileStream, sheetName ?? "MpsRunWizardTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -291,7 +291,7 @@ public class TaktMpsRunWizardService : TaktServiceBase, ITaktMpsRunWizardService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMpsRunWizardExportDto>(),
-                sheetName ?? "MPS运算向导数据",
+                sheetName ?? "MpsRunWizard",
                 fileName ?? "MPS运算向导导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -300,13 +300,13 @@ public class TaktMpsRunWizardService : TaktServiceBase, ITaktMpsRunWizardService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMpsRunWizardExportDto>(),
-                sheetName ?? "MPS运算向导数据",
+                sheetName ?? "MpsRunWizard",
                 fileName ?? "MPS运算向导导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMpsRunWizardExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "MPS运算向导数据",
+            sheetName ?? "MpsRunWizard",
             fileName ?? "MPS运算向导导出.xlsx");
     }
 

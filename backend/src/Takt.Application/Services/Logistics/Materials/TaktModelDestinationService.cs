@@ -348,7 +348,7 @@ public class TaktModelDestinationService : TaktServiceBase, ITaktModelDestinatio
     public async Task<(string fileName, byte[] content)> GetModelDestinationTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktModelDestinationTemplateDto>(
-            sheetName ?? "型号目的地导入模板",
+            sheetName ?? "ModelDestinationTpl",
             fileName ?? "型号目的地导入模板.xlsx");
     }
 
@@ -363,7 +363,7 @@ public class TaktModelDestinationService : TaktServiceBase, ITaktModelDestinatio
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktModelDestinationImportDto>(fileStream, sheetName ?? "型号目的地导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktModelDestinationImportDto>(fileStream, sheetName ?? "ModelDestinationTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -423,13 +423,13 @@ public class TaktModelDestinationService : TaktServiceBase, ITaktModelDestinatio
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktModelDestinationExportDto>(),
-                sheetName ?? "型号目的地数据",
+                sheetName ?? "ModelDestination",
                 fileName ?? "型号目的地导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktModelDestinationExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "型号目的地数据",
+            sheetName ?? "ModelDestination",
             fileName ?? "型号目的地导出.xlsx");
     }
 

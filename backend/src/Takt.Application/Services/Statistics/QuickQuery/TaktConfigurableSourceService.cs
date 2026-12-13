@@ -211,7 +211,7 @@ public class TaktConfigurableSourceService : TaktServiceBase, ITaktConfigurableS
     public async Task<(string fileName, byte[] content)> GetConfigurableSourceTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktConfigurableSourceTemplateDto>(
-            sheetName ?? "定制报表数据源导入模板",
+            sheetName ?? "ConfigurableSourceTpl",
             fileName ?? "定制报表数据源导入模板.xlsx");
     }
 
@@ -226,7 +226,7 @@ public class TaktConfigurableSourceService : TaktServiceBase, ITaktConfigurableS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktConfigurableSourceImportDto>(fileStream, sheetName ?? "定制报表数据源导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktConfigurableSourceImportDto>(fileStream, sheetName ?? "ConfigurableSourceTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -270,7 +270,7 @@ public class TaktConfigurableSourceService : TaktServiceBase, ITaktConfigurableS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktConfigurableSourceExportDto>(),
-                sheetName ?? "定制报表数据源数据",
+                sheetName ?? "ConfigurableSource",
                 fileName ?? "定制报表数据源导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -279,13 +279,13 @@ public class TaktConfigurableSourceService : TaktServiceBase, ITaktConfigurableS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktConfigurableSourceExportDto>(),
-                sheetName ?? "定制报表数据源数据",
+                sheetName ?? "ConfigurableSource",
                 fileName ?? "定制报表数据源导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktConfigurableSourceExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "定制报表数据源数据",
+            sheetName ?? "ConfigurableSource",
             fileName ?? "定制报表数据源导出.xlsx");
     }
 

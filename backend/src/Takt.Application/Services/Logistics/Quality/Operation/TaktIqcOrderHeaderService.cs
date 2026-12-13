@@ -255,7 +255,7 @@ public class TaktIqcOrderHeaderService : TaktServiceBase, ITaktIqcOrderHeaderSer
     public async Task<(string fileName, byte[] content)> GetIqcOrderHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktIqcOrderHeaderTemplateDto>(
-            sheetName ?? "进货检验单导入模板",
+            sheetName ?? "IqcOrderHeaderTpl",
             fileName ?? "进货检验单导入模板.xlsx");
     }
 
@@ -270,7 +270,7 @@ public class TaktIqcOrderHeaderService : TaktServiceBase, ITaktIqcOrderHeaderSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktIqcOrderHeaderImportDto>(fileStream, sheetName ?? "进货检验单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktIqcOrderHeaderImportDto>(fileStream, sheetName ?? "IqcOrderHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -321,7 +321,7 @@ public class TaktIqcOrderHeaderService : TaktServiceBase, ITaktIqcOrderHeaderSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktIqcOrderHeaderExportDto>(),
-                sheetName ?? "进货检验单数据",
+                sheetName ?? "IqcOrderHeader",
                 fileName ?? "进货检验单导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -330,13 +330,13 @@ public class TaktIqcOrderHeaderService : TaktServiceBase, ITaktIqcOrderHeaderSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktIqcOrderHeaderExportDto>(),
-                sheetName ?? "进货检验单数据",
+                sheetName ?? "IqcOrderHeader",
                 fileName ?? "进货检验单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktIqcOrderHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "进货检验单数据",
+            sheetName ?? "IqcOrderHeader",
             fileName ?? "进货检验单导出.xlsx");
     }
 

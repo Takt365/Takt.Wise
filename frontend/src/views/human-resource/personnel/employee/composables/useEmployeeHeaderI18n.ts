@@ -56,8 +56,6 @@ export const EMPLOYEE_PLACEHOLDER = {
   employeeStatus: 'select',
   isBuiltIn: 'select',
   avatar: 'optional',
-  employeeDeptIds: 'optional',
-  employeePostIds: 'optional',
   extField: 'optional',
   remark: 'optional',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>

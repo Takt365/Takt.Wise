@@ -238,7 +238,7 @@ public class TaktRoutingHeaderService : TaktServiceBase, ITaktRoutingHeaderServi
     public async Task<(string fileName, byte[] content)> GetRoutingHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktRoutingHeaderTemplateDto>(
-            sheetName ?? "工艺路线主导入模板",
+            sheetName ?? "RoutingHeaderTpl",
             fileName ?? "工艺路线主导入模板.xlsx");
     }
 
@@ -253,7 +253,7 @@ public class TaktRoutingHeaderService : TaktServiceBase, ITaktRoutingHeaderServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktRoutingHeaderImportDto>(fileStream, sheetName ?? "工艺路线主导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktRoutingHeaderImportDto>(fileStream, sheetName ?? "RoutingHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -304,7 +304,7 @@ public class TaktRoutingHeaderService : TaktServiceBase, ITaktRoutingHeaderServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktRoutingHeaderExportDto>(),
-                sheetName ?? "工艺路线主数据",
+                sheetName ?? "RoutingHeader",
                 fileName ?? "工艺路线主导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -313,13 +313,13 @@ public class TaktRoutingHeaderService : TaktServiceBase, ITaktRoutingHeaderServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktRoutingHeaderExportDto>(),
-                sheetName ?? "工艺路线主数据",
+                sheetName ?? "RoutingHeader",
                 fileName ?? "工艺路线主导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktRoutingHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "工艺路线主数据",
+            sheetName ?? "RoutingHeader",
             fileName ?? "工艺路线主导出.xlsx");
     }
 

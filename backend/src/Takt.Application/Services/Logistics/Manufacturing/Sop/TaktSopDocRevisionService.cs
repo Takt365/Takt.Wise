@@ -230,7 +230,7 @@ public class TaktSopDocRevisionService : TaktServiceBase, ITaktSopDocRevisionSer
     public async Task<(string fileName, byte[] content)> GetSopRevisionTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSopDocRevisionTemplateDto>(
-            sheetName ?? "SOP版本导入模板",
+            sheetName ?? "SopDocRevisionTpl",
             fileName ?? "SOP版本导入模板.xlsx");
     }
 
@@ -245,7 +245,7 @@ public class TaktSopDocRevisionService : TaktServiceBase, ITaktSopDocRevisionSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSopDocRevisionImportDto>(fileStream, sheetName ?? "SOP版本导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSopDocRevisionImportDto>(fileStream, sheetName ?? "SopDocRevisionTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -296,7 +296,7 @@ public class TaktSopDocRevisionService : TaktServiceBase, ITaktSopDocRevisionSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopDocRevisionExportDto>(),
-                sheetName ?? "SOP版本数据",
+                sheetName ?? "SopDocRevision",
                 fileName ?? "SOP版本导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -305,13 +305,13 @@ public class TaktSopDocRevisionService : TaktServiceBase, ITaktSopDocRevisionSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopDocRevisionExportDto>(),
-                sheetName ?? "SOP版本数据",
+                sheetName ?? "SopDocRevision",
                 fileName ?? "SOP版本导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSopDocRevisionExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "SOP版本数据",
+            sheetName ?? "SopDocRevision",
             fileName ?? "SOP版本导出.xlsx");
     }
 

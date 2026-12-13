@@ -79,7 +79,7 @@ export interface User extends TenantCultureDtoBase {
   loginCount: number;
 
   /**
-   * 密码过期天数（0=永不过期，30=30天后过期）
+   * 密码过期天数（0=永不过期，默认180天）
    */
   passwordExpireDays: number;
 
@@ -198,7 +198,7 @@ export interface UserQuery extends TaktPagedQuery {
   loginCount?: number;
 
   /**
-   * 密码过期天数（0=永不过期，30=30天后过期）
+   * 密码过期天数（0=永不过期，默认180天）
    */
   passwordExpireDays?: number;
 
@@ -296,7 +296,7 @@ export interface UserCreate {
   isBuiltIn: number;
 
   /**
-   * 密码过期天数（0=永不过期，30=30天后过期）
+   * 密码过期天数（0=永不过期，默认180天）
    */
   passwordExpireDays: number;
 
@@ -411,7 +411,7 @@ export interface UserTemplate {
   isBuiltIn?: number;
 
   /**
-   * 密码过期天数（0=永不过期，30=30天后过期）
+   * 密码过期天数（0=永不过期，默认180天）
    */
   passwordExpireDays?: number;
 
@@ -509,7 +509,7 @@ export interface UserImport {
   isBuiltIn?: number;
 
   /**
-   * 密码过期天数（0=永不过期，30=30天后过期）
+   * 密码过期天数（0=永不过期，默认180天）
    */
   passwordExpireDays?: number;
 
@@ -627,7 +627,7 @@ export interface UserExport {
   loginCount: number;
 
   /**
-   * 密码过期天数（0=永不过期，30=30天后过期）
+   * 密码过期天数（0=永不过期，默认180天）
    */
   passwordExpireDays: number;
 
@@ -834,3 +834,57 @@ export interface UserUnlock {
 
 }
 
+/**
+ * 一次性链接获取密码结果
+ */
+export interface UserPasswordTemporaryRetrieveResult {
+  /**
+   * 登录名
+   */
+  userName: string;
+
+  /**
+   * 系统生成的密码（仅本次返回）
+   */
+  password: string;
+}
+
+/**
+ * 一次性链接自设密码请求
+ */
+export interface UserPasswordTemporarySetDto {
+  /**
+   * 链接令牌
+   */
+  token: string;
+
+  /**
+   * 租户编码（链接参数）
+   */
+  tenantCode: string;
+
+  /**
+   * 登录名（身份验证，须与链接所属账号一致）
+   */
+  userName: string;
+
+  /**
+   * 新密码
+   */
+  newPassword: string;
+
+  /**
+   * 确认密码
+   */
+  confirmPassword: string;
+}
+
+/**
+ * 一次性链接自设密码结果
+ */
+export interface UserPasswordTemporarySetResult {
+  /**
+   * 登录名
+   */
+  userName: string;
+}

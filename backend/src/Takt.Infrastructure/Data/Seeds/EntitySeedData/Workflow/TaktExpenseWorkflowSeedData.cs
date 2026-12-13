@@ -165,6 +165,7 @@ public class TaktExpenseWorkflowSeedData : ITaktSeedDataCoordinator
             business = new
             {
                 businessStatusColumn = "expense_status",
+                statusDraft = 0,
                 statusInProgress = 1,
                 statusApproved = 2,
                 statusRejected = 3,

@@ -2,9 +2,9 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Manufacturing.Output
 // 文件名称：TaktProductionChangeoverI18nSeedData.cs
-// 创建时间：2026-12-04
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
-// 功能描述：TaktProductionChangeover 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
+// 功能描述：TaktProductionChangeover 实体字段国际化种子（已对齐前端 locales：src/locales/logistics/manufacturing/output/production-changeover）
 // 
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -127,40 +127,40 @@ public class TaktProductionChangeoverI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.productionchangeover.teamcode", "zh-HK", "生产班组_hk", "生产班组（选项 TaktProductionTeams/options，存 TeamCode，ExtValue=PlantCode 按工厂过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、CurrentProdOrderCode、ChangeoverProdOrderCode 组成唯一键）"),
 
             // entity.productionchangeover.currentprodordercode
-            new CultureLineSeedItem("entity.productionchangeover.currentprodordercode", "en-US", "当前工单_us", "当前工单（切换前工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、ChangeoverProdOrderCode 组成唯一键）"),
+            new CultureLineSeedItem("entity.productionchangeover.currentprodordercode", "en-US", "当前工单_us", "当前工单（可空，未填存空串；切换前工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、ChangeoverProdOrderCode 组成唯一键）"),
             // entity.productionchangeover.currentprodordercode
-            new CultureLineSeedItem("entity.productionchangeover.currentprodordercode", "ja-JP", "当前工单_jp", "当前工单（切换前工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、ChangeoverProdOrderCode 组成唯一键）"),
+            new CultureLineSeedItem("entity.productionchangeover.currentprodordercode", "ja-JP", "当前工单_jp", "当前工单（可空，未填存空串；切换前工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、ChangeoverProdOrderCode 组成唯一键）"),
             // entity.productionchangeover.currentprodordercode
-            new CultureLineSeedItem("entity.productionchangeover.currentprodordercode", "zh-CN", "当前工单", "当前工单（切换前工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、ChangeoverProdOrderCode 组成唯一键）"),
+            new CultureLineSeedItem("entity.productionchangeover.currentprodordercode", "zh-CN", "当前工单", "当前工单（可空，未填存空串；切换前工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、ChangeoverProdOrderCode 组成唯一键）"),
             // entity.productionchangeover.currentprodordercode
-            new CultureLineSeedItem("entity.productionchangeover.currentprodordercode", "zh-HK", "当前工单_hk", "当前工单（切换前工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、ChangeoverProdOrderCode 组成唯一键）"),
+            new CultureLineSeedItem("entity.productionchangeover.currentprodordercode", "zh-HK", "当前工单_hk", "当前工单（可空，未填存空串；切换前工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、ChangeoverProdOrderCode 组成唯一键）"),
 
             // entity.productionchangeover.currentmodelcode
-            new CultureLineSeedItem("entity.productionchangeover.currentmodelcode", "en-US", "当前机种_us", "当前机种（回填：随工单）"),
+            new CultureLineSeedItem("entity.productionchangeover.currentmodelcode", "en-US", "当前机种_us", "当前机种（可空，未填存空串；回填：随工单）"),
             // entity.productionchangeover.currentmodelcode
-            new CultureLineSeedItem("entity.productionchangeover.currentmodelcode", "ja-JP", "当前机种_jp", "当前机种（回填：随工单）"),
+            new CultureLineSeedItem("entity.productionchangeover.currentmodelcode", "ja-JP", "当前机种_jp", "当前机种（可空，未填存空串；回填：随工单）"),
             // entity.productionchangeover.currentmodelcode
-            new CultureLineSeedItem("entity.productionchangeover.currentmodelcode", "zh-CN", "当前机种", "当前机种（回填：随工单）"),
+            new CultureLineSeedItem("entity.productionchangeover.currentmodelcode", "zh-CN", "当前机种", "当前机种（可空，未填存空串；回填：随工单）"),
             // entity.productionchangeover.currentmodelcode
-            new CultureLineSeedItem("entity.productionchangeover.currentmodelcode", "zh-HK", "当前机种_hk", "当前机种（回填：随工单）"),
+            new CultureLineSeedItem("entity.productionchangeover.currentmodelcode", "zh-HK", "当前机种_hk", "当前机种（可空，未填存空串；回填：随工单）"),
 
             // entity.productionchangeover.changeoverprodordercode
-            new CultureLineSeedItem("entity.productionchangeover.changeoverprodordercode", "en-US", "切换后工单_us", "切换后工单（切换目标工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、CurrentProdOrderCode 组成唯一键）"),
+            new CultureLineSeedItem("entity.productionchangeover.changeoverprodordercode", "en-US", "切换后工单_us", "切换后工单（可空，未填存空串；切换目标工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、CurrentProdOrderCode 组成唯一键）"),
             // entity.productionchangeover.changeoverprodordercode
-            new CultureLineSeedItem("entity.productionchangeover.changeoverprodordercode", "ja-JP", "切换后工单_jp", "切换后工单（切换目标工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、CurrentProdOrderCode 组成唯一键）"),
+            new CultureLineSeedItem("entity.productionchangeover.changeoverprodordercode", "ja-JP", "切换后工单_jp", "切换后工单（可空，未填存空串；切换目标工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、CurrentProdOrderCode 组成唯一键）"),
             // entity.productionchangeover.changeoverprodordercode
-            new CultureLineSeedItem("entity.productionchangeover.changeoverprodordercode", "zh-CN", "切换后工单", "切换后工单（切换目标工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、CurrentProdOrderCode 组成唯一键）"),
+            new CultureLineSeedItem("entity.productionchangeover.changeoverprodordercode", "zh-CN", "切换后工单", "切换后工单（可空，未填存空串；切换目标工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、CurrentProdOrderCode 组成唯一键）"),
             // entity.productionchangeover.changeoverprodordercode
-            new CultureLineSeedItem("entity.productionchangeover.changeoverprodordercode", "zh-HK", "切换后工单_hk", "切换后工单（切换目标工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、CurrentProdOrderCode 组成唯一键）"),
+            new CultureLineSeedItem("entity.productionchangeover.changeoverprodordercode", "zh-HK", "切换后工单_hk", "切换后工单（可空，未填存空串；切换目标工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、CurrentProdOrderCode 组成唯一键）"),
 
             // entity.productionchangeover.changeovermodelcode
-            new CultureLineSeedItem("entity.productionchangeover.changeovermodelcode", "en-US", "切换后机种_us", "切换后机种（回填：随工单）"),
+            new CultureLineSeedItem("entity.productionchangeover.changeovermodelcode", "en-US", "切换后机种_us", "切换后机种（可空，未填存空串；回填：随工单）"),
             // entity.productionchangeover.changeovermodelcode
-            new CultureLineSeedItem("entity.productionchangeover.changeovermodelcode", "ja-JP", "切换后机种_jp", "切换后机种（回填：随工单）"),
+            new CultureLineSeedItem("entity.productionchangeover.changeovermodelcode", "ja-JP", "切换后机种_jp", "切换后机种（可空，未填存空串；回填：随工单）"),
             // entity.productionchangeover.changeovermodelcode
-            new CultureLineSeedItem("entity.productionchangeover.changeovermodelcode", "zh-CN", "切换后机种", "切换后机种（回填：随工单）"),
+            new CultureLineSeedItem("entity.productionchangeover.changeovermodelcode", "zh-CN", "切换后机种", "切换后机种（可空，未填存空串；回填：随工单）"),
             // entity.productionchangeover.changeovermodelcode
-            new CultureLineSeedItem("entity.productionchangeover.changeovermodelcode", "zh-HK", "切换后机种_hk", "切换后机种（回填：随工单）"),
+            new CultureLineSeedItem("entity.productionchangeover.changeovermodelcode", "zh-HK", "切换后机种_hk", "切换后机种（可空，未填存空串；回填：随工单）"),
 
             // entity.productionchangeover.changeovercount
             new CultureLineSeedItem("entity.productionchangeover.changeovercount", "en-US", "切换次数_us", "切换次数"),
@@ -181,40 +181,40 @@ public class TaktProductionChangeoverI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.productionchangeover.changeovertime", "zh-HK", "切换时间_hk", "切换时间（单次，单位：分钟）"),
 
             // entity.productionchangeover.instrumentsetuptime
-            new CultureLineSeedItem("entity.productionchangeover.instrumentsetuptime", "en-US", "仪设时间_us", "仪设时间（仪器/设备设置耗时，单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.instrumentsetuptime", "en-US", "仪设时间_us", "仪设时间（仅组立录入，单位：分钟）"),
             // entity.productionchangeover.instrumentsetuptime
-            new CultureLineSeedItem("entity.productionchangeover.instrumentsetuptime", "ja-JP", "仪设时间_jp", "仪设时间（仪器/设备设置耗时，单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.instrumentsetuptime", "ja-JP", "仪设时间_jp", "仪设时间（仅组立录入，单位：分钟）"),
             // entity.productionchangeover.instrumentsetuptime
-            new CultureLineSeedItem("entity.productionchangeover.instrumentsetuptime", "zh-CN", "仪设时间", "仪设时间（仪器/设备设置耗时，单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.instrumentsetuptime", "zh-CN", "仪设时间", "仪设时间（仅组立录入，单位：分钟）"),
             // entity.productionchangeover.instrumentsetuptime
-            new CultureLineSeedItem("entity.productionchangeover.instrumentsetuptime", "zh-HK", "仪设时间_hk", "仪设时间（仪器/设备设置耗时，单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.instrumentsetuptime", "zh-HK", "仪设时间_hk", "仪设时间（仅组立录入，单位：分钟）"),
 
             // entity.productionchangeover.totalchangeovertime
-            new CultureLineSeedItem("entity.productionchangeover.totalchangeovertime", "en-US", "切换总时间_us", "切换总时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.totalchangeovertime", "en-US", "切换总时间_us", "切换总时间（SMT、AI：切换时间；MI、RWC 与组立：人数×切换时间；单位：分钟）"),
             // entity.productionchangeover.totalchangeovertime
-            new CultureLineSeedItem("entity.productionchangeover.totalchangeovertime", "ja-JP", "切换总时间_jp", "切换总时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.totalchangeovertime", "ja-JP", "切换总时间_jp", "切换总时间（SMT、AI：切换时间；MI、RWC 与组立：人数×切换时间；单位：分钟）"),
             // entity.productionchangeover.totalchangeovertime
-            new CultureLineSeedItem("entity.productionchangeover.totalchangeovertime", "zh-CN", "切换总时间", "切换总时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.totalchangeovertime", "zh-CN", "切换总时间", "切换总时间（SMT、AI：切换时间；MI、RWC 与组立：人数×切换时间；单位：分钟）"),
             // entity.productionchangeover.totalchangeovertime
-            new CultureLineSeedItem("entity.productionchangeover.totalchangeovertime", "zh-HK", "切换总时间_hk", "切换总时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.totalchangeovertime", "zh-HK", "切换总时间_hk", "切换总时间（SMT、AI：切换时间；MI、RWC 与组立：人数×切换时间；单位：分钟）"),
 
             // entity.productionchangeover.readsoptime
-            new CultureLineSeedItem("entity.productionchangeover.readsoptime", "en-US", "读取SOP时间_us", "读取SOP时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.readsoptime", "en-US", "读取SOP时间_us", "读取SOP时间（MI、RWC 固定 6 分钟，其余默认 0；组立不录入）"),
             // entity.productionchangeover.readsoptime
-            new CultureLineSeedItem("entity.productionchangeover.readsoptime", "ja-JP", "读取SOP时间_jp", "读取SOP时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.readsoptime", "ja-JP", "读取SOP时间_jp", "读取SOP时间（MI、RWC 固定 6 分钟，其余默认 0；组立不录入）"),
             // entity.productionchangeover.readsoptime
-            new CultureLineSeedItem("entity.productionchangeover.readsoptime", "zh-CN", "读取SOP时间", "读取SOP时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.readsoptime", "zh-CN", "读取SOP时间", "读取SOP时间（MI、RWC 固定 6 分钟，其余默认 0；组立不录入）"),
             // entity.productionchangeover.readsoptime
-            new CultureLineSeedItem("entity.productionchangeover.readsoptime", "zh-HK", "读取SOP时间_hk", "读取SOP时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.readsoptime", "zh-HK", "读取SOP时间_hk", "读取SOP时间（MI、RWC 固定 6 分钟，其余默认 0；组立不录入）"),
 
             // entity.productionchangeover.learningtime
-            new CultureLineSeedItem("entity.productionchangeover.learningtime", "en-US", "学习时间_us", "学习时间（切换学习/培训耗时，单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.learningtime", "en-US", "学习时间_us", "学习时间（仅组立录入，单位：分钟）"),
             // entity.productionchangeover.learningtime
-            new CultureLineSeedItem("entity.productionchangeover.learningtime", "ja-JP", "学习时间_jp", "学习时间（切换学习/培训耗时，单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.learningtime", "ja-JP", "学习时间_jp", "学习时间（仅组立录入，单位：分钟）"),
             // entity.productionchangeover.learningtime
-            new CultureLineSeedItem("entity.productionchangeover.learningtime", "zh-CN", "学习时间", "学习时间（切换学习/培训耗时，单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.learningtime", "zh-CN", "学习时间", "学习时间（仅组立录入，单位：分钟）"),
             // entity.productionchangeover.learningtime
-            new CultureLineSeedItem("entity.productionchangeover.learningtime", "zh-HK", "学习时间_hk", "学习时间（切换学习/培训耗时，单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.learningtime", "zh-HK", "学习时间_hk", "学习时间（仅组立录入，单位：分钟）"),
 
             // entity.productionchangeover.personcount
             new CultureLineSeedItem("entity.productionchangeover.personcount", "en-US", "人数_us", "人数（参与切换人数）"),
@@ -226,22 +226,22 @@ public class TaktProductionChangeoverI18nSeedData : ITaktSeedDataCoordinator
             new CultureLineSeedItem("entity.productionchangeover.personcount", "zh-HK", "人数_hk", "人数（参与切换人数）"),
 
             // entity.productionchangeover.totallearningtime
-            new CultureLineSeedItem("entity.productionchangeover.totallearningtime", "en-US", "学习总时间_us", "学习总时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.totallearningtime", "en-US", "学习总时间_us", "学习总时间（仅组立：学习时间×人数；单位：分钟）"),
             // entity.productionchangeover.totallearningtime
-            new CultureLineSeedItem("entity.productionchangeover.totallearningtime", "ja-JP", "学习总时间_jp", "学习总时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.totallearningtime", "ja-JP", "学习总时间_jp", "学习总时间（仅组立：学习时间×人数；单位：分钟）"),
             // entity.productionchangeover.totallearningtime
-            new CultureLineSeedItem("entity.productionchangeover.totallearningtime", "zh-CN", "学习总时间", "学习总时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.totallearningtime", "zh-CN", "学习总时间", "学习总时间（仅组立：学习时间×人数；单位：分钟）"),
             // entity.productionchangeover.totallearningtime
-            new CultureLineSeedItem("entity.productionchangeover.totallearningtime", "zh-HK", "学习总时间_hk", "学习总时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.totallearningtime", "zh-HK", "学习总时间_hk", "学习总时间（仅组立：学习时间×人数；单位：分钟）"),
 
             // entity.productionchangeover.totalsoptime
-            new CultureLineSeedItem("entity.productionchangeover.totalsoptime", "en-US", "SOP总时间_us", "SOP总时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.totalsoptime", "en-US", "SOP总时间_us", "SOP总时间（仅 PCBA：人数×读取SOP时间；MI、RWC 为人数×6，其余为 0；单位：分钟）"),
             // entity.productionchangeover.totalsoptime
-            new CultureLineSeedItem("entity.productionchangeover.totalsoptime", "ja-JP", "SOP总时间_jp", "SOP总时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.totalsoptime", "ja-JP", "SOP总时间_jp", "SOP总时间（仅 PCBA：人数×读取SOP时间；MI、RWC 为人数×6，其余为 0；单位：分钟）"),
             // entity.productionchangeover.totalsoptime
-            new CultureLineSeedItem("entity.productionchangeover.totalsoptime", "zh-CN", "SOP总时间", "SOP总时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.totalsoptime", "zh-CN", "SOP总时间", "SOP总时间（仅 PCBA：人数×读取SOP时间；MI、RWC 为人数×6，其余为 0；单位：分钟）"),
             // entity.productionchangeover.totalsoptime
-            new CultureLineSeedItem("entity.productionchangeover.totalsoptime", "zh-HK", "SOP总时间_hk", "SOP总时间（单位：分钟）"),
+            new CultureLineSeedItem("entity.productionchangeover.totalsoptime", "zh-HK", "SOP总时间_hk", "SOP总时间（仅 PCBA：人数×读取SOP时间；MI、RWC 为人数×6，其余为 0；单位：分钟）"),
         };
     }
 

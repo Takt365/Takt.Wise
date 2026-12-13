@@ -14,6 +14,7 @@ using System.Linq.Expressions;
 using Mapster;
 using SqlSugar;
 using Takt.Application.Dtos.Routine.DocumentCenter;
+using Takt.Application.Services.Foundation;
 using Takt.Domain.Entities.Routine.DocumentCenter;
 using Takt.Domain.Interfaces;
 using Takt.Domain.Repositories;
@@ -35,6 +36,7 @@ public class TaktDocumentHeaderService : TaktServiceBase, ITaktDocumentHeaderSer
     private readonly ITaktSortOrderGenerator _sortOrderGenerator;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
+    private readonly ITaktPublishAudienceNotifyService _publishAudienceNotifyService;
 
     /// <summary>
     /// 构造函数
@@ -45,6 +47,7 @@ public class TaktDocumentHeaderService : TaktServiceBase, ITaktDocumentHeaderSer
     /// <param name="sortOrderGenerator">排序号生成器</param>
     /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
+    /// <param name="publishAudienceNotifyService">发布受众站内信</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktDocumentHeaderService(
@@ -54,6 +57,7 @@ public class TaktDocumentHeaderService : TaktServiceBase, ITaktDocumentHeaderSer
         ITaktSortOrderGenerator sortOrderGenerator,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
+        ITaktPublishAudienceNotifyService publishAudienceNotifyService,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -64,6 +68,7 @@ public class TaktDocumentHeaderService : TaktServiceBase, ITaktDocumentHeaderSer
         _sortOrderGenerator = sortOrderGenerator;
         _lineNumberGenerator = lineNumberGenerator;
         _uniqueValidator = uniqueValidator;
+        _publishAudienceNotifyService = publishAudienceNotifyService;
     }
 
     /// <summary>
@@ -288,7 +293,35 @@ public class TaktDocumentHeaderService : TaktServiceBase, ITaktDocumentHeaderSer
             entity.DocumentContent,
             revisionAction,
             $"文档状态 {oldStatus}→{dto.DocumentStatus}");
+        if (dto.DocumentStatus == 1 && oldStatus != 1)
+        {
+            await NotifyDocumentPublishedAsync(entity);
+        }
         return await GetDocumentByIdAsync(dto.DocumentHeaderId) ?? throw new TaktBusinessException("文管中心不存在");
+    }
+
+    /// <summary>
+    /// 文档发布后按 TargetScope 落库站内信（通用受众通知）
+    /// </summary>
+    /// <param name="entity">文档实体</param>
+    /// <returns>异步任务</returns>
+    private async Task NotifyDocumentPublishedAsync(TaktDocumentHeader entity)
+    {
+        var body = !string.IsNullOrWhiteSpace(entity.DocumentSummary)
+            ? entity.DocumentSummary!.Trim()
+            : TaktStringHelper.Truncate(TaktStringHelper.RemoveHtmlTags(entity.DocumentContent ?? string.Empty), 200);
+        await _publishAudienceNotifyService.NotifyAudienceAsync(new TaktPublishAudienceNotifyRequest
+        {
+            TargetScope = entity.TargetScope,
+            TargetDepartments = entity.TargetDepartments,
+            TargetUsers = entity.TargetUsers,
+            MessageTitle = $"【文管】{entity.DocumentTitle}",
+            MessageContent = string.IsNullOrWhiteSpace(body)
+                ? $"文档「{entity.DocumentTitle}」已发布，请登录系统查看。"
+                : body,
+            MessageExtData = $"{{\"biz\":\"document\",\"id\":\"{entity.Id}\",\"code\":\"{entity.DocumentCode}\"}}",
+            PlantCode = entity.PlantCode
+        });
     }
 
     /// <summary>
@@ -317,7 +350,7 @@ public class TaktDocumentHeaderService : TaktServiceBase, ITaktDocumentHeaderSer
     public async Task<(string fileName, byte[] content)> GetDocumentTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktDocumentHeaderTemplateDto>(
-            sheetName ?? "文管中心导入模板",
+            sheetName ?? "DocumentHeaderTpl",
             fileName ?? "文管中心导入模板.xlsx");
     }
 
@@ -332,7 +365,7 @@ public class TaktDocumentHeaderService : TaktServiceBase, ITaktDocumentHeaderSer
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktDocumentHeaderImportDto>(fileStream, sheetName ?? "文管中心导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktDocumentHeaderImportDto>(fileStream, sheetName ?? "DocumentHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -389,7 +422,7 @@ public class TaktDocumentHeaderService : TaktServiceBase, ITaktDocumentHeaderSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktDocumentHeaderExportDto>(),
-                sheetName ?? "文管中心数据",
+                sheetName ?? "DocumentHeader",
                 fileName ?? "文管中心导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -398,13 +431,13 @@ public class TaktDocumentHeaderService : TaktServiceBase, ITaktDocumentHeaderSer
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktDocumentHeaderExportDto>(),
-                sheetName ?? "文管中心数据",
+                sheetName ?? "DocumentHeader",
                 fileName ?? "文管中心导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktDocumentHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "文管中心数据",
+            sheetName ?? "DocumentHeader",
             fileName ?? "文管中心导出.xlsx");
     }
 

@@ -223,7 +223,7 @@ public class TaktDictLineService : TaktServiceBase, ITaktDictLineService
     public async Task<(string fileName, byte[] content)> GetDictLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktDictLineTemplateDto>(
-            sheetName ?? "字典数据导入模板",
+            sheetName ?? "DictLineTpl",
             fileName ?? "字典数据导入模板.xlsx");
     }
 
@@ -238,7 +238,7 @@ public class TaktDictLineService : TaktServiceBase, ITaktDictLineService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktDictLineImportDto>(fileStream, sheetName ?? "字典数据导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktDictLineImportDto>(fileStream, sheetName ?? "DictLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -293,13 +293,13 @@ public class TaktDictLineService : TaktServiceBase, ITaktDictLineService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktDictLineExportDto>(),
-                sheetName ?? "字典数据数据",
+                sheetName ?? "DictLine",
                 fileName ?? "字典数据导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktDictLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "字典数据数据",
+            sheetName ?? "DictLine",
             fileName ?? "字典数据导出.xlsx");
     }
 

@@ -534,7 +534,9 @@ internal static class TaktSqlSugarAuditAop
             _previous = previous;
         }
 
-        /// <inheritdoc />
+        /// <summary>
+        /// 结束作用域：恢复进入前的差异日志抑制标志（重复调用无副作用）
+        /// </summary>
         public void Dispose()
         {
             if (_disposed)

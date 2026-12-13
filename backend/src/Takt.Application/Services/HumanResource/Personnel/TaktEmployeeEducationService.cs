@@ -189,7 +189,7 @@ public class TaktEmployeeEducationService : TaktServiceBase, ITaktEmployeeEducat
     public async Task<(string fileName, byte[] content)> GetEmployeeEducationTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEmployeeEducationTemplateDto>(
-            sheetName ?? "员工教育经历导入模板",
+            sheetName ?? "EmployeeEducationTpl",
             fileName ?? "员工教育经历导入模板.xlsx");
     }
 
@@ -204,7 +204,7 @@ public class TaktEmployeeEducationService : TaktServiceBase, ITaktEmployeeEducat
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeEducationImportDto>(fileStream, sheetName ?? "员工教育经历导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeEducationImportDto>(fileStream, sheetName ?? "EmployeeEducationTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -243,7 +243,7 @@ public class TaktEmployeeEducationService : TaktServiceBase, ITaktEmployeeEducat
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeEducationExportDto>(),
-                sheetName ?? "员工教育经历数据",
+                sheetName ?? "EmployeeEducation",
                 fileName ?? "员工教育经历导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -252,13 +252,13 @@ public class TaktEmployeeEducationService : TaktServiceBase, ITaktEmployeeEducat
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeEducationExportDto>(),
-                sheetName ?? "员工教育经历数据",
+                sheetName ?? "EmployeeEducation",
                 fileName ?? "员工教育经历导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEmployeeEducationExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "员工教育经历数据",
+            sheetName ?? "EmployeeEducation",
             fileName ?? "员工教育经历导出.xlsx");
     }
 

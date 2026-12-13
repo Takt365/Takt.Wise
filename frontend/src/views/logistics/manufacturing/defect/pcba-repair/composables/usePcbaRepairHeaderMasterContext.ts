@@ -16,17 +16,20 @@ export type PcbaRepairHeaderRowRecord = PcbaRepairHeader | Record<string, unknow
 export interface PcbaRepairHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<PcbaRepairHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const pcbaRepairHeaderMasterContextKey: InjectionKey<PcbaRepairHeaderMasterContext> = Symbol('pcba-repairMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {PcbaRepairHeaderMasterContext} 主表上下文
  */
-export function providePcbaRepairHeaderMasterContext(): PcbaRepairHeaderMasterContext {
+export function providePcbaRepairHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): PcbaRepairHeaderMasterContext {
   const selecmedMasterRow = ref<PcbaRepairHeaderRowRecord | null>(null)
-  const ctx: PcbaRepairHeaderMasterContext = { selecmedMasterRow }
+  const ctx: PcbaRepairHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(pcbaRepairHeaderMasterContextKey, ctx)
   return ctx
 }

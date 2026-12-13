@@ -58,9 +58,6 @@ export const PROFITCENTERVOUCHER_LIST_FIELDS = [
 
 /** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
 export const PROFITCENTERVOUCHER_PLACEHOLDER = {
-  tenantCode: 'optional',
-  companyCode: 'optional',
-  cultureCode: 'optional',
   plantCode: 'optional',
   periodCode: 'required',
   documentDate: 'select',
@@ -82,6 +79,9 @@ export const PROFITCENTERVOUCHER_PLACEHOLDER = {
   transactionAmount: 'select',
   referenceVoucherCode: 'required',
   referenceLineNumber: 'select',
+  debitCreditIndicator: 'select',
+  accountTitleCode: 'select',
+  accountTitleName: 'optional',
   profitCenterVoucherType: 'select',
   profitCenterVoucherName: 'optional',
   prodOrderType: 'optional',
@@ -92,10 +92,10 @@ export const PROFITCENTERVOUCHER_PLACEHOLDER = {
   purchaseOrderLineNumber: 'optional',
   salesOrderCode: 'optional',
   salesOrderLineNumber: 'optional',
-  debitCreditIndicator: 'select',
-  accountTitleCode: 'select',
-  accountTitleName: 'optional',
   postedBy: 'required',
+  tenantCode: 'optional',
+  companyCode: 'optional',
+  cultureCode: 'optional',
   extField: 'optional',
   remark: 'optional',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
@@ -105,7 +105,6 @@ export type ProfitCenterVoucherField = keyof typeof PROFITCENTERVOUCHER_PLACEHOL
 
 /** 高级查询可 trim 的字符串字段 */
 export const PROFITCENTERVOUCHER_QUERY_STRING_FIELDS = [
-  'cultureCode',
   'periodCode',
   'documentDateStart',
   'documentDateEnd',
@@ -136,10 +135,11 @@ export const PROFITCENTERVOUCHER_QUERY_STRING_FIELDS = [
   'purchaseOrderCode',
   'salesOrderCode',
   'postedBy',
-  'createdAtStart',
-  'createdAtEnd',
+  'cultureCode',
   'extField',
   'remark',
+  'createdAtStart',
+  'createdAtEnd',
 ] as const satisfies readonly (keyof ProfitCenterVoucherQuery)[]
 
 export type ProfitCenterVoucherQueryField =

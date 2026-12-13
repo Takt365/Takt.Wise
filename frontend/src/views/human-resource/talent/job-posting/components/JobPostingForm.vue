@@ -27,18 +27,6 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
-              <a-col :span="12">
-                <a-form-item
-                  :label="t('common.page.entity.culturecode')"
-                  name="cultureCode"
-                >
-                  <a-input
-                    v-model:value="formState.cultureCode"
-                    disabled
-                    :placeholder="t('common.page.form.placeholder.input')"
-                  />
-                </a-form-item>
-              </a-col>
             <a-col :span="12">
               <a-form-item
                 :label="t('entity.jobposting.staffingrequisitionid')"
@@ -182,6 +170,66 @@
                 />
               </a-form-item>
             </a-col>
+                        <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.plantcode')" name="plantCode">
+                <a-input
+                  v-model:value="formState.plantCode"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.plantcode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.tenantcode')" name="tenantCode">
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.tenantcode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.companycode')" name="companyCode">
+                <TaktSelect
+                  v-model:value="formState.companyCode"
+                  api-url="TaktCompanies/options"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.companycode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+<a-col :span="12">
+                <a-form-item
+                  :label="t('common.page.entity.culturecode')"
+                  name="cultureCode"
+                >
+                  <a-input
+                    v-model:value="formState.cultureCode"
+                    disabled
+                    :placeholder="t('common.page.form.placeholder.input')"
+                  />
+                </a-form-item>
+              </a-col>
+            <a-col :span="24">
+              <a-form-item name="extField" class="takt-form-item-ext-field">
+                <template #label>
+                  <span class="takt-form-ext-field-label">
+                    <a-tooltip :title="t('common.page.entity.extfieldhint')" placement="top">
+                      <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+                    </a-tooltip>
+                    <span>{{ t('common.page.entity.extfield') }}</span>
+                  </span>
+                </template>
+                <a-textarea
+                  v-model:value="formState.extField"
+                  :placeholder="t('common.page.form.placeholder.extfield')"
+                  :rows="4"
+                  show-count
+                  :maxlength="400"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="24">
               <a-form-item
                 :label="t('common.page.entity.remark')"
@@ -204,6 +252,7 @@
 </template>
 
 <script setup lang="ts">
+import { RiQuestionLine } from '@remixicon/vue'
 /**
  * 职位发布维护表单 · 由 generate-vue-from-api 根据 types/api 生成
  * @module views/human-resource/talent/job-posting/components
@@ -241,7 +290,7 @@ function applyScopeDefaults(target: Record<string, unknown>, force = false) {
 }
 const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-content-rows-10' : 'takt-form-content-rows-5'))
 const activeTab = ref('tab-0')
-const formFields = ["tenantCode","companyCode","cultureCode","staffingRequisitionId","postingCode","jobPostingTitle","postingStatus","publishDate","openDate","closeDate","publishChannel","reason","ExtField","remark"]
+const formFields = ["staffingRequisitionId","postingCode","jobPostingTitle","postingStatus","publishDate","openDate","closeDate","publishChannel","reason","ExtField","plantCode","tenantCode","companyCode","cultureCode","extField","remark"]
 
 interface Props {
   formData?: Partial<JobPostingCreate & { jobPostingId?: string }> | null
@@ -262,7 +311,6 @@ watch(
     const next = val ? { ...val } : {}
     Object.keys(formState).forEach((k) => delete formState[k])
 
-    applyScopeDefaults(next)
     Object.assign(formState, next)
   },
   { immediate: true, deep: true }

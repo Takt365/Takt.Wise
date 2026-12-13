@@ -155,9 +155,9 @@ public class TaktSalesQuotationProductDto : TaktCompanyDtoBase
     public decimal CustomsCost { get; set; }
 
     /// <summary>
-    /// 模具费（单件）
+    /// 模具装备费（单件）
     /// </summary>
-    public decimal MoldCost { get; set; }
+    public decimal ToolingCost { get; set; }
 
     /// <summary>
     /// 开发费（单件）
@@ -627,9 +627,9 @@ public class TaktSalesQuotationProductCreateDto
     public decimal CustomsCost { get; set; }
 
     /// <summary>
-    /// 模具费（单件）
+    /// 模具装备费（单件）
     /// </summary>
-    public decimal MoldCost { get; set; }
+    public decimal ToolingCost { get; set; }
 
     /// <summary>
     /// 开发费（单件）
@@ -986,6 +986,16 @@ public class TaktSalesQuotationProductTemplateDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 /// <summary>
@@ -1153,6 +1163,16 @@ public class TaktSalesQuotationProductImportDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 // ========================================
@@ -1301,9 +1321,9 @@ public class TaktSalesQuotationProductExportDto
     public decimal CustomsCost { get; set; }
 
     /// <summary>
-    /// 模具费（单件）
+    /// 模具装备费（单件）
     /// </summary>
-    public decimal MoldCost { get; set; }
+    public decimal ToolingCost { get; set; }
 
     /// <summary>
     /// 开发费（单件）

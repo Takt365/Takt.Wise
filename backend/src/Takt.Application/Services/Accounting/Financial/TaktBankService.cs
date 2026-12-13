@@ -199,7 +199,7 @@ public class TaktBankService : TaktServiceBase, ITaktBankService
     public async Task<(string fileName, byte[] content)> GetBankTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktBankTemplateDto>(
-            sheetName ?? "银行信息导入模板",
+            sheetName ?? "BankTpl",
             fileName ?? "银行信息导入模板.xlsx");
     }
 
@@ -214,7 +214,7 @@ public class TaktBankService : TaktServiceBase, ITaktBankService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktBankImportDto>(fileStream, sheetName ?? "银行信息导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktBankImportDto>(fileStream, sheetName ?? "BankTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -265,7 +265,7 @@ public class TaktBankService : TaktServiceBase, ITaktBankService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktBankExportDto>(),
-                sheetName ?? "银行信息数据",
+                sheetName ?? "Bank",
                 fileName ?? "银行信息导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -274,13 +274,13 @@ public class TaktBankService : TaktServiceBase, ITaktBankService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktBankExportDto>(),
-                sheetName ?? "银行信息数据",
+                sheetName ?? "Bank",
                 fileName ?? "银行信息导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktBankExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "银行信息数据",
+            sheetName ?? "Bank",
             fileName ?? "银行信息导出.xlsx");
     }
 

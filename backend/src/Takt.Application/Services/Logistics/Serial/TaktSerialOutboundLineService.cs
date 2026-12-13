@@ -248,7 +248,7 @@ public class TaktSerialOutboundLineService : TaktServiceBase, ITaktSerialOutboun
     public async Task<(string fileName, byte[] content)> GetSerialOutboundLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSerialOutboundLineTemplateDto>(
-            sheetName ?? "序列号出库明细导入模板",
+            sheetName ?? "SerialOutboundLineTpl",
             fileName ?? "序列号出库明细导入模板.xlsx");
     }
 
@@ -263,7 +263,7 @@ public class TaktSerialOutboundLineService : TaktServiceBase, ITaktSerialOutboun
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSerialOutboundLineImportDto>(fileStream, sheetName ?? "序列号出库明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSerialOutboundLineImportDto>(fileStream, sheetName ?? "SerialOutboundLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -323,7 +323,7 @@ public class TaktSerialOutboundLineService : TaktServiceBase, ITaktSerialOutboun
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSerialOutboundLineExportDto>(),
-                sheetName ?? "序列号出库明细数据",
+                sheetName ?? "SerialOutboundLine",
                 fileName ?? "序列号出库明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -332,13 +332,13 @@ public class TaktSerialOutboundLineService : TaktServiceBase, ITaktSerialOutboun
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSerialOutboundLineExportDto>(),
-                sheetName ?? "序列号出库明细数据",
+                sheetName ?? "SerialOutboundLine",
                 fileName ?? "序列号出库明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSerialOutboundLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "序列号出库明细数据",
+            sheetName ?? "SerialOutboundLine",
             fileName ?? "序列号出库明细导出.xlsx");
     }
 

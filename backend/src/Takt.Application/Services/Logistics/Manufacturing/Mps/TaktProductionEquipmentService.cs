@@ -264,7 +264,7 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
     public async Task<(string fileName, byte[] content)> GetProductionEquipmentTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktProductionEquipmentTemplateDto>(
-            sheetName ?? "生产设备导入模板",
+            sheetName ?? "ProductionEquipmentTpl",
             fileName ?? "生产设备导入模板.xlsx");
     }
 
@@ -279,7 +279,7 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktProductionEquipmentImportDto>(fileStream, sheetName ?? "生产设备导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktProductionEquipmentImportDto>(fileStream, sheetName ?? "ProductionEquipmentTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -338,7 +338,7 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProductionEquipmentExportDto>(),
-                sheetName ?? "生产设备数据",
+                sheetName ?? "ProductionEquipment",
                 fileName ?? "生产设备导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -347,13 +347,13 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktProductionEquipmentExportDto>(),
-                sheetName ?? "生产设备数据",
+                sheetName ?? "ProductionEquipment",
                 fileName ?? "生产设备导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktProductionEquipmentExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "生产设备数据",
+            sheetName ?? "ProductionEquipment",
             fileName ?? "生产设备导出.xlsx");
     }
 
@@ -384,10 +384,10 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
                 || (x.ModelCode != null && x.ModelCode.Contains(keywords))
                 || (x.SerialCode != null && x.SerialCode.Contains(keywords))
                 || (x.EquipSpecification != null && x.EquipSpecification.Contains(keywords))
-                || (x.MaxMoldDimension != null && x.MaxMoldDimension.Contains(keywords))
-                || (x.MinMoldDimension != null && x.MinMoldDimension.Contains(keywords))
-                || (x.MoldHeightRange != null && x.MoldHeightRange.Contains(keywords))
-                || (x.MoldCode != null && x.MoldCode.Contains(keywords))
+                || (x.MaxToolingDimension != null && x.MaxToolingDimension.Contains(keywords))
+                || (x.MinToolingDimension != null && x.MinToolingDimension.Contains(keywords))
+                || (x.ToolingHeightRange != null && x.ToolingHeightRange.Contains(keywords))
+                || (x.ToolingCode != null && x.ToolingCode.Contains(keywords))
                 || (x.PlatenSize != null && x.PlatenSize.Contains(keywords))
                 || (x.OperatingTempRange != null && x.OperatingTempRange.Contains(keywords))
                 || (x.OperatingHumidityRange != null && x.OperatingHumidityRange.Contains(keywords))
@@ -519,10 +519,10 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
             exp = exp.And(x => x.SetupMinutes == setupMinutes);
         }
 
-        if (queryDto?.MoldChangeMinutes.HasValue == true)
+        if (queryDto?.ToolingChangeMinutes.HasValue == true)
         {
-            var moldChangeMinutes = queryDto.MoldChangeMinutes.Value;
-            exp = exp.And(x => x.MoldChangeMinutes == moldChangeMinutes);
+            var toolingChangeMinutes = queryDto.ToolingChangeMinutes.Value;
+            exp = exp.And(x => x.ToolingChangeMinutes == toolingChangeMinutes);
         }
 
         if (queryDto?.MaterialChangeMinutes.HasValue == true)
@@ -585,28 +585,28 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
             exp = exp.And(x => x.MaxDimensionalTolerance == maxDimensionalTolerance);
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto?.MaxMoldDimension))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MaxToolingDimension))
         {
-            var maxMoldDimension = queryDto.MaxMoldDimension;
-            exp = exp.And(x => x.MaxMoldDimension != null && x.MaxMoldDimension.Contains(maxMoldDimension));
+            var maxToolingDimension = queryDto.MaxToolingDimension;
+            exp = exp.And(x => x.MaxToolingDimension != null && x.MaxToolingDimension.Contains(maxToolingDimension));
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto?.MinMoldDimension))
+        if (!string.IsNullOrWhiteSpace(queryDto?.MinToolingDimension))
         {
-            var minMoldDimension = queryDto.MinMoldDimension;
-            exp = exp.And(x => x.MinMoldDimension != null && x.MinMoldDimension.Contains(minMoldDimension));
+            var minToolingDimension = queryDto.MinToolingDimension;
+            exp = exp.And(x => x.MinToolingDimension != null && x.MinToolingDimension.Contains(minToolingDimension));
         }
 
-        if (queryDto?.MaxMoldWeightTon.HasValue == true)
+        if (queryDto?.MaxToolingWeightTon.HasValue == true)
         {
-            var maxMoldWeightTon = queryDto.MaxMoldWeightTon.Value;
-            exp = exp.And(x => x.MaxMoldWeightTon == maxMoldWeightTon);
+            var maxToolingWeightTon = queryDto.MaxToolingWeightTon.Value;
+            exp = exp.And(x => x.MaxToolingWeightTon == maxToolingWeightTon);
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto?.MoldHeightRange))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ToolingHeightRange))
         {
-            var moldHeightRange = queryDto.MoldHeightRange;
-            exp = exp.And(x => x.MoldHeightRange != null && x.MoldHeightRange.Contains(moldHeightRange));
+            var toolingHeightRange = queryDto.ToolingHeightRange;
+            exp = exp.And(x => x.ToolingHeightRange != null && x.ToolingHeightRange.Contains(toolingHeightRange));
         }
 
         if (queryDto?.EjectionType.HasValue == true)
@@ -627,16 +627,16 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
             exp = exp.And(x => x.CavityCount == cavityCount);
         }
 
-        if (queryDto?.QuickMoldChange.HasValue == true)
+        if (queryDto?.QuickToolingChange.HasValue == true)
         {
-            var quickMoldChange = queryDto.QuickMoldChange.Value;
-            exp = exp.And(x => x.QuickMoldChange == quickMoldChange);
+            var quickToolingChange = queryDto.QuickToolingChange.Value;
+            exp = exp.And(x => x.QuickToolingChange == quickToolingChange);
         }
 
-        if (!string.IsNullOrWhiteSpace(queryDto?.MoldCode))
+        if (!string.IsNullOrWhiteSpace(queryDto?.ToolingCode))
         {
-            var moldCode = queryDto.MoldCode;
-            exp = exp.And(x => x.MoldCode != null && x.MoldCode.Contains(moldCode));
+            var toolingCode = queryDto.ToolingCode;
+            exp = exp.And(x => x.ToolingCode != null && x.ToolingCode.Contains(toolingCode));
         }
 
         if (queryDto?.RatedTonnage.HasValue == true)
@@ -965,7 +965,7 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
         {
             return true;
         }
-        if (queryDto.MoldChangeMinutes.HasValue)
+        if (queryDto.ToolingChangeMinutes.HasValue)
         {
             return true;
         }
@@ -1009,19 +1009,19 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.MaxMoldDimension))
+        if (!string.IsNullOrWhiteSpace(queryDto.MaxToolingDimension))
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.MinMoldDimension))
+        if (!string.IsNullOrWhiteSpace(queryDto.MinToolingDimension))
         {
             return true;
         }
-        if (queryDto.MaxMoldWeightTon.HasValue)
+        if (queryDto.MaxToolingWeightTon.HasValue)
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.MoldHeightRange))
+        if (!string.IsNullOrWhiteSpace(queryDto.ToolingHeightRange))
         {
             return true;
         }
@@ -1037,11 +1037,11 @@ public class TaktProductionEquipmentService : TaktServiceBase, ITaktProductionEq
         {
             return true;
         }
-        if (queryDto.QuickMoldChange.HasValue)
+        if (queryDto.QuickToolingChange.HasValue)
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.MoldCode))
+        if (!string.IsNullOrWhiteSpace(queryDto.ToolingCode))
         {
             return true;
         }

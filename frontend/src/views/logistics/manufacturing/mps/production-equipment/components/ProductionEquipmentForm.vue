@@ -42,19 +42,6 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="pi.label('equipCategory')"
                 name="equipCategory"
               >
@@ -334,12 +321,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('moldChangeMinutes')"
-                name="moldChangeMinutes"
+                :label="pi.label('toolingChangeMinutes')"
+                name="toolingChangeMinutes"
               >
                 <a-input-number
-                  v-model:value="formState.moldChangeMinutes"
-                  :placeholder="pi.ph('moldChangeMinutes')"
+                  v-model:value="formState.toolingChangeMinutes"
+                  :placeholder="pi.ph('toolingChangeMinutes')"
                   style="width: 100%"
                 />
               </a-form-item>
@@ -476,12 +463,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('maxMoldDimension')"
-                name="maxMoldDimension"
+                :label="pi.label('maxToolingDimension')"
+                name="maxToolingDimension"
               >
                 <a-input
-                  v-model:value="formState.maxMoldDimension"
-                  :placeholder="pi.ph('maxMoldDimension')"
+                  v-model:value="formState.maxToolingDimension"
+                  :placeholder="pi.ph('maxToolingDimension')"
                   show-count
                   :maxlength="100"
                   allow-clear
@@ -490,12 +477,12 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('minMoldDimension')"
-                name="minMoldDimension"
+                :label="pi.label('minToolingDimension')"
+                name="minToolingDimension"
               >
                 <a-input
-                  v-model:value="formState.minMoldDimension"
-                  :placeholder="pi.ph('minMoldDimension')"
+                  v-model:value="formState.minToolingDimension"
+                  :placeholder="pi.ph('minToolingDimension')"
                   show-count
                   :maxlength="100"
                   allow-clear
@@ -504,24 +491,24 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('maxMoldWeightTon')"
-                name="maxMoldWeightTon"
+                :label="pi.label('maxToolingWeightTon')"
+                name="maxToolingWeightTon"
               >
                 <a-input-number
-                  v-model:value="formState.maxMoldWeightTon"
-                  :placeholder="pi.ph('maxMoldWeightTon')"
+                  v-model:value="formState.maxToolingWeightTon"
+                  :placeholder="pi.ph('maxToolingWeightTon')"
                   style="width: 100%"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('moldHeightRange')"
-                name="moldHeightRange"
+                :label="pi.label('toolingHeightRange')"
+                name="toolingHeightRange"
               >
                 <a-input
-                  v-model:value="formState.moldHeightRange"
-                  :placeholder="pi.ph('moldHeightRange')"
+                  v-model:value="formState.toolingHeightRange"
+                  :placeholder="pi.ph('toolingHeightRange')"
                   show-count
                   :maxlength="100"
                   allow-clear
@@ -576,24 +563,24 @@
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('quickMoldChange')"
-                name="quickMoldChange"
+                :label="pi.label('quickToolingChange')"
+                name="quickToolingChange"
               >
                 <TaktSelect
-                  v-model:value="formState.quickMoldChange"
+                  v-model:value="formState.quickToolingChange"
                   dict-type="sys_yes_no"
-                  :placeholder="pi.ph('quickMoldChange')"
+                  :placeholder="pi.ph('quickToolingChange')"
                 />
               </a-form-item>
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('moldCode')"
-                name="moldCode"
+                :label="pi.label('toolingCode')"
+                name="toolingCode"
               >
                 <a-input
-                  v-model:value="formState.moldCode"
-                  :placeholder="pi.ph('moldCode')"
+                  v-model:value="formState.toolingCode"
+                  :placeholder="pi.ph('toolingCode')"
                   show-count
                   :maxlength="40"
                   allow-clear
@@ -1009,6 +996,19 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="24">
               <a-form-item
                 name="extField"
@@ -1086,7 +1086,7 @@ const tenantStore = useTenantStore()
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；只读）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -1165,7 +1165,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -1361,14 +1360,14 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  moldChangeMinutes: [{
+  toolingChangeMinutes: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('moldChangeMinutes'))
+        return Promise.reject(pi.ph('toolingChangeMinutes'))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('moldChangeMinutes'))
+        return Promise.reject(pi.ph('toolingChangeMinutes'))
       }
       return Promise.resolve()
     },
@@ -1426,14 +1425,14 @@ const rules = computed<Record<string, Rule[]>>(() => ({
     },
     trigger: 'change'
   }],
-  quickMoldChange: [{
+  quickToolingChange: [{
     validator: async (_rule, value) => {
       if (value === undefined || value === null || value === '') {
-        return Promise.reject(pi.ph('quickMoldChange'))
+        return Promise.reject(pi.ph('quickToolingChange'))
       }
       const num = typeof value === 'number' ? value : Number(value)
       if (!Number.isFinite(num)) {
-        return Promise.reject(pi.ph('quickMoldChange'))
+        return Promise.reject(pi.ph('quickToolingChange'))
       }
       return Promise.resolve()
     },
@@ -1674,14 +1673,14 @@ function getValues(): Record<string, unknown> {
       else delete payload.setupMinutes
     }
   }
-  if ('moldChangeMinutes' in payload) {
-    const rawmoldChangeMinutes = payload.moldChangeMinutes
-    if (rawmoldChangeMinutes === undefined || rawmoldChangeMinutes === null || rawmoldChangeMinutes === '') {
-      delete payload.moldChangeMinutes
+  if ('toolingChangeMinutes' in payload) {
+    const rawtoolingChangeMinutes = payload.toolingChangeMinutes
+    if (rawtoolingChangeMinutes === undefined || rawtoolingChangeMinutes === null || rawtoolingChangeMinutes === '') {
+      delete payload.toolingChangeMinutes
     } else {
-      const nummoldChangeMinutes = typeof rawmoldChangeMinutes === 'number' ? rawmoldChangeMinutes : Number(rawmoldChangeMinutes)
-      if (Number.isFinite(nummoldChangeMinutes)) payload.moldChangeMinutes = nummoldChangeMinutes
-      else delete payload.moldChangeMinutes
+      const numtoolingChangeMinutes = typeof rawtoolingChangeMinutes === 'number' ? rawtoolingChangeMinutes : Number(rawtoolingChangeMinutes)
+      if (Number.isFinite(numtoolingChangeMinutes)) payload.toolingChangeMinutes = numtoolingChangeMinutes
+      else delete payload.toolingChangeMinutes
     }
   }
   if ('materialChangeMinutes' in payload) {
@@ -1784,14 +1783,14 @@ function getValues(): Record<string, unknown> {
       else delete payload.maxDimensionalTolerance
     }
   }
-  if ('maxMoldWeightTon' in payload) {
-    const rawmaxMoldWeightTon = payload.maxMoldWeightTon
-    if (rawmaxMoldWeightTon === undefined || rawmaxMoldWeightTon === null || rawmaxMoldWeightTon === '') {
-      delete payload.maxMoldWeightTon
+  if ('maxToolingWeightTon' in payload) {
+    const rawmaxToolingWeightTon = payload.maxToolingWeightTon
+    if (rawmaxToolingWeightTon === undefined || rawmaxToolingWeightTon === null || rawmaxToolingWeightTon === '') {
+      delete payload.maxToolingWeightTon
     } else {
-      const nummaxMoldWeightTon = typeof rawmaxMoldWeightTon === 'number' ? rawmaxMoldWeightTon : Number(rawmaxMoldWeightTon)
-      if (Number.isFinite(nummaxMoldWeightTon)) payload.maxMoldWeightTon = nummaxMoldWeightTon
-      else delete payload.maxMoldWeightTon
+      const nummaxToolingWeightTon = typeof rawmaxToolingWeightTon === 'number' ? rawmaxToolingWeightTon : Number(rawmaxToolingWeightTon)
+      if (Number.isFinite(nummaxToolingWeightTon)) payload.maxToolingWeightTon = nummaxToolingWeightTon
+      else delete payload.maxToolingWeightTon
     }
   }
   if ('ejectionType' in payload) {
@@ -1824,14 +1823,14 @@ function getValues(): Record<string, unknown> {
       else delete payload.cavityCount
     }
   }
-  if ('quickMoldChange' in payload) {
-    const rawquickMoldChange = payload.quickMoldChange
-    if (rawquickMoldChange === undefined || rawquickMoldChange === null || rawquickMoldChange === '') {
-      delete payload.quickMoldChange
+  if ('quickToolingChange' in payload) {
+    const rawquickToolingChange = payload.quickToolingChange
+    if (rawquickToolingChange === undefined || rawquickToolingChange === null || rawquickToolingChange === '') {
+      delete payload.quickToolingChange
     } else {
-      const numquickMoldChange = typeof rawquickMoldChange === 'number' ? rawquickMoldChange : Number(rawquickMoldChange)
-      if (Number.isFinite(numquickMoldChange)) payload.quickMoldChange = numquickMoldChange
-      else delete payload.quickMoldChange
+      const numquickToolingChange = typeof rawquickToolingChange === 'number' ? rawquickToolingChange : Number(rawquickToolingChange)
+      if (Number.isFinite(numquickToolingChange)) payload.quickToolingChange = numquickToolingChange
+      else delete payload.quickToolingChange
     }
   }
   if ('ratedTonnage' in payload) {
@@ -2035,7 +2034,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.productionEquipmentId)
+  if (!props.formData?.productionEquipmentId) {
+    applyScopeDefaults(formState, true)
+  }
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

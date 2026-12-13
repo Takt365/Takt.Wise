@@ -13,17 +13,20 @@ import type { ProductionOrder } from '@/types/logistics/manufacturing/aps/produc
 export interface ProductionOrderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<ProductionOrder | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const productionOrderMasterContextKey: InjectionKey<ProductionOrderMasterContext> = Symbol('production-orderMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {ProductionOrderMasterContext} 主表上下文
  */
-export function provideProductionOrderMasterContext(): ProductionOrderMasterContext {
+export function provideProductionOrderMasterContext(listPeriodRange?: Ref<[string, string] | null>): ProductionOrderMasterContext {
   const selecmedMasterRow = ref<ProductionOrder | null>(null)
-  const ctx: ProductionOrderMasterContext = { selecmedMasterRow }
+  const ctx: ProductionOrderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(productionOrderMasterContextKey, ctx)
   return ctx
 }

@@ -189,7 +189,7 @@ public class TaktSopExecArgumentService : TaktServiceBase, ITaktSopExecArgumentS
     public async Task<(string fileName, byte[] content)> GetSopArgumentTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSopExecArgumentTemplateDto>(
-            sheetName ?? "SOP作业参数导入模板",
+            sheetName ?? "SopExecArgumentTpl",
             fileName ?? "SOP作业参数导入模板.xlsx");
     }
 
@@ -204,7 +204,7 @@ public class TaktSopExecArgumentService : TaktServiceBase, ITaktSopExecArgumentS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSopExecArgumentImportDto>(fileStream, sheetName ?? "SOP作业参数导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSopExecArgumentImportDto>(fileStream, sheetName ?? "SopExecArgumentTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -243,7 +243,7 @@ public class TaktSopExecArgumentService : TaktServiceBase, ITaktSopExecArgumentS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopExecArgumentExportDto>(),
-                sheetName ?? "SOP作业参数数据",
+                sheetName ?? "SopExecArgument",
                 fileName ?? "SOP作业参数导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -252,13 +252,13 @@ public class TaktSopExecArgumentService : TaktServiceBase, ITaktSopExecArgumentS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopExecArgumentExportDto>(),
-                sheetName ?? "SOP作业参数数据",
+                sheetName ?? "SopExecArgument",
                 fileName ?? "SOP作业参数导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSopExecArgumentExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "SOP作业参数数据",
+            sheetName ?? "SopExecArgument",
             fileName ?? "SOP作业参数导出.xlsx");
     }
 

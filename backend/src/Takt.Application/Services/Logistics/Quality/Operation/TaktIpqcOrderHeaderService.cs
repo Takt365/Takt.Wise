@@ -255,7 +255,7 @@ public class TaktIpqcOrderHeaderService : TaktServiceBase, ITaktIpqcOrderHeaderS
     public async Task<(string fileName, byte[] content)> GetIpqcOrderHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktIpqcOrderHeaderTemplateDto>(
-            sheetName ?? "制程检验单导入模板",
+            sheetName ?? "IpqcOrderHeaderTpl",
             fileName ?? "制程检验单导入模板.xlsx");
     }
 
@@ -270,7 +270,7 @@ public class TaktIpqcOrderHeaderService : TaktServiceBase, ITaktIpqcOrderHeaderS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktIpqcOrderHeaderImportDto>(fileStream, sheetName ?? "制程检验单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktIpqcOrderHeaderImportDto>(fileStream, sheetName ?? "IpqcOrderHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -321,7 +321,7 @@ public class TaktIpqcOrderHeaderService : TaktServiceBase, ITaktIpqcOrderHeaderS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktIpqcOrderHeaderExportDto>(),
-                sheetName ?? "制程检验单数据",
+                sheetName ?? "IpqcOrderHeader",
                 fileName ?? "制程检验单导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -330,13 +330,13 @@ public class TaktIpqcOrderHeaderService : TaktServiceBase, ITaktIpqcOrderHeaderS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktIpqcOrderHeaderExportDto>(),
-                sheetName ?? "制程检验单数据",
+                sheetName ?? "IpqcOrderHeader",
                 fileName ?? "制程检验单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktIpqcOrderHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "制程检验单数据",
+            sheetName ?? "IpqcOrderHeader",
             fileName ?? "制程检验单导出.xlsx");
     }
 

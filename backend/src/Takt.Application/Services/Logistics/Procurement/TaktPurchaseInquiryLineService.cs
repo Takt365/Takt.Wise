@@ -246,7 +246,7 @@ public class TaktPurchaseInquiryLineService : TaktServiceBase, ITaktPurchaseInqu
     public async Task<(string fileName, byte[] content)> GetPurchaseInquiryLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPurchaseInquiryLineTemplateDto>(
-            sheetName ?? "采购询价明细导入模板",
+            sheetName ?? "PurchaseInquiryLineTpl",
             fileName ?? "采购询价明细导入模板.xlsx");
     }
 
@@ -261,7 +261,7 @@ public class TaktPurchaseInquiryLineService : TaktServiceBase, ITaktPurchaseInqu
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseInquiryLineImportDto>(fileStream, sheetName ?? "采购询价明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseInquiryLineImportDto>(fileStream, sheetName ?? "PurchaseInquiryLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -321,7 +321,7 @@ public class TaktPurchaseInquiryLineService : TaktServiceBase, ITaktPurchaseInqu
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseInquiryLineExportDto>(),
-                sheetName ?? "采购询价明细数据",
+                sheetName ?? "PurchaseInquiryLine",
                 fileName ?? "采购询价明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -330,13 +330,13 @@ public class TaktPurchaseInquiryLineService : TaktServiceBase, ITaktPurchaseInqu
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseInquiryLineExportDto>(),
-                sheetName ?? "采购询价明细数据",
+                sheetName ?? "PurchaseInquiryLine",
                 fileName ?? "采购询价明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPurchaseInquiryLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "采购询价明细数据",
+            sheetName ?? "PurchaseInquiryLine",
             fileName ?? "采购询价明细导出.xlsx");
     }
 

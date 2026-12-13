@@ -2,18 +2,16 @@
 <!-- 项目名称：节拍智控·TaktWise -->
 <!-- 命名空间：@/views/human-resource/organization/post/components -->
 <!-- 文件名称：AssignPostEmployees.vue -->
-<!-- 功能描述：分配岗位员工弹窗；Transfer + getEmployeeHeaderOptions / getPostEmployeeIds / assignPostEmployees。 -->
+<!-- 功能描述：分配岗位员工弹窗；对照 AssignRoleCompanies；Transfer + getEmployeeHeaderOptions / getPostEmployeeIds。 -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
 
 <template>
-  <a-modal
+  <TaktModal
     v-model:open="visible"
-    :title="t('common.dialog.title.allocate', { entity: t('entity.employeeheader._self') })"
-    :width="'33.333vw'"
+    :title="t('common.page.button.allocatepostuser')"
     :confirm-loading="loading"
-    :centered="true"
     @ok="handleSubmit"
     @cancel="handleCancel"
   >
@@ -45,15 +43,16 @@
         </a-col>
       </a-row>
     </a-form>
-  </a-modal>
+  </TaktModal>
 </template>
 
 <script setup lang="ts">
 /**
- * 分配岗位员工弹窗：员工 Transfer，提交 assignPostEmployees（employeeHeaderId 列表）。
+ * 分配岗位员工：员工 Transfer，提交 assignPostEmployees（employeeHeaderId 列表）。
  */
 import { useI18n } from 'vue-i18n'
 import { message } from 'ant-design-vue'
+import { getPostAssignableEmployeeOptions } from '@/api/human-resource/organization/post.api'
 import { getEmployeeHeaderOptions } from '@/api/human-resource/personnel/employeeHeader.api'
 import { getPostEmployeeIds, assignPostEmployees } from '@/api/identity/rbac.api'
 import type { Post } from '@/types/human-resource/organization/post.types'
@@ -72,6 +71,18 @@ function getErrorMessage(error: unknown): string | undefined {
     return typeof msg === 'string' ? msg : undefined
   }
   return undefined
+}
+
+/**
+ * 从岗位行解析主键
+ * @param post 岗位
+ * @returns {string}
+ */
+function resolvePostId(post: Post | Record<string, unknown> | null | undefined): string {
+  if (post == null) return ''
+  const row = post as Record<string, unknown>
+  const raw = row.postId ?? row.id ?? row.key
+  return raw == null ? '' : String(raw)
 }
 
 /** 组件入参 */
@@ -110,19 +121,19 @@ const postId = ref('')
 /** 岗位只读展示 */
 const postInfo = ref('')
 
-/** Transfer 数据源 */
+/** Transfer 数据源（与 AssignRoleCompanies 同构：key=DictValue） */
 const dataSource = computed(() =>
   allOptions.value.map((item) => ({
-    key: String(item.dictValue),
+    key: String(item.dictValue ?? ''),
     title: item.dictLabel ?? '',
     description: String(item.dictValue ?? ''),
-  }))
+  })).filter((row) => row.key.length > 0)
 )
 
 watch(() => props.open, (val) => {
   visible.value = val
   if (val && props.post) {
-    loadPostEmployees()
+    void loadPostEmployees()
   }
 })
 
@@ -135,24 +146,36 @@ watch(visible, (val) => {
  * @returns {Promise<void>}
  */
 async function loadPostEmployees() {
-  const post = props.post
-  if (!post?.postId) return
+  const id = resolvePostId(props.post)
+  if (!id) {
+    message.error(t('common.validation.not.found', { field: `${t('entity.post._self')} ID` }))
+    return
+  }
   try {
     loading.value = true
     optionsLoading.value = true
-    postId.value = String(post.postId)
+    postId.value = id
+    const post = props.post as Post
     postInfo.value = `${post.postName ?? ''}${post.postCode ? `（${post.postCode}）` : ''}`
-    const [allEmployees, employeePosts] = await Promise.all([
-      getEmployeeHeaderOptions(),
-      getPostEmployeeIds(postId.value)
-    ])
-    allOptions.value = allEmployees
-    targetKeys.value = employeePosts
-      .map((row: EmployeePost) => String(row.employeeHeaderId || ''))
-      .filter((id: string) => id)
+    let allEmployees: TaktSelectOption[] = []
+    try {
+      allEmployees = await getPostAssignableEmployeeOptions()
+    } catch {
+      allEmployees = await getEmployeeHeaderOptions()
+    }
+    const employeePosts = await getPostEmployeeIds(id)
+    allOptions.value = Array.isArray(allEmployees) ? allEmployees : []
+    targetKeys.value = (Array.isArray(employeePosts) ? employeePosts : [])
+      .map((row: EmployeePost) => String(row.employeeHeaderId ?? ''))
+      .filter((employeeId: string) => employeeId.length > 0)
   } catch (error: unknown) {
     logger.error('[AssignPostEmployees] 加载失败', undefined, error)
-    message.error(getErrorMessage(error) || t('common.feedback.load.failed', { target: t('entity.post._self') + t('entity.employeeheader._self') }))
+    allOptions.value = []
+    targetKeys.value = []
+    message.error(
+      getErrorMessage(error)
+        || t('common.feedback.load.failed', { target: t('entity.post._self') + t('entity.employeeheader._self') })
+    )
   } finally {
     loading.value = false
     optionsLoading.value = false

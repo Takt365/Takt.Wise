@@ -221,7 +221,7 @@ public class TaktPcbaOutputHeaderService : TaktServiceBase, ITaktPcbaOutputHeade
     public async Task<(string fileName, byte[] content)> GetPcbaOutputHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPcbaOutputHeaderTemplateDto>(
-            sheetName ?? "PCBA日报导入模板",
+            sheetName ?? "PcbaOutputHeaderTpl",
             fileName ?? "PCBA日报导入模板.xlsx");
     }
 
@@ -236,7 +236,7 @@ public class TaktPcbaOutputHeaderService : TaktServiceBase, ITaktPcbaOutputHeade
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPcbaOutputHeaderImportDto>(fileStream, sheetName ?? "PCBA日报导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPcbaOutputHeaderImportDto>(fileStream, sheetName ?? "PcbaOutputHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -289,7 +289,7 @@ public class TaktPcbaOutputHeaderService : TaktServiceBase, ITaktPcbaOutputHeade
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPcbaOutputHeaderExportDto>(),
-                sheetName ?? "PCBA日报数据",
+                sheetName ?? "PcbaOutputHeader",
                 fileName ?? "PCBA日报导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -298,13 +298,13 @@ public class TaktPcbaOutputHeaderService : TaktServiceBase, ITaktPcbaOutputHeade
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPcbaOutputHeaderExportDto>(),
-                sheetName ?? "PCBA日报数据",
+                sheetName ?? "PcbaOutputHeader",
                 fileName ?? "PCBA日报导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPcbaOutputHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "PCBA日报数据",
+            sheetName ?? "PcbaOutputHeader",
             fileName ?? "PCBA日报导出.xlsx");
     }
 

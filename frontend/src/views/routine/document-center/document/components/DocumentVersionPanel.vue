@@ -59,7 +59,7 @@
       <TaktSingleTable
         class="h-full min-h-0"
         :columns="columns"
-        entity-scope="approval"
+        entity-scope="company"
         :data-source="dataSource"
         :loading="loading"
         :stripe="true"
@@ -124,16 +124,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('lineNumber')">
       <a-form-item :label="pi.queryLabel('lineNumber')">
         <a-input-number
@@ -224,25 +214,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -286,6 +264,28 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
       </template>
     </TaktQueryDrawer>
     <!-- 导入对话框 -->
@@ -316,7 +316,7 @@
       :checked-keys="visibleColumnKeys"
       id-column-key="documentVersionId"
       action-column-key="action"
-      entity-scope="approval"
+      entity-scope="company"
       table-mode="masterDetailDetail"
       @update:checked-keys="handleColumnKeysChange"
       @reset="handleColumnSettingReset"
@@ -663,7 +663,7 @@ const columns = computed<TableColumnsType>(() => [
 /** 与 TaktSingleTable 展示列对齐（用于汇总行单元格） */
 const resolvedSummaryColumns = computed(() => {
   const userCols = normalizeUserTableColumns(columns.value)
-  const merged = mergeDefaultColumns(userCols, t, true, 'approval')
+  const merged = mergeDefaultColumns(userCols, t, true, 'company')
   const keys = visibleColumnKeys.value
   if (keys.length > 0) {
     return filterTableColumnsByVisibleKeys(merged, keys, merged)
@@ -672,7 +672,7 @@ const resolvedSummaryColumns = computed(() => {
     idColumnKey: 'documentVersionId',
     actionColumnKey: 'action',
     tableMode: 'masterDetailDetail',
-    entityScope: 'approval',
+    entityScope: 'company',
   })
 })
 

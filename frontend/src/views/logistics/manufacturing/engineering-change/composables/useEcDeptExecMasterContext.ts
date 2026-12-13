@@ -16,6 +16,8 @@ export type EcDeptExecMasterRow = Record<string, unknown>
 export interface EcDeptExecMasterContext {
   /** 当前选中的部门执行行 */
   selecmedMasterRow: Ref<EcDeptExecMasterRow | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const ecDeptExecMasterContextKey: InjectionKey<EcDeptExecMasterContext> = Symbol('ecDeptExecMasterContext')
@@ -24,9 +26,9 @@ const ecDeptExecMasterContextKey: InjectionKey<EcDeptExecMasterContext> = Symbol
  * 在执行部门列表页 provide 选中主表行
  * @returns {EcDeptExecMasterContext} 主表上下文
  */
-export function provideEcDeptExecMasterContext(): EcDeptExecMasterContext {
+export function provideEcDeptExecMasterContext(listPeriodRange?: Ref<[string, string] | null>): EcDeptExecMasterContext {
   const selecmedMasterRow = ref<EcDeptExecMasterRow | null>(null)
-  const ctx: EcDeptExecMasterContext = { selecmedMasterRow }
+  const ctx: EcDeptExecMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(ecDeptExecMasterContextKey, ctx)
   return ctx
 }

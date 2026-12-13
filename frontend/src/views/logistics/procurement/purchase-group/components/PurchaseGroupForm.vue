@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/procurement/purchase-group/components -->
 <!-- 文件名称：PurchaseGroupForm.vue -->
-<!-- 功能描述：采购组主数据实体维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
+<!-- 功能描述：Takt采购组主数据实体维护弹窗内嵌表单。由 generate-vue-crud-from-api.cjs 根据 types/api 自动生成；defineExpose 提供 validate、getValues、resetFields -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
 <!-- ======================================== -->
@@ -16,7 +16,7 @@
     layout="horizontal"
     label-align="right"
   >
-    <a-tabs
+    <TaktFormTabs
       v-model:active-key="activeTab"
       class="purchase-group-form-tabs"
     >
@@ -42,14 +42,15 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
+                :label="t('common.page.form.numberingRule')"
+                name="numberingRuleCode"
               >
                 <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
-                  disabled
+                  v-model:value="formState.numberingRuleCode"
+                  api-url="TaktNumberings/options"
+                  :api-params="{ documentType: '采购组' }"
+                  :placeholder="t('common.page.form.placeholder.selectonly')"
+                  :disabled="!!formData?.purchaseGroupId || loading"
                 />
               </a-form-item>
             </a-col>
@@ -60,11 +61,8 @@
               >
                 <a-input
                   v-model:value="formState.purchaseGroupCode"
-                  :placeholder="pi.ph('purchaseGroupCode')"
-                  show-count
-                  :maxlength="3"
-                  allow-clear
-                  :disabled="!!formData?.purchaseGroupId"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -77,7 +75,7 @@
                   v-model:value="formState.purchaseGroupName"
                   :placeholder="pi.ph('purchaseGroupName')"
                   show-count
-                  :maxlength="100"
+                  :maxlength="80"
                   allow-clear
                 />
               </a-form-item>
@@ -197,6 +195,19 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
                 name="extField"
                 class="takt-form-item-ext-field"
               >
@@ -239,7 +250,7 @@
           </a-row>
         </div>
       </a-tab-pane>
-    </a-tabs>
+    </TaktFormTabs>
   </a-form>
 </template>
 
@@ -248,8 +259,9 @@
  * Takt采购组主数据实体维护表单 · 由 generate-vue-crud-from-api.cjs 根据 types/api 生成
  * @module views/logistics/procurement/purchase-group/components
  */
-import { useI18n } from 'vue-i18n'
 import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
+
+import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import { usePurchaseGroupI18n } from '../composables/usePurchaseGroupI18n'
 
@@ -258,6 +270,7 @@ const pi = usePurchaseGroupI18n()
 import type { PurchaseGroupCreate } from '@/types/logistics/procurement/purchaseGroup.types'
 import { RiQuestionLine } from '@remixicon/vue'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
+import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
@@ -270,7 +283,7 @@ const tenantStore = useTenantStore()
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / 区域文化 / 工厂（新增取当前登录，只读；修改不覆盖）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -333,6 +346,16 @@ onMounted(() => {
   void dictLineStore.loadAllDictLineAsync()
 })
 
+
+/** 是否编辑态（编码规则取号仅新增） */
+const isEditMode = computed(() => !!props.formData?.purchaseGroupId)
+
+useTaktFormNumbering({
+  formState,
+  isEdit: isEditMode,
+  businessCodeField: 'purchaseGroupCode',
+})
+
 /** 编辑态灌入 formData；新增态恢复默认值（须含 purchaseGroupId 才视为编辑） */
 watch(
   () => props.formData,
@@ -341,7 +364,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       formRef.value?.clearValidate()
     } else {
@@ -369,13 +391,30 @@ watch(
 
 /** 表单校验规则（与 FluentValidation 必填对齐） */
 const rules = computed<Record<string, Rule[]>>(() => ({
-  purchaseGroupCode: [
-    {
-      required: true,
-      message: pi.ph('purchaseGroupCode'),
-      trigger: 'blur'
-    }
-  ],
+  numberingRuleCode: [{
+    validator: async (_rule, value) => {
+      if (isEditMode.value) {
+        return Promise.resolve()
+      }
+      if (!String(value ?? '').trim()) {
+        return Promise.reject(t('common.page.form.numberingRuleRequired'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change',
+  }],
+  purchaseGroupCode: [{
+    validator: async (_rule, value) => {
+      if (isEditMode.value) {
+        return Promise.resolve()
+      }
+      if (!String(value ?? '').trim()) {
+        return Promise.reject(t('common.page.form.numberingCodePreview'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change',
+  }],
   purchaseGroupName: [
     {
       required: true,
@@ -469,8 +508,10 @@ function getValues(): Record<string, unknown> {
     const scopedPlant = (typeof tenantStore !== 'undefined' && tenantStore.currentCompanyRelatedPlant) || ''
     if (scopedPlant) payload.plantCode = scopedPlant
   }
+
   if (props.formData?.purchaseGroupId) {
     payload.purchaseGroupId = props.formData.purchaseGroupId
+    delete payload.numberingRuleCode
   }
   return payload
 }
@@ -482,7 +523,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.purchaseGroupId)
+  if (!props.formData?.purchaseGroupId) {
+    applyScopeDefaults(formState, true)
+  }
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

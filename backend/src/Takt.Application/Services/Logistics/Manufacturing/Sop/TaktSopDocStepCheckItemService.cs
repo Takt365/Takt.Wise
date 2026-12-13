@@ -217,7 +217,7 @@ public class TaktSopDocStepCheckItemService : TaktServiceBase, ITaktSopDocStepCh
     public async Task<(string fileName, byte[] content)> GetSopStepCheckItemTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSopDocStepCheckItemTemplateDto>(
-            sheetName ?? "SOP工步检验项目导入模板",
+            sheetName ?? "SopDocStepCheckItemTpl",
             fileName ?? "SOP工步检验项目导入模板.xlsx");
     }
 
@@ -232,7 +232,7 @@ public class TaktSopDocStepCheckItemService : TaktServiceBase, ITaktSopDocStepCh
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSopDocStepCheckItemImportDto>(fileStream, sheetName ?? "SOP工步检验项目导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSopDocStepCheckItemImportDto>(fileStream, sheetName ?? "SopDocStepCheckItemTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -278,7 +278,7 @@ public class TaktSopDocStepCheckItemService : TaktServiceBase, ITaktSopDocStepCh
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopDocStepCheckItemExportDto>(),
-                sheetName ?? "SOP工步检验项目数据",
+                sheetName ?? "SopDocStepCheckItem",
                 fileName ?? "SOP工步检验项目导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -287,13 +287,13 @@ public class TaktSopDocStepCheckItemService : TaktServiceBase, ITaktSopDocStepCh
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopDocStepCheckItemExportDto>(),
-                sheetName ?? "SOP工步检验项目数据",
+                sheetName ?? "SopDocStepCheckItem",
                 fileName ?? "SOP工步检验项目导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSopDocStepCheckItemExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "SOP工步检验项目数据",
+            sheetName ?? "SopDocStepCheckItem",
             fileName ?? "SOP工步检验项目导出.xlsx");
     }
 

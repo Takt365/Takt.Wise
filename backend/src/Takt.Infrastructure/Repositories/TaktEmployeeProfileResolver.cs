@@ -32,7 +32,13 @@ public class TaktEmployeeProfileResolver : ITaktEmployeeProfileResolver
         _dbContext = dbContext;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 解析指定租户、公司下与用户绑定员工对应的档案行
+    /// </summary>
+    /// <param name="employeeHeaderId">用户表 EmployeeHeaderId</param>
+    /// <param name="tenantCode">租户编码</param>
+    /// <param name="companyCode">当前会话公司编码</param>
+    /// <returns>当前公司员工档案；找不到返回 null</returns>
     public async Task<TaktEmployeeHeader?> ResolveForCompanyAsync(long employeeHeaderId, string tenantCode, string companyCode)
     {
         if (employeeHeaderId <= 0

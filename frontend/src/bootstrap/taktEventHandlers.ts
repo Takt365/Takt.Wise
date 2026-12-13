@@ -11,7 +11,7 @@
 // ========================================
 
 import { message, Modal } from 'ant-design-vue';
-import router, { resetRouterDynamicRoutes } from '@/router';
+import router, { isAnonymousPublicRoute, resetRouterDynamicRoutes } from '@/router';
 import { useUserStore } from '@/stores/identity/useUserStore';
 import { useTenantStore } from '@/stores/identity/useTenantStore';
 import { useLocaleStore } from '@/stores/foundation/useLocaleStore';
@@ -27,6 +27,7 @@ import { useHeaderNotificationStore } from '@/stores/navigation/useHeaderNotific
 import { EventBus, type NotificationType } from '@/utils/eventBus';
 import { translateLocaleMessage } from '@/utils/taktI18nMessage';
 import { ensureTaktPaginationConfigAsync, resetTaktPaginationConfig } from '@/config/taktPagination';
+import { loadAppSystemPropertiesAsync } from '@/bootstrap/taktAppProperty';
 import {
   executeIdleLogoutNow,
   isLogoutInProgress,
@@ -53,6 +54,11 @@ interface PerformLogoutOptions {
  */
 function redirectToLoginPage(hard: boolean): void {
   if (typeof window === 'undefined') {
+    return;
+  }
+
+  // 匿名公开页（取密/会议确认等）：清态后留在本页，禁止踢去登录
+  if (isAnonymousPublicRoute()) {
     return;
   }
 
@@ -205,10 +211,23 @@ export function registerTaktEventHandlers(): void {
 
     const logoutMessage = payload?.message ?? translateLocaleMessage('layouts.page.session.expired');
     const userStore = useUserStore();
-    if (!userStore.isLoggedIn && router.currentRoute.value.path === '/login') {
-      if (logoutMessage) {
+    if (!userStore.isLoggedIn && (router.currentRoute.value.path === '/login' || isAnonymousPublicRoute())) {
+      if (logoutMessage && router.currentRoute.value.path === '/login') {
         message.error(logoutMessage);
       }
+      return;
+    }
+
+    // 公开页残留过期 token 触发 401：只清本地态，不跳登录
+    if (isAnonymousPublicRoute()) {
+      void (async () => {
+        if (isLogoutInProgress()) {
+          return;
+        }
+        await withLogoutInProgress(async () => {
+          performLogout(undefined, 'error');
+        });
+      })();
       return;
     }
 
@@ -245,6 +264,7 @@ export function registerTaktEventHandlers(): void {
     void useDictLineStore().loadAllDictLineAsync();
     // 加载动态翻译
     void useCultureLineStore().loadCultureLineMessagesAsync();
+    void loadAppSystemPropertiesAsync().catch(() => undefined);
     // 从落库拉取未读至通知中心（不依赖 SignalR）
     void useHeaderNotificationStore().hydratePersistedUnreadAsync().catch(() => undefined);
     // 建立 SignalR 连接（连接成功后 signalr store 会 HTTP 补拉待办数量）
@@ -263,6 +283,7 @@ export function registerTaktEventHandlers(): void {
   EventBus.on('tenant:change', () => {
     resetTaktPaginationConfig();
     void ensureTaktPaginationConfigAsync().catch(() => undefined);
+    void loadAppSystemPropertiesAsync().catch(() => undefined);
     // 清空旧租户翻译
     useCultureLineStore().resetCultureLineMessages();
     // 清空旧租户字典（CultureCode 过滤依赖 Accept-Language + 租户数据）
@@ -291,6 +312,7 @@ export function registerTaktEventHandlers(): void {
     void useUserStore().loadUserProfile(true).catch(() => undefined);
     // 加载新公司翻译
     void useCultureLineStore().loadCultureLineMessagesAsync();
+    void loadAppSystemPropertiesAsync().catch(() => undefined);
     // 强制刷新菜单
     void useMenuStore().loadMenuListAsync(true).catch(() => undefined);
     // 按当前公司与租户同步当日假日主题色
@@ -324,11 +346,13 @@ export function registerTaktEventHandlers(): void {
       if (document.visibilityState !== 'visible') {
         return;
       }
+      // 邮件取密等公开页：不重连 SignalR、不踢登录（避免「欢迎 admin 上线」）
+      if (isAnonymousPublicRoute()) {
+        return;
+      }
       const userStore = useUserStore();
       if (!userStore.isLoggedIn) {
-        if (router.currentRoute.value.path !== '/login') {
-          window.location.replace(router.resolve({ name: 'Login' }).href);
-        }
+        window.location.replace(router.resolve({ name: 'Login' }).href);
         return;
       }
       void useSignalRStore().connectSignalRAsync().catch(() => undefined);

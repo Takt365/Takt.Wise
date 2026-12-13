@@ -172,10 +172,10 @@ public class TaktSourceEcHeader : TaktCompanyEntityBase
     public decimal SourceUnitCost { get; set; } = 0;
 
     /// <summary>
-    /// 模具改修费
+    /// 模具装备改修费
     /// </summary>
-    [SugarColumn(ColumnName = "source_mold_modification_cost", ColumnDescription = "模具改修费", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
-    public decimal SourceMoldModificationCost { get; set; } = 0;
+    [SugarColumn(ColumnName = "source_tooling_modification_cost", ColumnDescription = "模具装备改修费", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
+    public decimal SourceToolingModificationCost { get; set; } = 0;
 
     /// <summary>
     /// 相关图纸

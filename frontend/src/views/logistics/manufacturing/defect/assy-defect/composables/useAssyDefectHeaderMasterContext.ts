@@ -16,17 +16,20 @@ export type AssyDefectHeaderRowRecord = AssyDefectHeader | Record<string, unknow
 export interface AssyDefectHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<AssyDefectHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const assyDefectHeaderMasterContextKey: InjectionKey<AssyDefectHeaderMasterContext> = Symbol('assy-defectMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {AssyDefectHeaderMasterContext} 主表上下文
  */
-export function provideAssyDefectHeaderMasterContext(): AssyDefectHeaderMasterContext {
+export function provideAssyDefectHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): AssyDefectHeaderMasterContext {
   const selecmedMasterRow = ref<AssyDefectHeaderRowRecord | null>(null)
-  const ctx: AssyDefectHeaderMasterContext = { selecmedMasterRow }
+  const ctx: AssyDefectHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(assyDefectHeaderMasterContextKey, ctx)
   return ctx
 }

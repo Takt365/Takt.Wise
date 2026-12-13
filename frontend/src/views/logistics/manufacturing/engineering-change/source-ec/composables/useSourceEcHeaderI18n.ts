@@ -44,7 +44,7 @@ export const SOURCEEC_LIST_FIELDS = [
   'sourceInformationRelease',
   'sourceCostChange',
   'sourceUnitCost',
-  'sourceMoldModificationCost',
+  'sourceToolingModificationCost',
   'sourceRelatedDrawing',
   'sourceEcContent',
 ] as const
@@ -79,7 +79,7 @@ export const SOURCEEC_PLACEHOLDER = {
   sourceInformationRelease: 'optional',
   sourceCostChange: 'optional',
   sourceUnitCost: 'select',
-  sourceMoldModificationCost: 'select',
+  sourceToolingModificationCost: 'select',
   sourceRelatedDrawing: 'optional',
   sourceEcContent: 'optional',
   extField: 'optional',
@@ -126,13 +126,13 @@ export const SOURCEEC_QUERY_STRING_FIELDS = [
 
 export type SourceEcHeaderQueryField =
   | (typeof SOURCEEC_QUERY_STRING_FIELDS)[number]
-  | 'sourceUnitCost' | 'sourceMoldModificationCost'
+  | 'sourceUnitCost' | 'sourceToolingModificationCost'
 
 /** 高级查询抽屉全部字段（含数值） */
 export const SOURCEEC_QUERY_FIELDS: readonly SourceEcHeaderQueryField[] = [
   ...SOURCEEC_QUERY_STRING_FIELDS,
   'sourceUnitCost',
-  'sourceMoldModificationCost',
+  'sourceToolingModificationCost',
 ]
 
 /**

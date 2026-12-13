@@ -238,7 +238,7 @@ public class TaktSalesConditionScaleValueService : TaktServiceBase, ITaktSalesCo
     public async Task<(string fileName, byte[] content)> GetSalesConditionScaleValueTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSalesConditionScaleValueTemplateDto>(
-            sheetName ?? "销售阶梯价格导入模板",
+            sheetName ?? "SalesConditionScaleValueTpl",
             fileName ?? "销售阶梯价格导入模板.xlsx");
     }
 
@@ -253,7 +253,7 @@ public class TaktSalesConditionScaleValueService : TaktServiceBase, ITaktSalesCo
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSalesConditionScaleValueImportDto>(fileStream, sheetName ?? "销售阶梯价格导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSalesConditionScaleValueImportDto>(fileStream, sheetName ?? "SalesConditionScaleValueTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -307,7 +307,7 @@ public class TaktSalesConditionScaleValueService : TaktServiceBase, ITaktSalesCo
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesConditionScaleValueExportDto>(),
-                sheetName ?? "销售阶梯价格数据",
+                sheetName ?? "SalesConditionScaleValue",
                 fileName ?? "销售阶梯价格导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -316,13 +316,13 @@ public class TaktSalesConditionScaleValueService : TaktServiceBase, ITaktSalesCo
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesConditionScaleValueExportDto>(),
-                sheetName ?? "销售阶梯价格数据",
+                sheetName ?? "SalesConditionScaleValue",
                 fileName ?? "销售阶梯价格导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSalesConditionScaleValueExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "销售阶梯价格数据",
+            sheetName ?? "SalesConditionScaleValue",
             fileName ?? "销售阶梯价格导出.xlsx");
     }
 

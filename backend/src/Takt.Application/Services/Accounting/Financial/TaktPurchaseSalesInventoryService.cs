@@ -259,7 +259,7 @@ public class TaktPurchaseSalesInventoryService : TaktServiceBase, ITaktPurchaseS
     public async Task<(string fileName, byte[] content)> GetPurchaseSalesInventoryTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPurchaseSalesInventoryTemplateDto>(
-            sheetName ?? "进销存导入模板",
+            sheetName ?? "PurchaseSalesInventoryTpl",
             fileName ?? "进销存导入模板.xlsx");
     }
 
@@ -274,7 +274,7 @@ public class TaktPurchaseSalesInventoryService : TaktServiceBase, ITaktPurchaseS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseSalesInventoryImportDto>(fileStream, sheetName ?? "进销存导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseSalesInventoryImportDto>(fileStream, sheetName ?? "PurchaseSalesInventoryTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -336,7 +336,7 @@ public class TaktPurchaseSalesInventoryService : TaktServiceBase, ITaktPurchaseS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseSalesInventoryExportDto>(),
-                sheetName ?? "进销存数据",
+                sheetName ?? "PurchaseSalesInventory",
                 fileName ?? "进销存导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -345,13 +345,13 @@ public class TaktPurchaseSalesInventoryService : TaktServiceBase, ITaktPurchaseS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseSalesInventoryExportDto>(),
-                sheetName ?? "进销存数据",
+                sheetName ?? "PurchaseSalesInventory",
                 fileName ?? "进销存导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPurchaseSalesInventoryExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "进销存数据",
+            sheetName ?? "PurchaseSalesInventory",
             fileName ?? "进销存导出.xlsx");
     }
 

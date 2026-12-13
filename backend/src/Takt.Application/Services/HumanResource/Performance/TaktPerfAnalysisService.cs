@@ -192,7 +192,7 @@ public class TaktPerfAnalysisService : TaktServiceBase, ITaktPerfAnalysisService
     public async Task<(string fileName, byte[] content)> GetPerfAnalysisTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPerfAnalysisTemplateDto>(
-            sheetName ?? "分析改进导入模板",
+            sheetName ?? "PerfAnalysisTpl",
             fileName ?? "分析改进导入模板.xlsx");
     }
 
@@ -207,7 +207,7 @@ public class TaktPerfAnalysisService : TaktServiceBase, ITaktPerfAnalysisService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPerfAnalysisImportDto>(fileStream, sheetName ?? "分析改进导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPerfAnalysisImportDto>(fileStream, sheetName ?? "PerfAnalysisTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -245,13 +245,13 @@ public class TaktPerfAnalysisService : TaktServiceBase, ITaktPerfAnalysisService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPerfAnalysisExportDto>(),
-                sheetName ?? "分析改进数据",
+                sheetName ?? "PerfAnalysis",
                 fileName ?? "分析改进导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPerfAnalysisExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "分析改进数据",
+            sheetName ?? "PerfAnalysis",
             fileName ?? "分析改进导出.xlsx");
     }
 

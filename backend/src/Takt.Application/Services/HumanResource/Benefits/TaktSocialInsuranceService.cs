@@ -192,7 +192,7 @@ public class TaktSocialInsuranceService : TaktServiceBase, ITaktSocialInsuranceS
     public async Task<(string fileName, byte[] content)> GetSocialInsuranceTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSocialInsuranceTemplateDto>(
-            sheetName ?? "社保公积金导入模板",
+            sheetName ?? "SocialInsuranceTpl",
             fileName ?? "社保公积金导入模板.xlsx");
     }
 
@@ -207,7 +207,7 @@ public class TaktSocialInsuranceService : TaktServiceBase, ITaktSocialInsuranceS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSocialInsuranceImportDto>(fileStream, sheetName ?? "社保公积金导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSocialInsuranceImportDto>(fileStream, sheetName ?? "SocialInsuranceTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -245,13 +245,13 @@ public class TaktSocialInsuranceService : TaktServiceBase, ITaktSocialInsuranceS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSocialInsuranceExportDto>(),
-                sheetName ?? "社保公积金数据",
+                sheetName ?? "SocialInsurance",
                 fileName ?? "社保公积金导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSocialInsuranceExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "社保公积金数据",
+            sheetName ?? "SocialInsurance",
             fileName ?? "社保公积金导出.xlsx");
     }
 

@@ -16,7 +16,7 @@
     layout="horizontal"
     label-align="right"
   >
-    <a-tabs
+    <TaktFormTabs
       v-model:active-key="activeTab"
       class="account-title-form-tabs"
     >
@@ -59,14 +59,15 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
+                :label="t('common.page.form.numberingRule')"
+                name="numberingRuleCode"
               >
                 <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
-                  disabled
+                  v-model:value="formState.numberingRuleCode"
+                  api-url="TaktNumberings/options"
+                  :api-params="{ documentType: '会计科目' }"
+                  :placeholder="t('common.page.form.placeholder.selectonly')"
+                  :disabled="!!formData?.accountTitleId || loading"
                 />
               </a-form-item>
             </a-col>
@@ -77,11 +78,8 @@
               >
                 <a-input
                   v-model:value="formState.accountTitleCode"
-                  :placeholder="pi.ph('accountTitleCode')"
-                  show-count
-                  :maxlength="50"
-                  allow-clear
-                  :disabled="!!formData?.accountTitleId"
+                  :placeholder="t('common.page.form.numberingCodePreview')"
+                  disabled
                 />
               </a-form-item>
             </a-col>
@@ -294,6 +292,19 @@
             </a-col>
             <a-col :span="24">
               <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item
                 name="extField"
                 class="takt-form-item-ext-field"
               >
@@ -336,7 +347,7 @@
           </a-row>
         </div>
       </a-tab-pane>
-    </a-tabs>
+    </TaktFormTabs>
   </a-form>
 </template>
 
@@ -345,8 +356,9 @@
  * 会计科目实体维护表单 · 由 generate-vue-tree-from-api.cjs 根据 types/api 生成
  * @module views/accounting/financial/account-title/components
  */
-import { useI18n } from 'vue-i18n'
 import { copyUnknownRecord } from '@/utils/taktExternalNormalize'
+
+import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import { useAccountTitleI18n } from '../composables/useAccountTitleI18n'
 
@@ -356,37 +368,38 @@ const pi = useAccountTitleI18n()
 import type { AccountTitleCreate } from '@/types/accounting/financial/accountTitle.types'
 import { RiQuestionLine } from '@remixicon/vue'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
+import { useTaktFormNumbering } from '@/composables/useTaktFormNumbering'
 import { useTenantStore } from '@/stores/identity/useTenantStore'
 import { useUserStore } from '@/stores/identity/useUserStore'
 
 /** i18n 翻译函数 */
 const { t } = useI18n()
 
-/** Pinia：租户/公司上下文 */
+/** Pinia：租户上下文 */
 const tenantStore = useTenantStore()
-/** Pinia：用户上下文 */
+/** Pinia：用户上下文（当前公司 CultureCode 注入源） */
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / 区域文化 / 工厂（新增取当前登录，只读；修改不覆盖）
  * @param target 表单数据
- * @param force 为 true 时强制覆盖（新增态或公司切换）
+ * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
 function applyScopeDefaults(target: Record<string, unknown>, force = false) {
-  if (formFields.includes('tenantCode') && (force || !target.tenantCode)) {
+  if (force || !target.tenantCode) {
     target.tenantCode = tenantStore.tenantCode
   }
-  if (formFields.includes('companyCode') && (force || !target.companyCode)) {
+  if (force || !target.companyCode) {
     target.companyCode = tenantStore.companyCode
   }
-  if (formFields.includes('cultureCode') && (force || !target.cultureCode)) {
+  if (force || !target.cultureCode) {
     target.cultureCode = userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? ''
   }
-  if (formFields.includes('plantCode') && (force || !target.plantCode)) {
-    target.plantCode = tenantStore.currentCompanyRelatedPlant || ''
-  }
-  if (formFields.includes('relatedPlant') && (force || !target.relatedPlant)) {
-    target.relatedPlant = tenantStore.currentCompanyRelatedPlant || ''
+  if (force || !target.plantCode) {
+    const nextPlant = tenantStore.currentCompanyRelatedPlant || ''
+    if (nextPlant) {
+      target.plantCode = nextPlant
+    }
   }
 }
 /** 表单内容区高度 class（字段多时 tab-10 行） */
@@ -394,7 +407,9 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","accountTitleCode","accountTitleName","accountTitleType","balanceDirection","accountTitleLevel","isAuxiliary","auxiliaryType","isQuantity","isCurrency","isCash","isBank","validFrom","validTo","accountTitleStatus","extField","remark"]
+const formFields = ["plantCode","numberingRuleCode","accountTitleCode","accountTitleName","accountTitleType","balanceDirection","accountTitleLevel","isAuxiliary","auxiliaryType","isQuantity","isCurrency","isCash","isBank","validFrom","validTo","accountTitleStatus","tenantCode","companyCode","cultureCode","extField","remark"]
+
+
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -414,10 +429,10 @@ const formRef = ref()
 const formState = reactive<Record<string, unknown>>({ parentId: '0' })
 /** 表单字段默认值（字典 IsDefault=1，来自 TaktDictLineSeedData） */
 const FORM_FIELD_DEFAULTS: Record<string, string | number> = {
-  validTo: '9999-12-31',
   auxiliaryType: "S",
   accountTitleStatus: 1
 }
+
 
 /** 树表 parentId：空值归一为根节点 0（string，与后端 ParentId=0 一致） */
 function normalizeTreeParentId(target: Record<string, unknown>) {
@@ -438,6 +453,16 @@ onMounted(() => {
   void dictLineStore.loadAllDictLineAsync()
 })
 
+
+/** 是否编辑态（编码规则取号仅新增） */
+const isEditMode = computed(() => !!props.formData?.accountTitleId)
+
+useTaktFormNumbering({
+  formState,
+  isEdit: isEditMode,
+  businessCodeField: 'accountTitleCode',
+})
+
 /** 编辑态灌入 formData；新增态恢复默认值（须含 accountTitleId 才视为编辑） */
 watch(
   () => props.formData,
@@ -446,7 +471,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       normalizeTreeParentId(formState)
       formRef.value?.clearValidate()
@@ -467,8 +491,7 @@ watch(
 watch(
   () => [tenantStore.tenantCode, tenantStore.companyCode, userStore.userInfo?.companyDefaultCulture, tenantStore.currentCompanyRelatedPlant] as const,
   () => {
-    const isCreate = !props.formData?.accountTitleId
-    if (isCreate) {
+    if (!props.formData?.accountTitleId) {
       applyScopeDefaults(formState, true)
     }
   },
@@ -483,20 +506,30 @@ const rules = computed<Record<string, Rule[]>>(() => ({
       trigger: 'change'
     }
   ],
-  plantCode: [
-    {
-      required: true,
-      message: pi.ph('plantCode'),
-      trigger: 'change'
-    }
-  ],
-  accountTitleCode: [
-    {
-      required: true,
-      message: pi.ph('accountTitleCode'),
-      trigger: 'blur'
-    }
-  ],
+  numberingRuleCode: [{
+    validator: async (_rule, value) => {
+      if (isEditMode.value) {
+        return Promise.resolve()
+      }
+      if (!String(value ?? '').trim()) {
+        return Promise.reject(t('common.page.form.numberingRuleRequired'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change',
+  }],
+  accountTitleCode: [{
+    validator: async (_rule, value) => {
+      if (isEditMode.value) {
+        return Promise.resolve()
+      }
+      if (!String(value ?? '').trim()) {
+        return Promise.reject(t('common.page.form.numberingCodePreview'))
+      }
+      return Promise.resolve()
+    },
+    trigger: 'change',
+  }],
   accountTitleName: [
     {
       required: true,
@@ -649,40 +682,95 @@ function getValues(): Record<string, unknown> {
   const payload = { ...formState }
   if ('balanceDirection' in payload) {
     const rawbalanceDirection = payload.balanceDirection
-    payload.balanceDirection = typeof rawbalanceDirection === 'number' ? rawbalanceDirection : Number(rawbalanceDirection)
+    if (rawbalanceDirection === undefined || rawbalanceDirection === null || rawbalanceDirection === '') {
+      delete payload.balanceDirection
+    } else {
+      const numbalanceDirection = typeof rawbalanceDirection === 'number' ? rawbalanceDirection : Number(rawbalanceDirection)
+      if (Number.isFinite(numbalanceDirection)) payload.balanceDirection = numbalanceDirection
+      else delete payload.balanceDirection
+    }
   }
   if ('accountTitleLevel' in payload) {
     const rawaccountTitleLevel = payload.accountTitleLevel
-    payload.accountTitleLevel = typeof rawaccountTitleLevel === 'number' ? rawaccountTitleLevel : Number(rawaccountTitleLevel)
+    if (rawaccountTitleLevel === undefined || rawaccountTitleLevel === null || rawaccountTitleLevel === '') {
+      delete payload.accountTitleLevel
+    } else {
+      const numaccountTitleLevel = typeof rawaccountTitleLevel === 'number' ? rawaccountTitleLevel : Number(rawaccountTitleLevel)
+      if (Number.isFinite(numaccountTitleLevel)) payload.accountTitleLevel = numaccountTitleLevel
+      else delete payload.accountTitleLevel
+    }
   }
   if ('isAuxiliary' in payload) {
     const rawisAuxiliary = payload.isAuxiliary
-    payload.isAuxiliary = typeof rawisAuxiliary === 'number' ? rawisAuxiliary : Number(rawisAuxiliary)
+    if (rawisAuxiliary === undefined || rawisAuxiliary === null || rawisAuxiliary === '') {
+      delete payload.isAuxiliary
+    } else {
+      const numisAuxiliary = typeof rawisAuxiliary === 'number' ? rawisAuxiliary : Number(rawisAuxiliary)
+      if (Number.isFinite(numisAuxiliary)) payload.isAuxiliary = numisAuxiliary
+      else delete payload.isAuxiliary
+    }
   }
   if ('isQuantity' in payload) {
     const rawisQuantity = payload.isQuantity
-    payload.isQuantity = typeof rawisQuantity === 'number' ? rawisQuantity : Number(rawisQuantity)
+    if (rawisQuantity === undefined || rawisQuantity === null || rawisQuantity === '') {
+      delete payload.isQuantity
+    } else {
+      const numisQuantity = typeof rawisQuantity === 'number' ? rawisQuantity : Number(rawisQuantity)
+      if (Number.isFinite(numisQuantity)) payload.isQuantity = numisQuantity
+      else delete payload.isQuantity
+    }
   }
   if ('isCurrency' in payload) {
     const rawisCurrency = payload.isCurrency
-    payload.isCurrency = typeof rawisCurrency === 'number' ? rawisCurrency : Number(rawisCurrency)
+    if (rawisCurrency === undefined || rawisCurrency === null || rawisCurrency === '') {
+      delete payload.isCurrency
+    } else {
+      const numisCurrency = typeof rawisCurrency === 'number' ? rawisCurrency : Number(rawisCurrency)
+      if (Number.isFinite(numisCurrency)) payload.isCurrency = numisCurrency
+      else delete payload.isCurrency
+    }
   }
   if ('isCash' in payload) {
     const rawisCash = payload.isCash
-    payload.isCash = typeof rawisCash === 'number' ? rawisCash : Number(rawisCash)
+    if (rawisCash === undefined || rawisCash === null || rawisCash === '') {
+      delete payload.isCash
+    } else {
+      const numisCash = typeof rawisCash === 'number' ? rawisCash : Number(rawisCash)
+      if (Number.isFinite(numisCash)) payload.isCash = numisCash
+      else delete payload.isCash
+    }
   }
   if ('isBank' in payload) {
     const rawisBank = payload.isBank
-    payload.isBank = typeof rawisBank === 'number' ? rawisBank : Number(rawisBank)
+    if (rawisBank === undefined || rawisBank === null || rawisBank === '') {
+      delete payload.isBank
+    } else {
+      const numisBank = typeof rawisBank === 'number' ? rawisBank : Number(rawisBank)
+      if (Number.isFinite(numisBank)) payload.isBank = numisBank
+      else delete payload.isBank
+    }
   }
   if ('accountTitleStatus' in payload) {
     const rawaccountTitleStatus = payload.accountTitleStatus
-    payload.accountTitleStatus = typeof rawaccountTitleStatus === 'number' ? rawaccountTitleStatus : Number(rawaccountTitleStatus)
+    if (rawaccountTitleStatus === undefined || rawaccountTitleStatus === null || rawaccountTitleStatus === '') {
+      delete payload.accountTitleStatus
+    } else {
+      const numaccountTitleStatus = typeof rawaccountTitleStatus === 'number' ? rawaccountTitleStatus : Number(rawaccountTitleStatus)
+      if (Number.isFinite(numaccountTitleStatus)) payload.accountTitleStatus = numaccountTitleStatus
+      else delete payload.accountTitleStatus
+    }
   }
-  const parentRaw = payload.parentId
-  const parentId = parentRaw === '' || parentRaw === undefined || parentRaw === null ? '0' : String(parentRaw)
-  payload.parentId = parentId
   if ('sortOrder' in payload) delete payload.sortOrder
+  if (!payload.plantCode) {
+    // 只读工厂：未注入时勿提交空串触发 FluentValidation
+    const scopedPlant = (typeof tenantStore !== 'undefined' && tenantStore.currentCompanyRelatedPlant) || ''
+    if (scopedPlant) payload.plantCode = scopedPlant
+  }
+
+  if (props.formData?.accountTitleId) {
+    payload.accountTitleId = props.formData.accountTitleId
+    delete payload.numberingRuleCode
+  }
   return payload
 }
 
@@ -694,7 +782,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.accountTitleId)
+  if (!props.formData?.accountTitleId) {
+    applyScopeDefaults(formState, true)
+  }
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

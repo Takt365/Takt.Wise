@@ -43,7 +43,11 @@ public class TaktCustomerComplaintHeaderTrendService : TaktServiceBase, ITaktCus
         _customerComplaintHeaderRepository = customerComplaintHeaderRepository;
     }
 
-/// <inheritdoc />
+/// <summary>
+/// 顾客投诉月度推移转置分析
+/// </summary>
+/// <param name="queryDto">查询 DTO</param>
+/// <returns>分析结果</returns>
     public async Task<TaktCustomerComplaintHeaderMonthlyTrendResultDto> GetCustomerComplaintHeaderMonthlyTrendAnalysisAsync(
         TaktCustomerComplaintHeaderMonthlyTrendQueryDto queryDto)
     {
@@ -68,7 +72,13 @@ public class TaktCustomerComplaintHeaderTrendService : TaktServiceBase, ITaktCus
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导出顾客投诉月度推移转置分析
+    /// </summary>
+    /// <param name="query">查询 DTO</param>
+    /// <param name="sheetName">工作表名</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>Excel 文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportCustomerComplaintHeaderMonthlyTrendAnalysisAsync(
         TaktCustomerComplaintHeaderMonthlyTrendQueryDto query,
         string? sheetName = null,
@@ -448,7 +458,12 @@ public class TaktCustomerComplaintHeaderTrendService : TaktServiceBase, ITaktCus
         /// <summary>单例</summary>
         public static CustomerComplaintHeaderTrendRowKeyComparer Instance { get; } = new();
 
-        /// <inheritdoc />
+        /// <summary>
+        /// 比较两个行键是否相同（工厂、客户区分大小写）
+        /// </summary>
+        /// <param name="x">行键 x</param>
+        /// <param name="y">行键 y</param>
+        /// <returns>引用相同或各字段相同为 true</returns>
         public bool Equals(CustomerComplaintHeaderTrendRowKey? x, CustomerComplaintHeaderTrendRowKey? y)
         {
             if (x is null || y is null)
@@ -459,7 +474,11 @@ public class TaktCustomerComplaintHeaderTrendService : TaktServiceBase, ITaktCus
                 && string.Equals(x.CustomerCode, y.CustomerCode, StringComparison.Ordinal);
         }
 
-        /// <inheritdoc />
+        /// <summary>
+        /// 计算行键哈希（与 Equals 一致，区分大小写）
+        /// </summary>
+        /// <param name="obj">行键</param>
+        /// <returns>哈希值</returns>
         public int GetHashCode(CustomerComplaintHeaderTrendRowKey obj) =>
             HashCode.Combine(obj.PlantCode, obj.CustomerCode);
     }

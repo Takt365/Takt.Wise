@@ -16,17 +16,20 @@ export type EmployeeHeaderRowRecord = EmployeeHeader | Record<string, unknown>
 export interface EmployeeHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<EmployeeHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const employeeMasterContextKey: InjectionKey<EmployeeHeaderMasterContext> = Symbol('employeeMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {EmployeeHeaderMasterContext} 主表上下文
  */
-export function provideEmployeeHeaderMasterContext(): EmployeeHeaderMasterContext {
+export function provideEmployeeHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): EmployeeHeaderMasterContext {
   const selecmedMasterRow = ref<EmployeeHeaderRowRecord | null>(null)
-  const ctx: EmployeeHeaderMasterContext = { selecmedMasterRow }
+  const ctx: EmployeeHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(employeeMasterContextKey, ctx)
   return ctx
 }

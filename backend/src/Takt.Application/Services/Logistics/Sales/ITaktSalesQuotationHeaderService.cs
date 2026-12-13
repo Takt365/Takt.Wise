@@ -105,7 +105,7 @@ public interface ITaktSalesQuotationHeaderService
     Task<(string fileName, byte[] fileContent)> ExportSalesQuotationAsync(TaktSalesQuotationHeaderQueryDto? query = null, string? sheetName = null, string? fileName = null);
 
     /// <summary>
-    /// 按 BOM 构成 + 工艺路线/标准工时重算：写入 Component/Operation，汇总回填 Product（含模具）
+    /// 按 BOM 构成 + 工艺路线/标准工时重算：写入 Component/Operation，汇总回填 Product（含模具装备）
     /// </summary>
     /// <param name="id">销售报价主表 Id</param>
     /// <returns>重算后的报价 DTO</returns>
@@ -124,18 +124,18 @@ public interface ITaktSalesQuotationHeaderService
     Task<List<TaktSalesQuotationOperationDto>> GetSalesQuotationOperationsByProductIdAsync(long salesQuotationProductId);
 
     /// <summary>
-    /// 按成品行获取模具明细
+    /// 按成品行获取模具装备明细
     /// </summary>
-    Task<List<TaktSalesQuotationMoldDto>> GetSalesQuotationMoldsByProductIdAsync(long salesQuotationProductId);
+    Task<List<TaktSalesQuotationToolingDto>> GetSalesQuotationToolingsByProductIdAsync(long salesQuotationProductId);
 
     /// <summary>
-    /// 按工厂物料预览上月 BOM 构成、标准工时与模具清单（不落库）
+    /// 按工厂物料预览上月 BOM 构成、标准工时与模具装备清单（不落库）
     /// </summary>
     /// <param name="materialCode">物料编码（DictValue）</param>
     /// <param name="plantCode">工厂代码（ExtValue）</param>
     /// <param name="laborHourRate">人工小时费率</param>
     /// <param name="manufacturingHourRate">制造小时费率</param>
-    /// <returns>构成、工序、模具</returns>
+    /// <returns>构成、工序、模具装备</returns>
     Task<TaktSalesQuotationMaterialBreakdownDto> PreviewSalesQuotationMaterialBreakdownAsync(
         string materialCode,
         string plantCode,
@@ -143,17 +143,17 @@ public interface ITaktSalesQuotationHeaderService
         decimal manufacturingHourRate);
 
     /// <summary>
-    /// 按机种预览上月成品/半成品行；includeBomDetails=true 时再带 BOM（分页）、工序和去重模具
+    /// 按机种预览上月成品/半成品行；includeBomDetails=true 时再带 BOM（分页）、工序和去重模具装备
     /// </summary>
     /// <param name="modelCode">机种编码</param>
     /// <param name="plantCode">工厂</param>
     /// <param name="laborHourRate">人工小时费率</param>
     /// <param name="manufacturingHourRate">制造小时费率</param>
-    /// <param name="includeBomDetails">是否返回构成/工序/模具（false 仅成品行）</param>
+    /// <param name="includeBomDetails">是否返回构成/工序/模具装备（false 仅成品行）</param>
     /// <param name="componentPageIndex">构成页码（从 1）</param>
     /// <param name="componentPageSize">构成每页大小</param>
     /// <param name="shareJudgmentOnly">true=仅返回采购件 F 判定行（共通/专用详情用）</param>
-    /// <returns>成品行、组件（当前页）、工序、模具</returns>
+    /// <returns>成品行、组件（当前页）、工序、模具装备</returns>
     Task<TaktSalesQuotationModelBreakdownDto> PreviewSalesQuotationModelBreakdownAsync(
         string modelCode,
         string plantCode,
@@ -165,9 +165,9 @@ public interface ITaktSalesQuotationHeaderService
         bool shareJudgmentOnly = false);
 
     /// <summary>
-    /// 保存成品行模具明细（整表替换）并触发重算
+    /// 保存成品行模具装备明细（整表替换）并触发重算
     /// </summary>
-    Task<TaktSalesQuotationHeaderDto> SaveSalesQuotationMoldsAsync(TaktSalesQuotationMoldSaveDto dto);
+    Task<TaktSalesQuotationHeaderDto> SaveSalesQuotationToolingsAsync(TaktSalesQuotationToolingSaveDto dto);
 
     /// <summary>
     /// 更新产品行利润率并触发重算

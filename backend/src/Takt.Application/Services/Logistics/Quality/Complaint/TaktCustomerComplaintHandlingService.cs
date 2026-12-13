@@ -213,7 +213,7 @@ public class TaktCustomerComplaintHandlingService : TaktServiceBase, ITaktCustom
     public async Task<(string fileName, byte[] content)> GetCustomerComplaintHandlingTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktCustomerComplaintHandlingTemplateDto>(
-            sheetName ?? "客诉处理记录导入模板",
+            sheetName ?? "CustomerComplaintHandlingTpl",
             fileName ?? "客诉处理记录导入模板.xlsx");
     }
 
@@ -228,7 +228,7 @@ public class TaktCustomerComplaintHandlingService : TaktServiceBase, ITaktCustom
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktCustomerComplaintHandlingImportDto>(fileStream, sheetName ?? "客诉处理记录导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktCustomerComplaintHandlingImportDto>(fileStream, sheetName ?? "CustomerComplaintHandlingTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -281,13 +281,13 @@ public class TaktCustomerComplaintHandlingService : TaktServiceBase, ITaktCustom
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCustomerComplaintHandlingExportDto>(),
-                sheetName ?? "客诉处理记录数据",
+                sheetName ?? "CustomerComplaintHandling",
                 fileName ?? "客诉处理记录导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktCustomerComplaintHandlingExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "客诉处理记录数据",
+            sheetName ?? "CustomerComplaintHandling",
             fileName ?? "客诉处理记录导出.xlsx");
     }
 

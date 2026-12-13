@@ -176,10 +176,10 @@ public class TaktSalesQuotationProduct : TaktCompanyEntityBase
     public decimal CustomsCost { get; set; } = 0;
 
     /// <summary>
-    /// 模具费（单件；冗余：自 TaktSalesQuotationMold.UnitMoldCost 汇总；重算保留明细后回填）
+    /// 模具装备费（单件；冗余：自 TaktSalesQuotationTooling.UnitToolingCost 汇总；重算保留明细后回填）
     /// </summary>
-    [SugarColumn(ColumnName = "mold_cost", ColumnDescription = "模具费", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
-    public decimal MoldCost { get; set; } = 0;
+    [SugarColumn(ColumnName = "tooling_cost", ColumnDescription = "模具装备费", ColumnDataType = "decimal", Length = 18, DecimalDigits = 5, IsNullable = false, DefaultValue = "0")]
+    public decimal ToolingCost { get; set; } = 0;
 
     /// <summary>
     /// 开发费（单件；手输；重算 BOM/工时时保留）
@@ -390,8 +390,8 @@ public class TaktSalesQuotationProduct : TaktCompanyEntityBase
     public List<TaktSalesQuotationOperation>? Operations { get; set; }
 
     /// <summary>
-    /// 模具明细（一手维护；可多行）
+    /// 模具装备明细（一手维护；可多行）
     /// </summary>
-    [Navigate(NavigateType.OneToMany, nameof(TaktSalesQuotationMold.SalesQuotationProductId))]
-    public List<TaktSalesQuotationMold>? Molds { get; set; }
+    [Navigate(NavigateType.OneToMany, nameof(TaktSalesQuotationTooling.SalesQuotationProductId))]
+    public List<TaktSalesQuotationTooling>? Toolings { get; set; }
 }

@@ -16,17 +16,20 @@ export type QualityIncidentHeaderRowRecord = QualityIncidentHeader | Record<stri
 export interface QualityIncidentHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<QualityIncidentHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const qualityIncidentHeaderMasterContextKey: InjectionKey<QualityIncidentHeaderMasterContext> = Symbol('incidentMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {QualityIncidentHeaderMasterContext} 主表上下文
  */
-export function provideQualityIncidentHeaderMasterContext(): QualityIncidentHeaderMasterContext {
+export function provideQualityIncidentHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): QualityIncidentHeaderMasterContext {
   const selecmedMasterRow = ref<QualityIncidentHeaderRowRecord | null>(null)
-  const ctx: QualityIncidentHeaderMasterContext = { selecmedMasterRow }
+  const ctx: QualityIncidentHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(qualityIncidentHeaderMasterContextKey, ctx)
   return ctx
 }

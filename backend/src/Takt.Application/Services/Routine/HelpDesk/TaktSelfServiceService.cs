@@ -220,7 +220,7 @@ public class TaktSelfServiceService : TaktServiceBase, ITaktSelfServiceService
     public async Task<(string fileName, byte[] content)> GetSelfServiceTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSelfServiceTemplateDto>(
-            sheetName ?? "自助服务导入模板",
+            sheetName ?? "SelfServiceTpl",
             fileName ?? "自助服务导入模板.xlsx");
     }
 
@@ -235,7 +235,7 @@ public class TaktSelfServiceService : TaktServiceBase, ITaktSelfServiceService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSelfServiceImportDto>(fileStream, sheetName ?? "自助服务导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSelfServiceImportDto>(fileStream, sheetName ?? "SelfServiceTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -281,13 +281,13 @@ public class TaktSelfServiceService : TaktServiceBase, ITaktSelfServiceService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSelfServiceExportDto>(),
-                sheetName ?? "自助服务数据",
+                sheetName ?? "SelfService",
                 fileName ?? "自助服务导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSelfServiceExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "自助服务数据",
+            sheetName ?? "SelfService",
             fileName ?? "自助服务导出.xlsx");
     }
 

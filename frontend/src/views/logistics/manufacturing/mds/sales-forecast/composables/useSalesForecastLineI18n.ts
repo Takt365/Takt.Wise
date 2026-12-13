@@ -23,14 +23,13 @@ export const SALESFORECASTLINE_LIST_FIELDS = [
   'salesForecastHeaderId',
   'salesForecastCode',
   'lineNumber',
-  'fiscalYear',
-  'planMonth',
-  'versionNo',
+  'productCategoryCode',
+  'profitCenterCode',
+  'modelCode',
+  'materialCode',
+  'materialDescription',
   'planQuantity',
   'planQuantityDelta',
-  'convertedQuantity',
-  'estimatedUnitPrice',
-  'estimatedAmount',
   'isObsolete',
 ] as const
 
@@ -39,47 +38,42 @@ export const SALESFORECASTLINE_DEFAULT_VISIBLE_COLUMN_KEYS = [
   'salesForecastHeaderId',
   'salesForecastCode',
   'lineNumber',
-  'fiscalYear',
-  'planMonth',
-  'versionNo',
+  'productCategoryCode',
+  'profitCenterCode',
+  'modelCode',
+  'materialCode',
+  'materialDescription',
   'planQuantity',
   'planQuantityDelta',
-  'convertedQuantity',
-  'estimatedUnitPrice',
-  'estimatedAmount',
   'isObsolete',
   'action',
 ] as const
 
 /** 明细右栏 panel 合计列（当前页 dataSource 数值字段求和） */
 export const SALESFORECASTLINE_SUMMARY_SUM_FIELDS = [
-  'planMonth',
-  'versionNo',
   'planQuantity',
   'planQuantityDelta',
-  'convertedQuantity',
-  'estimatedUnitPrice',
-  'estimatedAmount',
   'isObsolete',
 ] as const
 
 /** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
 export const SALESFORECASTLINE_PLACEHOLDER = {
-  tenantCode: 'optional',
-  companyCode: 'optional',
-  cultureCode: 'optional',
   plantCode: 'optional',
   salesForecastCode: 'optional',
   lineNumber: 'select',
-  fiscalYear: 'select',
-  planMonth: 'select',
-  versionNo: 'select',
+  productCategoryCode: 'select',
+  profitCenterCode: 'select',
+  modelCode: 'required',
+  materialCode: 'select',
+  materialDescription: 'optional',
   planQuantity: 'select',
   planQuantityDelta: 'select',
-  convertedQuantity: 'select',
-  estimatedUnitPrice: 'select',
-  estimatedAmount: 'select',
   isObsolete: 'select',
+  tenantCode: 'optional',
+  companyCode: 'optional',
+  cultureCode: 'optional',
+  extField: 'optional',
+  remark: 'optional',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
 
 /** 表单 ph() 可接受的字段（与 PLACEHOLDER 键一致，避免与 LIST_FIELDS 导航列混用） */
@@ -87,30 +81,29 @@ export type SalesForecastLineField = keyof typeof SALESFORECASTLINE_PLACEHOLDER
 
 /** 高级查询可 trim 的字符串字段 */
 export const SALESFORECASTLINE_QUERY_STRING_FIELDS = [
-  'cultureCode',
   'salesForecastCode',
-  'fiscalYear',
-  'createdAtStart',
-  'createdAtEnd',
+  'productCategoryCode',
+  'profitCenterCode',
+  'modelCode',
+  'materialCode',
+  'materialDescription',
+  'cultureCode',
   'extField',
   'remark',
+  'createdAtStart',
+  'createdAtEnd',
 ] as const satisfies readonly (keyof SalesForecastLineQuery)[]
 
 export type SalesForecastLineQueryField =
   | (typeof SALESFORECASTLINE_QUERY_STRING_FIELDS)[number]
-  | 'lineNumber' | 'planMonth' | 'versionNo' | 'planQuantity' | 'planQuantityDelta' | 'convertedQuantity' | 'estimatedUnitPrice' | 'estimatedAmount' | 'isObsolete'
+  | 'lineNumber' | 'planQuantity' | 'planQuantityDelta' | 'isObsolete'
 
 /** 高级查询抽屉全部字段（含数值） */
 export const SALESFORECASTLINE_QUERY_FIELDS: readonly SalesForecastLineQueryField[] = [
   ...SALESFORECASTLINE_QUERY_STRING_FIELDS,
   'lineNumber',
-  'planMonth',
-  'versionNo',
   'planQuantity',
   'planQuantityDelta',
-  'convertedQuantity',
-  'estimatedUnitPrice',
-  'estimatedAmount',
   'isObsolete',
 ]
 

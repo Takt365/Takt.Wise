@@ -141,8 +141,8 @@
         v-if="importVisible"
         :entity-i18n-key="QUALITYINCIDENT_SELF_I18N_KEY"
         file-type="xlsx"
-        :sheet-name="excelNames.sheet"
-        :template-file-name="excelNames.fileBase"
+        :sheet-name="workbookNames.templateSheet"
+        :template-file-name="workbookNames.fileBase"
         :download-template="handleDownloadTemplate"
         :import-file="handleImportFile"
         :max-size="10"
@@ -183,7 +183,7 @@ import QualityIncidentLinePanel from './components/IncidentItemPanel.vue'
 import { provideQualityIncidentHeaderMasterContext, type QualityIncidentHeaderRowRecord } from './composables/useIncidentMasterContext'
 import { getQualityIncidentHeaderList, getQualityIncidentHeaderById, createQualityIncidentHeader, updateQualityIncidentHeader, deleteQualityIncidentHeaderById, deleteQualityIncidentHeaderBatch, getQualityIncidentHeaderTemplate, importQualityIncidentHeader, exportQualityIncidentHeader } from '@/api/logistics/quality/cost/incident.api'
 import type { QualityIncidentHeader, QualityIncidentHeaderQuery } from '@/types/logistics/quality/cost/incident.types'
-import { taktExcelEntityNames } from '@/utils/naming'
+import { taktExcelEntityNames, taktHeaderLineWorkbookNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
 import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
@@ -203,6 +203,8 @@ const pi = useQualityIncidentHeaderI18n()
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktQualityIncidentHeader')
+/** 主子表工作簿：文件名去掉 Header；模板主表 sheet 带 Tpl */
+const workbookNames = taktHeaderLineWorkbookNames('TaktQualityIncidentHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -699,11 +701,11 @@ async function handleExport() {
     const exportMeta = await exportQualityIncidentHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      workbookNames.exportFileBase
     )
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const fallbackBase = `${workbookNames.exportFileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
     const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
       contentDisposition: download.contentDisposition,

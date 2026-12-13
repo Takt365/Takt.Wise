@@ -303,7 +303,7 @@ public class TaktBomGroupService : TaktServiceBase, ITaktBomGroupService
     public async Task<(string fileName, byte[] content)> GetBomGroupTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktBomGroupTemplateDto>(
-            sheetName ?? "BOM组主数据导入模板",
+            sheetName ?? "BomGroupTpl",
             fileName ?? "BOM组主数据导入模板.xlsx");
     }
 
@@ -318,7 +318,7 @@ public class TaktBomGroupService : TaktServiceBase, ITaktBomGroupService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktBomGroupImportDto>(fileStream, sheetName ?? "BOM组主数据导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktBomGroupImportDto>(fileStream, sheetName ?? "BomGroupTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -379,7 +379,7 @@ public class TaktBomGroupService : TaktServiceBase, ITaktBomGroupService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktBomGroupExportDto>(),
-                sheetName ?? "BOM组主数据数据",
+                sheetName ?? "BomGroup",
                 fileName ?? "BOM组主数据导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -388,13 +388,13 @@ public class TaktBomGroupService : TaktServiceBase, ITaktBomGroupService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktBomGroupExportDto>(),
-                sheetName ?? "BOM组主数据数据",
+                sheetName ?? "BomGroup",
                 fileName ?? "BOM组主数据导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktBomGroupExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "BOM组主数据数据",
+            sheetName ?? "BomGroup",
             fileName ?? "BOM组主数据导出.xlsx");
     }
 

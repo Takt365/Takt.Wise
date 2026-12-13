@@ -237,7 +237,7 @@ public class TaktPerfPlanService : TaktServiceBase, ITaktPerfPlanService
     public async Task<(string fileName, byte[] content)> GetPerfPlanTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPerfPlanTemplateDto>(
-            sheetName ?? "绩效方案指标导入模板",
+            sheetName ?? "PerfPlanTpl",
             fileName ?? "绩效方案指标导入模板.xlsx");
     }
 
@@ -252,7 +252,7 @@ public class TaktPerfPlanService : TaktServiceBase, ITaktPerfPlanService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPerfPlanImportDto>(fileStream, sheetName ?? "绩效方案指标导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPerfPlanImportDto>(fileStream, sheetName ?? "PerfPlanTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -312,13 +312,13 @@ public class TaktPerfPlanService : TaktServiceBase, ITaktPerfPlanService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPerfPlanExportDto>(),
-                sheetName ?? "绩效方案指标数据",
+                sheetName ?? "PerfPlan",
                 fileName ?? "绩效方案指标导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPerfPlanExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "绩效方案指标数据",
+            sheetName ?? "PerfPlan",
             fileName ?? "绩效方案指标导出.xlsx");
     }
 

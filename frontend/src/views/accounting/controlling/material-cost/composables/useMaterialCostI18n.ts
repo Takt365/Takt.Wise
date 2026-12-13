@@ -8,7 +8,7 @@
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
 // ========================================
 
-import type { MaterialCostQuery } from '@/types/accounting/controlling/totalMaterialCost.types'
+import type { MaterialCostQuery } from '@/types/accounting/controlling/materialCost.types'
 import { buildEntitySelfI18nKey } from '@/utils/taktEntityI18n'
 import { useEntityFieldI18n, type EntityFieldPlaceholderKind } from '@/composables/useEntityFieldI18n'
 

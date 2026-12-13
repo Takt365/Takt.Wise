@@ -189,7 +189,7 @@ public class TaktEmployeeAttachmentService : TaktServiceBase, ITaktEmployeeAttac
     public async Task<(string fileName, byte[] content)> GetEmployeeAttachmentTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEmployeeAttachmentTemplateDto>(
-            sheetName ?? "员工附件导入模板",
+            sheetName ?? "EmployeeAttachmentTpl",
             fileName ?? "员工附件导入模板.xlsx");
     }
 
@@ -204,7 +204,7 @@ public class TaktEmployeeAttachmentService : TaktServiceBase, ITaktEmployeeAttac
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeAttachmentImportDto>(fileStream, sheetName ?? "员工附件导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeAttachmentImportDto>(fileStream, sheetName ?? "EmployeeAttachmentTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -243,7 +243,7 @@ public class TaktEmployeeAttachmentService : TaktServiceBase, ITaktEmployeeAttac
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeAttachmentExportDto>(),
-                sheetName ?? "员工附件数据",
+                sheetName ?? "EmployeeAttachment",
                 fileName ?? "员工附件导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -252,13 +252,13 @@ public class TaktEmployeeAttachmentService : TaktServiceBase, ITaktEmployeeAttac
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeAttachmentExportDto>(),
-                sheetName ?? "员工附件数据",
+                sheetName ?? "EmployeeAttachment",
                 fileName ?? "员工附件导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEmployeeAttachmentExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "员工附件数据",
+            sheetName ?? "EmployeeAttachment",
             fileName ?? "员工附件导出.xlsx");
     }
 

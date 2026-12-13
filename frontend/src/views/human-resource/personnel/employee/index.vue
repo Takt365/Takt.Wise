@@ -144,6 +144,18 @@
         :loading="formLoading"
       />
     </TaktModal>
+    <!-- 分配部门（员工所属部门） -->
+    <AssignEmployeeDepts
+      v-model:open="assignEmployeeDeptsVisible"
+      :employee="currentAssignEmployee"
+      @success="handleAssignEmployeeDeptsSuccess"
+    />
+    <!-- 分配岗位（员工所属岗位） -->
+    <AssignEmployeePosts
+      v-model:open="assignEmployeePostsVisible"
+      :employee="currentAssignEmployee"
+      @success="handleAssignEmployeePostsSuccess"
+    />
     <!-- 高级查询抽屉 -->
     <TaktQueryDrawer
       v-model:open="advancedQueryVisible"
@@ -155,16 +167,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('employeeCode')">
       <a-form-item :label="pi.queryLabel('employeeCode')">
         <a-input
@@ -321,25 +323,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -383,6 +373,28 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
       </template>
     </TaktQueryDrawer>
 
@@ -399,8 +411,8 @@
         v-if="importVisible"
         :entity-i18n-key="EMPLOYEE_SELF_I18N_KEY"
         file-type="xlsx"
-        :sheet-name="excelNames.sheet"
-        :template-file-name="excelNames.fileBase"
+        :sheet-name="workbookNames.templateSheet"
+        :template-file-name="workbookNames.fileBase"
         :download-template="handleDownloadTemplate"
         :import-file="handleImportFile"
         :max-size="10"
@@ -436,13 +448,15 @@ import { useI18n } from 'vue-i18n'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import EmployeeHeaderForm from './components/EmployeeHeaderForm.vue'
+import AssignEmployeeDepts from './components/AssignEmployeeDepts.vue'
+import AssignEmployeePosts from './components/AssignEmployeePosts.vue'
 import { getEmployeeHeaderList, getEmployeeHeaderById, createEmployeeHeader, updateEmployeeHeader, deleteEmployeeHeaderById, deleteEmployeeHeaderBatch, getEmployeeHeaderTemplate, importEmployeeHeader, exportEmployeeHeader, updateEmployeeHeaderStatus } from '@/api/human-resource/personnel/employeeHeader.api'
 import type { EmployeeHeader, EmployeeHeaderQuery } from '@/types/human-resource/personnel/employeeHeader.types'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
-import { taktExcelEntityNames } from '@/utils/naming'
+import { taktExcelEntityNames, taktHeaderLineWorkbookNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
-import { RiEditLine, RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
+import { RiEditLine, RiDeleteBinLine, RiQuestionLine, RiOrganizationChart, RiBriefcaseLine } from '@remixicon/vue'
 
 import {
   useEmployeeHeaderI18n,
@@ -460,6 +474,8 @@ type EmployeeHeaderRowRecord = EmployeeHeader | Record<string, unknown>
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktEmployeeHeader')
+/** 主子表工作簿：文件名去掉 Header；模板主表 sheet 带 Tpl */
+const workbookNames = taktHeaderLineWorkbookNames('TaktEmployeeHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -483,6 +499,12 @@ const selecmedRow = ref<EmployeeHeaderRowRecord | null>(null)
 const selecmedRows = ref<EmployeeHeaderRowRecord[]>([])
 /** 表格多选 row-key 集合 */
 const selecmedRowKeys = ref<(string | number)[]>([])
+/** 分配部门弹窗 */
+const assignEmployeeDeptsVisible = ref(false)
+/** 分配岗位弹窗 */
+const assignEmployeePostsVisible = ref(false)
+/** 当前分配目标员工 */
+const currentAssignEmployee = ref<EmployeeHeader | null>(null)
 
 /** 新增/编辑弹窗是否打开 */
 const formVisible = ref(false)
@@ -666,6 +688,22 @@ const columns = computed<TableColumnsType>(() => [
         onClick: (record: EmployeeHeaderRowRecord) => handleEdit(record)
       },
       {
+        key: 'allocate-dept-user',
+        label: t('common.page.button.allocatedeptuser'),
+        shape: 'plain',
+        icon: RiOrganizationChart,
+        permission: 'human:resource:personnel:employee:update',
+        onClick: (record: EmployeeHeaderRowRecord) => handleAssignEmployeeDepts(record)
+      },
+      {
+        key: 'allocate-employee-post',
+        label: t('common.page.button.allocateemployeepost'),
+        shape: 'plain',
+        icon: RiBriefcaseLine,
+        permission: 'human:resource:personnel:employee:update',
+        onClick: (record: EmployeeHeaderRowRecord) => handleAssignEmployeePosts(record)
+      },
+      {
         key: 'delete',
         label: t('common.page.button.delete'),
         shape: 'plain',
@@ -781,6 +819,46 @@ function handleCreate() {
   nextTick(() => formRef.value?.resetFields())
 }
 /** 打开编辑弹窗（拉取详情，避免列表列裁剪字段） */
+/**
+ * 打开分配目标员工上下文（部门/岗位共用）
+ * @param record 员工行
+ */
+function prepareAssignEmployee(record: EmployeeHeaderRowRecord) {
+  const id = getEmployeeHeaderId(record)
+  currentAssignEmployee.value = {
+    ...(record as EmployeeHeader),
+    employeeHeaderId: id || (record as EmployeeHeader).employeeHeaderId,
+  }
+}
+
+/**
+ * 打开分配部门弹窗
+ * @param record 员工行
+ */
+function handleAssignEmployeeDepts(record: EmployeeHeaderRowRecord) {
+  prepareAssignEmployee(record)
+  assignEmployeeDeptsVisible.value = true
+}
+
+/** 分配部门成功回调 */
+function handleAssignEmployeeDeptsSuccess() {
+  assignEmployeeDeptsVisible.value = false
+}
+
+/**
+ * 打开分配岗位弹窗
+ * @param record 员工行
+ */
+function handleAssignEmployeePosts(record: EmployeeHeaderRowRecord) {
+  prepareAssignEmployee(record)
+  assignEmployeePostsVisible.value = true
+}
+
+/** 分配岗位成功回调 */
+function handleAssignEmployeePostsSuccess() {
+  assignEmployeePostsVisible.value = false
+}
+
 async function handleEdit(record: EmployeeHeaderRowRecord) {
   const id = getEmployeeHeaderId(record)
   if (!id) {
@@ -881,11 +959,11 @@ async function handleExport() {
     const exportMeta = await exportEmployeeHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      workbookNames.exportFileBase
     )
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const fallbackBase = `${workbookNames.exportFileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
     const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
       contentDisposition: download.contentDisposition,

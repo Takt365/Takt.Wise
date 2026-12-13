@@ -13,17 +13,20 @@ import type { EcTe } from '@/types/logistics/manufacturing/engineering-change/ec
 export interface EcMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<EcTe | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const ecMasterContextKey: InjectionKey<EcMasterContext> = Symbol('ecMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {EcMasterContext} 主表上下文
  */
-export function provideEcMasterContext(): EcMasterContext {
+export function provideEcMasterContext(listPeriodRange?: Ref<[string, string] | null>): EcMasterContext {
   const selecmedMasterRow = ref<EcTe | null>(null)
-  const ctx: EcMasterContext = { selecmedMasterRow }
+  const ctx: EcMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(ecMasterContextKey, ctx)
   return ctx
 }

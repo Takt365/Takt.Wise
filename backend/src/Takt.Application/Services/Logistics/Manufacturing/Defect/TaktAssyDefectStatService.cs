@@ -45,7 +45,11 @@ public class TaktAssyDefectHeaderStatService : TaktServiceBase, ITaktAssyDefectH
         _assyDefectLineRepository = assyDefectLineRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 获取组立不良统计（数据看板 defect-stat；按生产日期、生产班组）
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>组立不良统计</returns>
     public async Task<TaktAssyDefectHeaderStatDto> GetAssyDefectHeaderStatAsync(TaktDefectStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);

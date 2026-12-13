@@ -36,7 +36,9 @@ DECLARE @base_id BIGINT = DATEDIFF_BIG(MICROSECOND, '1970-01-01', @now) * 1000;
 -- {{SourceDatabase}}.dbo.takt_logistics_manufacturing_mds_sales_forecast_header / _line → 当前租户库同名表
 -- 主表唯一键：Tenant+Company+Plant+sales_plan_code；版本键：Plant+supplier_code+plan_version_code+fiscal_year+plan_month
 -- 明细唯一键：sales_plan_id+material_code
--- 源明细 FK：仅当工厂+预测编码只有一个主表时回填空 sales_plan_id
+-- 第一步先更新源子表 sales_plan_id（company+plant+编码对应唯一主表），再同步主表，再 SH.id=R.sales_plan_id 装入明细
+-- 明细合并前再回填目标库空/错位 sales_plan_id（目标主表工厂+预测编码唯一）
+-- 产品类别、利润中心、机种编码、物料描述不在本脚本回填，见 QT_SYNC_SF_BK
 -- tenant_code 写入时固定为目标库租户；company/plant/culture 取自各源表本列，空值丢弃
 
 IF COL_LENGTH(N'{{SourceDatabase}}.dbo.takt_logistics_manufacturing_mds_sales_forecast_header', N'receive_date') IS NULL
@@ -151,6 +153,42 @@ CREATE TABLE #hdr_soft (
 CREATE TABLE #item_soft (
   [id] BIGINT, [sales_plan_code] NVARCHAR(20), [material_code] NVARCHAR(20)
 );
+
+-- 第一步：先更新源子表 sales_plan_id（company+plant+编码在源主表唯一）。之后才同步主表、再按该 ID 装入明细
+UPDATE I
+SET I.[sales_plan_id] = U.[id]
+FROM [{{SourceDatabase}}].[dbo].[takt_logistics_manufacturing_mds_sales_forecast_line] AS I
+INNER JOIN (
+  SELECT
+    LEFT(LTRIM(RTRIM(ISNULL(H.[company_code], N''))), 4) AS [company_code],
+    LEFT(LTRIM(RTRIM(ISNULL(H.[plant_code], N''))), 4) AS [plant_code],
+    LTRIM(RTRIM(H.[sales_plan_code])) AS [sales_plan_code],
+    MIN(H.[id]) AS [id]
+  FROM [{{SourceDatabase}}].[dbo].[takt_logistics_manufacturing_mds_sales_forecast_header] AS H
+  WHERE LTRIM(RTRIM(ISNULL(H.[sales_plan_code], N''))) <> N''
+    AND LTRIM(RTRIM(ISNULL(H.[plant_code], N''))) <> N''
+  GROUP BY
+    LEFT(LTRIM(RTRIM(ISNULL(H.[company_code], N''))), 4),
+    LEFT(LTRIM(RTRIM(ISNULL(H.[plant_code], N''))), 4),
+    LTRIM(RTRIM(H.[sales_plan_code]))
+  HAVING COUNT(*) = 1
+) AS U
+  ON U.[company_code] = LEFT(LTRIM(RTRIM(ISNULL(I.[company_code], N''))), 4)
+ AND U.[plant_code] = LEFT(LTRIM(RTRIM(ISNULL(I.[plant_code], N''))), 4)
+ AND U.[sales_plan_code] = LTRIM(RTRIM(I.[sales_plan_code]))
+WHERE (I.[sales_plan_id] IS NULL OR I.[sales_plan_id] <> U.[id])
+  AND NOT EXISTS (
+    SELECT 1
+    FROM [{{SourceDatabase}}].[dbo].[takt_logistics_manufacturing_mds_sales_forecast_line] AS X
+    WHERE X.[tenant_code] = I.[tenant_code]
+      AND X.[company_code] = I.[company_code]
+      AND LTRIM(RTRIM(X.[material_code])) = LTRIM(RTRIM(I.[material_code]))
+      AND X.[id] <> I.[id]
+      AND (
+        X.[sales_plan_id] = U.[id]
+        OR (X.[id] < I.[id] AND (X.[sales_plan_id] IS NULL OR X.[sales_plan_id] <> U.[id]))
+      )
+  );
 
 INSERT INTO #hdr
 SELECT S.rn, @base_id + S.rn,
@@ -384,30 +422,6 @@ WHERE T.[is_deleted] = 0
   AND NOT EXISTS (SELECT 1 FROM #hdr S WHERE S.[id] = T.[id]);
 DECLARE @hdr_delete INT = @@ROWCOUNT;
 
-UPDATE I
-SET I.[sales_plan_id] = H.[id]
-FROM [{{SourceDatabase}}].[dbo].[takt_logistics_manufacturing_mds_sales_forecast_line] AS I
-INNER JOIN (
-  SELECT
-    LEFT(LTRIM(RTRIM(ISNULL(H0.[plant_code], N''))), 4) AS [plant_code],
-    LTRIM(RTRIM(H0.[sales_plan_code])) AS [sales_plan_code],
-    LEFT(LTRIM(RTRIM(ISNULL(H0.[tenant_code], N''))), 3) AS [tenant_code],
-    LEFT(LTRIM(RTRIM(ISNULL(H0.[company_code], N''))), 4) AS [company_code],
-    MIN(H0.[id]) AS [id]
-  FROM [{{SourceDatabase}}].[dbo].[takt_logistics_manufacturing_mds_sales_forecast_header] H0
-  GROUP BY
-    LEFT(LTRIM(RTRIM(ISNULL(H0.[plant_code], N''))), 4),
-    LTRIM(RTRIM(H0.[sales_plan_code])),
-    LEFT(LTRIM(RTRIM(ISNULL(H0.[tenant_code], N''))), 3),
-    LEFT(LTRIM(RTRIM(ISNULL(H0.[company_code], N''))), 4)
-  HAVING COUNT(*) = 1
-) AS H
-  ON H.[plant_code] = LEFT(LTRIM(RTRIM(ISNULL(I.[plant_code], N''))), 4)
- AND H.[sales_plan_code] = LTRIM(RTRIM(I.[sales_plan_code]))
- AND H.[tenant_code] = LEFT(LTRIM(RTRIM(ISNULL(I.[tenant_code], N''))), 3)
- AND H.[company_code] = LEFT(LTRIM(RTRIM(ISNULL(I.[company_code], N''))), 4)
-WHERE I.[sales_plan_id] IS NULL OR I.[sales_plan_id] = 0;
-
 INSERT INTO #item
 SELECT S.rn, @base_id + 1000000000 + S.rn, 0,
   S.[company_code], S.[plant_code], S.[tenant_code], S.[culture_code], S.[sales_plan_code], S.[line_number],
@@ -457,9 +471,6 @@ FROM (
     INNER JOIN [{{SourceDatabase}}].[dbo].[takt_logistics_manufacturing_mds_sales_forecast_header] SH
       ON SH.[id] = R.[sales_plan_id]
     WHERE LTRIM(RTRIM(ISNULL(R.[material_code], N''))) <> N''
-      AND LTRIM(RTRIM(ISNULL(R.[product_category_code], N''))) <> N''
-      AND LTRIM(RTRIM(ISNULL(R.[profit_center_code], N''))) <> N''
-      AND LTRIM(RTRIM(ISNULL(R.[model_code], N''))) <> N''
       AND LTRIM(RTRIM(ISNULL(R.[plant_code], N''))) <> N''
       AND LTRIM(RTRIM(ISNULL(R.[tenant_code], N''))) <> N''
       AND LTRIM(RTRIM(ISNULL(R.[company_code], N''))) <> N''
@@ -513,6 +524,43 @@ DECLARE @item_before INT = (
   WHERE T.[is_deleted] = 0
     AND EXISTS (SELECT 1 FROM #item S WHERE S.[tenant_code] = T.[tenant_code] AND S.[company_code] = T.[company_code])
 );
+
+-- 先回填目标明细销售预测 ID（工厂+预测编码在主表唯一），再同步
+SET @dml_n = 1;
+WHILE @dml_n > 0
+BEGIN
+  UPDATE TOP (@apply_chunk) I
+  SET I.[sales_plan_id] = U.[id], I.[updated_by] = @sync_user_id, I.[updated_at] = @now
+  FROM [takt_logistics_manufacturing_mds_sales_forecast_line] AS I
+  INNER JOIN (
+    SELECT
+      H.[tenant_code], H.[company_code],
+      LTRIM(RTRIM(H.[plant_code])) AS [plant_code],
+      LTRIM(RTRIM(H.[sales_plan_code])) AS [sales_plan_code],
+      MIN(H.[id]) AS [id]
+    FROM [takt_logistics_manufacturing_mds_sales_forecast_header] AS H
+    WHERE H.[is_deleted] = 0
+    GROUP BY H.[tenant_code], H.[company_code], LTRIM(RTRIM(H.[plant_code])), LTRIM(RTRIM(H.[sales_plan_code]))
+    HAVING COUNT(*) = 1
+  ) AS U
+    ON U.[tenant_code] = I.[tenant_code]
+   AND U.[company_code] = I.[company_code]
+   AND U.[plant_code] = LTRIM(RTRIM(I.[plant_code]))
+   AND U.[sales_plan_code] = LTRIM(RTRIM(I.[sales_plan_code]))
+  WHERE I.[is_deleted] = 0
+    AND EXISTS (SELECT 1 FROM #item S WHERE S.[tenant_code] = I.[tenant_code] AND S.[company_code] = I.[company_code])
+    AND (I.[sales_plan_id] IS NULL OR I.[sales_plan_id] = 0 OR I.[sales_plan_id] <> U.[id])
+    AND NOT EXISTS (
+      SELECT 1
+      FROM [takt_logistics_manufacturing_mds_sales_forecast_line] AS X
+      WHERE X.[tenant_code] = I.[tenant_code]
+        AND X.[company_code] = I.[company_code]
+        AND X.[sales_plan_id] = U.[id]
+        AND LTRIM(RTRIM(X.[material_code])) = LTRIM(RTRIM(I.[material_code]))
+        AND X.[id] <> I.[id]
+    );
+  SET @dml_n = @@ROWCOUNT;
+END
 
 SET @merge_from_rn = 1;
 SET @merge_max_rn = ISNULL((SELECT MAX([rn]) FROM #item), 0);

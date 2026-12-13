@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Accounting.Financial
 // 文件名称：TaktAccountTitlesController.cs
-// 创建时间：2026-08-21
+// 创建时间：2026-12-09
 // 创建人：Takt365(Cursor AI)
 // 功能描述：会计科目控制器
 // 
@@ -57,29 +57,6 @@ public class TaktAccountTitlesController : TaktControllerBase
     }
 
     /// <summary>
-    /// 获取会计科目平铺选项（DictValue=AccountTitleCode）
-    /// </summary>
-    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
-    /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
-    /// <param name="reconciliationOnly">为 true 时仅辅助核算科目</param>
-    /// <param name="auxiliaryType">辅助核算类型（可选；D=客户 K=供应商 等）</param>
-    /// <returns>下拉选项</returns>
-    [TaktPermission("accounting:financial:account:title:query", "会计科目选项")]
-    [HttpGet("options")]
-    public async Task<IActionResult> GetAccountTitleOptionsAsync([FromQuery] string? plantCode = null, [FromQuery] string? keyword = null, [FromQuery] bool reconciliationOnly = false, [FromQuery] string? auxiliaryType = null)
-    {
-        try
-        {
-            var result = await _accountTitleService.GetAccountTitleOptionsAsync(plantCode, keyword, reconciliationOnly, auxiliaryType);
-            return Success(result, "查询成功");
-        }
-        catch (Exception ex)
-        {
-            return HandleException(ex);
-        }
-    }
-
-    /// <summary>
     /// 根据ID获取会计科目
     /// </summary>
     /// <param name="id">会计科目ID</param>
@@ -107,6 +84,8 @@ public class TaktAccountTitlesController : TaktControllerBase
     /// 获取会计科目树形选项列表（懒加载：仅 parentId 直接子级一层；DictValue 为 AccountTitleCode）
     /// </summary>
     /// <param name="parentId">父级ID（0=根；懒加载仅返回直接子级一层）</param>
+    /// <param name="plantCode">工厂代码（可选，用于按工厂过滤）</param>
+    /// <param name="keyword">搜索关键字（可选，模糊匹配）</param>
     /// <returns>树形选项</returns>
     [TaktPermission("accounting:financial:account:title:query", "会计科目树形选项")]
     [HttpGet("tree-options")]

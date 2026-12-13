@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/api/logistics/procurement
 // 文件名称：purchaseOrderLine.api.ts
-// 创建时间：2026-11-10
+// 创建时间：2026-12-09
 // 创建人：Takt365(Auto Generated)
 // 功能描述：logistics/procurement 模块 API（自动生成，请勿手改路由常量）
 // 
@@ -36,7 +36,7 @@ const PURCHASE_ORDER_LINE_API_BASE = 'TaktPurchaseOrderLines';
 
 /**
  * 获取采购订单明细列表（分页）
- * @param {any} queryDto 查询DTO
+ * @param {PurchaseOrderLineQuery} queryDto 查询DTO
  * @returns {Promise<TaktPagedResult<PurchaseOrderLine>>} 分页结果
  */
 export function getPurchaseOrderLineList(queryDto: PurchaseOrderLineQuery): Promise<TaktPagedResult<PurchaseOrderLine>> {
@@ -208,7 +208,7 @@ export function importPurchaseOrderLine(file: globalThis.File, sheetName?: strin
 
 /**
  * 导出采购订单明细
- * @param {any} query query
+ * @param {PurchaseOrderLineQuery} query query
  * @param {string} sheetName sheetName
  * @param {string} exportName exportName
  * @returns {Promise<Blob>} Excel文件

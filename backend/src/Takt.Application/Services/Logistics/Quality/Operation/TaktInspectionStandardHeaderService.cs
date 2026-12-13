@@ -234,7 +234,7 @@ public class TaktInspectionStandardHeaderService : TaktServiceBase, ITaktInspect
     public async Task<(string fileName, byte[] content)> GetInspectionStandardHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktInspectionStandardHeaderTemplateDto>(
-            sheetName ?? "检验标准导入模板",
+            sheetName ?? "InspectionStandardHeaderTpl",
             fileName ?? "检验标准导入模板.xlsx");
     }
 
@@ -249,7 +249,7 @@ public class TaktInspectionStandardHeaderService : TaktServiceBase, ITaktInspect
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktInspectionStandardHeaderImportDto>(fileStream, sheetName ?? "检验标准导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktInspectionStandardHeaderImportDto>(fileStream, sheetName ?? "InspectionStandardHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -300,7 +300,7 @@ public class TaktInspectionStandardHeaderService : TaktServiceBase, ITaktInspect
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktInspectionStandardHeaderExportDto>(),
-                sheetName ?? "检验标准数据",
+                sheetName ?? "InspectionStandardHeader",
                 fileName ?? "检验标准导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -309,13 +309,13 @@ public class TaktInspectionStandardHeaderService : TaktServiceBase, ITaktInspect
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktInspectionStandardHeaderExportDto>(),
-                sheetName ?? "检验标准数据",
+                sheetName ?? "InspectionStandardHeader",
                 fileName ?? "检验标准导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktInspectionStandardHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "检验标准数据",
+            sheetName ?? "InspectionStandardHeader",
             fileName ?? "检验标准导出.xlsx");
     }
 

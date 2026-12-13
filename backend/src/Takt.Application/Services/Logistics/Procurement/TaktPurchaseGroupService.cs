@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Procurement
 // 文件名称：TaktPurchaseGroupService.cs
-// 创建时间：2026-08-06
+// 创建时间：2026-12-09
 // 创建人：Takt365(Cursor AI)
 // 功能描述：采购组主数据应用服务实现
 // 
@@ -259,6 +259,31 @@ public class TaktPurchaseGroupService : TaktServiceBase, ITaktPurchaseGroupServi
     }
 
     /// <summary>
+    /// 更新采购组主数据内置
+    /// </summary>
+    /// <param name="dto">内置 DTO</param>
+    /// <returns>DTO</returns>
+    public async Task<TaktPurchaseGroupDto> UpdatePurchaseGroupBuiltInAsync(TaktPurchaseGroupBuiltInDto dto)
+    {
+        var entity = await _purchaseGroupRepository.GetByIdAsync(dto.PurchaseGroupId);
+        if (entity == null)
+        {
+            throw new TaktBusinessException("采购组主数据不存在");
+        }
+        if (dto.IsBuiltIn is not 0 and not 1)
+        {
+            throw new TaktBusinessException("内置必须为字典 sys_yes_no 合法值（0=否，1=是）");
+        }
+        if (entity.IsBuiltIn == 1 && dto.IsBuiltIn != 1)
+        {
+            throw new TaktBusinessException("不允许取消内置采购组主数据标识");
+        }
+        entity.IsBuiltIn = dto.IsBuiltIn;
+        await _purchaseGroupRepository.UpdateAsync(entity);
+        return await GetPurchaseGroupByIdAsync(dto.PurchaseGroupId) ?? throw new TaktBusinessException("采购组主数据不存在");
+    }
+
+    /// <summary>
     /// 获取导入模板
     /// </summary>
     /// <param name="sheetName">工作表名称</param>
@@ -267,7 +292,7 @@ public class TaktPurchaseGroupService : TaktServiceBase, ITaktPurchaseGroupServi
     public async Task<(string fileName, byte[] content)> GetPurchaseGroupTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPurchaseGroupTemplateDto>(
-            sheetName ?? "采购组主数据导入模板",
+            sheetName ?? "PurchaseGroupTpl",
             fileName ?? "采购组主数据导入模板.xlsx");
     }
 
@@ -282,13 +307,16 @@ public class TaktPurchaseGroupService : TaktServiceBase, ITaktPurchaseGroupServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseGroupImportDto>(fileStream, sheetName ?? "采购组主数据导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPurchaseGroupImportDto>(fileStream, sheetName ?? "PurchaseGroupTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
             return (0, 0, errors);
         }
         var importSeenKeys = new HashSet<string>(StringComparer.Ordinal);
+        var importSortMax = await _purchaseGroupRepository.GetMaxIntAsync(
+            x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode,
+            x => x.SortOrder);
         for (var i = 0; i < rows.Count; i++)
         {
             try
@@ -310,10 +338,8 @@ public class TaktPurchaseGroupService : TaktServiceBase, ITaktPurchaseGroupServi
                 }
                 if (entity.SortOrder <= 0)
                 {
-                    var maxSort = await _purchaseGroupRepository.GetMaxIntAsync(
-                        x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode,
-                        x => x.SortOrder);
-                    entity.SortOrder = _sortOrderGenerator.GenerateNext(maxSort);
+                    entity.SortOrder = _sortOrderGenerator.GenerateNext(importSortMax);
+                    importSortMax = entity.SortOrder;
                 }
                 await _purchaseGroupRepository.CreateAsync(entity);
                 success += 1;
@@ -341,7 +367,7 @@ public class TaktPurchaseGroupService : TaktServiceBase, ITaktPurchaseGroupServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseGroupExportDto>(),
-                sheetName ?? "采购组主数据数据",
+                sheetName ?? "PurchaseGroup",
                 fileName ?? "采购组主数据导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -350,13 +376,13 @@ public class TaktPurchaseGroupService : TaktServiceBase, ITaktPurchaseGroupServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPurchaseGroupExportDto>(),
-                sheetName ?? "采购组主数据数据",
+                sheetName ?? "PurchaseGroup",
                 fileName ?? "采购组主数据导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPurchaseGroupExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "采购组主数据数据",
+            sheetName ?? "PurchaseGroup",
             fileName ?? "采购组主数据导出.xlsx");
     }
 
@@ -377,16 +403,22 @@ public class TaktPurchaseGroupService : TaktServiceBase, ITaktPurchaseGroupServi
         {
             var keywords = queryDto.KeyWords!.Trim();
             exp = exp.And(x =>
-                (x.PlantCode != null && x.PlantCode.Contains(keywords))
+                (x.CultureCode != null && x.CultureCode.Contains(keywords))
+                || (x.PlantCode != null && x.PlantCode.Contains(keywords))
                 || (x.PurchaseGroupCode != null && x.PurchaseGroupCode.Contains(keywords))
                 || (x.PurchaseGroupName != null && x.PurchaseGroupName.Contains(keywords))
                 || (x.PurchaseGroupDescription != null && x.PurchaseGroupDescription.Contains(keywords))
                 || (x.ContactPhone != null && x.ContactPhone.Contains(keywords))
                 || (x.ContactEmail != null && x.ContactEmail.Contains(keywords))
-                || (x.CultureCode != null && x.CultureCode.Contains(keywords))
                 || (x.ExtField != null && x.ExtField.Contains(keywords))
                 || (x.Remark != null && x.Remark.Contains(keywords))
             );
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.CultureCode))
+        {
+            var cultureCode = queryDto.CultureCode;
+            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(cultureCode));
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.PlantCode))
@@ -412,6 +444,7 @@ public class TaktPurchaseGroupService : TaktServiceBase, ITaktPurchaseGroupServi
             var purchaseGroupDescription = queryDto.PurchaseGroupDescription;
             exp = exp.And(x => x.PurchaseGroupDescription != null && x.PurchaseGroupDescription.Contains(purchaseGroupDescription));
         }
+
         if (queryDto?.PurchaseGroupCategory.HasValue == true)
         {
             var purchaseGroupCategory = queryDto.PurchaseGroupCategory.Value;
@@ -472,11 +505,6 @@ public class TaktPurchaseGroupService : TaktServiceBase, ITaktPurchaseGroupServi
             exp = exp.And(x => x.CreatedAt <= createdAtEnd);
         }
 
-        if (!string.IsNullOrEmpty(queryDto?.CultureCode))
-        {
-            exp = exp.And(x => x.CultureCode != null && x.CultureCode.Contains(queryDto.CultureCode));
-        }
-
         return exp.ToExpression();
     }
 
@@ -495,6 +523,10 @@ public class TaktPurchaseGroupService : TaktServiceBase, ITaktPurchaseGroupServi
         {
             return true;
         }
+        if (!string.IsNullOrWhiteSpace(queryDto.CultureCode))
+        {
+            return true;
+        }
         if (!string.IsNullOrWhiteSpace(queryDto.PlantCode))
         {
             return true;
@@ -508,6 +540,10 @@ public class TaktPurchaseGroupService : TaktServiceBase, ITaktPurchaseGroupServi
             return true;
         }
         if (!string.IsNullOrWhiteSpace(queryDto.PurchaseGroupDescription))
+        {
+            return true;
+        }
+        if (queryDto.PurchaseGroupCategory.HasValue)
         {
             return true;
         }

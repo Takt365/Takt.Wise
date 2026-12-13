@@ -15,9 +15,9 @@ export default {
     app: {
       title: "TaktWise",
       name: "TaktWise",
-      productcode: "TP-MES-PRO",
+      productcode: "mes-local-ent",
       slogan: "Keep your line in step with customer demand.",//"Takt-driven smart manufacturing",
-      tagline: "Calculate Takt · Check Balance · Adjust Line",//"Practical · Simple · Flexible",
+      tagline: "Calculate Takt · Tune Balance · Steady the Line",//"Practical · Simple · Flexible",
     },
     api: {
       connect: {

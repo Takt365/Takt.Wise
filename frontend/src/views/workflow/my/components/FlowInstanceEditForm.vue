@@ -4,7 +4,7 @@
 <!-- 文件名称：FlowInstanceEditForm.vue -->
 <!-- 创建时间：2025-01-20 -->
 <!-- 创建人：Takt365(Cursor AI) -->
-<!-- 功能描述：我的流程中流程实例编辑表单，可修改流程标题与表单数据（运行中且发起人，由父级 TaktModal 包裹） -->
+<!-- 功能描述：Form_Draft 编辑：仅草稿态可改流程标题与 frmData（撤回后亦为草稿；由父级 TaktModal 包裹） -->
 <!--  -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->

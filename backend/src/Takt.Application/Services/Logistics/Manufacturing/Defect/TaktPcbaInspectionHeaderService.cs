@@ -215,7 +215,7 @@ public class TaktPcbaInspectionHeaderService : TaktServiceBase, ITaktPcbaInspect
     public async Task<(string fileName, byte[] content)> GetPcbaInspectionHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktPcbaInspectionHeaderTemplateDto>(
-            sheetName ?? "PCBA检查日报导入模板",
+            sheetName ?? "PcbaInspectionHeaderTpl",
             fileName ?? "PCBA检查日报导入模板.xlsx");
     }
 
@@ -230,7 +230,7 @@ public class TaktPcbaInspectionHeaderService : TaktServiceBase, ITaktPcbaInspect
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktPcbaInspectionHeaderImportDto>(fileStream, sheetName ?? "PCBA检查日报导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktPcbaInspectionHeaderImportDto>(fileStream, sheetName ?? "PcbaInspectionHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -280,7 +280,7 @@ public class TaktPcbaInspectionHeaderService : TaktServiceBase, ITaktPcbaInspect
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPcbaInspectionHeaderExportDto>(),
-                sheetName ?? "PCBA检查日报数据",
+                sheetName ?? "PcbaInspectionHeader",
                 fileName ?? "PCBA检查日报导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -289,13 +289,13 @@ public class TaktPcbaInspectionHeaderService : TaktServiceBase, ITaktPcbaInspect
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktPcbaInspectionHeaderExportDto>(),
-                sheetName ?? "PCBA检查日报数据",
+                sheetName ?? "PcbaInspectionHeader",
                 fileName ?? "PCBA检查日报导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktPcbaInspectionHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "PCBA检查日报数据",
+            sheetName ?? "PcbaInspectionHeader",
             fileName ?? "PCBA检查日报导出.xlsx");
     }
 

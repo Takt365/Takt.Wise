@@ -73,10 +73,15 @@ public class TaktUser : TaktTenantCultureEntityBase
     [SugarColumn(ColumnName = "login_count", ColumnDescription = "登录次数", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int LoginCount { get; set; } = 0;
     /// <summary>
-    /// 密码过期天数（0=永不过期，30=30天后过期）
+    /// 密码过期天数（0=永不过期；新建账号默认 180 天）
     /// </summary>
-    [SugarColumn(ColumnName = "password_expire_days", ColumnDescription = "密码过期天数", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
-    public int PasswordExpireDays { get; set; } = 0;
+    [SugarColumn(ColumnName = "password_expire_days", ColumnDescription = "密码过期天数", ColumnDataType = "int", IsNullable = false, DefaultValue = "180")]
+    public int PasswordExpireDays { get; set; } = 180;
+    /// <summary>
+    /// 密码修改时间（创建账号及重置/修改密码时写入；密码到期日=本时间+PasswordExpireDays；为空的旧账号由到期扫描任务首次运行时写入当前时间）
+    /// </summary>
+    [SugarColumn(ColumnName = "password_changed_at", ColumnDescription = "密码修改时间", ColumnDataType = "datetime", IsNullable = true)]
+    public DateTime? PasswordChangedAt { get; set; }
     /// <summary>
     /// 失败登录次数
     /// </summary>

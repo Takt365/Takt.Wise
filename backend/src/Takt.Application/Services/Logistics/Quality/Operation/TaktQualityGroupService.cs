@@ -298,7 +298,7 @@ public class TaktQualityGroupService : TaktServiceBase, ITaktQualityGroupService
     public async Task<(string fileName, byte[] content)> GetQualityGroupTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktQualityGroupTemplateDto>(
-            sheetName ?? "质量组主数据导入模板",
+            sheetName ?? "QualityGroupTpl",
             fileName ?? "质量组主数据导入模板.xlsx");
     }
 
@@ -313,7 +313,7 @@ public class TaktQualityGroupService : TaktServiceBase, ITaktQualityGroupService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktQualityGroupImportDto>(fileStream, sheetName ?? "质量组主数据导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktQualityGroupImportDto>(fileStream, sheetName ?? "QualityGroupTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -374,7 +374,7 @@ public class TaktQualityGroupService : TaktServiceBase, ITaktQualityGroupService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityGroupExportDto>(),
-                sheetName ?? "质量组主数据数据",
+                sheetName ?? "QualityGroup",
                 fileName ?? "质量组主数据导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -383,13 +383,13 @@ public class TaktQualityGroupService : TaktServiceBase, ITaktQualityGroupService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityGroupExportDto>(),
-                sheetName ?? "质量组主数据数据",
+                sheetName ?? "QualityGroup",
                 fileName ?? "质量组主数据导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktQualityGroupExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "质量组主数据数据",
+            sheetName ?? "QualityGroup",
             fileName ?? "质量组主数据导出.xlsx");
     }
 

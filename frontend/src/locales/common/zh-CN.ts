@@ -4,7 +4,7 @@
 // 文件名称：zh-CN.ts
 // 创建时间：2026-06-16
 // 创建人：Takt365(Cursor AI)
-// 功能描述：common 页面静态文案；引用键 common.page.*
+// 功能描述：common 页面静态文案；引用键 common.page.*。page.app 由系统属性种子提供，运行时以数据表 JSON 覆盖
 //
 // 版权信息：Copyright (c) 2025 Takt  All rights reserved.
 // 免责声明：此软件使用 MIT License，作者不承担任何使用风险。
@@ -15,9 +15,9 @@ export default {
     app: {
       title: "节拍智控",
       name: "节拍智控·TaktWise",
-      productcode: "TP-MES-PRO",
+      productcode: "mes-local-ent",
       slogan: "让产线，踩准客户的节拍。",//"节拍驱动智造",
-      tagline: "算节拍 · 看平衡 · 调产线",//"实用 · 简洁 · 灵活",
+      tagline: "算节拍 · 调平衡 · 稳产线",//"实用 · 简洁 · 灵活",
     },
     api: {
       connect: {

@@ -235,7 +235,7 @@ public class TaktMeetingRoomService : TaktServiceBase, ITaktMeetingRoomService
     public async Task<(string fileName, byte[] content)> GetMeetingRoomTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMeetingRoomTemplateDto>(
-            sheetName ?? "会议室导入模板",
+            sheetName ?? "MeetingRoomTpl",
             fileName ?? "会议室导入模板.xlsx");
     }
 
@@ -250,7 +250,7 @@ public class TaktMeetingRoomService : TaktServiceBase, ITaktMeetingRoomService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMeetingRoomImportDto>(fileStream, sheetName ?? "会议室导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMeetingRoomImportDto>(fileStream, sheetName ?? "MeetingRoomTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -309,13 +309,13 @@ public class TaktMeetingRoomService : TaktServiceBase, ITaktMeetingRoomService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMeetingRoomExportDto>(),
-                sheetName ?? "会议室数据",
+                sheetName ?? "MeetingRoom",
                 fileName ?? "会议室导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMeetingRoomExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "会议室数据",
+            sheetName ?? "MeetingRoom",
             fileName ?? "会议室导出.xlsx");
     }
 

@@ -13,6 +13,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Takt.Application.Dtos.HumanResource.Organization;
 using Takt.Application.Services.HumanResource.Organization;
+using Takt.Application.Services.HumanResource.Personnel;
 using Takt.Shared.Constants;
 
 namespace Takt.WebApi.Controllers.HumanResource.Organization;
@@ -26,14 +27,17 @@ namespace Takt.WebApi.Controllers.HumanResource.Organization;
 public class TaktPostsController : TaktControllerBase
 {
     private readonly ITaktPostService _postService;
+    private readonly ITaktEmployeeHeaderService _employeeHeaderService;
 
     /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="postService">岗位服务</param>
-    public TaktPostsController(ITaktPostService postService)
+    /// <param name="employeeHeaderService">员工主档服务（岗位分配员工选项）</param>
+    public TaktPostsController(ITaktPostService postService, ITaktEmployeeHeaderService employeeHeaderService)
     {
         _postService = postService;
+        _employeeHeaderService = employeeHeaderService;
     }
 
     /// <summary>
@@ -81,16 +85,45 @@ public class TaktPostsController : TaktControllerBase
     }
 
     /// <summary>
-    /// 获取岗位选项列表
+    /// 获取岗位选项列表（默认 DictValue=PostCode；valueField=id 时 DictValue=实体 Id）
     /// </summary>
+    /// <param name="plantCode">工厂代码（可选）</param>
+    /// <param name="keyword">关键字（可选）</param>
+    /// <param name="valueField">值字段：空/code=PostCode；id=实体 Id（分配 Transfer）</param>
     /// <returns>下拉选项</returns>
     [TaktPermission("human:resource:organization:post:query", "岗位选项")]
     [HttpGet("options")]
-    public async Task<IActionResult> GetPostOptionsAsync([FromQuery] string? plantCode = null, [FromQuery] string? keyword = null)
+    public async Task<IActionResult> GetPostOptionsAsync(
+        [FromQuery] string? plantCode = null,
+        [FromQuery] string? keyword = null,
+        [FromQuery] string? valueField = null)
     {
         try
         {
-            var result = await _postService.GetPostOptionsAsync(plantCode, keyword);
+            var result = await _postService.GetPostOptionsAsync(plantCode, keyword, valueField);
+            return Success(result, "查询成功");
+        }
+        catch (Exception ex)
+        {
+            return HandleException(ex);
+        }
+    }
+
+    /// <summary>
+    /// 岗位分配用员工选项（权限与分配按钮一致：post:update；避免跨模块依赖 employee:query）
+    /// </summary>
+    /// <param name="plantCode">工厂代码（可选，员工主档忽略）</param>
+    /// <param name="keyword">关键字（可选）</param>
+    /// <returns>员工下拉选项（DictValue=Id）</returns>
+    [TaktPermission("human:resource:organization:post:update", "岗位分配员工选项")]
+    [HttpGet("employee-options")]
+    public async Task<IActionResult> GetPostAssignableEmployeeOptionsAsync(
+        [FromQuery] string? plantCode = null,
+        [FromQuery] string? keyword = null)
+    {
+        try
+        {
+            var result = await _employeeHeaderService.GetEmployeeHeaderOptionsAsync(plantCode, keyword);
             return Success(result, "查询成功");
         }
         catch (Exception ex)

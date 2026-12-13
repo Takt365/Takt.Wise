@@ -19,6 +19,7 @@ RAISERROR(@progress_msg, 10, 1) WITH NOWAIT;
 DECLARE @tenant_code NVARCHAR(3) = N'{{TenantCode}}';
 DECLARE @company_code NVARCHAR(4) = N'{{CompanyCode}}';
 DECLARE @sync_user_id BIGINT = {{SyncUserId}};
+DECLARE @sales_forecast_code NVARCHAR(20) = LEFT(LTRIM(RTRIM(N'{{SalesForecastCode}}')), 20);
 DECLARE @now DATETIME = GETDATE();
 DECLARE @apply_chunk INT = 100000;
 DECLARE @dml_n INT;
@@ -27,7 +28,7 @@ DECLARE @updated INT = 0;
 -- QT_SYNC_SF_ST：销售预测计划状态
 -- 编码前 6 位为自然年+周次（yyyyww）。按该周周一所在自然月分组。
 -- 该月最后一天所在周：plan_status=1 启用；同月其余周：plan_status=0 禁用。
--- 锁定（2）与编码不是年周的行不改。须在 QT_SYNC_SF 之后。
+-- 锁定（2）与编码不是年周的行不改。只更新所选销售预测编码。须在 QT_SYNC_SF 之后。
 
 IF OBJECT_ID('tempdb..#sf_status') IS NOT NULL DROP TABLE #sf_status;
 
@@ -42,6 +43,8 @@ IF OBJECT_ID('tempdb..#sf_status') IS NOT NULL DROP TABLE #sf_status;
     AND h.[company_code] = @company_code
     AND h.[is_deleted] = 0
     AND h.[plan_status] <> 2
+    AND @sales_forecast_code <> N''
+    AND LTRIM(RTRIM(h.[sales_plan_code])) = @sales_forecast_code
     AND LTRIM(RTRIM(h.[sales_plan_code])) LIKE N'[0-9][0-9][0-9][0-9][0-9][0-9]%'
 ),
 weeks AS (

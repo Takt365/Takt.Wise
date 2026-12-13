@@ -221,7 +221,7 @@ public class TaktEmployeeContractService : TaktServiceBase, ITaktEmployeeContrac
     public async Task<(string fileName, byte[] content)> GetEmployeeContractTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEmployeeContractTemplateDto>(
-            sheetName ?? "员工劳动合同导入模板",
+            sheetName ?? "EmployeeContractTpl",
             fileName ?? "员工劳动合同导入模板.xlsx");
     }
 
@@ -236,7 +236,7 @@ public class TaktEmployeeContractService : TaktServiceBase, ITaktEmployeeContrac
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeContractImportDto>(fileStream, sheetName ?? "员工劳动合同导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeContractImportDto>(fileStream, sheetName ?? "EmployeeContractTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -288,7 +288,7 @@ public class TaktEmployeeContractService : TaktServiceBase, ITaktEmployeeContrac
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeContractExportDto>(),
-                sheetName ?? "员工劳动合同数据",
+                sheetName ?? "EmployeeContract",
                 fileName ?? "员工劳动合同导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -297,13 +297,13 @@ public class TaktEmployeeContractService : TaktServiceBase, ITaktEmployeeContrac
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeContractExportDto>(),
-                sheetName ?? "员工劳动合同数据",
+                sheetName ?? "EmployeeContract",
                 fileName ?? "员工劳动合同导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEmployeeContractExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "员工劳动合同数据",
+            sheetName ?? "EmployeeContract",
             fileName ?? "员工劳动合同导出.xlsx");
     }
 

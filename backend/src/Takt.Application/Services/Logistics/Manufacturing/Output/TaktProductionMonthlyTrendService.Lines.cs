@@ -24,7 +24,11 @@ public partial class TaktProductionMonthlyTrendService
 {
     private const int MaxStatLines = 100000;
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 生产统计明细（组立按日报，PCBA 按明细）
+    /// </summary>
+    /// <param name="queryDto">查询</param>
+    /// <returns>分页行</returns>
     public async Task<TaktProductionStatLineResultDto> GetProductionStatLineListAsync(TaktProductionMonthlyTrendQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
@@ -42,7 +46,13 @@ public partial class TaktProductionMonthlyTrendService
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导出生产统计明细
+    /// </summary>
+    /// <param name="query">查询</param>
+    /// <param name="sheetName">工作表</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>文件名与内容</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportProductionStatLineAsync(
         TaktProductionMonthlyTrendQueryDto query,
         string? sheetName = null,

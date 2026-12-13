@@ -104,4 +104,17 @@ public interface ITaktLeaveService
     /// <returns>Excel 文件</returns>
     Task<(string fileName, byte[] fileContent)> ExportLeaveAsync(TaktLeaveQueryDto? query = null, string? sheetName = null, string? fileName = null);
 
+    /// <summary>
+    /// 提交请假审批（ProcessKey=Leave）
+    /// </summary>
+    /// <param name="id">请假主键</param>
+    /// <returns>提交后的请假 DTO</returns>
+    Task<TaktLeaveDto> SubmitLeaveForApprovalAsync(long id);
+
+    /// <summary>
+    /// 撤回请假审批（运行中 → 草稿）
+    /// </summary>
+    /// <param name="id">请假主键</param>
+    /// <returns>撤回后的请假 DTO</returns>
+    Task<TaktLeaveDto> WithdrawLeaveAsync(long id);
 }

@@ -23,6 +23,7 @@ using Takt.Infrastructure.Data.Context;
 using Takt.Infrastructure.DependencyInjection;
 using Takt.Infrastructure.Services;
 using Microsoft.Extensions.Configuration;
+using Takt.Shared.Constants;
 using Takt.Shared.Helpers;
 using Takt.Shared.Options;
 using Takt.Infrastructure.Extensions;
@@ -154,9 +155,23 @@ try
     builder.Services.Configure<TaktSystemOptions>(
         builder.Configuration.GetSection(TaktSystemOptions.SectionName));
 
+    if (string.IsNullOrWhiteSpace(builder.Configuration[$"{TaktEmailOptions.GeneralSectionPath}:TemplatesPath"]))
+    {
+        builder.Configuration[$"{TaktEmailOptions.GeneralSectionPath}:TemplatesPath"] = Path.Combine(
+            builder.Environment.ContentRootPath,
+            "wwwroot",
+            "Email",
+            "Templates");
+    }
+
     var emailOptions = builder.Configuration.RequireEmail();
+    // 其余场景（密码更新、工作流）启动期一并校验，避免首次发信才暴露配置错误
+    builder.Configuration.RequireEmail(TaktEmailProfiles.PasswordUpdate);
+    builder.Configuration.RequireEmail(TaktEmailProfiles.Workflow);
+    builder.Configuration.RequireEmail(TaktEmailProfiles.EngineeringChange);
+    builder.Configuration.RequireEmail(TaktEmailProfiles.Meeting);
     builder.Services.Configure<TaktEmailOptions>(
-        builder.Configuration.GetSection(TaktEmailOptions.SectionName));
+        builder.Configuration.GetSection(TaktEmailOptions.GeneralSectionPath));
 
     TaktLogger.Information(
         "  ✓ 认证/账户锁定/系统/邮件配置已绑定校验 - Token有效期: {AccessHours}h, 账户锁定: {AccountLockEnabled}, 环境: {SystemEnv}",

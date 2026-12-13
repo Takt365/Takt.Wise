@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/sales/quotation/components -->
 <!-- 文件名称：QuotationItemPanel.vue -->
-<!-- 功能描述：销售报价下栏 Product CRUD；选中成品行后展示 Header→Product→Component/Operation/Mold 关联；成本汇总落在 Product -->
+<!-- 功能描述：销售报价下栏 Product CRUD；选中成品行后展示 Header→Product→Component/Operation/Tooling 关联；成本汇总落在 Product -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -102,7 +102,7 @@
       </TaktSingleTable>
       </div>
     </div>
-    <!-- ========== 下层：Product→Component / Operation / Mold（汇总在 Product） ========== -->
+    <!-- ========== 下层：Product→Component / Operation / Tooling（汇总在 Product） ========== -->
     <div class="quotation-item-panel__assoc mt-2 flex min-h-[260px] flex-1 flex-col overflow-hidden border-t border-border pt-2">
       <div class="mb-1 shrink-0 text-xs font-medium text-text-secondary">
         {{ t('logistics.sales.quotation.page.assocSectionTitle') }}
@@ -222,14 +222,14 @@
               />
             </a-tab-pane>
             <a-tab-pane
-              key="molds"
-              :tab="`${t('logistics.sales.quotation.page.tabMolds')} (${activeMoldDrafts.length})`"
+              key="toolings"
+              :tab="`${t('logistics.sales.quotation.page.tabToolings')} (${activeToolingDrafts.length})`"
             >
               <div class="mb-2 flex flex-wrap gap-2">
                 <a-button
                   v-permission="'logistics:sales:quotation:update'"
                   size="small"
-                  @click="handleAddMoldRow(selecmedRow!)"
+                  @click="handleAddToolingRow(selecmedRow!)"
                 >
                   {{ t('common.page.button.create') }}
                 </a-button>
@@ -237,41 +237,41 @@
                   v-permission="'logistics:sales:quotation:update'"
                   type="primary"
                   size="small"
-                  :loading="!!moldSavingMap[activeProductId]"
-                  @click="handleSaveMolds(selecmedRow!)"
+                  :loading="!!toolingSavingMap[activeProductId]"
+                  @click="handleSaveToolings(selecmedRow!)"
                 >
-                  {{ t('logistics.sales.quotation.page.saveMolds') }}
+                  {{ t('logistics.sales.quotation.page.saveToolings') }}
                 </a-button>
               </div>
               <a-table
-                v-if="(activeMoldDrafts ?? []).length > 0"
+                v-if="(activeToolingDrafts ?? []).length > 0"
                 size="small"
                 bordered
                 :pagination="false"
                 :scroll="{ x: 1200, y: 220 }"
-                :row-key="(r: MoldEditRow) => r.clientKey"
-                :columns="moldColumns"
-                :data-source="activeMoldDrafts"
+                :row-key="(r: ToolingEditRow) => r.clientKey"
+                :columns="toolingColumns"
+                :data-source="activeToolingDrafts"
               >
-                <template #bodyCell="{ column, record: moldRow, index }">
+                <template #bodyCell="{ column, record: toolingRow, index }">
                   <template v-if="column.key === 'lineNumber'">
-                    {{ moldRow.lineNumber }}
+                    {{ toolingRow.lineNumber }}
                   </template>
-                  <template v-else-if="column.key === 'moldCode'">
+                  <template v-else-if="column.key === 'toolingCode'">
                     <a-input
-                      v-model:value="moldRow.moldCode"
+                      v-model:value="toolingRow.toolingCode"
                       :maxlength="40"
                       allow-clear
                     />
                   </template>
-                  <template v-else-if="column.key === 'moldDescription'">
+                  <template v-else-if="column.key === 'toolingDescription'">
                     <a-input
-                      v-model:value="moldRow.moldDescription"
+                      v-model:value="toolingRow.toolingDescription"
                       :maxlength="70"
                       allow-clear
                     />
                   </template>
-                  <template v-else-if="column.key === 'moldQuantity'">
+                  <template v-else-if="column.key === 'toolingQuantity'">
                     <a-input-number
                       :value="1"
                       :precision="0"
@@ -279,17 +279,17 @@
                       disabled
                     />
                   </template>
-                  <template v-else-if="column.key === 'moldUnitPrice'">
+                  <template v-else-if="column.key === 'toolingUnitPrice'">
                     <a-input-number
-                      v-model:value="moldRow.moldUnitPrice"
+                      v-model:value="toolingRow.toolingUnitPrice"
                       :min="0"
                       :precision="5"
                       style="width: 100%"
                     />
                   </template>
-                  <template v-else-if="column.key === 'moldAmount'">
+                  <template v-else-if="column.key === 'toolingAmount'">
                     <a-input-number
-                      v-model:value="moldRow.moldAmount"
+                      v-model:value="toolingRow.toolingAmount"
                       :min="0"
                       :precision="5"
                       style="width: 100%"
@@ -297,15 +297,15 @@
                   </template>
                   <template v-else-if="column.key === 'amortizationQuantity'">
                     <a-input-number
-                      v-model:value="moldRow.amortizationQuantity"
+                      v-model:value="toolingRow.amortizationQuantity"
                       :min="0"
                       :precision="5"
                       style="width: 100%"
                     />
                   </template>
-                  <template v-else-if="column.key === 'unitMoldCost'">
+                  <template v-else-if="column.key === 'unitToolingCost'">
                     <a-input-number
-                      v-model:value="moldRow.unitMoldCost"
+                      v-model:value="toolingRow.unitToolingCost"
                       :min="0"
                       :precision="5"
                       style="width: 100%"
@@ -319,7 +319,7 @@
                             v-permission="'logistics:sales:quotation:update'"
                             class="takt-button-delete"
                             type="text"
-                            @click="handleRemoveMoldRow(selecmedRow!, index)"
+                            @click="handleRemoveToolingRow(selecmedRow!, index)"
                           >
                             <template #icon>
                               <RiDeleteBinLine />
@@ -333,7 +333,7 @@
               </a-table>
               <a-empty
                 v-else
-                :description="t('logistics.sales.quotation.page.moldsEmpty')"
+                :description="t('logistics.sales.quotation.page.toolingsEmpty')"
               />
             </a-tab-pane>
           </a-tabs>
@@ -373,16 +373,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('salesQuotationCode')">
       <a-form-item :label="pi.queryLabel('salesQuotationCode')">
         <a-input
@@ -622,25 +612,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -681,6 +659,28 @@
             show-count
             :maxlength="400"
             allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
         />
       </a-form-item>
       </div>
@@ -763,26 +763,26 @@ import {
 import {
   getSalesQuotationComponentsByProductId,
   getSalesQuotationOperationsByProductId,
-  getSalesQuotationMoldsByProductId,
+  getSalesQuotationToolingsByProductId,
   updateSalesQuotationProductProfitRate,
-  saveSalesQuotationMolds,
+  saveSalesQuotationToolings,
 } from '@/api/logistics/sales/quotationHeader.api'
 import type { SalesQuotationProduct, SalesQuotationProductQuery } from '@/types/logistics/sales/quotationProduct.types'
 import type { SalesQuotationComponent } from '@/types/logistics/sales/quotationComponent.types'
 import type { SalesQuotationOperation } from '@/types/logistics/sales/quotationOperation.types'
-import type { SalesQuotationMold } from '@/types/logistics/sales/quotationMold.types'
+import type { SalesQuotationTooling } from '@/types/logistics/sales/quotationTooling.types'
 
-/** 模具明细编辑行（含临时 clientKey） */
-type MoldEditRow = {
+/** 模具装备明细编辑行（含临时 clientKey） */
+type ToolingEditRow = {
   clientKey: string
   lineNumber: number
-  moldCode: string
-  moldDescription?: string
-  moldQuantity: number
-  moldUnitPrice: number
-  moldAmount: number
+  toolingCode: string
+  toolingDescription?: string
+  toolingQuantity: number
+  toolingUnitPrice: number
+  toolingAmount: number
   amortizationQuantity: number
-  unitMoldCost: number
+  unitToolingCost: number
 }
 
 import {
@@ -809,22 +809,22 @@ const searchPlaceholder = computed(
 
 const loading = ref(false)
 
-/** 关联区当前 Tab（Component / Operation / Mold） */
+/** 关联区当前 Tab（Component / Operation / Tooling） */
 const assocActiveTab = ref('components')
 /** 成品/半成品行 → BOM 构成明细缓存（Product→Component） */
 const expandedComponentMap = reactive<Record<string, SalesQuotationComponent[]>>({})
 /** 成品/半成品行 → 工序快照缓存（Product→Operation） */
 const expandedOperationMap = reactive<Record<string, SalesQuotationOperation[]>>({})
-/** 成品/半成品行 → 模具明细草稿（Product→Mold，可维护） */
-const expandedMoldDraftMap = reactive<Record<string, MoldEditRow[]>>({})
+/** 成品/半成品行 → 模具装备明细草稿（Product→Tooling，可维护） */
+const expandedToolingDraftMap = reactive<Record<string, ToolingEditRow[]>>({})
 /** 成品/半成品行 → 关联明细 loading */
 const expandedDetailLoadingMap = reactive<Record<string, boolean>>({})
 /** 成品/半成品行 → 利润率草稿 */
 const profitRateDraftMap = reactive<Record<string, number>>({})
 /** 成品/半成品行 → 保存利润率 loading */
 const profitRateSavingMap = reactive<Record<string, boolean>>({})
-/** 成品/半成品行 → 保存模具 loading */
-const moldSavingMap = reactive<Record<string, boolean>>({})
+/** 成品/半成品行 → 保存模具装备 loading */
+const toolingSavingMap = reactive<Record<string, boolean>>({})
 
 /** BOM 构成展开表列 */
 const componentColumns = computed<TableColumnsType>(() => [
@@ -1014,8 +1014,8 @@ const operationColumns = computed<TableColumnsType>(() => [
   },
 ])
 
-/** 模具明细列 */
-const moldColumns = computed<TableColumnsType>(() => [
+/** 模具装备明细列 */
+const toolingColumns = computed<TableColumnsType>(() => [
   {
     title: pi.label('lineNumber'),
     dataIndex: 'lineNumber',
@@ -1023,33 +1023,33 @@ const moldColumns = computed<TableColumnsType>(() => [
     width: 80,
   },
   {
-    title: t('logistics.sales.quotation.page.moldCode'),
-    dataIndex: 'moldCode',
-    key: 'moldCode',
+    title: t('logistics.sales.quotation.page.toolingCode'),
+    dataIndex: 'toolingCode',
+    key: 'toolingCode',
     width: 140,
   },
   {
-    title: t('logistics.sales.quotation.page.moldDescription'),
-    dataIndex: 'moldDescription',
-    key: 'moldDescription',
+    title: t('logistics.sales.quotation.page.toolingDescription'),
+    dataIndex: 'toolingDescription',
+    key: 'toolingDescription',
     width: 160,
   },
   {
-    title: t('logistics.sales.quotation.page.moldQuantity'),
-    dataIndex: 'moldQuantity',
-    key: 'moldQuantity',
+    title: t('logistics.sales.quotation.page.toolingQuantity'),
+    dataIndex: 'toolingQuantity',
+    key: 'toolingQuantity',
     width: 110,
   },
   {
-    title: t('logistics.sales.quotation.page.moldUnitPrice'),
-    dataIndex: 'moldUnitPrice',
-    key: 'moldUnitPrice',
+    title: t('logistics.sales.quotation.page.toolingUnitPrice'),
+    dataIndex: 'toolingUnitPrice',
+    key: 'toolingUnitPrice',
     width: 110,
   },
   {
-    title: t('logistics.sales.quotation.page.moldAmount'),
-    dataIndex: 'moldAmount',
-    key: 'moldAmount',
+    title: t('logistics.sales.quotation.page.toolingAmount'),
+    dataIndex: 'toolingAmount',
+    key: 'toolingAmount',
     width: 110,
   },
   {
@@ -1059,9 +1059,9 @@ const moldColumns = computed<TableColumnsType>(() => [
     width: 120,
   },
   {
-    title: t('logistics.sales.quotation.page.unitMoldCost'),
-    dataIndex: 'unitMoldCost',
-    key: 'unitMoldCost',
+    title: t('logistics.sales.quotation.page.unitToolingCost'),
+    dataIndex: 'unitToolingCost',
+    key: 'unitToolingCost',
     width: 120,
   },
   {
@@ -1073,7 +1073,7 @@ const moldColumns = computed<TableColumnsType>(() => [
 ])
 
 /**
- * 按成品行懒加载 Product→Component/Operation/Mold 关联（对齐领域导航）
+ * 按成品行懒加载 Product→Component/Operation/Tooling 关联（对齐领域导航）
  * @param record 成品/半成品行
  * @param force 是否强制刷新缓存
  */
@@ -1090,14 +1090,14 @@ async function loadProductAssociations(
   }
   expandedDetailLoadingMap[lineId] = true
   try {
-    const [components, operations, molds] = await Promise.all([
+    const [components, operations, toolings] = await Promise.all([
       getSalesQuotationComponentsByProductId(lineId),
       getSalesQuotationOperationsByProductId(lineId),
-      getSalesQuotationMoldsByProductId(lineId),
+      getSalesQuotationToolingsByProductId(lineId),
     ])
     expandedComponentMap[lineId] = components
     expandedOperationMap[lineId] = operations
-    expandedMoldDraftMap[lineId] = molds.map((m, idx) => mapMoldToEditRow(m, idx))
+    expandedToolingDraftMap[lineId] = toolings.map((m, idx) => mapToolingToEditRow(m, idx))
     profitRateDraftMap[lineId] = Number((record as SalesQuotationProduct).profitRate ?? 0)
   } finally {
     expandedDetailLoadingMap[lineId] = false
@@ -1105,32 +1105,32 @@ async function loadProductAssociations(
 }
 
 /**
- * 模具实体映射为编辑行
- * @param mold 模具明细
+ * 模具装备实体映射为编辑行
+ * @param tooling 模具装备明细
  * @param index 序号
- * @returns {MoldEditRow}
+ * @returns {ToolingEditRow}
  */
-function mapMoldToEditRow(mold: SalesQuotationMold, index: number): MoldEditRow {
-  const row: MoldEditRow = {
-    clientKey: String(mold.salesQuotationMoldId || `mold-${index}`),
-    lineNumber: Number(mold.lineNumber ?? 0) || (index + 1) * 10,
-    moldCode: mold.moldCode ?? '',
-    moldDescription: mold.moldDescription,
-    moldQuantity: 1,
-    moldUnitPrice: clampMoldPrice(mold.moldUnitPrice),
-    moldAmount: clampMoldPrice(mold.moldAmount),
-    amortizationQuantity: clampMoldPrice(mold.amortizationQuantity),
-    unitMoldCost: clampMoldPrice(mold.unitMoldCost),
+function mapToolingToEditRow(tooling: SalesQuotationTooling, index: number): ToolingEditRow {
+  const row: ToolingEditRow = {
+    clientKey: String(tooling.salesQuotationToolingId || `tooling-${index}`),
+    lineNumber: Number(tooling.lineNumber ?? 0) || (index + 1) * 10,
+    toolingCode: tooling.toolingCode ?? '',
+    toolingDescription: tooling.toolingDescription,
+    toolingQuantity: 1,
+    toolingUnitPrice: clampToolingPrice(tooling.toolingUnitPrice),
+    toolingAmount: clampToolingPrice(tooling.toolingAmount),
+    amortizationQuantity: clampToolingPrice(tooling.amortizationQuantity),
+    unitToolingCost: clampToolingPrice(tooling.unitToolingCost),
   }
   return row
 }
 
 /**
- * 模具价格与分摊产量不允许负数
+ * 模具装备价格与分摊产量不允许负数
  * @param value 输入值
  * @returns {number} 不小于 0 的数值
  */
-function clampMoldPrice(value: unknown): number {
+function clampToolingPrice(value: unknown): number {
   const num = Number(value ?? 0)
   if (!Number.isFinite(num) || num < 0) {
     return 0
@@ -1139,74 +1139,74 @@ function clampMoldPrice(value: unknown): number {
 }
 
 /**
- * 新增模具编辑行
+ * 新增模具装备编辑行
  * @param record 成品行
  */
-function handleAddMoldRow(record: SalesQuotationProduct | Record<string, unknown>): void {
+function handleAddToolingRow(record: SalesQuotationProduct | Record<string, unknown>): void {
   const lineId = getSalesQuotationProductId(record)
   if (!lineId) {
     return
   }
-  const list = expandedMoldDraftMap[lineId] ?? []
+  const list = expandedToolingDraftMap[lineId] ?? []
   const maxLine = list.reduce((max, row) => Math.max(max, Number(row.lineNumber ?? 0) || 0), 0)
   list.push({
     clientKey: `client-${Date.now()}-${list.length}`,
     lineNumber: maxLine > 0 ? maxLine + 10 : 10,
-    moldCode: '',
-    moldDescription: '',
-    moldQuantity: 1,
-    moldUnitPrice: 0,
-    moldAmount: 0,
+    toolingCode: '',
+    toolingDescription: '',
+    toolingQuantity: 1,
+    toolingUnitPrice: 0,
+    toolingAmount: 0,
     amortizationQuantity: 0,
-    unitMoldCost: 0,
+    unitToolingCost: 0,
   })
-  expandedMoldDraftMap[lineId] = [...list]
+  expandedToolingDraftMap[lineId] = [...list]
 }
 
 /**
- * 删除模具编辑行
+ * 删除模具装备编辑行
  * @param record 成品行
  * @param index 行下标
  */
-function handleRemoveMoldRow(record: SalesQuotationProduct | Record<string, unknown>, index: number): void {
+function handleRemoveToolingRow(record: SalesQuotationProduct | Record<string, unknown>, index: number): void {
   const lineId = getSalesQuotationProductId(record)
   if (!lineId) {
     return
   }
-  const list = [...(expandedMoldDraftMap[lineId] ?? [])]
+  const list = [...(expandedToolingDraftMap[lineId] ?? [])]
   list.splice(index, 1)
-  expandedMoldDraftMap[lineId] = list
+  expandedToolingDraftMap[lineId] = list
 }
 
 /**
- * 保存模具明细并触发重算
+ * 保存模具装备明细并触发重算
  * @param record 成品行
  */
-async function handleSaveMolds(record: SalesQuotationProduct | Record<string, unknown>): Promise<void> {
+async function handleSaveToolings(record: SalesQuotationProduct | Record<string, unknown>): Promise<void> {
   const lineId = getSalesQuotationProductId(record)
   if (!lineId) {
     return
   }
-  const items = (expandedMoldDraftMap[lineId] ?? []).map((row) => ({
+  const items = (expandedToolingDraftMap[lineId] ?? []).map((row) => ({
     lineNumber: Number(row.lineNumber ?? 0) || 0,
-    moldCode: (row.moldCode ?? '').trim(),
-    moldDescription: row.moldDescription,
-    moldQuantity: 1,
-    moldUnitPrice: clampMoldPrice(row.moldUnitPrice),
-    moldAmount: clampMoldPrice(row.moldAmount),
-    amortizationQuantity: clampMoldPrice(row.amortizationQuantity),
-    unitMoldCost: clampMoldPrice(row.unitMoldCost),
+    toolingCode: (row.toolingCode ?? '').trim(),
+    toolingDescription: row.toolingDescription,
+    toolingQuantity: 1,
+    toolingUnitPrice: clampToolingPrice(row.toolingUnitPrice),
+    toolingAmount: clampToolingPrice(row.toolingAmount),
+    amortizationQuantity: clampToolingPrice(row.amortizationQuantity),
+    unitToolingCost: clampToolingPrice(row.unitToolingCost),
   }))
-  moldSavingMap[lineId] = true
+  toolingSavingMap[lineId] = true
   try {
-    await saveSalesQuotationMolds({
+    await saveSalesQuotationToolings({
       salesQuotationProductId: lineId,
       items,
     })
-    message.success(t('logistics.sales.quotation.page.saveMoldsSuccess'))
+    message.success(t('logistics.sales.quotation.page.saveToolingsSuccess'))
     delete expandedComponentMap[lineId]
     delete expandedOperationMap[lineId]
-    delete expandedMoldDraftMap[lineId]
+    delete expandedToolingDraftMap[lineId]
     await loadData()
     const refreshed = dataSource.value.find((row) => getSalesQuotationProductId(row) === lineId)
     if (refreshed) {
@@ -1214,7 +1214,7 @@ async function handleSaveMolds(record: SalesQuotationProduct | Record<string, un
       await loadProductAssociations(refreshed, true)
     }
   } finally {
-    moldSavingMap[lineId] = false
+    toolingSavingMap[lineId] = false
   }
 }
 
@@ -1237,7 +1237,7 @@ async function handleSaveProfitRate(record: SalesQuotationProduct | Record<strin
     message.success(t('logistics.sales.quotation.page.costRecalculateSuccess'))
     delete expandedComponentMap[lineId]
     delete expandedOperationMap[lineId]
-    delete expandedMoldDraftMap[lineId]
+    delete expandedToolingDraftMap[lineId]
     await loadData()
     const refreshed = dataSource.value.find((row) => getSalesQuotationProductId(row) === lineId)
     if (refreshed) {
@@ -1451,8 +1451,8 @@ const activeProductId = computed(() => (selecmedRow.value ? getSalesQuotationPro
 const activeComponents = computed(() => (activeProductId.value ? (expandedComponentMap[activeProductId.value] ?? []) : []))
 /** 当前 Product→Operation */
 const activeOperations = computed(() => (activeProductId.value ? (expandedOperationMap[activeProductId.value] ?? []) : []))
-/** 当前 Product→Mold 草稿 */
-const activeMoldDrafts = computed(() => (activeProductId.value ? (expandedMoldDraftMap[activeProductId.value] ?? []) : []))
+/** 当前 Product→Tooling 草稿 */
+const activeToolingDrafts = computed(() => (activeProductId.value ? (expandedToolingDraftMap[activeProductId.value] ?? []) : []))
 
 function getSalesQuotationProductField(record: SalesQuotationProduct | Record<string, unknown>, field: string): unknown {
   return (record as SalesQuotationProduct)?.[field as keyof SalesQuotationProduct]
@@ -1721,14 +1721,14 @@ const columns = computed<TableColumnsType>(() => [
       String(getSalesQuotationProductField(record, 'customsCost') ?? ''),
   },
   {
-    title: pi.label('moldCost'),
-    dataIndex: 'moldCost',
-    key: 'moldCost',
+    title: pi.label('toolingCost'),
+    dataIndex: 'toolingCost',
+    key: 'toolingCost',
     width: 110,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: SalesQuotationProduct }) =>
-      String(getSalesQuotationProductField(record, 'moldCost') ?? ''),
+      String(getSalesQuotationProductField(record, 'toolingCost') ?? ''),
   },
   {
     title: pi.label('developmentCost'),
@@ -2245,7 +2245,7 @@ function buildListQuery(overrides?: Partial<SalesQuotationProductQuery>): SalesQ
   return query
 }
 
-/** 清空 Product 关联缓存（Component/Operation/Mold） */
+/** 清空 Product 关联缓存（Component/Operation/Tooling） */
 function clearExpandedComponentCaches(): void {
   Object.keys(expandedComponentMap).forEach((k) => {
     delete expandedComponentMap[k]
@@ -2253,8 +2253,8 @@ function clearExpandedComponentCaches(): void {
   Object.keys(expandedOperationMap).forEach((k) => {
     delete expandedOperationMap[k]
   })
-  Object.keys(expandedMoldDraftMap).forEach((k) => {
-    delete expandedMoldDraftMap[k]
+  Object.keys(expandedToolingDraftMap).forEach((k) => {
+    delete expandedToolingDraftMap[k]
   })
   Object.keys(expandedDetailLoadingMap).forEach((k) => {
     delete expandedDetailLoadingMap[k]
@@ -2265,8 +2265,8 @@ function clearExpandedComponentCaches(): void {
   Object.keys(profitRateSavingMap).forEach((k) => {
     delete profitRateSavingMap[k]
   })
-  Object.keys(moldSavingMap).forEach((k) => {
-    delete moldSavingMap[k]
+  Object.keys(toolingSavingMap).forEach((k) => {
+    delete toolingSavingMap[k]
   })
 }
 

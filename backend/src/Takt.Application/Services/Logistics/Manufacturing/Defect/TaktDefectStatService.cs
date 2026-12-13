@@ -48,37 +48,70 @@ public class TaktDefectStatService : TaktServiceBase, ITaktDefectStatService
         _db = db;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 当前页签工厂
+    /// </summary>
+    /// <param name="statTab">页签</param>
+    /// <param name="keyword">关键字</param>
+    /// <returns>选项</returns>
     public Task<List<TaktSelectOption>> GetDefectStatPlantOptionsAsync(string? statTab, string? keyword = null)
     {
         return DistinctAsync(statTab, null, keyword, "plant");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 当前页签工单
+    /// </summary>
+    /// <param name="statTab">页签</param>
+    /// <param name="plantCode">工厂</param>
+    /// <param name="keyword">关键字</param>
+    /// <returns>选项</returns>
     public Task<List<TaktSelectOption>> GetDefectStatOrderOptionsAsync(string? statTab, string? plantCode, string? keyword = null)
     {
         return DistinctAsync(statTab, plantCode, keyword, "order");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 当前页签批次
+    /// </summary>
+    /// <param name="statTab">页签</param>
+    /// <param name="plantCode">工厂</param>
+    /// <param name="keyword">关键字</param>
+    /// <returns>选项</returns>
     public Task<List<TaktSelectOption>> GetDefectStatBatchOptionsAsync(string? statTab, string? plantCode, string? keyword = null)
     {
         return DistinctAsync(statTab, plantCode, keyword, "batch");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 当前页签机种
+    /// </summary>
+    /// <param name="statTab">页签</param>
+    /// <param name="plantCode">工厂</param>
+    /// <param name="keyword">关键字</param>
+    /// <returns>选项</returns>
     public Task<List<TaktSelectOption>> GetDefectStatModelOptionsAsync(string? statTab, string? plantCode, string? keyword = null)
     {
         return DistinctAsync(statTab, plantCode, keyword, "model");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 当前页签物料
+    /// </summary>
+    /// <param name="statTab">页签</param>
+    /// <param name="plantCode">工厂</param>
+    /// <param name="keyword">关键字</param>
+    /// <returns>选项</returns>
     public Task<List<TaktSelectOption>> GetDefectStatMaterialOptionsAsync(string? statTab, string? plantCode, string? keyword = null)
     {
         return DistinctAsync(statTab, plantCode, keyword, "material");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 分页查询
+    /// </summary>
+    /// <param name="queryDto">查询</param>
+    /// <returns>结果</returns>
     public async Task<TaktDefectOrderStatResultDto> GetDefectStatListAsync(TaktDefectOrderStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
@@ -94,7 +127,13 @@ public class TaktDefectStatService : TaktServiceBase, ITaktDefectStatService
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导出
+    /// </summary>
+    /// <param name="query">查询</param>
+    /// <param name="sheetName">工作表</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportDefectStatAsync(
         TaktDefectOrderStatQueryDto query,
         string? sheetName = null,

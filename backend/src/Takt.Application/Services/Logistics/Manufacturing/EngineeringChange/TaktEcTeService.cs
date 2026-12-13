@@ -419,7 +419,7 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
     public async Task<(string fileName, byte[] content)> GetEcTeTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEcTeTemplateDto>(
-            sheetName ?? "设变技术课主导入模板",
+            sheetName ?? "EcTeTpl",
             fileName ?? "设变技术课主导入模板.xlsx");
     }
 
@@ -434,7 +434,7 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEcTeImportDto>(fileStream, sheetName ?? "设变技术课主导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEcTeImportDto>(fileStream, sheetName ?? "EcTeTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -486,13 +486,13 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEcTeExportDto>(),
-                sheetName ?? "设变技术课主数据",
+                sheetName ?? "EcTe",
                 fileName ?? "设变技术课主导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEcTeExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "设变技术课主数据",
+            sheetName ?? "EcTe",
             fileName ?? "设变技术课主导出.xlsx");
     }
 
@@ -1482,7 +1482,7 @@ public class TaktEcTeService : TaktServiceBase, ITaktEcTeService
             EcTitle = sourceEcHeader.SourceTitle,
             EcContent = sourceEcHeader.SourceEcContent,
             EcLeader = string.Empty,
-            EcLossAmount = sourceEcHeader.SourceUnitCost + sourceEcHeader.SourceMoldModificationCost,
+            EcLossAmount = sourceEcHeader.SourceUnitCost + sourceEcHeader.SourceToolingModificationCost,
             EcImplScope = TaktEcScopeConstants.AllDestination,
             EcControlScope = TaktEcControlScopeConstants.ByFinishedProduct,
             EcEntryDate = entryDate,

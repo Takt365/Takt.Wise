@@ -14,9 +14,13 @@ using System.Linq.Expressions;
 using Mapster;
 using SqlSugar;
 using Takt.Application.Dtos.Accounting.Financial;
+using Takt.Application.Services.Workflow.FlowEngine;
+using Takt.Application.Services.Workflow.FlowEngine.Business;
 using Takt.Domain.Entities.Accounting.Financial;
+using Takt.Domain.Entities.Workflow;
 using Takt.Domain.Interfaces;
 using Takt.Domain.Repositories;
+using Takt.Shared.Enums;
 using Takt.Shared.Exceptions;
 using Takt.Shared.Helpers;
 using Takt.Shared.Models;
@@ -29,8 +33,14 @@ namespace Takt.Application.Services.Accounting.Financial;
 /// </summary>
 public class TaktExpenseHeaderService : TaktServiceBase, ITaktExpenseHeaderService
 {
+    private const string ExpenseRelatedTableName = "takt_accounting_financial_expense_header";
+    private const string ExpenseProcessKey = "Expense";
+
     private readonly ITaktApprovalRepository<TaktExpenseHeader> _expenseRepository;
     private readonly ITaktCompanyRepository<TaktExpenseLine> _expenseLineRepository;
+    private readonly ITaktCompanyRepository<TaktFlowInstance> _flowInstanceRepository;
+    private readonly TaktApprovalFlowSubmitService _approvalFlowSubmitService;
+    private readonly ITaktFlowEngineService _flowEngineService;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
@@ -39,6 +49,9 @@ public class TaktExpenseHeaderService : TaktServiceBase, ITaktExpenseHeaderServi
     /// </summary>
     /// <param name="expenseRepository">费用单仓储</param>
     /// <param name="expenseLineRepository">ExpenseLine仓储</param>
+    /// <param name="flowInstanceRepository">流程实例仓储</param>
+    /// <param name="approvalFlowSubmitService">按表提交审批</param>
+    /// <param name="flowEngineService">流程引擎</param>
     /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="userContext">用户上下文</param>
@@ -46,6 +59,9 @@ public class TaktExpenseHeaderService : TaktServiceBase, ITaktExpenseHeaderServi
     public TaktExpenseHeaderService(
         ITaktApprovalRepository<TaktExpenseHeader> expenseRepository,
         ITaktCompanyRepository<TaktExpenseLine> expenseLineRepository,
+        ITaktCompanyRepository<TaktFlowInstance> flowInstanceRepository,
+        TaktApprovalFlowSubmitService approvalFlowSubmitService,
+        ITaktFlowEngineService flowEngineService,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
@@ -54,6 +70,9 @@ public class TaktExpenseHeaderService : TaktServiceBase, ITaktExpenseHeaderServi
     {
         _expenseRepository = expenseRepository;
         _expenseLineRepository = expenseLineRepository;
+        _flowInstanceRepository = flowInstanceRepository;
+        _approvalFlowSubmitService = approvalFlowSubmitService;
+        _flowEngineService = flowEngineService;
         _lineNumberGenerator = lineNumberGenerator;
         _uniqueValidator = uniqueValidator;
     }
@@ -154,6 +173,11 @@ public class TaktExpenseHeaderService : TaktServiceBase, ITaktExpenseHeaderServi
         {
             throw new TaktBusinessException("费用单不存在");
         }
+        if (entity.ApprovalStatus == (int)TaktApprovalStatus.InProgress
+            || entity.ApprovalStatus == (int)TaktApprovalStatus.Approved)
+        {
+            throw new TaktBusinessException("审批中或已通过的费用单不可修改，请先撤回或新建");
+        }
         dto.Adapt(entity);
         var isUnique_ix_expense_code_unique = await _uniqueValidator.IsUniqueAsync(
             _expenseRepository,
@@ -232,7 +256,7 @@ public class TaktExpenseHeaderService : TaktServiceBase, ITaktExpenseHeaderServi
     public async Task<(string fileName, byte[] content)> GetExpenseHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktExpenseHeaderTemplateDto>(
-            sheetName ?? "费用单导入模板",
+            sheetName ?? "ExpenseHeaderTpl",
             fileName ?? "费用单导入模板.xlsx");
     }
 
@@ -247,7 +271,7 @@ public class TaktExpenseHeaderService : TaktServiceBase, ITaktExpenseHeaderServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktExpenseHeaderImportDto>(fileStream, sheetName ?? "费用单导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktExpenseHeaderImportDto>(fileStream, sheetName ?? "ExpenseHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -297,7 +321,7 @@ public class TaktExpenseHeaderService : TaktServiceBase, ITaktExpenseHeaderServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktExpenseHeaderExportDto>(),
-                sheetName ?? "费用单数据",
+                sheetName ?? "ExpenseHeader",
                 fileName ?? "费用单导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -306,13 +330,13 @@ public class TaktExpenseHeaderService : TaktServiceBase, ITaktExpenseHeaderServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktExpenseHeaderExportDto>(),
-                sheetName ?? "费用单数据",
+                sheetName ?? "ExpenseHeader",
                 fileName ?? "费用单导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktExpenseHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "费用单数据",
+            sheetName ?? "ExpenseHeader",
             fileName ?? "费用单导出.xlsx");
     }
 
@@ -827,5 +851,71 @@ public class TaktExpenseHeaderService : TaktServiceBase, ITaktExpenseHeaderServi
             return true;
         }
         return false;
+    }
+
+    /// <summary>
+    /// 提交费用单审批（ProcessKey=Expense）
+    /// </summary>
+    /// <param name="id">费用单主键</param>
+    /// <returns>提交后的费用单 DTO</returns>
+    public async Task<TaktExpenseHeaderDto> SubmitExpenseHeaderForApprovalAsync(long id)
+    {
+        EnsureThreeLayerContext();
+        var entity = await _expenseRepository.GetByIdAsync(id);
+        if (entity == null || entity.TenantCode != CurrentTenantCode || entity.CompanyCode != CurrentCompanyCode)
+        {
+            throw new TaktBusinessException("费用单不存在");
+        }
+        if (entity.ApprovalStatus == (int)TaktApprovalStatus.InProgress)
+        {
+            throw new TaktBusinessException("费用单审批中，请勿重复提交");
+        }
+        if (entity.ApprovalStatus == (int)TaktApprovalStatus.Approved)
+        {
+            throw new TaktBusinessException("费用单已审批通过");
+        }
+        var lines = await _expenseLineRepository.GetListAsync(x =>
+            x.ExpenseHeaderId == id && x.IsObsolete == 0);
+        if (lines == null || lines.Count == 0)
+        {
+            throw new TaktBusinessException("请先维护费用明细后再提交审批");
+        }
+        // 状态/FlowInstanceId 由引擎 OnFlowStartedAsync 通用回写（RelatedFormField.business）
+        await _approvalFlowSubmitService.SubmitForApprovalByTableAsync(
+            ExpenseRelatedTableName,
+            id,
+            ExpenseProcessKey);
+        return await GetExpenseHeaderByIdAsync(id) ?? throw new TaktBusinessException("费用单不存在");
+    }
+
+    /// <summary>
+    /// 撤回费用单审批（运行中 → 草稿）
+    /// </summary>
+    /// <param name="id">费用单主键</param>
+    /// <returns>撤回后的费用单 DTO</returns>
+    public async Task<TaktExpenseHeaderDto> WithdrawExpenseHeaderAsync(long id)
+    {
+        EnsureThreeLayerContext();
+        var entity = await _expenseRepository.GetByIdAsync(id);
+        if (entity == null || entity.TenantCode != CurrentTenantCode || entity.CompanyCode != CurrentCompanyCode)
+        {
+            throw new TaktBusinessException("费用单不存在");
+        }
+        if (!entity.FlowInstanceId.HasValue || entity.FlowInstanceId.Value <= 0)
+        {
+            throw new TaktBusinessException("未关联流程实例，无法撤回");
+        }
+        if (entity.ApprovalStatus != (int)TaktApprovalStatus.InProgress)
+        {
+            throw new TaktBusinessException("仅审批中的费用单可撤回");
+        }
+        var instance = await _flowInstanceRepository.GetByIdAsync(entity.FlowInstanceId.Value);
+        if (instance == null || instance.TenantCode != CurrentTenantCode || instance.CompanyCode != CurrentCompanyCode)
+        {
+            throw new TaktBusinessException("流程实例不存在");
+        }
+        // ApprovalStatus/expense_status 由引擎 OnFlowWithdrawnToDraftAsync 通用回写
+        await _flowEngineService.RevokeFlowInstanceAsync(instance.InstanceCode);
+        return await GetExpenseHeaderByIdAsync(id) ?? throw new TaktBusinessException("费用单不存在");
     }
 }

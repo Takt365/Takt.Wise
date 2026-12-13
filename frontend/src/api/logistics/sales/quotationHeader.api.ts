@@ -30,9 +30,9 @@ import type {
 import type { SalesQuotationComponent } from '@/types/logistics/sales/quotationComponent.types';
 import type { SalesQuotationOperation } from '@/types/logistics/sales/quotationOperation.types';
 import type {
-  SalesQuotationMold,
-  SalesQuotationMoldSave,
-} from '@/types/logistics/sales/quotationMold.types';
+  SalesQuotationTooling,
+  SalesQuotationToolingSave,
+} from '@/types/logistics/sales/quotationTooling.types';
 
 /**
  * API 路径前缀（相对 request baseURL，对应后端 [controller]）
@@ -138,25 +138,25 @@ export function getSalesQuotationOperationsByProductId(productId: string): Promi
 }
 
 /**
- * 按工厂物料预览上月 BOM 构成、标准工时与模具清单
+ * 按工厂物料预览上月 BOM 构成、标准工时与模具装备清单
  * @param params 物料、工厂与费率
  * @param params.materialCode 物料编码
  * @param params.plantCode 工厂代码
  * @param params.laborHourRate 人工小时费率
  * @param params.manufacturingHourRate 制造小时费率
- * @returns {Promise<SalesQuotationMaterialBreakdown>} 构成、工序、模具
+ * @returns {Promise<SalesQuotationMaterialBreakdown>} 构成、工序、模具装备
  */
 /**
- * 按机种预览上月成品/半成品；includeBomDetails=true 时再带 BOM/工序/模具
+ * 按机种预览上月成品/半成品；includeBomDetails=true 时再带 BOM/工序/模具装备
  * @param params 机种、工厂、费率；includeBomDetails 默认 true
- * @returns {Promise<SalesQuotationModelBreakdown>} 成品行、组件、工序、模具
+ * @returns {Promise<SalesQuotationModelBreakdown>} 成品行、组件、工序、模具装备
  */
 export function previewSalesQuotationModelBreakdown(params: {
   modelCode: string
   plantCode: string
   laborHourRate?: number
   manufacturingHourRate?: number
-  /** false=仅成品行（选机种）；true=切到构成/工序/模具后再拉 */
+  /** false=仅成品行（选机种）；true=切到构成/工序/模具装备后再拉 */
   includeBomDetails?: boolean
   /** 构成页码（从 1） */
   componentPageIndex?: number
@@ -186,26 +186,26 @@ export function previewSalesQuotationMaterialBreakdown(params: {
 }
 
 /**
- * 按成品行获取模具明细
+ * 按成品行获取模具装备明细
  * @param {string} productId 成品行 Id
- * @returns {Promise<SalesQuotationMold[]>} 模具明细
+ * @returns {Promise<SalesQuotationTooling[]>} 模具装备明细
  */
-export function getSalesQuotationMoldsByProductId(productId: string): Promise<SalesQuotationMold[]> {
-  return request<SalesQuotationMold[]>({
-    url: `${SALES_QUOTATION_API_BASE}/molds`,
+export function getSalesQuotationToolingsByProductId(productId: string): Promise<SalesQuotationTooling[]> {
+  return request<SalesQuotationTooling[]>({
+    url: `${SALES_QUOTATION_API_BASE}/toolings`,
     method: 'get',
     params: { productId },
   });
 }
 
 /**
- * 保存成品行模具明细并重算
- * @param {SalesQuotationMoldSave} dto 模具明细
+ * 保存成品行模具装备明细并重算
+ * @param {SalesQuotationToolingSave} dto 模具装备明细
  * @returns {Promise<SalesQuotationHeader>} 报价主表
  */
-export function saveSalesQuotationMolds(dto: SalesQuotationMoldSave): Promise<SalesQuotationHeader> {
+export function saveSalesQuotationToolings(dto: SalesQuotationToolingSave): Promise<SalesQuotationHeader> {
   return request<SalesQuotationHeader>({
-    url: `${SALES_QUOTATION_API_BASE}/molds`,
+    url: `${SALES_QUOTATION_API_BASE}/toolings`,
     method: 'put',
     data: dto,
   });

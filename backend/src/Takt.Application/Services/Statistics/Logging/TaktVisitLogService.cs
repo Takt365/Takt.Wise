@@ -198,13 +198,13 @@ public class TaktVisitLogService : TaktServiceBase, ITaktVisitLogService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktVisitLogExportDto>(),
-                sheetName ?? "用户日访问量数据",
+                sheetName ?? "VisitLog",
                 fileName ?? "用户日访问量导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktVisitLogExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "用户日访问量数据",
+            sheetName ?? "VisitLog",
             fileName ?? "用户日访问量导出.xlsx");
     }
 

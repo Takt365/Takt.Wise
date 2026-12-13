@@ -246,7 +246,7 @@ public class TaktTenantService : TaktServiceBase, ITaktTenantService
     public async Task<(string fileName, byte[] content)> GetTenantTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktTenantTemplateDto>(
-            sheetName ?? "租户导入模板",
+            sheetName ?? "TenantTpl",
             fileName ?? "租户导入模板.xlsx");
     }
 
@@ -261,7 +261,7 @@ public class TaktTenantService : TaktServiceBase, ITaktTenantService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktTenantImportDto>(fileStream, sheetName ?? "租户导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktTenantImportDto>(fileStream, sheetName ?? "TenantTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -300,13 +300,13 @@ public class TaktTenantService : TaktServiceBase, ITaktTenantService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktTenantExportDto>(),
-                sheetName ?? "租户数据",
+                sheetName ?? "Tenant",
                 fileName ?? "租户导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktTenantExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "租户数据",
+            sheetName ?? "Tenant",
             fileName ?? "租户导出.xlsx");
     }
 

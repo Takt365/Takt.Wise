@@ -276,7 +276,7 @@ const columns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiEditLine,
         permission: 'workflow:my:update',
-        visible: (record) => (record.instanceStatus === 0 || record.instanceStatus === 5) && isStarter(record),
+        visible: (record) => record.instanceStatus === 5 && isStarter(record),
         onClick: (record) => handleEdit(record)
       },
       {

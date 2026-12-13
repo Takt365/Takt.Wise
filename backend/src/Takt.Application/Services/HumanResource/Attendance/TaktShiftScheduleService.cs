@@ -175,7 +175,7 @@ public class TaktShiftScheduleService : TaktServiceBase, ITaktShiftScheduleServi
     public async Task<(string fileName, byte[] content)> GetShiftScheduleTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktShiftScheduleTemplateDto>(
-            sheetName ?? "排班信息导入模板",
+            sheetName ?? "ShiftScheduleTpl",
             fileName ?? "排班信息导入模板.xlsx");
     }
 
@@ -190,7 +190,7 @@ public class TaktShiftScheduleService : TaktServiceBase, ITaktShiftScheduleServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktShiftScheduleImportDto>(fileStream, sheetName ?? "排班信息导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktShiftScheduleImportDto>(fileStream, sheetName ?? "ShiftScheduleTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -228,13 +228,13 @@ public class TaktShiftScheduleService : TaktServiceBase, ITaktShiftScheduleServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktShiftScheduleExportDto>(),
-                sheetName ?? "排班信息数据",
+                sheetName ?? "ShiftSchedule",
                 fileName ?? "排班信息导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktShiftScheduleExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "排班信息数据",
+            sheetName ?? "ShiftSchedule",
             fileName ?? "排班信息导出.xlsx");
     }
 

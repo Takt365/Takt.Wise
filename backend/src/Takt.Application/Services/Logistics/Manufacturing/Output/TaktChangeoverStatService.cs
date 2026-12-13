@@ -44,7 +44,11 @@ public class TaktChangeoverStatService : TaktServiceBase, ITaktChangeoverStatSer
         _db = db;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 工厂选项
+    /// </summary>
+    /// <param name="keyword">关键字</param>
+    /// <returns>选项</returns>
     public async Task<List<TaktSelectOption>> GetChangeoverStatPlantOptionsAsync(string? keyword = null)
     {
         EnsureThreeLayerContext();
@@ -58,7 +62,12 @@ public class TaktChangeoverStatService : TaktServiceBase, ITaktChangeoverStatSer
         return ToOptions(codes, keyword);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 班组选项
+    /// </summary>
+    /// <param name="plantCode">工厂</param>
+    /// <param name="keyword">关键字</param>
+    /// <returns>选项</returns>
     public async Task<List<TaktSelectOption>> GetChangeoverStatTeamOptionsAsync(string? plantCode, string? keyword = null)
     {
         EnsureThreeLayerContext();
@@ -78,7 +87,11 @@ public class TaktChangeoverStatService : TaktServiceBase, ITaktChangeoverStatSer
         return ToOptions(codes, keyword);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 分页清单
+    /// </summary>
+    /// <param name="queryDto">查询</param>
+    /// <returns>分页结果</returns>
     public async Task<TaktChangeoverStatResultDto> GetChangeoverStatListAsync(TaktChangeoverStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);
@@ -93,7 +106,13 @@ public class TaktChangeoverStatService : TaktServiceBase, ITaktChangeoverStatSer
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导出清单
+    /// </summary>
+    /// <param name="query">查询</param>
+    /// <param name="sheetName">工作表名</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>文件名与内容</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportChangeoverStatAsync(
         TaktChangeoverStatQueryDto query,
         string? sheetName = null,

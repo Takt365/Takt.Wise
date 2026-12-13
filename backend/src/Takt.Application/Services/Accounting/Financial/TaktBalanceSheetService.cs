@@ -241,7 +241,7 @@ public class TaktBalanceSheetService : TaktServiceBase, ITaktBalanceSheetService
     public async Task<(string fileName, byte[] content)> GetBalanceSheetTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktBalanceSheetTemplateDto>(
-            sheetName ?? "资产负债导入模板",
+            sheetName ?? "BalanceSheetTpl",
             fileName ?? "资产负债导入模板.xlsx");
     }
 
@@ -256,7 +256,7 @@ public class TaktBalanceSheetService : TaktServiceBase, ITaktBalanceSheetService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktBalanceSheetImportDto>(fileStream, sheetName ?? "资产负债导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktBalanceSheetImportDto>(fileStream, sheetName ?? "BalanceSheetTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -318,13 +318,13 @@ public class TaktBalanceSheetService : TaktServiceBase, ITaktBalanceSheetService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktBalanceSheetExportDto>(),
-                sheetName ?? "资产负债数据",
+                sheetName ?? "BalanceSheet",
                 fileName ?? "资产负债导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktBalanceSheetExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "资产负债数据",
+            sheetName ?? "BalanceSheet",
             fileName ?? "资产负债导出.xlsx");
     }
 

@@ -75,6 +75,28 @@
         />
       </a-form-item>
       <a-form-item
+        name="extField"
+        class="takt-form-item-ext-field"
+      >
+        <template #label>
+          <span class="takt-form-ext-field-label">
+            <a-tooltip :title="t('common.page.entity.extfieldhint')" placement="top">
+              <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+            </a-tooltip>
+            <span>{{ t('common.page.entity.extfield') }}</span>
+          </span>
+        </template>
+        <a-textarea
+          v-model:value="formState.extField"
+          :placeholder="t('common.page.form.placeholder.extfield')"
+          :rows="4"
+          show-count
+          :maxlength="400"
+          allow-clear
+          :disabled="props.loading"
+        />
+      </a-form-item>
+      <a-form-item
         :label="t('common.page.entity.remark')"
         name="remark"
       >
@@ -90,6 +112,7 @@
 </template>
 
 <script setup lang="ts">
+import { RiQuestionLine } from '@remixicon/vue'
 import { useI18n } from 'vue-i18n'
 import type { Rule } from 'ant-design-vue/es/form'
 import type { CultureHeader, CultureHeaderCreate, CultureHeaderUpdate } from '@/types/foundation/cultureHeader.types'
@@ -98,10 +121,11 @@ import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
 
 const SYS_CULTURE_CODE_DICT = 'sys_culture_code'
 
-type CultureHeaderFormState = Omit<CultureHeaderCreate, 'icon' | 'remark' | 'lines' | 'ExtField' | 'sortOrder'> & {
+type CultureHeaderFormState = Omit<CultureHeaderCreate, 'icon' | 'remark' | 'lines' | 'ExtField' | 'extField' | 'sortOrder'> & {
   cultureHeaderId?: string
   icon: string
   remark: string
+  extField: string
   tenantCode: string
 }
 
@@ -149,6 +173,7 @@ function createEmptyFormState(): CultureHeaderFormState {
     nativeName: '',
     icon: '',
     isDefault: 1,
+    extField: '',
     remark: ''
   }
 }
@@ -166,6 +191,7 @@ function applyFormData(data: CultureHeader | null | undefined) {
       nativeName: data.nativeName || '',
       icon: data.icon || '',
       isDefault: data.isDefault ?? 1,
+      extField: data.extField || '',
       remark: data.remark || ''
     })
   } else {
@@ -237,6 +263,7 @@ function getFormData(): CultureHeaderCreate | CultureHeaderUpdate {
     nativeName: formState.nativeName,
     icon: formState.icon || undefined,
     isDefault: formState.isDefault,
+    extField: formState.extField || undefined,
     remark: formState.remark || undefined
   } as CultureHeaderCreate
   if (formState.cultureHeaderId) {

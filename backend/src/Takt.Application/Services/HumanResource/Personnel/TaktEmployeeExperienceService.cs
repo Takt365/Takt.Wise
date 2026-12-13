@@ -189,7 +189,7 @@ public class TaktEmployeeExperienceService : TaktServiceBase, ITaktEmployeeExper
     public async Task<(string fileName, byte[] content)> GetEmployeeExperienceTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEmployeeExperienceTemplateDto>(
-            sheetName ?? "员工工作经历导入模板",
+            sheetName ?? "EmployeeExperienceTpl",
             fileName ?? "员工工作经历导入模板.xlsx");
     }
 
@@ -204,7 +204,7 @@ public class TaktEmployeeExperienceService : TaktServiceBase, ITaktEmployeeExper
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeExperienceImportDto>(fileStream, sheetName ?? "员工工作经历导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeExperienceImportDto>(fileStream, sheetName ?? "EmployeeExperienceTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -243,7 +243,7 @@ public class TaktEmployeeExperienceService : TaktServiceBase, ITaktEmployeeExper
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeExperienceExportDto>(),
-                sheetName ?? "员工工作经历数据",
+                sheetName ?? "EmployeeExperience",
                 fileName ?? "员工工作经历导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -252,13 +252,13 @@ public class TaktEmployeeExperienceService : TaktServiceBase, ITaktEmployeeExper
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeExperienceExportDto>(),
-                sheetName ?? "员工工作经历数据",
+                sheetName ?? "EmployeeExperience",
                 fileName ?? "员工工作经历导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEmployeeExperienceExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "员工工作经历数据",
+            sheetName ?? "EmployeeExperience",
             fileName ?? "员工工作经历导出.xlsx");
     }
 

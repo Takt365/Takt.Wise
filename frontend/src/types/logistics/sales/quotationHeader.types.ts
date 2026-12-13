@@ -15,7 +15,7 @@ import type {
   TaktPagedQuery
 } from '@/types/common.types';
 import type { SalesQuotationComponent } from '@/types/logistics/sales/quotationComponent.types';
-import type { SalesQuotationMold } from '@/types/logistics/sales/quotationMold.types';
+import type { SalesQuotationTooling } from '@/types/logistics/sales/quotationTooling.types';
 import type { SalesQuotationOperation } from '@/types/logistics/sales/quotationOperation.types';
 import type {
   SalesQuotationProduct,
@@ -198,8 +198,8 @@ export interface SalesQuotationHeader extends CompanyDtoBase {
   /** 工序快照（子表 TaktSalesQuotationOperation） */
   operations?: SalesQuotationOperation[];
 
-  /** 模具明细（子表 TaktSalesQuotationMold） */
-  molds?: SalesQuotationMold[];
+  /** 模具装备明细（子表 TaktSalesQuotationTooling） */
+  toolings?: SalesQuotationTooling[];
 
 }
 
@@ -1098,7 +1098,7 @@ export interface SalesQuotationConvertToOrder {
 }
 
 /**
- * 选中工厂物料后的当期 BOM / 标准工时 / 模具预览
+ * 选中工厂物料后的当期 BOM / 标准工时 / 模具装备预览
  * 对应后端 TaktSalesQuotationMaterialBreakdownDto
  */
 export interface SalesQuotationMaterialBreakdown {
@@ -1130,12 +1130,12 @@ export interface SalesQuotationMaterialBreakdown {
   components: SalesQuotationComponent[];
   /** 当前有效标准工时 */
   operations: SalesQuotationOperation[];
-  /** 模具清单 */
-  molds: SalesQuotationMold[];
+  /** 模具装备清单 */
+  toolings: SalesQuotationTooling[];
 }
 
 /**
- * 按机种展开的成品/半成品、BOM、工序和去重模具
+ * 按机种展开的成品/半成品、BOM、工序和去重模具装备
  * 对应后端 TaktSalesQuotationModelBreakdownDto
  */
 export interface SalesQuotationModelBreakdown {
@@ -1153,7 +1153,7 @@ export interface SalesQuotationModelBreakdown {
   componentPageSize?: number
   /** 各成品工序 */
   operations: SalesQuotationOperation[]
-  /** 去重后的模具 */
-  molds: SalesQuotationMold[]
+  /** 去重后的模具装备 */
+  toolings: SalesQuotationTooling[]
 }
 

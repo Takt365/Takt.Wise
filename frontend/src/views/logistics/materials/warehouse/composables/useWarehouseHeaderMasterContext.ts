@@ -16,17 +16,20 @@ export type WarehouseHeaderRowRecord = WarehouseHeader | Record<string, unknown>
 export interface WarehouseHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<WarehouseHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const warehouseHeaderMasterContextKey: InjectionKey<WarehouseHeaderMasterContext> = Symbol('warehouseMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {WarehouseHeaderMasterContext} 主表上下文
  */
-export function provideWarehouseHeaderMasterContext(): WarehouseHeaderMasterContext {
+export function provideWarehouseHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): WarehouseHeaderMasterContext {
   const selecmedMasterRow = ref<WarehouseHeaderRowRecord | null>(null)
-  const ctx: WarehouseHeaderMasterContext = { selecmedMasterRow }
+  const ctx: WarehouseHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(warehouseHeaderMasterContextKey, ctx)
   return ctx
 }

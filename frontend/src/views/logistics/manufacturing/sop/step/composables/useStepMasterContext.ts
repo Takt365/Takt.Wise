@@ -16,17 +16,20 @@ export type SopStepRowRecord = SopDocStep | Record<string, unknown>
 export interface SopStepMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<SopStepRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const sopStepMasterContextKey: InjectionKey<SopStepMasterContext> = Symbol('stepMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {SopStepMasterContext} 主表上下文
  */
-export function provideSopStepMasterContext(): SopStepMasterContext {
+export function provideSopStepMasterContext(listPeriodRange?: Ref<[string, string] | null>): SopStepMasterContext {
   const selecmedMasterRow = ref<SopStepRowRecord | null>(null)
-  const ctx: SopStepMasterContext = { selecmedMasterRow }
+  const ctx: SopStepMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(sopStepMasterContextKey, ctx)
   return ctx
 }

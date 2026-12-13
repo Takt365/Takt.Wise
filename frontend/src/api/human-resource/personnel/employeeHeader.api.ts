@@ -141,7 +141,50 @@ export function getEmployeeHeaderOptions(
     url: `${EMPLOYEE_API_BASE}/options`,
     method: 'get',
     params: {
-      
+      ...(plant ? { plantCode: plant } : {}),
+      ...(kw ? { keyword: kw } : {}),
+    },
+  });
+}
+
+/**
+ * 员工分配用部门选项（权限 employee:update；建议配合 valueField=id 的 getDeptOptions）
+ * @param {string} [plantCode] 工厂编码（可选）
+ * @param {string} [keyword] 关键字（可选）
+ * @returns {Promise<TaktSelectOption[]>} 部门选项（DictValue=Id）
+ */
+export function getEmployeeAssignableDeptOptions(
+  plantCode?: string,
+  keyword?: string
+): Promise<TaktSelectOption[]> {
+  const plant = plantCode?.trim()
+  const kw = keyword?.trim()
+  return request<TaktSelectOption[]>({
+    url: `${EMPLOYEE_API_BASE}/dept-options`,
+    method: 'get',
+    params: {
+      ...(plant ? { plantCode: plant } : {}),
+      ...(kw ? { keyword: kw } : {}),
+    },
+  });
+}
+
+/**
+ * 员工分配用岗位选项（权限 employee:update；DictValue=岗位 Id）
+ * @param {string} [plantCode] 工厂编码（可选）
+ * @param {string} [keyword] 关键字（可选）
+ * @returns {Promise<TaktSelectOption[]>} 岗位选项（DictValue=Id）
+ */
+export function getEmployeeAssignablePostOptions(
+  plantCode?: string,
+  keyword?: string
+): Promise<TaktSelectOption[]> {
+  const plant = plantCode?.trim()
+  const kw = keyword?.trim()
+  return request<TaktSelectOption[]>({
+    url: `${EMPLOYEE_API_BASE}/post-options`,
+    method: 'get',
+    params: {
       ...(plant ? { plantCode: plant } : {}),
       ...(kw ? { keyword: kw } : {}),
     },

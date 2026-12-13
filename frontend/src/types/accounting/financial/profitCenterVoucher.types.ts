@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：frontend/src/types/accounting/financial
 // 文件名称：profitCenterVoucher.types.ts
-// 创建时间：2026-12-03
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：accounting/financial 模块类型定义（自动生成；类型名去 Takt 前缀与末尾 Dto，如 TaktCompanyDto → Company）
 // 
@@ -199,6 +199,7 @@ export interface ProfitCenterVoucher extends CompanyDtoBase {
   postedBy: string;
 
 }
+
 
 /**
  * ProfitCenterVoucher 分页查询 DTO
@@ -429,6 +430,7 @@ export interface ProfitCenterVoucherQuery extends TaktPagedQuery {
 
 }
 
+
 /**
  * 创建ProfitCenterVoucher DTO
  * 对应前端 ProfitCenterVoucherCreate
@@ -637,6 +639,7 @@ export interface ProfitCenterVoucherCreate {
 
 }
 
+
 /**
  * 更新ProfitCenterVoucher DTO
  * 继承 TaktProfitCenterVoucherCreateDto，添加 ProfitCenterVoucherId 字段
@@ -651,27 +654,13 @@ export interface ProfitCenterVoucherUpdate extends ProfitCenterVoucherCreate {
 
 }
 
+
 /**
  * ProfitCenterVoucher 导入模板行 DTO
  * 对应前端 ProfitCenterVoucherTemplate
  * @description 对应后端 TaktProfitCenterVoucherTemplateDto
  */
 export interface ProfitCenterVoucherTemplate {
-  /**
-   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-   */
-  tenantCode?: string;
-
-  /**
-   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-   */
-  companyCode?: string;
-
-  /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-   */
-  cultureCode?: string;
-
   /**
    * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
    */
@@ -848,6 +837,21 @@ export interface ProfitCenterVoucherTemplate {
   postedBy?: string;
 
   /**
+   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+   */
+  tenantCode?: string;
+
+  /**
+   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+   */
+  companyCode?: string;
+
+  /**
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+   */
+  cultureCode?: string;
+
+  /**
    * 扩展字段JSON
    */
   extField?: string;
@@ -857,7 +861,18 @@ export interface ProfitCenterVoucherTemplate {
    */
   remark?: string;
 
+  /**
+   * 创建人ID(非空;无当前用户时仓储填 900001)
+   */
+  createdBy?: string;
+
+  /**
+   * 创建时间(非空)
+   */
+  createdAt?: string;
+
 }
+
 
 /**
  * ProfitCenterVoucher 导入 DTO（独立实现，不继承 TemplateDto）
@@ -866,21 +881,6 @@ export interface ProfitCenterVoucherTemplate {
  */
 export interface ProfitCenterVoucherImport {
   /**
-   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
-   */
-  tenantCode?: string;
-
-  /**
-   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
-   */
-  companyCode?: string;
-
-  /**
-   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
-   */
-  cultureCode?: string;
-
-  /**
    * 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）
    */
   plantCode?: string;
@@ -1056,6 +1056,21 @@ export interface ProfitCenterVoucherImport {
   postedBy?: string;
 
   /**
+   * 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）
+   */
+  tenantCode?: string;
+
+  /**
+   * 公司（选项 TaktCompanies/options；DictValue=CompanyCode）
+   */
+  companyCode?: string;
+
+  /**
+   * 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）
+   */
+  cultureCode?: string;
+
+  /**
    * 扩展字段JSON
    */
   extField?: string;
@@ -1065,7 +1080,18 @@ export interface ProfitCenterVoucherImport {
    */
   remark?: string;
 
+  /**
+   * 创建人ID(非空;无当前用户时仓储填 900001)
+   */
+  createdBy?: string;
+
+  /**
+   * 创建时间(非空)
+   */
+  createdAt?: string;
+
 }
+
 
 /**
  * ProfitCenterVoucher 导出 DTO（独立实现，不继承响应 Dto）

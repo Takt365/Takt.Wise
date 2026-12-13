@@ -205,7 +205,7 @@ public class TaktQuartzLogService : TaktServiceBase, ITaktQuartzLogService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQuartzLogExportDto>(),
-                sheetName ?? "任务执行日志数据",
+                sheetName ?? "QuartzLog",
                 fileName ?? "任务执行日志导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -214,13 +214,13 @@ public class TaktQuartzLogService : TaktServiceBase, ITaktQuartzLogService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQuartzLogExportDto>(),
-                sheetName ?? "任务执行日志数据",
+                sheetName ?? "QuartzLog",
                 fileName ?? "任务执行日志导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktQuartzLogExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "任务执行日志数据",
+            sheetName ?? "QuartzLog",
             fileName ?? "任务执行日志导出.xlsx");
     }
 

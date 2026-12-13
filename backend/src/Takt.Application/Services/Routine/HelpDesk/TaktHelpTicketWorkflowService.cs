@@ -61,7 +61,11 @@ public class TaktHelpTicketWorkflowService : TaktServiceBase, ITaktHelpTicketWor
         _helpTicketHeaderService = helpTicketHeaderService;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 获取当前用户提交的工单列表（分页）
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>分页结果</returns>
     public async Task<TaktPagedResult<TaktHelpTicketHeaderDto>> GetMyTicketListAsync(TaktHelpTicketHeaderQueryDto queryDto)
     {
         EnsureThreeLayerContext();
@@ -73,7 +77,11 @@ public class TaktHelpTicketWorkflowService : TaktServiceBase, ITaktHelpTicketWor
         return await _helpTicketHeaderService.GetTicketListAsync(queryDto);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 获取当前用户提交的工单详情
+    /// </summary>
+    /// <param name="id">工单 ID</param>
+    /// <returns>DTO</returns>
     public async Task<TaktHelpTicketHeaderDto?> GetMyTicketByIdAsync(long id)
     {
         EnsureThreeLayerContext();
@@ -89,7 +97,11 @@ public class TaktHelpTicketWorkflowService : TaktServiceBase, ITaktHelpTicketWor
         return entity.Adapt<TaktHelpTicketHeaderDto>();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 门户用户提交工单
+    /// </summary>
+    /// <param name="dto">提交 DTO</param>
+    /// <returns>DTO</returns>
     public async Task<TaktHelpTicketHeaderDto> SubmitTicketAsync(TaktHelpTicketSubmitDto dto)
     {
         EnsureThreeLayerContext();
@@ -109,7 +121,11 @@ public class TaktHelpTicketWorkflowService : TaktServiceBase, ITaktHelpTicketWor
         return await _helpTicketHeaderService.GetTicketByIdAsync(entity.Id) ?? created;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 邮件/API 渠道建单
+    /// </summary>
+    /// <param name="dto">渠道建单 DTO</param>
+    /// <returns>DTO</returns>
     public async Task<TaktHelpTicketHeaderDto> CreateTicketFromChannelAsync(TaktHelpTicketCreateFromChannelDto dto)
     {
         EnsureThreeLayerContext();
@@ -144,7 +160,11 @@ public class TaktHelpTicketWorkflowService : TaktServiceBase, ITaktHelpTicketWor
         return await _helpTicketHeaderService.GetTicketByIdAsync(entity.Id) ?? created;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 指派或领取工单
+    /// </summary>
+    /// <param name="dto">指派 DTO</param>
+    /// <returns>DTO</returns>
     public async Task<TaktHelpTicketHeaderDto> AssignTicketAsync(TaktHelpTicketAssignDto dto)
     {
         var entity = await GetTicketEntityOrThrowAsync(dto.HelpTicketHeaderId);
@@ -168,7 +188,11 @@ public class TaktHelpTicketWorkflowService : TaktServiceBase, ITaktHelpTicketWor
             ?? throw new TaktBusinessException("工单不存在");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 开始处理工单
+    /// </summary>
+    /// <param name="dto">动作 DTO</param>
+    /// <returns>DTO</returns>
     public async Task<TaktHelpTicketHeaderDto> StartTicketProgressAsync(TaktHelpTicketWorkflowActionDto dto)
     {
         var entity = await GetTicketEntityOrThrowAsync(dto.HelpTicketHeaderId);
@@ -183,7 +207,11 @@ public class TaktHelpTicketWorkflowService : TaktServiceBase, ITaktHelpTicketWor
             ?? throw new TaktBusinessException("工单不存在");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 等待用户回复
+    /// </summary>
+    /// <param name="dto">动作 DTO</param>
+    /// <returns>DTO</returns>
     public async Task<TaktHelpTicketHeaderDto> WaitForRequesterAsync(TaktHelpTicketWorkflowActionDto dto)
     {
         var entity = await GetTicketEntityOrThrowAsync(dto.HelpTicketHeaderId);
@@ -198,7 +226,11 @@ public class TaktHelpTicketWorkflowService : TaktServiceBase, ITaktHelpTicketWor
             ?? throw new TaktBusinessException("工单不存在");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 标记工单已解决
+    /// </summary>
+    /// <param name="dto">动作 DTO</param>
+    /// <returns>DTO</returns>
     public async Task<TaktHelpTicketHeaderDto> ResolveTicketAsync(TaktHelpTicketWorkflowActionDto dto)
     {
         var entity = await GetTicketEntityOrThrowAsync(dto.HelpTicketHeaderId);
@@ -214,7 +246,11 @@ public class TaktHelpTicketWorkflowService : TaktServiceBase, ITaktHelpTicketWor
             ?? throw new TaktBusinessException("工单不存在");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 用户确认关闭工单
+    /// </summary>
+    /// <param name="dto">动作 DTO</param>
+    /// <returns>DTO</returns>
     public async Task<TaktHelpTicketHeaderDto> ConfirmCloseTicketAsync(TaktHelpTicketWorkflowActionDto dto)
     {
         var entity = await GetTicketEntityOrThrowAsync(dto.HelpTicketHeaderId);
@@ -230,7 +266,11 @@ public class TaktHelpTicketWorkflowService : TaktServiceBase, ITaktHelpTicketWor
             ?? throw new TaktBusinessException("工单不存在");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 重新打开工单
+    /// </summary>
+    /// <param name="dto">动作 DTO</param>
+    /// <returns>DTO</returns>
     public async Task<TaktHelpTicketHeaderDto> ReopenTicketAsync(TaktHelpTicketWorkflowActionDto dto)
     {
         var entity = await GetTicketEntityOrThrowAsync(dto.HelpTicketHeaderId);
@@ -250,7 +290,11 @@ public class TaktHelpTicketWorkflowService : TaktServiceBase, ITaktHelpTicketWor
             ?? throw new TaktBusinessException("工单不存在");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 添加工单回复（会话）
+    /// </summary>
+    /// <param name="dto">回复 DTO</param>
+    /// <returns>回复 DTO</returns>
     public async Task<TaktHelpTicketReplyDto> ReplyTicketAsync(TaktHelpTicketSessionReplyCreateDto dto)
     {
         EnsureThreeLayerContext();
@@ -309,7 +353,11 @@ public class TaktHelpTicketWorkflowService : TaktServiceBase, ITaktHelpTicketWor
         return reply.Adapt<TaktHelpTicketReplyDto>();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 获取工单回复列表（分页）
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>分页结果</returns>
     public async Task<TaktPagedResult<TaktHelpTicketReplyDto>> GetTicketReplyListAsync(TaktHelpTicketReplyQueryDto queryDto)
     {
         EnsureThreeLayerContext();

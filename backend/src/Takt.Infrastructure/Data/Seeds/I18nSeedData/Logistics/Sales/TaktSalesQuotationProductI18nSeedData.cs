@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Sales
 // 文件名称：TaktSalesQuotationProductI18nSeedData.cs
-// 创建时间：2026-12-04
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：TaktSalesQuotationProduct 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
@@ -315,14 +315,14 @@ public class TaktSalesQuotationProductI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesquotationproduct.customscost
             new CultureLineSeedItem("entity.salesquotationproduct.customscost", "zh-HK", "报关费_hk", "报关费（单件；手输；重算 BOM/工时时保留）"),
 
-            // entity.salesquotationproduct.moldcost
-            new CultureLineSeedItem("entity.salesquotationproduct.moldcost", "en-US", "模具费_us", "模具费（单件；冗余：自 TaktSalesQuotationMold.UnitMoldCost 汇总；重算保留明细后回填）"),
-            // entity.salesquotationproduct.moldcost
-            new CultureLineSeedItem("entity.salesquotationproduct.moldcost", "ja-JP", "模具费_jp", "模具费（单件；冗余：自 TaktSalesQuotationMold.UnitMoldCost 汇总；重算保留明细后回填）"),
-            // entity.salesquotationproduct.moldcost
-            new CultureLineSeedItem("entity.salesquotationproduct.moldcost", "zh-CN", "模具费", "模具费（单件；冗余：自 TaktSalesQuotationMold.UnitMoldCost 汇总；重算保留明细后回填）"),
-            // entity.salesquotationproduct.moldcost
-            new CultureLineSeedItem("entity.salesquotationproduct.moldcost", "zh-HK", "模具费_hk", "模具费（单件；冗余：自 TaktSalesQuotationMold.UnitMoldCost 汇总；重算保留明细后回填）"),
+            // entity.salesquotationproduct.toolingcost
+            new CultureLineSeedItem("entity.salesquotationproduct.toolingcost", "en-US", "模具装备费_us", "模具装备费（单件；冗余：自 TaktSalesQuotationTooling.UnitToolingCost 汇总；重算保留明细后回填）"),
+            // entity.salesquotationproduct.toolingcost
+            new CultureLineSeedItem("entity.salesquotationproduct.toolingcost", "ja-JP", "模具装备费_jp", "模具装备费（单件；冗余：自 TaktSalesQuotationTooling.UnitToolingCost 汇总；重算保留明细后回填）"),
+            // entity.salesquotationproduct.toolingcost
+            new CultureLineSeedItem("entity.salesquotationproduct.toolingcost", "zh-CN", "模具装备费", "模具装备费（单件；冗余：自 TaktSalesQuotationTooling.UnitToolingCost 汇总；重算保留明细后回填）"),
+            // entity.salesquotationproduct.toolingcost
+            new CultureLineSeedItem("entity.salesquotationproduct.toolingcost", "zh-HK", "模具装备费_hk", "模具装备费（单件；冗余：自 TaktSalesQuotationTooling.UnitToolingCost 汇总；重算保留明细后回填）"),
 
             // entity.salesquotationproduct.developmentcost
             new CultureLineSeedItem("entity.salesquotationproduct.developmentcost", "en-US", "开发费_us", "开发费（单件；手输；重算 BOM/工时时保留）"),
@@ -630,14 +630,14 @@ public class TaktSalesQuotationProductI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesquotationproduct.operations
             new CultureLineSeedItem("entity.salesquotationproduct.operations", "zh-HK", "工序快照_hk", "工序快照"),
 
-            // entity.salesquotationproduct.molds
-            new CultureLineSeedItem("entity.salesquotationproduct.molds", "en-US", "模具明细_us", "模具明细（一手维护；可多行）"),
-            // entity.salesquotationproduct.molds
-            new CultureLineSeedItem("entity.salesquotationproduct.molds", "ja-JP", "模具明细_jp", "模具明细（一手维护；可多行）"),
-            // entity.salesquotationproduct.molds
-            new CultureLineSeedItem("entity.salesquotationproduct.molds", "zh-CN", "模具明细", "模具明细（一手维护；可多行）"),
-            // entity.salesquotationproduct.molds
-            new CultureLineSeedItem("entity.salesquotationproduct.molds", "zh-HK", "模具明细_hk", "模具明细（一手维护；可多行）"),
+            // entity.salesquotationproduct.toolings
+            new CultureLineSeedItem("entity.salesquotationproduct.toolings", "en-US", "模具装备明细_us", "模具装备明细（一手维护；可多行）"),
+            // entity.salesquotationproduct.toolings
+            new CultureLineSeedItem("entity.salesquotationproduct.toolings", "ja-JP", "模具装备明细_jp", "模具装备明细（一手维护；可多行）"),
+            // entity.salesquotationproduct.toolings
+            new CultureLineSeedItem("entity.salesquotationproduct.toolings", "zh-CN", "模具装备明细", "模具装备明细（一手维护；可多行）"),
+            // entity.salesquotationproduct.toolings
+            new CultureLineSeedItem("entity.salesquotationproduct.toolings", "zh-HK", "模具装备明细_hk", "模具装备明细（一手维护；可多行）"),
         };
     }
 

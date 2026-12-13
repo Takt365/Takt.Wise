@@ -188,7 +188,7 @@ import { useTenantStore } from '@/stores/identity/useTenantStore'
 const tenantStore = useTenantStore()
 
 /**
- * 上下文隔离字段：PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：PlantCode（登录或公司切换注入；只读）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -350,7 +350,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.maintenanceNotificationId)
+  if (!props.formData?.maintenanceNotificationId) {
+    applyScopeDefaults(formState, true)
+  }
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()
 }

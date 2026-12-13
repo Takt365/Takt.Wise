@@ -207,7 +207,7 @@ public class TaktBonusPlanService : TaktServiceBase, ITaktBonusPlanService
     public async Task<(string fileName, byte[] content)> GetBonusPlanTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktBonusPlanTemplateDto>(
-            sheetName ?? "奖金方案导入模板",
+            sheetName ?? "BonusPlanTpl",
             fileName ?? "奖金方案导入模板.xlsx");
     }
 
@@ -222,7 +222,7 @@ public class TaktBonusPlanService : TaktServiceBase, ITaktBonusPlanService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktBonusPlanImportDto>(fileStream, sheetName ?? "奖金方案导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktBonusPlanImportDto>(fileStream, sheetName ?? "BonusPlanTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -273,13 +273,13 @@ public class TaktBonusPlanService : TaktServiceBase, ITaktBonusPlanService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktBonusPlanExportDto>(),
-                sheetName ?? "奖金方案数据",
+                sheetName ?? "BonusPlan",
                 fileName ?? "奖金方案导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktBonusPlanExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "奖金方案数据",
+            sheetName ?? "BonusPlan",
             fileName ?? "奖金方案导出.xlsx");
     }
 

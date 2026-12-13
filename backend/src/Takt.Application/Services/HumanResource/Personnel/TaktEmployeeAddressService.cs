@@ -206,7 +206,7 @@ public class TaktEmployeeAddressService : TaktServiceBase, ITaktEmployeeAddressS
     public async Task<(string fileName, byte[] content)> GetEmployeeAddressTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEmployeeAddressTemplateDto>(
-            sheetName ?? "员工地址导入模板",
+            sheetName ?? "EmployeeAddressTpl",
             fileName ?? "员工地址导入模板.xlsx");
     }
 
@@ -221,7 +221,7 @@ public class TaktEmployeeAddressService : TaktServiceBase, ITaktEmployeeAddressS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeAddressImportDto>(fileStream, sheetName ?? "员工地址导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeAddressImportDto>(fileStream, sheetName ?? "EmployeeAddressTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -274,7 +274,7 @@ public class TaktEmployeeAddressService : TaktServiceBase, ITaktEmployeeAddressS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeAddressExportDto>(),
-                sheetName ?? "员工地址数据",
+                sheetName ?? "EmployeeAddress",
                 fileName ?? "员工地址导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -283,13 +283,13 @@ public class TaktEmployeeAddressService : TaktServiceBase, ITaktEmployeeAddressS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeAddressExportDto>(),
-                sheetName ?? "员工地址数据",
+                sheetName ?? "EmployeeAddress",
                 fileName ?? "员工地址导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEmployeeAddressExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "员工地址数据",
+            sheetName ?? "EmployeeAddress",
             fileName ?? "员工地址导出.xlsx");
     }
 

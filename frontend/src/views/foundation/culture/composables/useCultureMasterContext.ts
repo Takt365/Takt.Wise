@@ -16,17 +16,20 @@ export type CultureRowRecord = CultureHeader | Record<string, unknown>
 export interface CultureMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<CultureRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const cultureHeaderMasterContextKey: InjectionKey<CultureMasterContext> = Symbol('cultureHeaderMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {CultureMasterContext} 主表上下文
  */
-export function provideCultureMasterContext(): CultureMasterContext {
+export function provideCultureMasterContext(listPeriodRange?: Ref<[string, string] | null>): CultureMasterContext {
   const selecmedMasterRow = ref<CultureRowRecord | null>(null)
-  const ctx: CultureMasterContext = { selecmedMasterRow }
+  const ctx: CultureMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(cultureHeaderMasterContextKey, ctx)
   return ctx
 }

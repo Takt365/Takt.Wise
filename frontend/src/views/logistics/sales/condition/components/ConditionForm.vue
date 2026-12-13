@@ -132,7 +132,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
     delete next.lines
-      applyScopeDefaults(next)
       Object.assign(formState, next)
     syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
@@ -179,7 +178,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.salesConditionHeaderId)
+  if (!props.formData?.salesConditionHeaderId) {
+    applyScopeDefaults(formState, true)
+  }
   childSalesConditionLineRows.value = []
   salesConditionLineTableRef.value?.resetRows?.()
   formRef.value?.clearValidate()

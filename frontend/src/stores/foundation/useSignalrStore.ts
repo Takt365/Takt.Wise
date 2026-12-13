@@ -35,6 +35,7 @@ import { useTenantStore } from '@/stores/identity/useTenantStore';
 import { taktSignalRManager } from '@/utils/taktSignalr';
 import { executeForceLogoutAsync } from '@/bootstrap/taktLogoutFlow';
 import { useForceLogoutScheduleStore } from '@/stores/foundation/useForceLogoutScheduleStore';
+import { isAnonymousPublicRoute } from '@/router';
 import { EventBus } from '@/utils/eventBus';
 import { createLogger } from '@/utils/logger';
 import { translateLocaleMessage } from '@/utils/taktI18nMessage';
@@ -300,6 +301,11 @@ export const useSignalRStore = defineStore('signalr', () => {
       return;
     }
 
+    // 匿名公开页不建连（即使同浏览器仍有登录态）
+    if (isAnonymousPublicRoute()) {
+      return;
+    }
+
     const actualState = taktSignalRManager.getConnectionState();
     const actuallyConnected =
       actualState.connectHub === signalR.HubConnectionState.Connected
@@ -510,6 +516,10 @@ export const useSignalRStore = defineStore('signalr', () => {
           });
         },
         onOnlineMessage: (event) => {
+          // 邮件取密等匿名公开页：禁止「欢迎上线」Toast（同浏览器残留登录态也会连 Hub）
+          if (isAnonymousPublicRoute()) {
+            return;
+          }
           // 仅本页会话首次连接提示；自动重连再弹「欢迎上线」会被当成整页刷新
           if (!taktSignalRManager.shouldShowOnlineWelcome()) {
             return;

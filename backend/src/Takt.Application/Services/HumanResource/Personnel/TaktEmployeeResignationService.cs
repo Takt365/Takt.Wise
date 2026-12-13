@@ -189,7 +189,7 @@ public class TaktEmployeeResignationService : TaktServiceBase, ITaktEmployeeResi
     public async Task<(string fileName, byte[] content)> GetEmployeeResignationTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEmployeeResignationTemplateDto>(
-            sheetName ?? "员工离职导入模板",
+            sheetName ?? "EmployeeResignationTpl",
             fileName ?? "员工离职导入模板.xlsx");
     }
 
@@ -204,7 +204,7 @@ public class TaktEmployeeResignationService : TaktServiceBase, ITaktEmployeeResi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeResignationImportDto>(fileStream, sheetName ?? "员工离职导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeResignationImportDto>(fileStream, sheetName ?? "EmployeeResignationTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -243,7 +243,7 @@ public class TaktEmployeeResignationService : TaktServiceBase, ITaktEmployeeResi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeResignationExportDto>(),
-                sheetName ?? "员工离职数据",
+                sheetName ?? "EmployeeResignation",
                 fileName ?? "员工离职导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -252,13 +252,13 @@ public class TaktEmployeeResignationService : TaktServiceBase, ITaktEmployeeResi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeResignationExportDto>(),
-                sheetName ?? "员工离职数据",
+                sheetName ?? "EmployeeResignation",
                 fileName ?? "员工离职导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEmployeeResignationExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "员工离职数据",
+            sheetName ?? "EmployeeResignation",
             fileName ?? "员工离职导出.xlsx");
     }
 

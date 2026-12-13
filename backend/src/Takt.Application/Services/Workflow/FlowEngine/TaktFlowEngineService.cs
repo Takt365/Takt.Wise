@@ -41,6 +41,7 @@ public class TaktFlowEngineService : TaktServiceBase, ITaktFlowEngineService
     private readonly ITaktApprovalFlowDataGateway _approvalFlowDataGateway;
     private readonly ITaktCompanyRepository<TaktFlowForm> _flowFormRepository;
     private readonly ITaktWorkflowSignalRNotifier _workflowSignalRNotifier;
+    private readonly ITaktFlowRuntimeNotifyService _flowRuntimeNotifyService;
 
     /// <summary>
     /// 初始化流程引擎服务
@@ -55,6 +56,7 @@ public class TaktFlowEngineService : TaktServiceBase, ITaktFlowEngineService
     /// <param name="approvalFlowDataGateway">审批业务表网关</param>
     /// <param name="flowFormRepository">流程表单仓储</param>
     /// <param name="workflowSignalRNotifier">工作流 SignalR 推送编排</param>
+    /// <param name="flowRuntimeNotifyService">站内信落库与邮件推送（fail-soft）</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
     public TaktFlowEngineService(
@@ -68,6 +70,7 @@ public class TaktFlowEngineService : TaktServiceBase, ITaktFlowEngineService
         ITaktApprovalFlowDataGateway approvalFlowDataGateway,
         ITaktCompanyRepository<TaktFlowForm> flowFormRepository,
         ITaktWorkflowSignalRNotifier workflowSignalRNotifier,
+        ITaktFlowRuntimeNotifyService flowRuntimeNotifyService,
         ITaktUserContext? userContext = null,
         ITaktLocalizationService? localizationService = null)
         : base(userContext, localizationService)
@@ -82,6 +85,7 @@ public class TaktFlowEngineService : TaktServiceBase, ITaktFlowEngineService
         _approvalFlowDataGateway = approvalFlowDataGateway;
         _flowFormRepository = flowFormRepository;
         _workflowSignalRNotifier = workflowSignalRNotifier;
+        _flowRuntimeNotifyService = flowRuntimeNotifyService;
     }
 
     /// <summary>
@@ -484,7 +488,7 @@ public class TaktFlowEngineService : TaktServiceBase, ITaktFlowEngineService
 
     /// <summary>
     /// 撤回流程（仅发起人、仅 Running 可撤回）
-    /// 取消全部待办并将实例置为 Terminated，记录 Revoke 流转
+    /// 取消全部待办与未完成加签，实例回到 Draft（Form_Draft），记录 Revoke 流转；不走终态回写
     /// </summary>
     /// <param name="instanceCode">实例业务编码</param>
     /// <returns>表示异步撤回完成的任务</returns>
@@ -509,15 +513,21 @@ public class TaktFlowEngineService : TaktServiceBase, ITaktFlowEngineService
         {
             ThrowBusinessException("仅运行中流程可撤回");
         }
+        var fromActivityId = instance.CurrentActivityId;
+        var fromActivityName = instance.CurrentActivityName;
+        var previousAssignees = await CollectPendingAssigneeTargetsAsync(instance.Id);
         await CancelPendingTasksAsync(instance.Id);
-        instance.InstanceStatus = (int)TaktFlowInstanceStatus.Terminated;
-        instance.DeleteReason = "发起人撤回";
-        instance.EndTime = DateTime.Now;
-        instance.DurationMs = (long)((instance.EndTime!.Value - (instance.StartTime ?? instance.EndTime.Value)).TotalMilliseconds);
+        await CancelUnhandledAddSignsAsync(instance.Id);
+        instance.InstanceStatus = (int)TaktFlowInstanceStatus.Draft;
+        instance.CurrentActivityId = string.Empty;
+        instance.CurrentActivityName = string.Empty;
+        instance.DeleteReason = null;
+        instance.EndTime = null;
+        instance.DurationMs = null;
         await _flowInstanceRepository.UpdateAsync(instance);
-        await RecordTransitionAsync(instance, instance.CurrentActivityId, instance.CurrentActivityName, "撤回", userId, CurrentUserName, TaktFlowActionType.Revoke, null);
-        await DispatchFlowTerminalAsync(instance);
-        await NotifyWorkflowRuntimeChangeAsync(instance, "revoke");
+        await RecordTransitionAsync(instance, fromActivityId, fromActivityName, "撤回", userId, CurrentUserName, TaktFlowActionType.Revoke, null);
+        await _approvalFlowBusinessService.OnFlowWithdrawnToDraftAsync(instance);
+        await NotifyWorkflowRuntimeChangeAsync(instance, "withdraw", previousAssignees);
     }
 
     /// <summary>
@@ -693,6 +703,7 @@ public class TaktFlowEngineService : TaktServiceBase, ITaktFlowEngineService
     {
         EnsureThreeLayerContext();
         var instance = await LoadInstanceOrThrowAsync(dto.FlowInstanceId);
+        var previousAssignees = await CollectPendingAssigneeTargetsAsync(instance.Id);
         await CancelPendingTasksAsync(instance.Id);
         instance.InstanceStatus = (int)TaktFlowInstanceStatus.Terminated;
         instance.DeleteReason = dto.Reason;
@@ -701,7 +712,7 @@ public class TaktFlowEngineService : TaktServiceBase, ITaktFlowEngineService
         await _flowInstanceRepository.UpdateAsync(instance);
         await RecordTransitionAsync(instance, instance.CurrentActivityId, instance.CurrentActivityName, dto.Reason, GetCurrentUserIdForApproval(), CurrentUserName, TaktFlowActionType.Terminate, null);
         await DispatchFlowTerminalAsync(instance);
-        await NotifyWorkflowRuntimeChangeAsync(instance, "terminate");
+        await NotifyWorkflowRuntimeChangeAsync(instance, "terminate", previousAssignees);
     }
 
     /// <summary>
@@ -1041,13 +1052,13 @@ public class TaktFlowEngineService : TaktServiceBase, ITaktFlowEngineService
     }
 
     /// <summary>
-    /// 推送工作流运行时 SignalR 变更（失败抛异常，阻断主流程）
+    /// 推送工作流运行时 SignalR（失败阻断）+ 站内信落库/邮件（fail-soft）
     /// </summary>
     /// <param name="instance">流程实例</param>
     /// <param name="actionType">动作类型</param>
     /// <param name="additionalUsers">额外通知用户</param>
     /// <returns>任务</returns>
-    /// <exception cref="TaktBusinessException">实例不存在或推送失败时抛出</exception>
+    /// <exception cref="TaktBusinessException">实例不存在或 SignalR 推送失败时抛出</exception>
     private async Task NotifyWorkflowRuntimeChangeAsync(
         TaktFlowInstance instance,
         string actionType,
@@ -1060,6 +1071,36 @@ public class TaktFlowEngineService : TaktServiceBase, ITaktFlowEngineService
         }
 
         await _workflowSignalRNotifier.NotifyInstanceProgressedAsync(fresh, actionType, additionalUsers);
+        try
+        {
+            await _flowRuntimeNotifyService.NotifyRuntimeAsync(fresh, actionType, additionalUsers);
+        }
+        catch (Exception ex)
+        {
+            LogWarning(
+                $"流程站内信/邮件通知失败（已忽略）: InstanceId={fresh.Id}, Action={actionType}, Error={ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// 收集当前 Pending 待办办理人（撤回/终止前调用）
+    /// </summary>
+    /// <param name="instanceId">实例 ID</param>
+    /// <returns>办理人目标列表</returns>
+    private async Task<List<TaktWorkflowSignalRUserTarget>> CollectPendingAssigneeTargetsAsync(long instanceId)
+    {
+        var pending = await _flowTaskRepository.GetListAsync(x =>
+            x.InstanceId == instanceId
+            && x.TaskStatus == (int)TaktFlowTaskStatus.Pending
+            && x.AssigneeUserId > 0);
+        return pending
+            .GroupBy(x => x.AssigneeUserId)
+            .Select(g => new TaktWorkflowSignalRUserTarget
+            {
+                UserId = g.Key,
+                UserName = g.First().AssigneeUserName ?? string.Empty
+            })
+            .ToList();
     }
 
     /// <summary>
@@ -1101,6 +1142,22 @@ public class TaktFlowEngineService : TaktServiceBase, ITaktFlowEngineService
             }
             task.TaskStatus = (int)TaktFlowTaskStatus.Cancelled;
             await _flowTaskRepository.UpdateAsync(task);
+        }
+    }
+
+    /// <summary>
+    /// 撤回时关闭未处理完的加签记录（减签语义：取消加签组）
+    /// </summary>
+    /// <param name="instanceId">实例 ID</param>
+    /// <returns>异步任务</returns>
+    private async Task CancelUnhandledAddSignsAsync(long instanceId)
+    {
+        var pendingAdds = await _flowAddSignRepository.GetListAsync(x =>
+            x.InstanceId == instanceId && x.IsHandled == 0);
+        foreach (var addSign in pendingAdds)
+        {
+            addSign.IsHandled = 1;
+            await _flowAddSignRepository.UpdateAsync(addSign);
         }
     }
 

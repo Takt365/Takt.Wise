@@ -267,7 +267,7 @@ public class TaktMasterDemandScheduleLineService : TaktServiceBase, ITaktMasterD
     public async Task<(string fileName, byte[] content)> GetMasterDemandScheduleLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMasterDemandScheduleLineTemplateDto>(
-            sheetName ?? "主需求计划MDS行导入模板",
+            sheetName ?? "MasterDemandScheduleLineTpl",
             fileName ?? "主需求计划MDS行导入模板.xlsx");
     }
 
@@ -282,7 +282,7 @@ public class TaktMasterDemandScheduleLineService : TaktServiceBase, ITaktMasterD
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMasterDemandScheduleLineImportDto>(fileStream, sheetName ?? "主需求计划MDS行导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMasterDemandScheduleLineImportDto>(fileStream, sheetName ?? "MasterDemandScheduleLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -352,7 +352,7 @@ public class TaktMasterDemandScheduleLineService : TaktServiceBase, ITaktMasterD
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMasterDemandScheduleLineExportDto>(),
-                sheetName ?? "主需求计划MDS行数据",
+                sheetName ?? "MasterDemandScheduleLine",
                 fileName ?? "主需求计划MDS行导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -361,13 +361,13 @@ public class TaktMasterDemandScheduleLineService : TaktServiceBase, ITaktMasterD
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMasterDemandScheduleLineExportDto>(),
-                sheetName ?? "主需求计划MDS行数据",
+                sheetName ?? "MasterDemandScheduleLine",
                 fileName ?? "主需求计划MDS行导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMasterDemandScheduleLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "主需求计划MDS行数据",
+            sheetName ?? "MasterDemandScheduleLine",
             fileName ?? "主需求计划MDS行导出.xlsx");
     }
 

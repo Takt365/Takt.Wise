@@ -40,11 +40,9 @@ export const ACCOUNTTITLE_LIST_FIELDS = [
 
 /** 表单控件默认占位类型（仅 UI/校验语义，不含 i18n 键） */
 export const ACCOUNTTITLE_PLACEHOLDER = {
-  tenantCode: 'optional',
-  companyCode: 'optional',
-  cultureCode: 'optional',
-  plantCode: 'select',
-  accountTitleCode: 'required',
+  plantCode: 'optional',
+  numberingRuleCode: 'select',
+  accountTitleCode: 'optional',
   accountTitleName: 'required',
   parentId: 'required',
   accountTitleType: 'select',
@@ -59,6 +57,9 @@ export const ACCOUNTTITLE_PLACEHOLDER = {
   validFrom: 'select',
   validTo: 'select',
   accountTitleStatus: 'select',
+  tenantCode: 'optional',
+  companyCode: 'optional',
+  cultureCode: 'optional',
   extField: 'optional',
   remark: 'optional',
 } as const satisfies Record<string, EntityFieldPlaceholderKind>
@@ -68,7 +69,6 @@ export type AccountTitleField = keyof typeof ACCOUNTTITLE_PLACEHOLDER
 
 /** 高级查询可 trim 的字符串字段 */
 export const ACCOUNTTITLE_QUERY_STRING_FIELDS = [
-  'cultureCode',
   'accountTitleCode',
   'accountTitleName',
   'parentId',
@@ -78,10 +78,11 @@ export const ACCOUNTTITLE_QUERY_STRING_FIELDS = [
   'validFromEnd',
   'validToStart',
   'validToEnd',
-  'createdAtStart',
-  'createdAtEnd',
+  'cultureCode',
   'extField',
   'remark',
+  'createdAtStart',
+  'createdAtEnd',
 ] as const satisfies readonly (keyof AccountTitleQuery)[]
 
 export type AccountTitleQueryField =
@@ -103,7 +104,7 @@ export const ACCOUNTTITLE_QUERY_FIELDS: readonly AccountTitleQueryField[] = [
 ]
 
 /**
- * 会计科目实体字段 i18n：index / account-title-form 统一入口
+ * 会计科目实体字段 i18n：index / AccountTitleForm 统一入口
  */
 export function useAccountTitleI18n() {
   const ef = useEntityFieldI18n(ACCOUNTTITLE_ENTITY_SLUG)

@@ -2,7 +2,7 @@
 <!-- 项目名称：节拍智控 · TaktWise (TDF) -->
 <!-- 命名空间：@/views/logistics/manufacturing/mds/sales-forecast/components -->
 <!-- 文件名称：SalesForecastLinePanel.vue -->
-<!-- 功能描述：销售预测实体主表实体右侧明细 salesForecastLine 独立 CRUD（按主表选中 salesForecastHeaderId 分页） -->
+<!-- 功能描述：销售预测主表主表实体右侧明细 salesForecastLine 独立 CRUD（按主表选中 salesForecastHeaderId 分页） -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- ======================================== -->
 
@@ -14,25 +14,11 @@
       :loading="loading"
       @search="handleSearch"
       @reset="handleQueryReset"
-    >
-      <template #leading>
-        <a-range-picker
-          v-model:value="listPeriodRange"
-          picker="month"
-          format="YYYY-MM"
-          value-format="YYYY-MM"
-          :placeholder="[t('common.page.form.periodRange'), t('common.page.form.periodRange')]"
-          :disabled-date="listPeriodLimit.disabledDate"
-          @calendar-change="listPeriodLimit.onCalendarChange"
-          @open-change="listPeriodLimit.onOpenChange"
-        />
-      </template>
-    </TaktQueryBar>
+    />
     <TaktToolsBar
       create-permission="logistics:manufacturing:mds:sales:forecast:create"
       update-permission="logistics:manufacturing:mds:sales:forecast:update"
       delete-permission="logistics:manufacturing:mds:sales:forecast:delete"
-      import-permission="logistics:manufacturing:mds:sales:forecast:import"
       export-permission="logistics:manufacturing:mds:sales:forecast:export"
       :show-create="true"
       :show-update="true"
@@ -40,16 +26,13 @@
       :show-expand="false"
       :show-refresh="true"
 
-      :show-import="true"
+      :show-import="false"
       :show-export="true"
       :show-advanced-query="true"
       :show-column-setting="true"
       :show-fullscreen="true"
-      :import-disabled="!hasMasterSelection"
       :export-disabled="!hasMasterSelection"
-      :import-loading="loading"
       :export-loading="loading"
-      @import="handleImport"
       @export="handleExport"
       @advanced-query="handleAdvancedQuery"
       @column-setting="handleColumnSetting"
@@ -72,7 +55,7 @@
       <TaktSingleTable
         class="h-full min-h-0"
         :columns="columns"
-        entity-scope="approval"
+        entity-scope="company"
         :data-source="dataSource"
         :loading="loading"
         :stripe="true"
@@ -137,16 +120,6 @@
       @reset="handleAdvancedQueryReset"
     >
       <template #default="{ isFieldVisible }">
-      <div v-show="isFieldVisible('cultureCode')">
-      <a-form-item :label="pi.queryLabel('cultureCode')">
-        <TaktSelect
-          v-model:value="advancedQueryForm.cultureCode"
-          dict-type="sys_culture_code"
-          :placeholder="pi.queryPh('cultureCode', 'select')"
-          allow-clear
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('salesForecastCode')">
       <a-form-item :label="pi.queryLabel('salesForecastCode')">
         <a-input
@@ -167,31 +140,54 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('fiscalYear')">
-      <a-form-item :label="pi.queryLabel('fiscalYear')">
+      <div v-show="isFieldVisible('productCategoryCode')">
+      <a-form-item :label="pi.queryLabel('productCategoryCode')">
         <TaktSelect
-          v-model:value="advancedQueryForm.fiscalYear"
-          api-url="TaktFinancialPeriods/options"
-          :placeholder="pi.queryPh('fiscalYear', 'select')"
+          v-model:value="advancedQueryForm.productCategoryCode"
+          dict-type="logistics_manufacturing_mds_product_category"
+          :placeholder="pi.queryPh('productCategoryCode', 'select')"
           allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('planMonth')">
-      <a-form-item :label="pi.queryLabel('planMonth')">
-        <a-input-number
-          v-model:value="advancedQueryForm.planMonth"
-          :placeholder="pi.queryPh('planMonth', 'required')"
-          style="width: 100%"
+      <div v-show="isFieldVisible('profitCenterCode')">
+      <a-form-item :label="pi.queryLabel('profitCenterCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.profitCenterCode"
+          api-url="TaktProfitCenters/options"
+          :placeholder="pi.queryPh('profitCenterCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('versionNo')">
-      <a-form-item :label="pi.queryLabel('versionNo')">
-        <a-input-number
-          v-model:value="advancedQueryForm.versionNo"
-          :placeholder="pi.queryPh('versionNo', 'required')"
-          style="width: 100%"
+      <div v-show="isFieldVisible('modelCode')">
+      <a-form-item :label="pi.queryLabel('modelCode')">
+        <a-input
+          v-model:value="advancedQueryForm.modelCode"
+          :placeholder="pi.queryPh('modelCode', 'required')"
+          show-count
+          :maxlength="20"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('materialCode')">
+      <a-form-item :label="pi.queryLabel('materialCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.materialCode"
+          api-url="TaktMaterialPlants/options"
+          :placeholder="pi.queryPh('materialCode', 'select')"
+          allow-clear
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('materialDescription')">
+      <a-form-item :label="pi.queryLabel('materialDescription')">
+        <a-textarea
+          v-model:value="advancedQueryForm.materialDescription"
+          :placeholder="pi.queryPh('materialDescription', 'optional')"
+          :rows="2"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -213,33 +209,6 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('convertedQuantity')">
-      <a-form-item :label="pi.queryLabel('convertedQuantity')">
-        <a-input-number
-          v-model:value="advancedQueryForm.convertedQuantity"
-          :placeholder="pi.queryPh('convertedQuantity', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('estimatedUnitPrice')">
-      <a-form-item :label="pi.queryLabel('estimatedUnitPrice')">
-        <a-input-number
-          v-model:value="advancedQueryForm.estimatedUnitPrice"
-          :placeholder="pi.queryPh('estimatedUnitPrice', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('estimatedAmount')">
-      <a-form-item :label="pi.queryLabel('estimatedAmount')">
-        <a-input-number
-          v-model:value="advancedQueryForm.estimatedAmount"
-          :placeholder="pi.queryPh('estimatedAmount', 'required')"
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
       <div v-show="isFieldVisible('isObsolete')">
       <a-form-item :label="pi.queryLabel('isObsolete')">
         <TaktSelect
@@ -250,25 +219,13 @@
         />
       </a-form-item>
       </div>
-      <div v-show="isFieldVisible('createdAtStart')">
-      <a-form-item :label="pi.queryLabel('createdAtStart')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtStart"
-          :placeholder="pi.queryPh('createdAtStart', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
-        />
-      </a-form-item>
-      </div>
-      <div v-show="isFieldVisible('createdAtEnd')">
-      <a-form-item :label="pi.queryLabel('createdAtEnd')">
-        <a-date-picker
-          v-model:value="advancedQueryForm.createdAtEnd"
-          :placeholder="pi.queryPh('createdAtEnd', 'select')"
-          value-format="YYYY-MM-DD HH:mm:ss"
-            show-time
-          style="width: 100%"
+      <div v-show="isFieldVisible('cultureCode')">
+      <a-form-item :label="pi.queryLabel('cultureCode')">
+        <TaktSelect
+          v-model:value="advancedQueryForm.cultureCode"
+          dict-type="sys_culture_code"
+          :placeholder="pi.queryPh('cultureCode', 'select')"
+          allow-clear
         />
       </a-form-item>
       </div>
@@ -312,37 +269,37 @@
         />
       </a-form-item>
       </div>
+      <div v-show="isFieldVisible('createdAtStart')">
+      <a-form-item :label="pi.queryLabel('createdAtStart')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtStart"
+          :placeholder="pi.queryPh('createdAtStart', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
+      <div v-show="isFieldVisible('createdAtEnd')">
+      <a-form-item :label="pi.queryLabel('createdAtEnd')">
+        <a-date-picker
+          v-model:value="advancedQueryForm.createdAtEnd"
+          :placeholder="pi.queryPh('createdAtEnd', 'select')"
+          value-format="YYYY-MM-DD HH:mm:ss"
+            show-time
+          style="width: 100%"
+        />
+      </a-form-item>
+      </div>
       </template>
     </TaktQueryDrawer>
-    <!-- 导入对话框 -->
-    <TaktModal
-      v-model:open="importVisible"
-      :title="t('common.dialog.title.import', { entity: pi.self() })"
-      :width="600"
-      :footer="null"
-      :cancel-text="t('common.page.button.close')"
-      @cancel="handleImportCancel"
-    >
-      <TaktImportFile
-        v-if="importVisible"
-        :entity-i18n-key="SALESFORECASTLINE_SELF_I18N_KEY"
-        file-type="xlsx"
-        :sheet-name="excelNames.sheet"
-        :template-file-name="excelNames.fileBase"
-        :download-template="handleDownloadTemplate"
-        :import-file="handleImportFile"
-        :max-size="10"
-        :max-rows="1000"
-        @success="handleImportSuccess"
-      />
-    </TaktModal>
     <TaktColumnDrawer
       v-model:open="columnSettingVisible"
       :columns="columns"
       :checked-keys="visibleColumnKeys"
       id-column-key="salesForecastLineId"
       action-column-key="action"
-      entity-scope="approval"
+      entity-scope="company"
       table-mode="masterDetailDetail"
       @update:checked-keys="handleColumnKeysChange"
       @reset="handleColumnSettingReset"
@@ -352,21 +309,19 @@
 
 <script setup lang="ts">
 /**
- * Takt销售预测实体子表 salesForecastLine 右栏面板
+ * 销售预测主表子表 salesForecastLine 右栏面板
  * @module views/logistics/manufacturing/mds/sales-forecast/components
  */
 import { message, Modal } from 'ant-design-vue'
-import { readTemplateBlob, readErrorMessage } from '@/utils/taktExternalNormalize'
 import type { TableColumnsType } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
-import { useListPeriodQuery } from '@/composables/useListPeriodQuery'
 import { measureHeaderLineLrTableScrollY } from '@/composables/useTaktHeaderLineLrScrollY'
 import { useTaktContentModalWidth } from '@/composables/useTaktContentModalWidth'
 import { TAKT_TABLE_SCROLL_Y_MIN } from '@/utils/tableScroll'
 import { getTaktDefaultPageIndex, getTaktDefaultPageSize } from '@/utils/taktPaged'
 import { taktExcelEntityNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
-import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
+import { readErrorMessage, readExportDownload } from '@/utils/taktExternalNormalize'
 import {
   filterMergedColumnsByDefaultVisible,
   filterTableColumnsByVisibleKeys,
@@ -385,8 +340,6 @@ import {
   updateSalesForecastLine,
   deleteSalesForecastLineById,
   deleteSalesForecastLineBatch,
-  getSalesForecastLineTemplate,
-  importSalesForecastLine,
   exportSalesForecastLine,
 } from '@/api/logistics/manufacturing/mds/salesForecastLine.api'
 import type { SalesForecastLine, SalesForecastLineQuery } from '@/types/logistics/manufacturing/mds/salesForecastLine.types'
@@ -406,7 +359,7 @@ const pi = useSalesForecastLineI18n()
 const { t } = useI18n()
 const { selecmedMasterRow } = useSalesForecastHeaderMasterContext()
 
-/** Excel 导入/导出默认 sheet 名与文件名前缀 */
+/** Excel 导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktSalesForecastLine')
 /** 快捷查询占位文案 */
 const searchPlaceholder = computed(
@@ -455,20 +408,6 @@ const pageSize = ref(getTaktDefaultPageSize())
 const total = ref(0)
 const queryKeyword = ref('')
 
-/** 查询栏期间（默认当前月；创建日期） */
-const {
-  range: listPeriodRange,
-  limit: listPeriodLimit,
-  reset: resetListPeriod,
-  hasPeriod: hasListPeriod,
-  applyDateRange: applyListPeriodDate,
-} = useListPeriodQuery()
-
-/** 将查询栏期间写入 createdAtStart / createdAtEnd */
-function applyListPeriod(query: object): void {
-  applyListPeriodDate(query, 'createdAtStart', 'createdAtEnd')
-}
-
 const selecmedRow = ref<SalesForecastLine | null>(null)
 const selecmedRows = ref<SalesForecastLine[]>([])
 const selecmedRowKeys = ref<(string | number)[]>([])
@@ -480,7 +419,6 @@ const formRef = ref()
 /** 表单弹窗宽度：（视口 − 左侧菜单）× 80% */
 const formModalWidthPx = useTaktContentModalWidth()
 
-
 const advancedQueryVisible = ref(false)
 /**
  * 是否存在任一业务查询条件（分页除外）；无参时不请求列表/导出
@@ -491,7 +429,7 @@ function hasAnyListQueryFilter(): boolean {
   if (kw.length > 0) {
     return true
   }
-  if (hasListPeriod()) {
+  if (hasMasterSelection.value) {
     return true
   }
   const form = advancedQueryForm.value
@@ -503,25 +441,10 @@ function hasAnyListQueryFilter(): boolean {
   if (form.lineNumber !== undefined && form.lineNumber !== null) {
     return true
   }
-  if (form.planMonth !== undefined && form.planMonth !== null) {
-    return true
-  }
-  if (form.versionNo !== undefined && form.versionNo !== null) {
-    return true
-  }
   if (form.planQuantity !== undefined && form.planQuantity !== null) {
     return true
   }
   if (form.planQuantityDelta !== undefined && form.planQuantityDelta !== null) {
-    return true
-  }
-  if (form.convertedQuantity !== undefined && form.convertedQuantity !== null) {
-    return true
-  }
-  if (form.estimatedUnitPrice !== undefined && form.estimatedUnitPrice !== null) {
-    return true
-  }
-  if (form.estimatedAmount !== undefined && form.estimatedAmount !== null) {
     return true
   }
   if (form.isObsolete !== undefined && form.isObsolete !== null) {
@@ -542,13 +465,8 @@ function createEmptyAdvancedQueryForm() {
   return {
     ...form,
     lineNumber: undefined as number | undefined,
-    planMonth: undefined as number | undefined,
-    versionNo: undefined as number | undefined,
     planQuantity: undefined as number | undefined,
     planQuantityDelta: undefined as number | undefined,
-    convertedQuantity: undefined as number | undefined,
-    estimatedUnitPrice: undefined as number | undefined,
-    estimatedAmount: undefined as number | undefined,
     isObsolete: undefined as number | undefined,  }
 }
 const advancedQueryForm = ref(createEmptyAdvancedQueryForm())
@@ -587,7 +505,6 @@ function handleColumnKeysChange(keys: string[]) {
 function handleColumnSettingReset() {
   visibleColumnKeys.value = [...SALESFORECASTLINE_DEFAULT_VISIBLE_COLUMN_KEYS]
 }
-const importVisible = ref(false)
 
 const entityIdName = 'salesForecastLineId'
 const masterSalesForecastHeaderId = computed((): string => {
@@ -649,34 +566,54 @@ const columns = computed<TableColumnsType>(() => [
       String(getSalesForecastLineField(record, 'lineNumber') ?? ''),
   },
   {
-    title: pi.label('fiscalYear'),
-    dataIndex: 'fiscalYear',
-    key: 'fiscalYear',
+    title: pi.label('productCategoryCode'),
+    dataIndex: 'productCategoryCode',
+    key: 'productCategoryCode',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: SalesForecastLine }) =>
-      String(getSalesForecastLineField(record, 'fiscalYear') ?? ''),
+      String(getSalesForecastLineField(record, 'productCategoryCode') ?? ''),
   },
   {
-    title: pi.label('planMonth'),
-    dataIndex: 'planMonth',
-    key: 'planMonth',
+    title: pi.label('profitCenterCode'),
+    dataIndex: 'profitCenterCode',
+    key: 'profitCenterCode',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: SalesForecastLine }) =>
-      String(getSalesForecastLineField(record, 'planMonth') ?? ''),
+      String(getSalesForecastLineField(record, 'profitCenterCode') ?? ''),
   },
   {
-    title: pi.label('versionNo'),
-    dataIndex: 'versionNo',
-    key: 'versionNo',
+    title: pi.label('modelCode'),
+    dataIndex: 'modelCode',
+    key: 'modelCode',
     width: 120,
     resizable: true,
     ellipsis: true,
     customRender: ({ record }: { record: SalesForecastLine }) =>
-      String(getSalesForecastLineField(record, 'versionNo') ?? ''),
+      String(getSalesForecastLineField(record, 'modelCode') ?? ''),
+  },
+  {
+    title: pi.label('materialCode'),
+    dataIndex: 'materialCode',
+    key: 'materialCode',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'materialCode') ?? ''),
+  },
+  {
+    title: pi.label('materialDescription'),
+    dataIndex: 'materialDescription',
+    key: 'materialDescription',
+    width: 120,
+    resizable: true,
+    ellipsis: true,
+    customRender: ({ record }: { record: SalesForecastLine }) =>
+      String(getSalesForecastLineField(record, 'materialDescription') ?? ''),
   },
   {
     title: pi.label('planQuantity'),
@@ -697,36 +634,6 @@ const columns = computed<TableColumnsType>(() => [
     ellipsis: true,
     customRender: ({ record }: { record: SalesForecastLine }) =>
       String(getSalesForecastLineField(record, 'planQuantityDelta') ?? ''),
-  },
-  {
-    title: pi.label('convertedQuantity'),
-    dataIndex: 'convertedQuantity',
-    key: 'convertedQuantity',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastLine }) =>
-      String(getSalesForecastLineField(record, 'convertedQuantity') ?? ''),
-  },
-  {
-    title: pi.label('estimatedUnitPrice'),
-    dataIndex: 'estimatedUnitPrice',
-    key: 'estimatedUnitPrice',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastLine }) =>
-      String(getSalesForecastLineField(record, 'estimatedUnitPrice') ?? ''),
-  },
-  {
-    title: pi.label('estimatedAmount'),
-    dataIndex: 'estimatedAmount',
-    key: 'estimatedAmount',
-    width: 120,
-    resizable: true,
-    ellipsis: true,
-    customRender: ({ record }: { record: SalesForecastLine }) =>
-      String(getSalesForecastLineField(record, 'estimatedAmount') ?? ''),
   },
   {
     title: pi.label('isObsolete'),
@@ -763,7 +670,7 @@ const columns = computed<TableColumnsType>(() => [
 /** 与 TaktSingleTable 展示列对齐（用于汇总行单元格） */
 const resolvedSummaryColumns = computed(() => {
   const userCols = normalizeUserTableColumns(columns.value)
-  const merged = mergeDefaultColumns(userCols, t, true, 'approval')
+  const merged = mergeDefaultColumns(userCols, t, true, 'company')
   const keys = visibleColumnKeys.value
   if (keys.length > 0) {
     return filterTableColumnsByVisibleKeys(merged, keys, merged)
@@ -772,7 +679,7 @@ const resolvedSummaryColumns = computed(() => {
     idColumnKey: 'salesForecastLineId',
     actionColumnKey: 'action',
     tableMode: 'masterDetailDetail',
-    entityScope: 'approval',
+    entityScope: 'company',
   })
 })
 
@@ -895,31 +802,15 @@ function buildListQuery(overrides?: Partial<SalesForecastLineQuery>): SalesForec
   if (form.lineNumber !== undefined && form.lineNumber !== null) {
     query.lineNumber = form.lineNumber
   }
-  if (form.planMonth !== undefined && form.planMonth !== null) {
-    query.planMonth = form.planMonth
-  }
-  if (form.versionNo !== undefined && form.versionNo !== null) {
-    query.versionNo = form.versionNo
-  }
   if (form.planQuantity !== undefined && form.planQuantity !== null) {
     query.planQuantity = form.planQuantity
   }
   if (form.planQuantityDelta !== undefined && form.planQuantityDelta !== null) {
     query.planQuantityDelta = form.planQuantityDelta
   }
-  if (form.convertedQuantity !== undefined && form.convertedQuantity !== null) {
-    query.convertedQuantity = form.convertedQuantity
-  }
-  if (form.estimatedUnitPrice !== undefined && form.estimatedUnitPrice !== null) {
-    query.estimatedUnitPrice = form.estimatedUnitPrice
-  }
-  if (form.estimatedAmount !== undefined && form.estimatedAmount !== null) {
-    query.estimatedAmount = form.estimatedAmount
-  }
   if (form.isObsolete !== undefined && form.isObsolete !== null) {
     query.isObsolete = form.isObsolete
   }
-  applyListPeriod(query)
   return query
 }
 
@@ -996,7 +887,6 @@ function handleSearch() {
 
 function handleQueryReset() {
   queryKeyword.value = ''
-  resetListPeriod()
   currentPage.value = getTaktDefaultPageIndex()
   void loadData()
 }
@@ -1110,39 +1000,6 @@ function handleRefresh() {
   void loadData()
 }
 
-/** 打开导入对话框 */
-function handleImport() {
-  if (!hasMasterSelection.value) {
-      message.warning(t('common.status.empty'))
-      return
-    }
-  importVisible.value = true
-}
-
-/** 下载导入模板 Excel */
-async function handleDownloadTemplate(sheetName?: string, fileName?: string): Promise<Blob> {
-  const res = await getSalesForecastLineTemplate(sheetName, fileName)
-  return readTemplateBlob(res)
-}
-
-/** 上传并导入 Excel 文件（归一化后端 SuccessCount/successCount） */
-async function handleImportFile(file: File, sheetName?: string): Promise<TaktImportResult> {
-  const raw = await importSalesForecastLine(file, sheetName)
-  return normalizeImportResult(raw)
-}
-
-/** 导入完成回调：刷新列表；全部成功时延迟关闭对话框 */
-function handleImportSuccess(result: TaktImportResult) {
-  void loadData()
-  if (result.fail === 0 && result.success > 0) {
-    setTimeout(() => { importVisible.value = false }, 2000)
-  }
-}
-
-/** 关闭导入对话框 */
-function handleImportCancel() {
-  importVisible.value = false
-}
 async function handleExport() {
   if (!hasMasterSelection.value) {
     message.warning(t('common.status.empty'))
@@ -1156,17 +1013,18 @@ async function handleExport() {
     const exportMeta = await exportSalesForecastLine(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      excelNames.sheet
     )
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const fallbackBase = `${excelNames.sheet}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
-      contentDisposition: (exportMeta as { contentDisposition?: string | null }).contentDisposition ?? null,
-      contentType: (exportMeta as { contentType?: string | null }).contentType ?? null,
+      contentDisposition: download.contentDisposition,
+      contentType: download.contentType,
       fallbackBase,
     })
-    const blob = (exportMeta as { blob?: Blob }).blob ?? (exportMeta as Blob)
+    const blob = download.blob
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url

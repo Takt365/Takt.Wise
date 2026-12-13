@@ -27,23 +27,6 @@
       >
         <div :class="formContentClass">
           <a-row :gutter="24">
-            <a-col :span="24">
-              <a-form-item
-                :label="pi.label('parentId')"
-                name="parentId"
-              >
-                <TaktTreeSelect
-                  v-model:value="formState.parentId"
-                  api-url="TaktCostElements/tree-options"
-                  :lazy="true"
-                  :placeholder="pi.ph('parentId')"
-                  allow-clear
-                  :field-names="{ label: 'dictLabel', value: 'dictValue' }"
-                />
-              </a-form-item>
-            </a-col>
-          </a-row>
-          <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item
                 :label="pi.label('plantCode')"
@@ -57,16 +40,20 @@
                 />
               </a-form-item>
             </a-col>
-            <a-col :span="12">
+          </a-row>
+          <a-row :gutter="24">
+            <a-col :span="24">
               <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
+                :label="pi.label('parentId')"
+                name="parentId"
               >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
-                  disabled
+                <TaktTreeSelect
+                  v-model:value="formState.parentId"
+                  api-url="TaktCostElements/tree-options"
+                  :lazy="true"
+                  :placeholder="pi.ph('parentId')"
+                  allow-clear
+                  :field-names="{ label: 'dictLabel', value: 'dictValue' }"
                 />
               </a-form-item>
             </a-col>
@@ -173,16 +160,6 @@
                 />
               </a-form-item>
             </a-col>
-          </a-row>
-        </div>
-      </a-tab-pane>
-      <a-tab-pane
-        key="tab-1"
-        :tab="t('common.page.form.tabs.basicinfo') + ' (2/2)'"
-        force-render
-      >
-        <div :class="formContentClass">
-          <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
                 :label="pi.label('tenantCode')"
@@ -197,6 +174,16 @@
                 />
               </a-form-item>
             </a-col>
+          </a-row>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane
+        key="tab-1"
+        :tab="t('common.page.form.tabs.basicinfo') + ' (2/2)'"
+        force-render
+      >
+        <div :class="formContentClass">
+          <a-row :gutter="24">
             <a-col :span="24">
               <a-form-item
                 :label="pi.label('companyCode')"
@@ -206,6 +193,19 @@
                   v-model:value="formState.companyCode"
                   api-url="TaktCompanies/options"
                   :placeholder="pi.ph('companyCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
                   disabled
                 />
               </a-form-item>
@@ -286,7 +286,7 @@ const tenantStore = useTenantStore()
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；只读）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或公司切换）
  */
@@ -312,7 +312,7 @@ const formContentClass = computed(() => (formFields.length > 10 ? 'takt-form-con
 /** 当前激活的 Tab key */
 const activeTab = ref('tab-0')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","costElementCode","costElementName","costElementType","costElementCategory","costElementLevel","validFrom","validTo","costElementStatus","extField","remark"]
+const formFields = ["plantCode","parentId","costElementCode","costElementName","costElementType","costElementCategory","costElementLevel","validFrom","validTo","costElementStatus","tenantCode","companyCode","cultureCode","extField","remark"]
 
 /** 父级传入的编辑 DTO；新增时为 undefined 或空对象 */
 interface Props {
@@ -365,7 +365,6 @@ watch(
       const next = copyUnknownRecord(val)
       Object.keys(formState).forEach((k) => delete formState[k])
 
-      applyScopeDefaults(next)
       Object.assign(formState, next)
       normalizeTreeParentId(formState)
       formRef.value?.clearValidate()
@@ -531,7 +530,9 @@ function resetFields() {
     Object.assign(formState, props.formData)
   }
   applyFormDefaults(formState)
-  applyScopeDefaults(formState, !props.formData?.costElementId)
+  if (!props.formData?.costElementId) {
+    applyScopeDefaults(formState, true)
+  }
 
   activeTab.value = 'tab-0'
   formRef.value?.clearValidate()

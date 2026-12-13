@@ -219,7 +219,7 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
     public async Task<(string fileName, byte[] content)> GetEmployeeOnboardingTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEmployeeOnboardingTemplateDto>(
-            sheetName ?? "入职待办导入模板",
+            sheetName ?? "EmployeeOnboardingTpl",
             fileName ?? "入职待办导入模板.xlsx");
     }
 
@@ -234,7 +234,7 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeOnboardingImportDto>(fileStream, sheetName ?? "入职待办导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEmployeeOnboardingImportDto>(fileStream, sheetName ?? "EmployeeOnboardingTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -275,7 +275,7 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeOnboardingExportDto>(),
-                sheetName ?? "入职待办数据",
+                sheetName ?? "EmployeeOnboarding",
                 fileName ?? "入职待办导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -284,13 +284,13 @@ public class TaktEmployeeOnboardingService : TaktServiceBase, ITaktEmployeeOnboa
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEmployeeOnboardingExportDto>(),
-                sheetName ?? "入职待办数据",
+                sheetName ?? "EmployeeOnboarding",
                 fileName ?? "入职待办导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEmployeeOnboardingExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "入职待办数据",
+            sheetName ?? "EmployeeOnboarding",
             fileName ?? "入职待办导出.xlsx");
     }
 

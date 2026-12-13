@@ -4,7 +4,7 @@
 <!-- 文件名称：FlowTaskFormContent.vue -->
 <!-- 创建时间：2025-01-20 -->
 <!-- 创建人：Takt365(Cursor AI) -->
-<!-- 功能描述：待办审批时展示的表单内容（只读），流程标题 + 表单数据（由 formConfig 渲染或 frmData 原文） -->
+<!-- 功能描述：Form_Approval / Form_View 表单内容（只读），流程标题 + formConfig 渲染或 frmData 原文 -->
 <!--  -->
 <!-- 版权信息：Copyright (c) 2025 Takt  All rights reserved. -->
 <!-- 免责声明：此软件使用 MIT License，作者不承担任何使用风险。 -->
@@ -61,13 +61,15 @@
 
 <script setup lang="ts">
 /**
- * 待办任务表单内容（只读）：引擎详情含 processDefinitionId，经方案 CRUD 取 formConfig 渲染 frmData；否则展示 frmData 原文。
+ * 审批/详情表单内容：Form_Approval（todo）与 Form_View（终态详情）字段只读；
+ * 引擎详情含 processDefinitionId 时经方案取 formConfig 渲染 frmData，否则展示原文。
  */
 import { useI18n } from 'vue-i18n'
 import { getFlowFormById } from '@/api/workflow/flowForm.api'
 import { getFlowSchemeById } from '@/api/workflow/flowScheme.api'
 import { getEmployeeHeaderOptions } from '@/api/human-resource/personnel/employeeHeader.api'
 import { FORM_CREATE_DEFAULT_OPTION } from '@/utils/constants/formCreate'
+import { isFlowFormReadonly, resolveFlowFormMode, type TaktFlowFormMode } from '@/utils/workflow/flowFormMode'
 import type { FlowInstanceDetail } from '@/types/workflow/flowEngine.types'
 import type { FlowForm } from '@/types/workflow/flowForm.types'
 
@@ -79,15 +81,27 @@ type FormConfigRule = Record<string, unknown>[]
 /** 父组件传入的引擎实例详情（含 processDefinitionId、frmData 等） */
 interface Props {
   detail: FlowInstanceDetail | null
+  /** 页面上下文；默认按实例状态解析（todo 页传 todo） */
+  context?: 'todo' | 'detail'
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  context: 'todo'
+})
 const formConfigRule = ref<FormConfigRule>([])
 const formConfigLoading = ref(false)
 const formCreateApi = ref<{ setValue: (data: Record<string, unknown>) => void } | null>(null)
 const formCreateKey = ref(0)
 
-const formCreateOption = computed(() => ({ ...FORM_CREATE_DEFAULT_OPTION, disabled: true }))
+/** 当前表单形态（Form_Approval / Form_View） */
+const formMode = computed<TaktFlowFormMode>(() =>
+  resolveFlowFormMode(props.detail?.instanceStatus, props.context)
+)
+
+const formCreateOption = computed(() => ({
+  ...FORM_CREATE_DEFAULT_OPTION,
+  disabled: isFlowFormReadonly(formMode.value)
+}))
 
 /** 为 field=employeeHeaderId / optionsSource=employee 的 select 注入员工下拉选项，便于 form-create 只读时显示姓名 */
 async function enrichFormConfigWithEmployeeOptions(rule: FormConfigRule): Promise<FormConfigRule> {

@@ -165,12 +165,27 @@ alwaysApply: false
 
 > 已禁用 `--all`；不再维护「防批量覆盖」的手工 CRUD / Vue 排除表。显式 `--Entity` 即表示允许生成/覆盖该实体（`TaktAuth`/`TaktRbac`/`TaktFlowEngine` 等独立服务仍须 `--force`）。
 
+### 5.0 非标准 CRUD 扩展必须全栈独立（硬规则 · 与 `12-crud` §六·五 同源）
+
+流水线/`generate-*` **仅**覆盖标准 CRUD（及本规则认定的树/主子扩展）。其它业务能力**禁止**写进会被覆盖的 CRUD 产物。
+
+| 必须独立 | 登记 |
+|----------|------|
+| `Takt{Biz}OpsDtos.cs`（或 Workflow/Stat 等） | 勿与 `Takt{Biz}Dtos.cs` 混文件 |
+| `ITakt{Biz}OpsService` + `Takt{Biz}OpsService` | `MANUAL_STANDALONE_SERVICE_ENTITY_NAMES`（如 `TaktMailTicketOps`、`TaktHelpTicketWorkflow`） |
+| `Takt{Biz}OpsController` | 同上；脚本扫描跳过 |
+| `{biz}Ops.types.ts` + `{biz}Ops.api.ts` | 勿写入 `{biz}.types.ts` / `{biz}.api.ts` |
+
+❌ 禁止在生成的 Service/Controller/前端 api·types 内追加「扩展方法区」指望下次 generate 保留。  
+✅ CRUD Create/Update 可**调用**独立 Ops 服务；钩子过重时可将实体短名列入 `MANUAL_SERVICE_ENTITY_SHORT_NAMES`。
+
 ### 5.1 跳过后端 DTO/服务/控制器
 
 | 类别 | 说明 |
 |------|------|
 | RBAC 关联表 | `UserRole`、`UserTenant`、`UserCompany`、`RoleMenu`、`RoleCompany`、`RoleDept`、`EmployeeDept`、`EmployeePost` — 由 `ITaktRbacService` 统一维护 |
-| 独立服务 | `TaktAuth`、`TaktRbac`、`TaktFlowEngine`、`TaktFileUploadEngine` — 无标准实体 CRUD 流水线 |
+| 独立服务（`MANUAL_STANDALONE`） | `TaktAuth`、`TaktRbac`、`TaktFlowEngine`、`TaktFileUploadEngine`、`TaktHelpTicketWorkflow`、`TaktMailTicketOps` 等 — 无标准实体 CRUD 流水线；**扩展能力一律走此表** |
+| 手工服务（`MANUAL_SERVICE`） | Create/Update 含不可再生业务钩子的实体（如 `MailTicket`）— 禁止 `generate-services` / `generate-controllers` 覆盖 |
 
 ### 5.2 跳过 Vue 生成
 
@@ -223,6 +238,7 @@ node scripts/generate-vue-all-from-api.cjs --CostCenter
 - **动 `scripts/` 或用户要求删脚本**：必须先读本规则 §四 + **Read** `generate-all.cjs` → `PIPELINE`；核对用 **Grep 工具**，**禁止 PowerShell 查找/替换**
 - **`scripts/` 仅 `.cjs`**：禁止新增/执行 `.ps1` 等（见 `00-project` §6.1）
 - 新增实体模块：优先 `generate-all --<Entity>`，再对照 `12-crud` + 形态规则（`10`/`11`）+ `13`/`14` 补全/修正
+- **非 CRUD 扩展（硬规则）**：按 §5.0 / `12-crud` §六·五 独立 DTO→前端；登记 `MANUAL_STANDALONE`；禁止塞进可生成 CRUD 文件
 - **禁止**假设脚本已生成树表 Vue 或 User/Dept/Dict 等排除模块前端
 - **禁止**把 `PIPELINE` 内 `generate-*` 脚本与 `rename-*` / `fix-*` / `validate-*` 一次性脚本混为一谈；后者任务完成后应删除并同步文档
 - 生成覆盖后：**必须**检查权限码与 QueryExpression，不可直接交付

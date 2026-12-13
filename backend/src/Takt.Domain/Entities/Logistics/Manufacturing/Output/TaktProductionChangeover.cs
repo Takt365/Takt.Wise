@@ -51,25 +51,25 @@ public class TaktProductionChangeover : TaktCompanyEntityBase
     public string TeamCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 当前工单（切换前工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、ChangeoverProdOrderCode 组成唯一键）
+    /// 当前工单（可空，未填存空串；切换前工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、ChangeoverProdOrderCode 组成唯一键）
     /// </summary>
     [SugarColumn(ColumnName = "current_prod_order_code", ColumnDescription = "当前工单", Length = 20, ColumnDataType = "nvarchar", IsNullable = false)]
     public string CurrentProdOrderCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 当前机种（回填：随工单）
+    /// 当前机种（可空，未填存空串；回填：随工单）
     /// </summary>
     [SugarColumn(ColumnName = "current_model_code", ColumnDescription = "当前机种", Length = 40, ColumnDataType = "nvarchar", IsNullable = false)]
     public string CurrentModelCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 切换后工单（切换目标工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、CurrentProdOrderCode 组成唯一键）
+    /// 切换后工单（可空，未填存空串；切换目标工单号，选项 TaktProductionOrders/options，按 PlantCode 过滤；与租户、ProdCategory、ChangeoverCategory、ProdDate、TeamCode、CurrentProdOrderCode 组成唯一键）
     /// </summary>
     [SugarColumn(ColumnName = "changeover_prod_order_code", ColumnDescription = "切换后工单", Length = 20, ColumnDataType = "nvarchar", IsNullable = false)]
     public string ChangeoverProdOrderCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// 切换后机种（回填：随工单）
+    /// 切换后机种（可空，未填存空串；回填：随工单）
     /// </summary>
     [SugarColumn(ColumnName = "changeover_model_code", ColumnDescription = "切换后机种", Length = 40, ColumnDataType = "nvarchar", IsNullable = false)]
     public string ChangeoverModelCode { get; set; } = string.Empty;
@@ -87,25 +87,25 @@ public class TaktProductionChangeover : TaktCompanyEntityBase
     public int ChangeoverTime { get; set; } = 0;
 
     /// <summary>
-    /// 仪设时间（仪器/设备设置耗时，单位：分钟）
+    /// 仪设时间（仅组立录入，单位：分钟）
     /// </summary>
     [SugarColumn(ColumnName = "instrument_setup_time", ColumnDescription = "仪设时间", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int InstrumentSetupTime { get; set; } = 0;
 
     /// <summary>
-    /// 切换总时间（单位：分钟）
+    /// 切换总时间（SMT、AI：切换时间；MI、RWC 与组立：人数×切换时间；单位：分钟）
     /// </summary>
     [SugarColumn(ColumnName = "total_changeover_time", ColumnDescription = "切换总时间", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int TotalChangeoverTime { get; set; } = 0;
 
     /// <summary>
-    /// 读取SOP时间（单位：分钟）
+    /// 读取SOP时间（MI、RWC 固定 6 分钟，其余默认 0；组立不录入）
     /// </summary>
     [SugarColumn(ColumnName = "read_sop_time", ColumnDescription = "读取SOP时间", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int ReadSopTime { get; set; } = 0;
 
     /// <summary>
-    /// 学习时间（切换学习/培训耗时，单位：分钟）
+    /// 学习时间（仅组立录入，单位：分钟）
     /// </summary>
     [SugarColumn(ColumnName = "learning_time", ColumnDescription = "学习时间", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int LearningTime { get; set; } = 0;
@@ -117,13 +117,13 @@ public class TaktProductionChangeover : TaktCompanyEntityBase
     public int PersonCount { get; set; } = 0;
 
     /// <summary>
-    /// 学习总时间（单位：分钟）
+    /// 学习总时间（仅组立：学习时间×人数；单位：分钟）
     /// </summary>
     [SugarColumn(ColumnName = "total_learning_time", ColumnDescription = "学习总时间", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int TotalLearningTime { get; set; } = 0;
 
     /// <summary>
-    /// SOP总时间（单位：分钟）
+    /// SOP总时间（仅 PCBA：人数×读取SOP时间；MI、RWC 为人数×6，其余为 0；单位：分钟）
     /// </summary>
     [SugarColumn(ColumnName = "total_sop_time", ColumnDescription = "SOP总时间", ColumnDataType = "int", IsNullable = false, DefaultValue = "0")]
     public int TotalSopTime { get; set; } = 0;

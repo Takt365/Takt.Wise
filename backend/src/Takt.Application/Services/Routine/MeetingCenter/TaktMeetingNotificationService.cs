@@ -217,7 +217,7 @@ public class TaktMeetingNotificationService : TaktServiceBase, ITaktMeetingNotif
     public async Task<(string fileName, byte[] content)> GetMeetingNotificationTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMeetingNotificationTemplateDto>(
-            sheetName ?? "会议通知导入模板",
+            sheetName ?? "MeetingNotificationTpl",
             fileName ?? "会议通知导入模板.xlsx");
     }
 
@@ -232,7 +232,7 @@ public class TaktMeetingNotificationService : TaktServiceBase, ITaktMeetingNotif
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMeetingNotificationImportDto>(fileStream, sheetName ?? "会议通知导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMeetingNotificationImportDto>(fileStream, sheetName ?? "MeetingNotificationTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -285,7 +285,7 @@ public class TaktMeetingNotificationService : TaktServiceBase, ITaktMeetingNotif
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMeetingNotificationExportDto>(),
-                sheetName ?? "会议通知数据",
+                sheetName ?? "MeetingNotification",
                 fileName ?? "会议通知导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -294,13 +294,13 @@ public class TaktMeetingNotificationService : TaktServiceBase, ITaktMeetingNotif
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMeetingNotificationExportDto>(),
-                sheetName ?? "会议通知数据",
+                sheetName ?? "MeetingNotification",
                 fileName ?? "会议通知导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMeetingNotificationExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "会议通知数据",
+            sheetName ?? "MeetingNotification",
             fileName ?? "会议通知导出.xlsx");
     }
 

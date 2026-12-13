@@ -226,7 +226,7 @@ public class TaktApsScheduleRuleService : TaktServiceBase, ITaktApsScheduleRuleS
     public async Task<(string fileName, byte[] content)> GetApsScheduleRuleTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktApsScheduleRuleTemplateDto>(
-            sheetName ?? "APS排程规则导入模板",
+            sheetName ?? "ApsScheduleRuleTpl",
             fileName ?? "APS排程规则导入模板.xlsx");
     }
 
@@ -241,7 +241,7 @@ public class TaktApsScheduleRuleService : TaktServiceBase, ITaktApsScheduleRuleS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktApsScheduleRuleImportDto>(fileStream, sheetName ?? "APS排程规则导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktApsScheduleRuleImportDto>(fileStream, sheetName ?? "ApsScheduleRuleTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -292,7 +292,7 @@ public class TaktApsScheduleRuleService : TaktServiceBase, ITaktApsScheduleRuleS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsScheduleRuleExportDto>(),
-                sheetName ?? "APS排程规则数据",
+                sheetName ?? "ApsScheduleRule",
                 fileName ?? "APS排程规则导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -301,13 +301,13 @@ public class TaktApsScheduleRuleService : TaktServiceBase, ITaktApsScheduleRuleS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktApsScheduleRuleExportDto>(),
-                sheetName ?? "APS排程规则数据",
+                sheetName ?? "ApsScheduleRule",
                 fileName ?? "APS排程规则导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktApsScheduleRuleExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "APS排程规则数据",
+            sheetName ?? "ApsScheduleRule",
             fileName ?? "APS排程规则导出.xlsx");
     }
 

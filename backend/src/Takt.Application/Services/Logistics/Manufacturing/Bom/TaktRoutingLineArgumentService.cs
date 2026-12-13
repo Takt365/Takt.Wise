@@ -217,7 +217,7 @@ public class TaktRoutingLineArgumentService : TaktServiceBase, ITaktRoutingLineA
     public async Task<(string fileName, byte[] content)> GetRoutingLineArgumentTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktRoutingLineArgumentTemplateDto>(
-            sheetName ?? "工艺路线工序参数导入模板",
+            sheetName ?? "RoutingLineArgumentTpl",
             fileName ?? "工艺路线工序参数导入模板.xlsx");
     }
 
@@ -232,7 +232,7 @@ public class TaktRoutingLineArgumentService : TaktServiceBase, ITaktRoutingLineA
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktRoutingLineArgumentImportDto>(fileStream, sheetName ?? "工艺路线工序参数导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktRoutingLineArgumentImportDto>(fileStream, sheetName ?? "RoutingLineArgumentTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -278,7 +278,7 @@ public class TaktRoutingLineArgumentService : TaktServiceBase, ITaktRoutingLineA
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktRoutingLineArgumentExportDto>(),
-                sheetName ?? "工艺路线工序参数数据",
+                sheetName ?? "RoutingLineArgument",
                 fileName ?? "工艺路线工序参数导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -287,13 +287,13 @@ public class TaktRoutingLineArgumentService : TaktServiceBase, ITaktRoutingLineA
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktRoutingLineArgumentExportDto>(),
-                sheetName ?? "工艺路线工序参数数据",
+                sheetName ?? "RoutingLineArgument",
                 fileName ?? "工艺路线工序参数导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktRoutingLineArgumentExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "工艺路线工序参数数据",
+            sheetName ?? "RoutingLineArgument",
             fileName ?? "工艺路线工序参数导出.xlsx");
     }
 

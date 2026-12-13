@@ -16,17 +16,20 @@ export type AssyOutputHeaderRowRecord = AssyOutputHeader | Record<string, unknow
 export interface AssyOutputHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<AssyOutputHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const assyOutputHeaderMasterContextKey: InjectionKey<AssyOutputHeaderMasterContext> = Symbol('assy-outputMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {AssyOutputHeaderMasterContext} 主表上下文
  */
-export function provideAssyOutputHeaderMasterContext(): AssyOutputHeaderMasterContext {
+export function provideAssyOutputHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): AssyOutputHeaderMasterContext {
   const selecmedMasterRow = ref<AssyOutputHeaderRowRecord | null>(null)
-  const ctx: AssyOutputHeaderMasterContext = { selecmedMasterRow }
+  const ctx: AssyOutputHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(assyOutputHeaderMasterContextKey, ctx)
   return ctx
 }

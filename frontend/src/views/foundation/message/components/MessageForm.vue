@@ -212,11 +212,82 @@
           />
         </a-form-item>
       </a-col>
+          <a-col :span="24">
+        <a-form-item :label="t('common.page.entity.plantcode')" name="plantCode">
+          <a-input
+            v-model:value="formState.plantCode"
+            :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.plantcode') })"
+            disabled
+          />
+        </a-form-item>
+      </a-col>
+          <a-col :span="24">
+        <a-form-item :label="t('common.page.entity.tenantcode')" name="tenantCode">
+          <a-input
+            v-model:value="formState.tenantCode"
+            :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.tenantcode') })"
+            disabled
+          />
+        </a-form-item>
+      </a-col>
+          <a-col :span="24">
+        <a-form-item :label="t('common.page.entity.companycode')" name="companyCode">
+          <TaktSelect
+            v-model:value="formState.companyCode"
+            api-url="TaktCompanies/options"
+            :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.companycode') })"
+            disabled
+          />
+        </a-form-item>
+      </a-col>
+          <a-col :span="24">
+        <a-form-item :label="t('common.page.entity.culturecode')" name="cultureCode">
+          <TaktSelect
+            v-model:value="formState.cultureCode"
+            dict-type="sys_culture_code"
+            :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.culturecode') })"
+            disabled
+          />
+        </a-form-item>
+      </a-col>
+          <a-col :span="24">
+        <a-form-item name="extField" class="takt-form-item-ext-field">
+          <template #label>
+            <span class="takt-form-ext-field-label">
+              <a-tooltip :title="t('common.page.entity.extfieldhint')" placement="top">
+                <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+              </a-tooltip>
+              <span>{{ t('common.page.entity.extfield') }}</span>
+            </span>
+          </template>
+          <a-textarea
+            v-model:value="formState.extField"
+            :placeholder="t('common.page.form.placeholder.extfield')"
+            :rows="4"
+            show-count
+            :maxlength="400"
+            allow-clear
+          />
+        </a-form-item>
+      </a-col>
+          <a-col :span="24">
+        <a-form-item :label="t('common.page.entity.remark')" name="remark">
+          <a-textarea
+            v-model:value="formState.remark"
+            :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.remark') })"
+            :rows="4"
+            show-count
+            :maxlength="500"
+            allow-clear
+          />
+        </a-form-item>
+      </a-col>
     </a-row>
   </a-form>
 </template>
 
 <script setup lang="ts">
+import { RiQuestionLine } from '@remixicon/vue'
 /**
  * 在线消息新增表单（两步：先落库，再 SignalR 推送）
  * @module views/foundation/message/components
@@ -696,6 +767,12 @@ function getMessageBody(): Omit<MessageBatchCreate, 'sendToAll' | 'toUserIds'> {
     messageType: String(formState.messageType ?? 'system'),
     messageGroup: String(formState.messageGroup ?? 'message'),
     isCc: DEFAULT_IS_CC,
+    extField: formState.extField != null && String(formState.extField).trim() !== ''
+      ? String(formState.extField)
+      : undefined,
+    remark: formState.remark != null && String(formState.remark).trim() !== ''
+      ? String(formState.remark)
+      : undefined,
   }
 }
 

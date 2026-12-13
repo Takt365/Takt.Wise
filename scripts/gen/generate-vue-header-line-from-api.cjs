@@ -401,7 +401,7 @@ function generateMasterDetailIndexVue(ctx) {
     queryFields: fields.queryFields,
   });
   const excelImport = (caps.hasImport || caps.hasExport)
-    ? "import { taktExcelEntityNames } from '@/utils/naming'\n"
+    ? "import { taktExcelEntityNames, taktHeaderLineWorkbookNames } from '@/utils/naming'\n"
     : '';
   const exportImport = caps.hasExport
     ? "import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'\n"
@@ -420,8 +420,10 @@ function generateMasterDetailIndexVue(ctx) {
     (caps.hasImport && caps.hasGetTemplate) ? 'readTemplateBlob' : '',
   ]);
   const excelConst = (caps.hasImport || caps.hasExport)
-    ? `/** Excel 导入/导出默认 sheet 名与文件名前缀 */
+    ? `/** Excel 导出 sheet：实体短名，不含 Tpl */
 const excelNames = taktExcelEntityNames('${caps.entityClassName}')
+/** 主子表工作簿：模板文件 SalesForecastTpl；导出文件 SalesForecast（含主子表，不加 Tpl） */
+const workbookNames = taktHeaderLineWorkbookNames('${caps.entityClassName}')
 `
     : '';
   const entityI18nIndexImport = buildEntityI18nIndexImportBlock(entityPascal, viewEntityKebab);
@@ -525,10 +527,10 @@ function handleFormCancel() {
 async function handleExport() {
   try {
     loading.value = true
-${buildServerPagedExportApiCall(caps.apiExport)}
+${buildServerPagedExportApiCall(caps.apiExport, 'workbookNames.exportFileBase')}
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = \`\${excelNames.fileBase}_\${ts.getFullYear()}\${pad(ts.getMonth() + 1)}\${pad(ts.getDate())}\${pad(ts.getHours())}\${pad(ts.getMinutes())}\${pad(ts.getSeconds())}\`
+    const fallbackBase = \`\${workbookNames.exportFileBase}_\${ts.getFullYear()}\${pad(ts.getMonth() + 1)}\${pad(ts.getDate())}\${pad(ts.getHours())}\${pad(ts.getMinutes())}\${pad(ts.getSeconds())}\`
     const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
       contentDisposition: download.contentDisposition,

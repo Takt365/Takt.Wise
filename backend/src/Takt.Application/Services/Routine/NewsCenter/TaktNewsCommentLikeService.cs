@@ -250,7 +250,7 @@ public class TaktNewsCommentLikeService : TaktServiceBase, ITaktNewsCommentLikeS
     public async Task<(string fileName, byte[] content)> GetNewsCommentLikeTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktNewsCommentLikeTemplateDto>(
-            sheetName ?? "新闻中心评论点赞记录导入模板",
+            sheetName ?? "NewsCommentLikeTpl",
             fileName ?? "新闻中心评论点赞记录导入模板.xlsx");
     }
 
@@ -265,7 +265,7 @@ public class TaktNewsCommentLikeService : TaktServiceBase, ITaktNewsCommentLikeS
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktNewsCommentLikeImportDto>(fileStream, sheetName ?? "新闻中心评论点赞记录导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktNewsCommentLikeImportDto>(fileStream, sheetName ?? "NewsCommentLikeTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -326,7 +326,7 @@ public class TaktNewsCommentLikeService : TaktServiceBase, ITaktNewsCommentLikeS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktNewsCommentLikeExportDto>(),
-                sheetName ?? "新闻中心评论点赞记录数据",
+                sheetName ?? "NewsCommentLike",
                 fileName ?? "新闻中心评论点赞记录导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -335,13 +335,13 @@ public class TaktNewsCommentLikeService : TaktServiceBase, ITaktNewsCommentLikeS
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktNewsCommentLikeExportDto>(),
-                sheetName ?? "新闻中心评论点赞记录数据",
+                sheetName ?? "NewsCommentLike",
                 fileName ?? "新闻中心评论点赞记录导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktNewsCommentLikeExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "新闻中心评论点赞记录数据",
+            sheetName ?? "NewsCommentLike",
             fileName ?? "新闻中心评论点赞记录导出.xlsx");
     }
 

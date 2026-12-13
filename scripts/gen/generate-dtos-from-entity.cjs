@@ -296,8 +296,11 @@ function appendEntityIdProperty(lines, idProp, options = {}) {
  * TenantCode / CompanyCode / CultureCode / PlantCode / RelatedPlant 由登录上下文或公司切换注入，不加 [Required]
  * @param {string[]} lines
  * @param {string} entityBase
- * @param {{ forImport?: boolean, entityShort?: string }} [options]
+ * @param {{ forImport?: boolean, entityShort?: string, placement?: 'all' | 'leading' | 'trailing' }} [options]
  *   forImport=true 时字段可空（Excel 导入）
+ *   placement=all：CreateDto 原顺序（租户在前，工厂在后）
+ *   placement=leading：仅 PlantCode / RelatedPlant（表列序 -1，业务列之前）
+ *   placement=trailing：TenantCode、CompanyCode、CultureCode（表列序 ≥100，业务列之后）
  *   公司/审批：CompanyCode + CultureCode + PlantCode
  *   租户组合 1：RelatedPlant + CultureCode（TaktPlant 除外 RelatedPlant）
  *   组合 2 CultureHeader：CultureCode（Query/Create/Template/Import 必须）
@@ -305,36 +308,44 @@ function appendEntityIdProperty(lines, idProp, options = {}) {
  *   组合 4 Core：仅 TenantCode
  */
 function appendTenantCompanyCreateImportProperties(lines, entityBase, options = {}) {
-  const { forImport = false, entityShort = '' } = options;
+  const { forImport = false, entityShort = '', placement = 'all' } = options;
   const stringType = forImport ? 'string?' : 'string';
-  lines.push('    /// <summary>');
-  lines.push('    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）');
-  lines.push('    /// </summary>');
-  lines.push(`    public ${stringType} TenantCode { get; set; } = string.Empty;`);
-  lines.push('');
+  const writeLeading = placement === 'all' || placement === 'leading';
+  const writeTrailing = placement === 'all' || placement === 'trailing';
+  if (writeTrailing) {
+    lines.push('    /// <summary>');
+    lines.push('    /// 租户编码（登录上下文注入，对应请求头 X-Tenant-Code）');
+    lines.push('    /// </summary>');
+    lines.push(`    public ${stringType} TenantCode { get; set; } = string.Empty;`);
+    lines.push('');
+  }
   if (isCompanyOrApprovalEntityBase(entityBase)) {
-    lines.push('    /// <summary>');
-    lines.push('    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）');
-    lines.push('    /// </summary>');
-    lines.push(`    public ${stringType} CompanyCode { get; set; } = string.Empty;`);
-    lines.push('');
-    lines.push('    /// <summary>');
-    lines.push('    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）');
-    lines.push('    /// </summary>');
-    lines.push(`    public ${stringType} CultureCode { get; set; } = string.Empty;`);
-    lines.push('');
-    lines.push('    /// <summary>');
-    lines.push('    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）');
-    lines.push('    /// </summary>');
-    lines.push(`    public ${stringType} PlantCode { get; set; } = string.Empty;`);
-    lines.push('');
+    if (writeTrailing) {
+      lines.push('    /// <summary>');
+      lines.push('    /// 公司（选项 TaktCompanies/options；DictValue=CompanyCode）');
+      lines.push('    /// </summary>');
+      lines.push(`    public ${stringType} CompanyCode { get; set; } = string.Empty;`);
+      lines.push('');
+      lines.push('    /// <summary>');
+      lines.push('    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）');
+      lines.push('    /// </summary>');
+      lines.push(`    public ${stringType} CultureCode { get; set; } = string.Empty;`);
+      lines.push('');
+    }
+    if (writeLeading) {
+      lines.push('    /// <summary>');
+      lines.push('    /// 工厂代码（选项 TaktPlants/options；DictValue=PlantCode；空则仓储按公司 RelatedPlant 注入）');
+      lines.push('    /// </summary>');
+      lines.push(`    public ${stringType} PlantCode { get; set; } = string.Empty;`);
+      lines.push('');
+    }
     return;
   }
   if (!isTenantEntityBase(entityBase)) {
     return;
   }
   // 组合 1 / 3：有工厂 → RelatedPlant（工厂主档 TaktPlant 自身除外）
-  if (entityBaseHasRelatedPlant(entityBase) && entityShort !== 'Plant') {
+  if (writeLeading && entityBaseHasRelatedPlant(entityBase) && entityShort !== 'Plant') {
     lines.push('    /// <summary>');
     lines.push('    /// 关联工厂（选项 TaktPlants/options；DictValue=PlantCode）');
     lines.push('    /// </summary>');
@@ -342,13 +353,42 @@ function appendTenantCompanyCreateImportProperties(lines, entityBase, options = 
     lines.push('');
   }
   // 组合 1 / 2：有语言 → CultureCode（Query/Create/Template/Import 必须）
-  if (entityBaseHasCultureCode(entityBase)) {
+  if (writeTrailing && entityBaseHasCultureCode(entityBase)) {
     lines.push('    /// <summary>');
     lines.push('    /// 区域文化编码（业务字段；字典 sys_culture_code；BCP47 如 zh-CN、en-US、ja-JP；DictLine 另可用 mul=多种语言内容）');
     lines.push('    /// </summary>');
     lines.push(`    public ${stringType} CultureCode { get; set; } = string.Empty;`);
     lines.push('');
   }
+}
+
+/**
+ * 导入模板 / 导入 DTO 按数据表列序写标量：工厂或关联工厂、业务列、租户公司文化、扩展字段与备注。
+ * 不写一对多导航集合（子表在自己的 sheet）。
+ * @param {string[]} lines
+ * @param {object} entity
+ * @param {object[]} templateProps
+ */
+function appendTemplateImportTableOrder(lines, entity, templateProps) {
+  const entityShort = entity.entityShort;
+  appendTenantCompanyCreateImportProperties(lines, entity.entityBase, {
+    forImport: true,
+    entityShort,
+    placement: 'leading',
+  });
+  appendEmittedProperties(
+    lines,
+    templateProps.map((p) => ({ ...p, isNullable: true })),
+    { forceNullable: true }
+  );
+  appendTenantCompanyCreateImportProperties(lines, entity.entityBase, {
+    forImport: true,
+    entityShort,
+    placement: 'trailing',
+  });
+  appendInverseRbacCreateFields(lines, entityShort);
+  appendExtFieldAndRemark(lines);
+  appendTemplateCreatedAudit(lines);
 }
 
 /**
@@ -365,6 +405,24 @@ function appendExtFieldAndRemark(lines) {
   lines.push('    /// 备注');
   lines.push('    /// </summary>');
   lines.push('    public string? Remark { get; set; }');
+  lines.push('');
+}
+
+/**
+ * 导入模板尾部审计列：创建人、创建时间（表列序在备注之后）。空单元格由仓储补当前操作人与当前时间。
+ * @param {string[]} lines
+ */
+function appendTemplateCreatedAudit(lines) {
+  lines.push('    /// <summary>');
+  lines.push('    /// 创建人ID(非空;无当前用户时仓储填 900001)');
+  lines.push('    /// </summary>');
+  lines.push('    [JsonConverter(typeof(ValueToStringConverter))]');
+  lines.push('    public long? CreatedBy { get; set; }');
+  lines.push('');
+  lines.push('    /// <summary>');
+  lines.push('    /// 创建时间(非空)');
+  lines.push('    /// </summary>');
+  lines.push('    public DateTime? CreatedAt { get; set; }');
   lines.push('');
 }
 
@@ -1399,18 +1457,8 @@ function generateAggregateDtoFileContent(entity, entityRegistry, options = {}) {
     lines.push('/// </summary>');
     lines.push(`public class Takt${entityShort}TemplateDto`);
     lines.push('{');
-    appendTenantCompanyCreateImportProperties(lines, entity.entityBase, { forImport: true, entityShort });
     const templateProps = getTemplateImportProps(createProps);
-    appendEmittedProperties(
-      lines,
-      templateProps.map((p) => ({ ...p, isNullable: true })),
-      { forceNullable: true }
-    );
-    appendMasterDetailCreateProperties(lines, navigationProperties, entityShort, {
-      cascadeChildUseUpdateDto: false,
-    });
-    appendInverseRbacCreateFields(lines, entityShort);
-    appendExtFieldAndRemark(lines);
+    appendTemplateImportTableOrder(lines, entity, templateProps);
     lines.push('}');
     lines.push('');
     lines.push('/// <summary>');
@@ -1418,20 +1466,7 @@ function generateAggregateDtoFileContent(entity, entityRegistry, options = {}) {
     lines.push('/// </summary>');
     lines.push(`public class Takt${entityShort}ImportDto`);
     lines.push('{');
-    appendTenantCompanyCreateImportProperties(lines, entity.entityBase, {
-      forImport: true,
-      entityShort,
-    });
-    appendEmittedProperties(
-      lines,
-      templateProps.map((p) => ({ ...p, isNullable: true })),
-      { forceNullable: true }
-    );
-    appendMasterDetailCreateProperties(lines, navigationProperties, entityShort, {
-      cascadeChildUseUpdateDto: false,
-    });
-    appendInverseRbacCreateFields(lines, entityShort);
-    appendExtFieldAndRemark(lines);
+    appendTemplateImportTableOrder(lines, entity, templateProps);
     lines.push('}');
     lines.push('');
   }
@@ -1677,7 +1712,7 @@ function printUsage() {
     // <takt:hand-maintained-begin> … // <takt:hand-maintained-end> 包裹，覆盖时会拼回末尾
   - 排除：User（密码等）、Online、Message；RBAC 八表（UserRole…EmployeePost）；Holiday（含 TaktHolidayThemeDto 手工 DTO）
   - 对应 TaktUserDtos.cs、TaktOnlineDtos.cs、TaktMessageDtos.cs、TaktHolidayDtos.cs 及八张关联 *Dtos.cs
-  - 主子表：响应 TaktXxxDto 含 List<子Dto>；Create 级联 List<子CreateDto>?；Update 级联 new List<子UpdateDto>?（含主键，新增行主键为 0）；导入/模板仍为 List<子CreateDto>?
+  - 主子表：响应 TaktXxxDto 含 List<子Dto>；Create 级联 List<子CreateDto>?；Update 级联 new List<子UpdateDto>?（含主键，新增行主键为 0）；导入模板不写子表集合，子表单独一张 sheet
   - 子表明细 IsObsolete：各 DTO 变体均含 IsObsolete；另生成 TaktXxxObsoleteDto + UpdateXxxObsoleteAsync（作废/撤销）
   - 转置（仅 CultureLine）：TaktCultureLineTransposedDto/Query/Result/Batch
   - 输出目录: backend/src/Takt.Application/Dtos/{与实体相同的模块路径}/
@@ -1693,11 +1728,16 @@ function printUsage() {
       2) 业务字段
       3) （审批级）ApprovalStatus、InitiatorId、InitiatedAtStart/End、ApprovedBy、ApprovedAtStart/End
       4) CreatedAtStart/End、ExtField、Remark
-  - CreateDto / TemplateDto / ImportDto 字段顺序：
+  - CreateDto 字段顺序：
       1) TenantCode；（公司/审批级）CompanyCode、CultureCode、PlantCode；（租户级）RelatedPlant
-      2) 业务字段（TemplateDto / ImportDto 与 CreateDto 全量一致，导入列可空）
-      3) 主子表 List<子CreateDto>?、RBAC 反向 *Ids/*Codes（与 CreateDto 一致）
+      2) 业务字段
+      3) 主子表 List<子CreateDto>?、RBAC 反向 *Ids/*Codes
       4) ExtField、Remark
+  - TemplateDto / ImportDto 与数据表列序一致（不写子表集合）：
+      1) PlantCode 或 RelatedPlant（CreateTableFieldSort=-1）
+      2) 业务字段（与 CreateDto 标量一致，导入列可空）
+      3) TenantCode；（公司/审批级）CompanyCode、CultureCode；（租户级）CultureCode
+      4) RBAC 反向 *Ids/*Codes、ExtField、Remark、CreatedBy、CreatedAt
     租户四组合（Query/Create/Template/Import 必须）：
     Core 仅 TenantCode；CultureHeader 必含 CultureCode；Plant 必含 RelatedPlant；
     默认 TenantEntity 必含 RelatedPlant + CultureCode；

@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Application.Services.Logistics.Manufacturing.Mds
 // 文件名称：TaktSalesForecastHeaderService.cs
-// 创建时间：2026-11-09
+// 创建时间：2026-12-09
 // 创建人：Takt365(Cursor AI)
 // 功能描述：销售预测应用服务实现
 // 
@@ -31,7 +31,6 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
 {
     private readonly ITaktApprovalRepository<TaktSalesForecastHeader> _salesForecastHeaderRepository;
     private readonly ITaktCompanyRepository<TaktSalesForecastLine> _salesForecastLineRepository;
-    private readonly ITaktSalesForecastChangeService _salesForecastChangeService;
     private readonly ITaktLineNumberGenerator _lineNumberGenerator;
     private readonly ITaktUniqueValidator _uniqueValidator;
 
@@ -40,7 +39,6 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
     /// </summary>
     /// <param name="salesForecastHeaderRepository">销售预测仓储</param>
     /// <param name="salesForecastLineRepository">SalesForecastLine仓储</param>
-    /// <param name="salesForecastChangeService">销售预测变更履历</param>
     /// <param name="lineNumberGenerator">明细行号生成器</param>
     /// <param name="uniqueValidator">唯一性验证器</param>
     /// <param name="userContext">用户上下文</param>
@@ -48,7 +46,6 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
     public TaktSalesForecastHeaderService(
         ITaktApprovalRepository<TaktSalesForecastHeader> salesForecastHeaderRepository,
         ITaktCompanyRepository<TaktSalesForecastLine> salesForecastLineRepository,
-        ITaktSalesForecastChangeService salesForecastChangeService,
         ITaktLineNumberGenerator lineNumberGenerator,
         ITaktUniqueValidator uniqueValidator,
         ITaktUserContext? userContext = null,
@@ -57,7 +54,6 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
     {
         _salesForecastHeaderRepository = salesForecastHeaderRepository;
         _salesForecastLineRepository = salesForecastLineRepository;
-        _salesForecastChangeService = salesForecastChangeService;
         _lineNumberGenerator = lineNumberGenerator;
         _uniqueValidator = uniqueValidator;
     }
@@ -141,6 +137,17 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
         {
             throw new TaktBusinessException("销售预测的PlantCode、SalesForecastCode已存在");
         }
+        var isUnique_ix_takt_logistics_manufacturing_mds_sales_forecast_version_unique = await _uniqueValidator.IsUniqueAsync(
+            _salesForecastHeaderRepository,
+            x => x.PlantCode == entity.PlantCode
+                && x.SupplierCode == entity.SupplierCode
+                && x.PlanVersionCode == entity.PlanVersionCode
+                && x.FiscalYear == entity.FiscalYear
+                && x.PlanMonth == entity.PlanMonth);
+        if (!isUnique_ix_takt_logistics_manufacturing_mds_sales_forecast_version_unique)
+        {
+            throw new TaktBusinessException("销售预测的PlantCode、SupplierCode、PlanVersionCode、FiscalYear、PlanMonth已存在");
+        }
         entity = await _salesForecastHeaderRepository.CreateAsync(entity);
                 await SaveSalesForecastHeaderChildrenAsync(entity, dto);
         return await GetSalesForecastHeaderByIdAsync(entity.Id) ?? entity.Adapt<TaktSalesForecastHeaderDto>();
@@ -168,6 +175,18 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
         if (!isUnique_ix_takt_logistics_manufacturing_mds_sales_forecast_unique)
         {
             throw new TaktBusinessException("销售预测的PlantCode、SalesForecastCode已存在");
+        }
+        var isUnique_ix_takt_logistics_manufacturing_mds_sales_forecast_version_unique = await _uniqueValidator.IsUniqueAsync(
+            _salesForecastHeaderRepository,
+            x => x.PlantCode == entity.PlantCode
+                && x.SupplierCode == entity.SupplierCode
+                && x.PlanVersionCode == entity.PlanVersionCode
+                && x.FiscalYear == entity.FiscalYear
+                && x.PlanMonth == entity.PlanMonth,
+            id);
+        if (!isUnique_ix_takt_logistics_manufacturing_mds_sales_forecast_version_unique)
+        {
+            throw new TaktBusinessException("销售预测的PlantCode、SupplierCode、PlanVersionCode、FiscalYear、PlanMonth已存在");
         }
         await _salesForecastHeaderRepository.UpdateAsync(entity);
                 await SaveSalesForecastHeaderChildrenAsync(entity, dto);
@@ -237,8 +256,12 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
     /// <returns>Excel 文件</returns>
     public async Task<(string fileName, byte[] content)> GetSalesForecastHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
-        return await TaktExcelHelper.GenerateTemplateAsync<TaktSalesForecastHeaderTemplateDto>(
-            sheetName ?? "销售预测导入模板",
+        return await TaktExcelHelper.GenerateTemplateSheetsAsync(
+            new (Type TemplateType, string SheetName)[]
+            {
+                (typeof(TaktSalesForecastHeaderTemplateDto), sheetName ?? "SalesForecastHeaderTpl"),
+                (typeof(TaktSalesForecastLineTemplateDto), "SalesForecastLineTpl"),
+            },
             fileName ?? "销售预测导入模板.xlsx");
     }
 
@@ -253,7 +276,7 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSalesForecastHeaderImportDto>(fileStream, sheetName ?? "销售预测导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSalesForecastHeaderImportDto>(fileStream, sheetName ?? "SalesForecastHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -278,6 +301,17 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
                 {
                     throw new TaktBusinessException("销售预测的PlantCode、SalesForecastCode已存在");
                 }
+                var isUnique_ix_takt_logistics_manufacturing_mds_sales_forecast_version_unique = await _uniqueValidator.IsUniqueAsync(
+                    _salesForecastHeaderRepository,
+                    x => x.PlantCode == entity.PlantCode
+                        && x.SupplierCode == entity.SupplierCode
+                        && x.PlanVersionCode == entity.PlanVersionCode
+                        && x.FiscalYear == entity.FiscalYear
+                        && x.PlanMonth == entity.PlanMonth);
+                if (!isUnique_ix_takt_logistics_manufacturing_mds_sales_forecast_version_unique)
+                {
+                    throw new TaktBusinessException("销售预测的PlantCode、SupplierCode、PlanVersionCode、FiscalYear、PlanMonth已存在");
+                }
                 await _salesForecastHeaderRepository.CreateAsync(entity);
                 success += 1;
             }
@@ -300,26 +334,39 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
     public async Task<(string fileName, byte[] fileContent)> ExportSalesForecastHeaderAsync(TaktSalesForecastHeaderQueryDto? query = null, string? sheetName = null, string? fileName = null)
     {
         var queryDto = query ?? new TaktSalesForecastHeaderQueryDto();
+        var headerSheetName = sheetName ?? "SalesForecastHeader";
         if (!HasAnyListQueryFilter(queryDto))
         {
-            return await TaktExcelHelper.ExportAsync(
-                new List<TaktSalesForecastHeaderExportDto>(),
-                sheetName ?? "销售预测数据",
+            return await TaktExcelHelper.ExportSheetsAsync(
+                new TaktExcelExportSheet[]
+                {
+                    new TaktExcelExportSheet(headerSheetName, new List<TaktSalesForecastHeaderExportDto>()),
+                new TaktExcelExportSheet("SalesForecastLine", new List<TaktSalesForecastLineExportDto>()),
+                },
                 fileName ?? "销售预测导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
-        var list = await _salesForecastHeaderRepository.GetListAsync(predicate);
-        if (list == null || list.Count == 0)
-        {
-            return await TaktExcelHelper.ExportAsync(
-                new List<TaktSalesForecastHeaderExportDto>(),
-                sheetName ?? "销售预测数据",
-                fileName ?? "销售预测导出.xlsx");
-        }
+        var list = await _salesForecastHeaderRepository.GetListAsync(predicate) ?? new List<TaktSalesForecastHeader>();
         var exportData = list.Adapt<List<TaktSalesForecastHeaderExportDto>>();
-        return await TaktExcelHelper.ExportAsync(
-            exportData,
-            sheetName ?? "销售预测数据",
+        var headerIds = list.Select(x => x.Id).ToList();
+        const int headerIdChunkSize = 500;
+        var salesForecastLineRows = new List<TaktSalesForecastLine>();
+        for (var headerIdOffset = 0; headerIdOffset < headerIds.Count; headerIdOffset += headerIdChunkSize)
+        {
+            var headerIdChunk = headerIds.Skip(headerIdOffset).Take(headerIdChunkSize).ToList();
+            var part = await _salesForecastLineRepository.GetListAsync(x => headerIdChunk.Contains(x.SalesForecastHeaderId) && x.IsObsolete == 0);
+            if (part is { Count: > 0 })
+            {
+                salesForecastLineRows.AddRange(part);
+            }
+        }
+        var salesForecastLineExport = salesForecastLineRows.Adapt<List<TaktSalesForecastLineExportDto>>();
+        return await TaktExcelHelper.ExportSheetsAsync(
+            new TaktExcelExportSheet[]
+            {
+                new TaktExcelExportSheet(headerSheetName, exportData),
+                new TaktExcelExportSheet("SalesForecastLine", salesForecastLineExport),
+            },
             fileName ?? "销售预测导出.xlsx");
     }
 
@@ -427,10 +474,6 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
                         throw new TaktBusinessException("销售预测明细不属于当前主表（SalesForecastLineId={childDto.SalesForecastLineId}）");
                     }
                     submittedIds.Add(childDto.SalesForecastLineId);
-                    if (childDto.PlanQuantity != target.PlanQuantity)
-                    {
-                        throw new TaktBusinessException("预测数量不能直接修改，请提交变更审批");
-                    }
                     childDto.Adapt(target);
                     target.Id = childDto.SalesForecastLineId;
                     target.SalesForecastHeaderId = entity.Id;
@@ -470,10 +513,6 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
                     }
                 }
                 await _salesForecastLineRepository.CreateRangeAsync(toCreate);
-                foreach (var child in toCreate)
-                {
-                    await _salesForecastChangeService.RecordSalesForecastBaselineAsync(child);
-                }
             }
         }
     }
@@ -528,22 +567,64 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
             exp = exp.And(x => x.SalesForecastCode != null && x.SalesForecastCode.Contains(salesForecastCode));
         }
 
+        if (!string.IsNullOrWhiteSpace(queryDto?.FiscalYear))
+        {
+            var fiscalYear = queryDto.FiscalYear;
+            exp = exp.And(x => x.FiscalYear != null && x.FiscalYear.Contains(fiscalYear));
+        }
+
+        if (queryDto?.PlanMonth.HasValue == true)
+        {
+            var planMonth = queryDto.PlanMonth.Value;
+            exp = exp.And(x => x.PlanMonth == planMonth);
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.CurrencyCode))
+        {
+            var currencyCode = queryDto.CurrencyCode;
+            exp = exp.And(x => x.CurrencyCode != null && x.CurrencyCode.Contains(currencyCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.SupplierCode))
+        {
+            var supplierCode = queryDto.SupplierCode;
+            exp = exp.And(x => x.SupplierCode != null && x.SupplierCode.Contains(supplierCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.SupplierName1))
+        {
+            var supplierName1 = queryDto.SupplierName1;
+            exp = exp.And(x => x.SupplierName1 != null && x.SupplierName1.Contains(supplierName1));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.PlanVersionCode))
+        {
+            var planVersionCode = queryDto.PlanVersionCode;
+            exp = exp.And(x => x.PlanVersionCode != null && x.PlanVersionCode.Contains(planVersionCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryDto?.PlanVersionName))
+        {
+            var planVersionName = queryDto.PlanVersionName;
+            exp = exp.And(x => x.PlanVersionName != null && x.PlanVersionName.Contains(planVersionName));
+        }
+
         if (!string.IsNullOrWhiteSpace(queryDto?.SalesProduct))
         {
             var salesProduct = queryDto.SalesProduct;
             exp = exp.And(x => x.SalesProduct != null && x.SalesProduct.Contains(salesProduct));
         }
 
-        if (queryDto?.PlanStatus.HasValue == true)
-        {
-            var planStatus = queryDto.PlanStatus.Value;
-            exp = exp.And(x => x.PlanStatus == planStatus);
-        }
-
         if (!string.IsNullOrWhiteSpace(queryDto?.PlanDescription))
         {
             var planDescription = queryDto.PlanDescription;
             exp = exp.And(x => x.PlanDescription != null && x.PlanDescription.Contains(planDescription));
+        }
+
+        if (queryDto?.PlanStatus.HasValue == true)
+        {
+            var planStatus = queryDto.PlanStatus.Value;
+            exp = exp.And(x => x.PlanStatus == planStatus);
         }
 
         if (!string.IsNullOrWhiteSpace(queryDto?.ExtField))
@@ -593,6 +674,7 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
             var createdAtEnd = queryDto.CreatedAtEnd.Value;
             exp = exp.And(x => x.CreatedAt <= createdAtEnd);
         }
+
         return exp.ToExpression();
     }
 
@@ -623,7 +705,31 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
         {
             return true;
         }
-        if (queryDto.ReceiveVersionNo.HasValue)
+        if (!string.IsNullOrWhiteSpace(queryDto.FiscalYear))
+        {
+            return true;
+        }
+        if (queryDto.PlanMonth.HasValue)
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.CurrencyCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.SupplierCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.SupplierName1))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.PlanVersionCode))
+        {
+            return true;
+        }
+        if (!string.IsNullOrWhiteSpace(queryDto.PlanVersionName))
         {
             return true;
         }
@@ -631,71 +737,11 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
         {
             return true;
         }
-        if (!string.IsNullOrWhiteSpace(queryDto.ProductCategoryCode))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.ProfitCenterCode))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.ModelCode))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.MaterialCode))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.MaterialDescription))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.PlannedBatch))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.CustomerCode))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.CustomerName1))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.PlannerGroupCode))
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.PlannerGroupName))
-        {
-            return true;
-        }
-        if (queryDto.TotalQuantity.HasValue)
-        {
-            return true;
-        }
-        if (queryDto.TotalAmount.HasValue)
-        {
-            return true;
-        }
-        if (queryDto.ConvertedQuantity.HasValue)
-        {
-            return true;
-        }
-        if (queryDto.ConvertedAmount.HasValue)
+        if (!string.IsNullOrWhiteSpace(queryDto.PlanDescription))
         {
             return true;
         }
         if (queryDto.PlanStatus.HasValue)
-        {
-            return true;
-        }
-        if (queryDto.ConvertedStatus.HasValue)
-        {
-            return true;
-        }
-        if (!string.IsNullOrWhiteSpace(queryDto.PlanDescription))
         {
             return true;
         }
@@ -716,10 +762,6 @@ public class TaktSalesForecastHeaderService : TaktServiceBase, ITaktSalesForecas
             return true;
         }
         if (queryDto.CreatedAtStart.HasValue || queryDto.CreatedAtEnd.HasValue)
-        {
-            return true;
-        }
-        if (queryDto.PlannedProductionTime.HasValue)
         {
             return true;
         }

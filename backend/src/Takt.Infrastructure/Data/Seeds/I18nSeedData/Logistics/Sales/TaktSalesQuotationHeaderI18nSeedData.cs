@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.Infrastructure.Data.Seeds.I18nSeedData.Logistics.Sales
 // 文件名称：TaktSalesQuotationHeaderI18nSeedData.cs
-// 创建时间：2026-12-04
+// 创建时间：2026-12-12
 // 创建人：Takt365(Auto Generated)
 // 功能描述：TaktSalesQuotationHeader 实体字段国际化种子（无对应 frontend locales；CultureLineText 取自 ColumnDescription，ContextNote 取自属性 XML summary）
 // 
@@ -387,14 +387,14 @@ public class TaktSalesQuotationHeaderI18nSeedData : ITaktSeedDataCoordinator
             // entity.salesquotationheader.operations
             new CultureLineSeedItem("entity.salesquotationheader.operations", "zh-HK", "销售报价工序快照列表_hk", "销售报价工序快照列表（Header→Product→Operation）"),
 
-            // entity.salesquotationheader.molds
-            new CultureLineSeedItem("entity.salesquotationheader.molds", "en-US", "销售报价模具明细列表_us", "销售报价模具明细列表（Header→Product→Mold）"),
-            // entity.salesquotationheader.molds
-            new CultureLineSeedItem("entity.salesquotationheader.molds", "ja-JP", "销售报价模具明细列表_jp", "销售报价模具明细列表（Header→Product→Mold）"),
-            // entity.salesquotationheader.molds
-            new CultureLineSeedItem("entity.salesquotationheader.molds", "zh-CN", "销售报价模具明细列表", "销售报价模具明细列表（Header→Product→Mold）"),
-            // entity.salesquotationheader.molds
-            new CultureLineSeedItem("entity.salesquotationheader.molds", "zh-HK", "销售报价模具明细列表_hk", "销售报价模具明细列表（Header→Product→Mold）"),
+            // entity.salesquotationheader.toolings
+            new CultureLineSeedItem("entity.salesquotationheader.toolings", "en-US", "销售报价模具装备明细列表_us", "销售报价模具装备明细列表（Header→Product→Tooling）"),
+            // entity.salesquotationheader.toolings
+            new CultureLineSeedItem("entity.salesquotationheader.toolings", "ja-JP", "销售报价模具装备明细列表_jp", "销售报价模具装备明细列表（Header→Product→Tooling）"),
+            // entity.salesquotationheader.toolings
+            new CultureLineSeedItem("entity.salesquotationheader.toolings", "zh-CN", "销售报价模具装备明细列表", "销售报价模具装备明细列表（Header→Product→Tooling）"),
+            // entity.salesquotationheader.toolings
+            new CultureLineSeedItem("entity.salesquotationheader.toolings", "zh-HK", "销售报价模具装备明细列表_hk", "销售报价模具装备明细列表（Header→Product→Tooling）"),
         };
     }
 

@@ -206,7 +206,46 @@
             </a-col>
           </a-row>
           <a-row :gutter="24">
+                        <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.tenantcode')" name="tenantCode">
+                <a-input
+                  v-model:value="formState.tenantCode"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.tenantcode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="24">
+              <a-form-item :label="t('common.page.entity.culturecode')" name="cultureCode">
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="t('common.page.form.placeholder.optional', { field: t('common.page.entity.culturecode') })"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="24">
+              <a-form-item name="extField" class="takt-form-item-ext-field">
+                <template #label>
+                  <span class="takt-form-ext-field-label">
+                    <a-tooltip :title="t('common.page.entity.extfieldhint')" placement="top">
+                      <span class="takt-form-label-hint-icon"><RiQuestionLine class="takt-remix-icon" /></span>
+                    </a-tooltip>
+                    <span>{{ t('common.page.entity.extfield') }}</span>
+                  </span>
+                </template>
+                <a-textarea
+                  v-model:value="formState.extField"
+                  :placeholder="t('common.page.form.placeholder.extfield')"
+                  :rows="4"
+                  show-count
+                  :maxlength="400"
+                  allow-clear
+                />
+              </a-form-item>
+            </a-col>
+<a-col :span="24">
               <a-form-item
                 :label="t('common.page.entity.remark')"
                 name="remark"
@@ -270,7 +309,9 @@ import type { TaktSelectOption } from '@/types/common.types'
 import { getRoleOptions } from '@/api/identity/role.api'
 import { getEmployeeHeaderOptions } from '@/api/human-resource/personnel/employeeHeader.api'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
+import { RiQuestionLine } from '@remixicon/vue'
 import { useUserStore } from '@/stores/identity/useUserStore'
+import { useTenantStore } from '@/stores/identity/useTenantStore'
 import {
   isValidUserName,
   isValidUserNickName,
@@ -281,6 +322,7 @@ import {
 const { t } = useI18n()
 const router = useRouter()
 const userStore = useUserStore()
+const tenantStore = useTenantStore()
 
 /** 用户名长度下限（与 `RegexPatterns.userName` 一致） */
 const UserName_MIN_LENGTH = 4
@@ -325,7 +367,10 @@ function createEmptyUserFormModel(): UserFormModel {
     userType: 0,
     password: '',
     userStatus: 1,
-    remark: ''
+    remark: '',
+    tenantCode: tenantStore.tenantCode || '',
+    cultureCode: userStore.userInfo?.companyDefaultCulture ?? userStore.userInfo?.cultureCode ?? '',
+    extField: ''
   }
 }
 
@@ -532,7 +577,10 @@ watch(
         userType: newData.userType !== undefined && newData.userType !== null ? newData.userType : 0,
         password: '',
         userStatus: newData.userStatus !== undefined && newData.userStatus !== null ? newData.userStatus : 1,
-        remark: newData.remark ?? ''
+        remark: newData.remark ?? '',
+        tenantCode: newData.tenantCode ?? tenantStore.tenantCode ?? '',
+        cultureCode: newData.cultureCode ?? '',
+        extField: newData.extField ?? ''
       })
       permissionState.roleIds = newData.roleIds?.map((id: string | number) => String(id)) ?? []
     } else {
@@ -566,6 +614,9 @@ const getValues = (): UserFormValues => {
     password: formState.password || '',
     userStatus: formState.userStatus ?? 1,
     remark: formState.remark || '',
+    tenantCode: formState.tenantCode || '',
+    cultureCode: formState.cultureCode || userStore.userInfo?.companyDefaultCulture || userStore.userInfo?.cultureCode || '',
+    extField: formState.extField || '',
     roleIds: permissionState.roleIds ?? []
   }
 }

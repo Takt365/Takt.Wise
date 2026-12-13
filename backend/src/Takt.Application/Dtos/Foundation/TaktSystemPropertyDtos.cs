@@ -474,6 +474,16 @@ public class TaktSystemPropertyTemplateDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 /// <summary>
@@ -561,6 +571,16 @@ public class TaktSystemPropertyImportDto
     /// </summary>
     public string? Remark { get; set; }
 
+    /// <summary>
+    /// 创建人ID(非空;无当前用户时仓储填 900001)
+    /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
+    public long? CreatedBy { get; set; }
+
+    /// <summary>
+    /// 创建时间(非空)
+    /// </summary>
+    public DateTime? CreatedAt { get; set; }
 }
 
 // ========================================
@@ -663,4 +683,20 @@ public class TaktSystemPropertyExportDto
     /// 创建时间
     /// </summary>
     public DateTime CreatedAt { get; set; }
+}
+
+/// <summary>
+/// 应用文案系统属性（属性键 common.page.app.*；属性值为多语言 JSON）
+/// </summary>
+public class TaktAppSystemPropertyDto
+{
+    /// <summary>
+    /// 属性键（如 common.page.app.title）
+    /// </summary>
+    public string SystemPropertyKey { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 属性值（多语言 JSON，键为 zh-CN、zh-HK、en-US、ja-JP）
+    /// </summary>
+    public string? SystemPropertyValue { get; set; }
 }

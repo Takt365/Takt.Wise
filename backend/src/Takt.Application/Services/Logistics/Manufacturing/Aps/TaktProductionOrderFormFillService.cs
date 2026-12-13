@@ -56,7 +56,11 @@ public class TaktProductionOrderFormFillService : TaktServiceBase, ITaktProducti
         _standardOperationRateRepository = standardOperationRateRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 按工单号解析表单回填字段（工单类别/机种/物料/批次/数量/序号/标准工时等）
+    /// </summary>
+    /// <param name="queryDto">查询参数</param>
+    /// <returns>回填 DTO；工单不存在时返回 null</returns>
     public async Task<TaktProductionOrderFormFillDto?> GetProductionOrderFormFillAsync(
         TaktProductionOrderFormFillQueryDto queryDto)
     {

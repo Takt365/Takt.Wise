@@ -45,7 +45,12 @@ public sealed class TaktNumberingGenerator : ITaktNumberingGenerator
         _userContext = userContext;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 生成下一个业务编码（无业务表编码列表时按 max=0 → 首号 SequenceStep；如部分上传）
+    /// </summary>
+    /// <param name="ruleCode">规则编码</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>生成结果</returns>
     public async Task<TaktNumberingModel> GenerateNextAsync(
         string ruleCode,
         CancellationToken cancellationToken = default)
@@ -59,7 +64,13 @@ public sealed class TaktNumberingGenerator : ITaktNumberingGenerator
         return await PersistNextCodeAsync(rule, businessMaxSequence: 0, cancellationToken);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 按业务表已有编码的最大流水生成下一号（空集合=0 → 首次 000001），并刷新规则 StartingNumber
+    /// </summary>
+    /// <param name="ruleCode">规则编码</param>
+    /// <param name="existingBusinessCodes">当前租户/公司下业务表已有编码</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>生成结果</returns>
     public async Task<TaktNumberingModel> GenerateNextAsync(
         string ruleCode,
         IReadOnlyList<string?> existingBusinessCodes,
@@ -83,7 +94,12 @@ public sealed class TaktNumberingGenerator : ITaktNumberingGenerator
         return await PersistNextCodeAsync(rule, businessMax, cancellationToken);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 预览下一个业务编码（不占用流水号、不写库）
+    /// </summary>
+    /// <param name="ruleCode">规则编码</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>预览结果</returns>
     public async Task<TaktNumberingModel> PreviewNextAsync(
         string ruleCode,
         CancellationToken cancellationToken = default)
@@ -97,7 +113,13 @@ public sealed class TaktNumberingGenerator : ITaktNumberingGenerator
         return await BuildPreviewAsync(rule, businessMaxSequence: 0, cancellationToken);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 按业务表已有编码预览下一号（不写库）
+    /// </summary>
+    /// <param name="ruleCode">规则编码</param>
+    /// <param name="existingBusinessCodes">业务表已有编码</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>预览结果</returns>
     public async Task<TaktNumberingModel> PreviewNextAsync(
         string ruleCode,
         IReadOnlyList<string?> existingBusinessCodes,
@@ -121,7 +143,12 @@ public sealed class TaktNumberingGenerator : ITaktNumberingGenerator
         return await BuildPreviewAsync(rule, businessMax, cancellationToken);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 尝试生成下一个业务编码；规则不存在或已禁用时返回 null（不抛异常）
+    /// </summary>
+    /// <param name="ruleCode">规则编码</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>生成结果；不可用时为 null</returns>
     public async Task<TaktNumberingModel?> TryGenerateNextAsync(
         string ruleCode,
         CancellationToken cancellationToken = default)

@@ -278,7 +278,7 @@ public class TaktEcIqcService : TaktServiceBase, ITaktEcIqcService
     public async Task<(string fileName, byte[] content)> GetEcIqcTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEcIqcTemplateDto>(
-            sheetName ?? "设变受检执行导入模板",
+            sheetName ?? "EcIqcTpl",
             fileName ?? "设变受检执行导入模板.xlsx");
     }
 
@@ -293,7 +293,7 @@ public class TaktEcIqcService : TaktServiceBase, ITaktEcIqcService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEcIqcImportDto>(fileStream, sheetName ?? "设变受检执行导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEcIqcImportDto>(fileStream, sheetName ?? "EcIqcTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -353,13 +353,13 @@ public class TaktEcIqcService : TaktServiceBase, ITaktEcIqcService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEcIqcExportDto>(),
-                sheetName ?? "设变受检执行数据",
+                sheetName ?? "EcIqc",
                 fileName ?? "设变受检执行导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEcIqcExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "设变受检执行数据",
+            sheetName ?? "EcIqc",
             fileName ?? "设变受检执行导出.xlsx");
     }
 

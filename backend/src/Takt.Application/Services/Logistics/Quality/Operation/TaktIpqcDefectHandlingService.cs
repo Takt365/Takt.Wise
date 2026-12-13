@@ -286,7 +286,7 @@ public class TaktIpqcDefectHandlingService : TaktServiceBase, ITaktIpqcDefectHan
     public async Task<(string fileName, byte[] content)> GetIpqcDefectHandlingTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktIpqcDefectHandlingTemplateDto>(
-            sheetName ?? "制程检验不良处理记录导入模板",
+            sheetName ?? "IpqcDefectHandlingTpl",
             fileName ?? "制程检验不良处理记录导入模板.xlsx");
     }
 
@@ -301,7 +301,7 @@ public class TaktIpqcDefectHandlingService : TaktServiceBase, ITaktIpqcDefectHan
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktIpqcDefectHandlingImportDto>(fileStream, sheetName ?? "制程检验不良处理记录导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktIpqcDefectHandlingImportDto>(fileStream, sheetName ?? "IpqcDefectHandlingTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -363,7 +363,7 @@ public class TaktIpqcDefectHandlingService : TaktServiceBase, ITaktIpqcDefectHan
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktIpqcDefectHandlingExportDto>(),
-                sheetName ?? "制程检验不良处理记录数据",
+                sheetName ?? "IpqcDefectHandling",
                 fileName ?? "制程检验不良处理记录导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -372,13 +372,13 @@ public class TaktIpqcDefectHandlingService : TaktServiceBase, ITaktIpqcDefectHan
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktIpqcDefectHandlingExportDto>(),
-                sheetName ?? "制程检验不良处理记录数据",
+                sheetName ?? "IpqcDefectHandling",
                 fileName ?? "制程检验不良处理记录导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktIpqcDefectHandlingExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "制程检验不良处理记录数据",
+            sheetName ?? "IpqcDefectHandling",
             fileName ?? "制程检验不良处理记录导出.xlsx");
     }
 

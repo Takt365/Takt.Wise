@@ -8,12 +8,10 @@
 <!-- ======================================== -->
 
 <template>
-  <a-modal
+  <TaktModal
     v-model:open="visible"
     :title="t('common.dialog.title.allocate', { entity: t('entity.tenant._self') })"
-    :width="'33.333vw'"
     :confirm-loading="loading"
-    :centered="true"
     @ok="handleSubmit"
     @cancel="handleCancel"
   >
@@ -45,7 +43,7 @@
         </a-col>
       </a-row>
     </a-form>
-  </a-modal>
+  </TaktModal>
 </template>
 
 <script setup lang="ts">

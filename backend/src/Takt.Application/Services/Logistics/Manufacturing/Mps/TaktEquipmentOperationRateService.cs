@@ -215,7 +215,7 @@ public class TaktEquipmentOperationRateService : TaktServiceBase, ITaktEquipment
     public async Task<(string fileName, byte[] content)> GetEquipmentOperationRateTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktEquipmentOperationRateTemplateDto>(
-            sheetName ?? "机器稼动率导入模板",
+            sheetName ?? "EquipmentOperationRateTpl",
             fileName ?? "机器稼动率导入模板.xlsx");
     }
 
@@ -230,7 +230,7 @@ public class TaktEquipmentOperationRateService : TaktServiceBase, ITaktEquipment
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktEquipmentOperationRateImportDto>(fileStream, sheetName ?? "机器稼动率导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktEquipmentOperationRateImportDto>(fileStream, sheetName ?? "EquipmentOperationRateTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -285,13 +285,13 @@ public class TaktEquipmentOperationRateService : TaktServiceBase, ITaktEquipment
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktEquipmentOperationRateExportDto>(),
-                sheetName ?? "机器稼动率数据",
+                sheetName ?? "EquipmentOperationRate",
                 fileName ?? "机器稼动率导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktEquipmentOperationRateExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "机器稼动率数据",
+            sheetName ?? "EquipmentOperationRate",
             fileName ?? "机器稼动率导出.xlsx");
     }
 

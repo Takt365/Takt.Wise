@@ -41,7 +41,11 @@ public class TaktAnnouncementStatService : TaktServiceBase, ITaktAnnouncementSta
         _announcementRepository = announcementRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 获取公告通知件数统计（数据看板；按 PublishTime）
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>公告通知件数统计</returns>
     public async Task<TaktAnnouncementStatDto> GetAnnouncementStatAsync(TaktAnnouncementStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);

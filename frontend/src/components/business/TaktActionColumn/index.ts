@@ -50,6 +50,8 @@ export type ActionRecord = Record<string, unknown>;
 export interface ActionColumnItem<TRow = ActionRecord> {
   key: string;
   label?: string;
+  /** 悬停提示；缺省时图标按钮用 label */
+  tooltip?: string;
   /** 按钮形状：standard（标准，图标+文本）、plain（透明背景，图标或图标+文本）、circle（圆形，只显示图标） */
   shape?: 'standard' | 'plain' | 'circle';
   size?: 'small' | 'middle' | 'large';
@@ -188,18 +190,27 @@ export function CreateActionColumn<TRow = ActionRecord>(
             buttonChildren.push(h(action.icon));
           }
         }
-        if (action.shape !== 'circle' && action.shape !== 'plain' && action.label) {
+        // plain / circle 仅图标；standard 才在按钮上显示文案
+        const showLabelOnButton =
+          action.shape !== 'circle' && action.shape !== 'plain' && !!action.label;
+        if (showLabelOnButton && action.label) {
           buttonChildren.push(action.label);
         }
         const button = h(Button, buttonProps, { default: () => buttonChildren });
-        if (action.shape === 'plain' && action.label && action.icon) {
+        // 图标按钮（plain/circle）必须有悬停提示；挂到 body 避免表格 overflow 裁切
+        const tipTitle = (action.tooltip ?? action.label)?.trim();
+        if (tipTitle && !showLabelOnButton) {
           return h(
             Tooltip,
             {
-              title: action.label,
-              getPopupContainer: (triggerNode: HTMLElement) => triggerNode.parentElement || document.body,
+              title: tipTitle,
+              mouseEnterDelay: 0.15,
+              getPopupContainer: () => document.body,
             },
-            { default: () => button },
+            {
+              // disabled 时 Button 不触发鼠标事件，包一层 span 保证 tooltip 可显示
+              default: () => h('span', { class: 'takt-action-column-tooltip-host' }, [button]),
+            },
           );
         }
         return button;
@@ -262,24 +273,39 @@ export function CreateActionColumn<TRow = ActionRecord>(
           },
           { default: () => menuItems },
         );
-        const moreButton = h(
-          Button,
+        /**
+         * 触发器必须是 Dropdown 可直接挂载 click 的节点：
+         * ❌ Button 上 stopPropagation + Tooltip 包一层会吞掉 Dropdown 点击（更多无响应）
+         * ✅ span 宿主 + 无 stopPropagation；Tooltip 仅包住视觉按钮
+         */
+        const moreTrigger = h(
+          'span',
           {
-            class: 'takt-button-more takt-button-plain-borderless takt-button-plain-icon-only',
-            size: 'small',
-            onClick: (e: Event) => {
-              e.stopPropagation();
-            },
+            class: 'takt-action-column-tooltip-host takt-action-column-more-trigger',
+            role: 'button',
+            tabindex: 0,
           },
-          { default: () => h(MoreOutlined) },
-        );
-        const moreButtonWithTooltip = h(
-          Tooltip,
-          {
-            title: translateLocaleMessage('common.page.button.more'),
-            getPopupContainer: (triggerNode: HTMLElement) => triggerNode.parentElement || document.body,
-          },
-          { default: () => moreButton },
+          [
+            h(
+              Tooltip,
+              {
+                title: translateLocaleMessage('common.page.button.more'),
+                mouseEnterDelay: 0.15,
+                getPopupContainer: () => document.body,
+              },
+              {
+                default: () =>
+                  h(
+                    Button,
+                    {
+                      class: 'takt-button-more takt-button-plain-borderless takt-button-plain-icon-only',
+                      size: 'small',
+                    },
+                    { default: () => h(MoreOutlined) },
+                  ),
+              },
+            ),
+          ],
         );
         buttons.push(
           h(
@@ -294,7 +320,7 @@ export function CreateActionColumn<TRow = ActionRecord>(
               overlayClassName: 'takt-action-column-dropdown',
             },
             {
-              default: () => moreButtonWithTooltip,
+              default: () => moreTrigger,
               overlay: () => menu,
             },
           ),

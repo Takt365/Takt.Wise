@@ -37,8 +37,9 @@ public class TaktSelectOption
     public string? ExtLabel { get; set; }
 
     /// <summary>
-    /// 扩展键值
+    /// 扩展键值（雪花 Id 等须序列化为 string，避免 JS 精度丢失）
     /// </summary>
+    [JsonConverter(typeof(ValueToStringConverter))]
     public object? ExtValue { get; set; }
 
     /// <summary>

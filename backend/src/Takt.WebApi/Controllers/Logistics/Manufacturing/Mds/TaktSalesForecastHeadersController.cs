@@ -2,7 +2,7 @@
 // 项目名称：节拍智控·TaktWise
 // 命名空间：Takt.WebApi.Controllers.Logistics.Manufacturing.Mds
 // 文件名称：TaktSalesForecastHeadersController.cs
-// 创建时间：2026-11-09
+// 创建时间：2026-12-09
 // 创建人：Takt365(Cursor AI)
 // 功能描述：销售预测控制器
 // 

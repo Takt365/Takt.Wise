@@ -70,7 +70,34 @@
       @advanced-query="handleAdvancedQuery"
       @column-setting="handleColumnSetting"
       @refresh="handleRefresh"
-        />
+        >
+          <template #before-import>
+            <a-button
+              v-permission="'accounting:financial:expense:submit'"
+              class="takt-button-submit"
+              :disabled="!canSubmitApproval"
+              :loading="submitApprovalLoading"
+              @click="handleSubmitApproval"
+            >
+              <template #icon>
+                <RiSendPlane2Line class="takt-remix-icon" />
+              </template>
+              {{ t('accounting.financial.expense.page.submitApproval') }}
+            </a-button>
+            <a-button
+              v-permission="'accounting:financial:expense:withdraw'"
+              class="takt-button-withdraw"
+              :disabled="!canWithdrawApproval"
+              :loading="withdrawApprovalLoading"
+              @click="handleWithdrawApproval"
+            >
+              <template #icon>
+                <RiArrowGoBackLine class="takt-remix-icon" />
+              </template>
+              {{ t('accounting.financial.expense.page.withdrawApproval') }}
+            </a-button>
+          </template>
+        </TaktToolsBar>
       </template>
       <!-- 字典/开关列渲染 -->
       <template #bodyCell="{ column, record }">
@@ -276,8 +303,8 @@
         v-if="importVisible"
         :entity-i18n-key="EXPENSE_HEADER_SELF_I18N_KEY"
         file-type="xlsx"
-        :sheet-name="excelNames.sheet"
-        :template-file-name="excelNames.fileBase"
+        :sheet-name="workbookNames.templateSheet"
+        :template-file-name="workbookNames.fileBase"
         :download-template="handleDownloadTemplate"
         :import-file="handleImportFile"
         :max-size="10"
@@ -315,13 +342,13 @@ import { ensureTaktPaginationConfigAsync, getTaktDefaultPageIndex, getTaktDefaul
 import ExpenseHeaderForm from './components/ExpenseHeaderForm.vue'
 import ExpenseLinePanel from './components/ExpenseLinePanel.vue'
 import { provideExpenseHeaderMasterContext, type ExpenseHeaderRowRecord } from './composables/useExpenseHeaderMasterContext'
-import { getExpenseHeaderList, getExpenseHeaderById, createExpenseHeader, updateExpenseHeader, deleteExpenseHeaderById, deleteExpenseHeaderBatch, getExpenseHeaderTemplate, importExpenseHeader, exportExpenseHeader, updateExpenseHeaderStatus } from '@/api/accounting/financial/expenseHeader.api'
+import { getExpenseHeaderList, getExpenseHeaderById, createExpenseHeader, updateExpenseHeader, deleteExpenseHeaderById, deleteExpenseHeaderBatch, getExpenseHeaderTemplate, importExpenseHeader, exportExpenseHeader, updateExpenseHeaderStatus, submitExpenseHeaderForApproval, withdrawExpenseHeader } from '@/api/accounting/financial/expenseHeader.api'
 import type { ExpenseHeader, ExpenseHeaderQuery } from '@/types/accounting/financial/expenseHeader.types'
 import { useDictLineStore } from '@/stores/foundation/useDictLineStore'
-import { taktExcelEntityNames } from '@/utils/naming'
+import { taktExcelEntityNames, taktHeaderLineWorkbookNames } from '@/utils/naming'
 import { resolveExportDownloadFileName } from '@/utils/exportDownloadName'
 import { normalizeImportResult, type TaktImportResult } from '@/utils/taktImportResult'
-import { RiEditLine, RiDeleteBinLine } from '@remixicon/vue'
+import { RiEditLine, RiDeleteBinLine, RiSendPlane2Line, RiArrowGoBackLine } from '@remixicon/vue'
 
 import {
   useExpenseHeaderI18n,
@@ -338,6 +365,8 @@ const pi = useExpenseHeaderI18n()
 const { t } = useI18n()
 /** Excel 导入/导出默认 sheet 名与文件名前缀 */
 const excelNames = taktExcelEntityNames('TaktExpenseHeader')
+/** 主子表工作簿：文件名去掉 Header；模板主表 sheet 带 Tpl */
+const workbookNames = taktHeaderLineWorkbookNames('TaktExpenseHeader')
 /** 列表快捷查询占位文案 */
 const searchPlaceholder = computed(
   () => t('common.page.form.placeholder.search', { keyword: pi.self() })
@@ -457,7 +486,86 @@ const visibleColumnKeys = ref<string[]>([])
 /** 实体主键字段名（row-key、API 路径参数） */
 const entityIdName = 'expenseHeaderId'
 /** 工具栏「编辑」是否禁用（须恰好选中一行） */
-const updateDisabled = computed(() => selecmedRows.value.length !== 1)
+/** 审批中/已通过不可编辑；其余单选可编辑 */
+const updateDisabled = computed(() => {
+  if (selecmedRows.value.length !== 1) return true
+  const status = Number((selecmedRows.value[0] as ExpenseHeader)?.expenseStatus ?? (selecmedRows.value[0] as ExpenseHeader)?.approvalStatus)
+  return status === 1 || status === 2
+})
+
+/** 提交审批 loading */
+const submitApprovalLoading = ref(false)
+/** 撤回审批 loading */
+const withdrawApprovalLoading = ref(false)
+
+/** 待审批/已驳回可提交 */
+const canSubmitApproval = computed(() => {
+  if (selecmedRows.value.length !== 1) return false
+  const status = Number((selecmedRows.value[0] as ExpenseHeader)?.expenseStatus ?? (selecmedRows.value[0] as ExpenseHeader)?.approvalStatus ?? 0)
+  return status === 0 || status === 3
+})
+
+/** 审批中可撤回 */
+const canWithdrawApproval = computed(() => {
+  if (selecmedRows.value.length !== 1) return false
+  const row = selecmedRows.value[0] as ExpenseHeader
+  const status = Number(row?.expenseStatus ?? row?.approvalStatus)
+  return status === 1 && !!row?.flowInstanceId
+})
+
+/**
+ * 提交选中费用单审批
+ * @returns {Promise<void>}
+ */
+async function handleSubmitApproval(): Promise<void> {
+  const id = String(selecmedRowKeys.value[0] ?? '')
+  if (!id || !canSubmitApproval.value) {
+    return
+  }
+  Modal.confirm({
+    title: t('accounting.financial.expense.page.submitApproval'),
+    content: t('accounting.financial.expense.page.submitApprovalConfirm'),
+    onOk: async () => {
+      submitApprovalLoading.value = true
+      try {
+        await submitExpenseHeaderForApproval(id)
+        message.success(t('accounting.financial.expense.page.submitApprovalSuccess'))
+        await loadData()
+      } catch (error: unknown) {
+        message.error(readErrorMessage(error, t('common.feedback.failed')))
+      } finally {
+        submitApprovalLoading.value = false
+      }
+    },
+  })
+}
+
+/**
+ * 撤回选中费用单为草稿
+ * @returns {Promise<void>}
+ */
+async function handleWithdrawApproval(): Promise<void> {
+  const id = String(selecmedRowKeys.value[0] ?? '')
+  if (!id || !canWithdrawApproval.value) {
+    return
+  }
+  Modal.confirm({
+    title: t('accounting.financial.expense.page.withdrawApproval'),
+    content: t('accounting.financial.expense.page.withdrawApprovalConfirm'),
+    onOk: async () => {
+      withdrawApprovalLoading.value = true
+      try {
+        await withdrawExpenseHeader(id)
+        message.success(t('accounting.financial.expense.page.withdrawApprovalSuccess'))
+        await loadData()
+      } catch (error: unknown) {
+        message.error(readErrorMessage(error, t('common.feedback.failed')))
+      } finally {
+        withdrawApprovalLoading.value = false
+      }
+    },
+  })
+}
 /** 工具栏「删除」是否禁用（未选中任何行） */
 const deleteDisabled = computed(() => selecmedRows.value.length === 0)
 
@@ -828,11 +936,11 @@ async function handleExport() {
     const exportMeta = await exportExpenseHeader(
       buildListQuery({ pageIndex: 1, pageSize: 100000 }),
       excelNames.sheet,
-      excelNames.fileBase
+      workbookNames.exportFileBase
     )
     const ts = new Date()
     const pad = (n: number, w = 2) => String(n).padStart(w, '0')
-    const fallbackBase = `${excelNames.fileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
+    const fallbackBase = `${workbookNames.exportFileBase}_${ts.getFullYear()}${pad(ts.getMonth() + 1)}${pad(ts.getDate())}${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}`
     const download = readExportDownload(exportMeta)
     const fileName = resolveExportDownloadFileName({
       contentDisposition: download.contentDisposition,

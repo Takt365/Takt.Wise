@@ -258,7 +258,7 @@ public class TaktAccountingVoucherLineService : TaktServiceBase, ITaktAccounting
     public async Task<(string fileName, byte[] content)> GetAccountingVoucherLineTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktAccountingVoucherLineTemplateDto>(
-            sheetName ?? "会计凭证明细导入模板",
+            sheetName ?? "AccountingVoucherLineTpl",
             fileName ?? "会计凭证明细导入模板.xlsx");
     }
 
@@ -273,7 +273,7 @@ public class TaktAccountingVoucherLineService : TaktServiceBase, ITaktAccounting
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktAccountingVoucherLineImportDto>(fileStream, sheetName ?? "会计凭证明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktAccountingVoucherLineImportDto>(fileStream, sheetName ?? "AccountingVoucherLineTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -334,7 +334,7 @@ public class TaktAccountingVoucherLineService : TaktServiceBase, ITaktAccounting
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAccountingVoucherLineExportDto>(),
-                sheetName ?? "会计凭证明细数据",
+                sheetName ?? "AccountingVoucherLine",
                 fileName ?? "会计凭证明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -343,13 +343,13 @@ public class TaktAccountingVoucherLineService : TaktServiceBase, ITaktAccounting
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktAccountingVoucherLineExportDto>(),
-                sheetName ?? "会计凭证明细数据",
+                sheetName ?? "AccountingVoucherLine",
                 fileName ?? "会计凭证明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktAccountingVoucherLineExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "会计凭证明细数据",
+            sheetName ?? "AccountingVoucherLine",
             fileName ?? "会计凭证明细导出.xlsx");
     }
 

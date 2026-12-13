@@ -250,7 +250,7 @@ public class TaktNewsReadService : TaktServiceBase, ITaktNewsReadService
     public async Task<(string fileName, byte[] content)> GetNewsReadTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktNewsReadTemplateDto>(
-            sheetName ?? "新闻中心阅读记录导入模板",
+            sheetName ?? "NewsReadTpl",
             fileName ?? "新闻中心阅读记录导入模板.xlsx");
     }
 
@@ -265,7 +265,7 @@ public class TaktNewsReadService : TaktServiceBase, ITaktNewsReadService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktNewsReadImportDto>(fileStream, sheetName ?? "新闻中心阅读记录导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktNewsReadImportDto>(fileStream, sheetName ?? "NewsReadTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -326,7 +326,7 @@ public class TaktNewsReadService : TaktServiceBase, ITaktNewsReadService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktNewsReadExportDto>(),
-                sheetName ?? "新闻中心阅读记录数据",
+                sheetName ?? "NewsRead",
                 fileName ?? "新闻中心阅读记录导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -335,13 +335,13 @@ public class TaktNewsReadService : TaktServiceBase, ITaktNewsReadService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktNewsReadExportDto>(),
-                sheetName ?? "新闻中心阅读记录数据",
+                sheetName ?? "NewsRead",
                 fileName ?? "新闻中心阅读记录导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktNewsReadExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "新闻中心阅读记录数据",
+            sheetName ?? "NewsRead",
             fileName ?? "新闻中心阅读记录导出.xlsx");
     }
 

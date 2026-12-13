@@ -148,16 +148,21 @@ public class TaktDeptService : TaktServiceBase, ITaktDeptService
     }
 
     /// <summary>
-    /// 获取部门选项（DictValue=DeptCode，DictLabel=DeptName1）
+    /// 获取部门选项（默认 DictValue=DeptCode；valueField=id 时 DictValue=实体 Id 供分配 Transfer）
     /// </summary>
     /// <param name="plantCode">工厂代码（可选）</param>
     /// <param name="keyword">搜索关键字（可选）</param>
+    /// <param name="valueField">值字段：空/code=DeptCode；id=实体 Id（分配员工部门）</param>
     /// <returns>下拉选项</returns>
-    public async Task<List<TaktSelectOption>> GetDeptOptionsAsync(string? plantCode = null, string? keyword = null)
+    public async Task<List<TaktSelectOption>> GetDeptOptionsAsync(
+        string? plantCode = null,
+        string? keyword = null,
+        string? valueField = null)
     {
         EnsureThreeLayerContext();
         var normalizedPlantCode = plantCode?.Trim();
         var normalizedKeyword = keyword?.Trim();
+        var useIdAsValue = string.Equals(valueField?.Trim(), "id", StringComparison.OrdinalIgnoreCase);
         var predicate = Expressionable.Create<TaktDept>()
             .And(x => x.TenantCode == CurrentTenantCode && x.CompanyCode == CurrentCompanyCode && x.DeptStatus == 1)
             .AndIF(!string.IsNullOrEmpty(normalizedPlantCode), x => x.PlantCode == normalizedPlantCode)
@@ -169,12 +174,20 @@ public class TaktDeptService : TaktServiceBase, ITaktDeptService
         return list
             .OrderBy(x => x.SortOrder)
             .ThenBy(x => x.DeptCode)
-            .Select(item => new TaktSelectOption
+            .Select(item =>
             {
-                DictValue = item.DeptCode,
-                DictLabel = string.IsNullOrWhiteSpace(item.DeptName1) ? item.DeptCode : item.DeptName1,
-                ExtLabel = item.DeptCode,
-                SortOrder = item.SortOrder,
+                var name = string.IsNullOrWhiteSpace(item.DeptName1) ? item.DeptCode : item.DeptName1;
+                var idText = item.Id.ToString();
+                return new TaktSelectOption
+                {
+                    DictValue = useIdAsValue ? idText : item.DeptCode,
+                    DictLabel = useIdAsValue && !string.IsNullOrWhiteSpace(item.DeptCode)
+                        ? $"{name}（{item.DeptCode}）"
+                        : name,
+                    ExtLabel = item.DeptCode,
+                    ExtValue = useIdAsValue ? item.DeptCode : idText,
+                    SortOrder = item.SortOrder,
+                };
             })
             .ToList();
     }
@@ -489,7 +502,7 @@ public class TaktDeptService : TaktServiceBase, ITaktDeptService
     public async Task<(string fileName, byte[] content)> GetDeptTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktDeptTemplateDto>(
-            sheetName ?? "部门导入模板",
+            sheetName ?? "DeptTpl",
             fileName ?? "部门导入模板.xlsx");
     }
 
@@ -504,7 +517,7 @@ public class TaktDeptService : TaktServiceBase, ITaktDeptService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktDeptImportDto>(fileStream, sheetName ?? "部门导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktDeptImportDto>(fileStream, sheetName ?? "DeptTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -563,7 +576,7 @@ public class TaktDeptService : TaktServiceBase, ITaktDeptService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktDeptExportDto>(),
-                sheetName ?? "部门数据",
+                sheetName ?? "Dept",
                 fileName ?? "部门导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -572,13 +585,13 @@ public class TaktDeptService : TaktServiceBase, ITaktDeptService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktDeptExportDto>(),
-                sheetName ?? "部门数据",
+                sheetName ?? "Dept",
                 fileName ?? "部门导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktDeptExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "部门数据",
+            sheetName ?? "Dept",
             fileName ?? "部门导出.xlsx");
     }
 

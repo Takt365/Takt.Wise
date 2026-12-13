@@ -13,17 +13,20 @@ import type { PersonnelOperationRate } from '@/types/logistics/manufacturing/out
 export interface PersonnelOperationRateMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<PersonnelOperationRate | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const personnelOperationRateMasterContextKey: InjectionKey<PersonnelOperationRateMasterContext> = Symbol('personnel-operation-rateMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {PersonnelOperationRateMasterContext} 主表上下文
  */
-export function providePersonnelOperationRateMasterContext(): PersonnelOperationRateMasterContext {
+export function providePersonnelOperationRateMasterContext(listPeriodRange?: Ref<[string, string] | null>): PersonnelOperationRateMasterContext {
   const selecmedMasterRow = ref<PersonnelOperationRate | null>(null)
-  const ctx: PersonnelOperationRateMasterContext = { selecmedMasterRow }
+  const ctx: PersonnelOperationRateMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(personnelOperationRateMasterContextKey, ctx)
   return ctx
 }

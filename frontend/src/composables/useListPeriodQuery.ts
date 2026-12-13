@@ -79,22 +79,15 @@ export function useListPeriodQuery() {
     return Boolean(range.value?.[0] && range.value?.[1])
   }
 
-  /**
-   * 把期间写成日期起止（开始月 1 日 0 点～结束月最后一天 23:59:59）
-   * @param query 列表查询
-   * @param startKey 开始字段名
-   * @param endKey 结束字段名
-   * @returns {void}
-   */
+/**
+ * 把期间写成日期起止（开始月 1 日 0 点～结束月最后一天 23:59:59）
+ * @param query 列表查询
+ * @param startKey 开始字段名
+ * @param endKey 结束字段名
+ * @returns {void}
+ */
   function applyDateRange(query: object, startKey: string, endKey: string): void {
-    const dates = prodPeriodRangeToQuery(range.value)
-    const target = query as Record<string, string | undefined>
-    if (dates.start) {
-      target[startKey] = dates.start
-    }
-    if (dates.end) {
-      target[endKey] = `${dates.end}T23:59:59`
-    }
+    applyListPeriodDateRange(query, range.value, startKey, endKey)
   }
 
   /**
@@ -124,6 +117,33 @@ export function useListPeriodQuery() {
   }
 
   return { range, limit, reset, hasPeriod, applyToQuery, applyDateRange, applyMonthRange }
+}
+
+/** 查询栏年月区间 */
+export type ListPeriodRange = [string, string] | null
+
+/**
+ * 把指定年月区间写成日期起止。子表与主表共用同一区间时直接调用。
+ * @param query 列表查询
+ * @param range 年月区间
+ * @param startKey 开始字段名
+ * @param endKey 结束字段名
+ * @returns {void}
+ */
+export function applyListPeriodDateRange(
+  query: object,
+  range: ListPeriodRange,
+  startKey: string,
+  endKey: string,
+): void {
+  const dates = prodPeriodRangeToQuery(range)
+  const target = query as Record<string, string | undefined>
+  if (dates.start) {
+    target[startKey] = dates.start
+  }
+  if (dates.end) {
+    target[endKey] = `${dates.end}T23:59:59`
+  }
 }
 
 /** 与 useListPeriodQuery 同一实现，供已有制造/品质页继续引用 */

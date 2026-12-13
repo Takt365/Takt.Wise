@@ -245,7 +245,7 @@ public class TaktCustomerServiceContractHeaderService : TaktServiceBase, ITaktCu
     public async Task<(string fileName, byte[] content)> GetCustomerServiceContractTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktCustomerServiceContractHeaderTemplateDto>(
-            sheetName ?? "服务合同导入模板",
+            sheetName ?? "CustomerServiceContractHeaderTp",
             fileName ?? "服务合同导入模板.xlsx");
     }
 
@@ -260,7 +260,7 @@ public class TaktCustomerServiceContractHeaderService : TaktServiceBase, ITaktCu
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktCustomerServiceContractHeaderImportDto>(fileStream, sheetName ?? "服务合同导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktCustomerServiceContractHeaderImportDto>(fileStream, sheetName ?? "CustomerServiceContractHeaderTp");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -318,7 +318,7 @@ public class TaktCustomerServiceContractHeaderService : TaktServiceBase, ITaktCu
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCustomerServiceContractHeaderExportDto>(),
-                sheetName ?? "服务合同数据",
+                sheetName ?? "CustomerServiceContractHeader",
                 fileName ?? "服务合同导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -327,13 +327,13 @@ public class TaktCustomerServiceContractHeaderService : TaktServiceBase, ITaktCu
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktCustomerServiceContractHeaderExportDto>(),
-                sheetName ?? "服务合同数据",
+                sheetName ?? "CustomerServiceContractHeader",
                 fileName ?? "服务合同导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktCustomerServiceContractHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "服务合同数据",
+            sheetName ?? "CustomerServiceContractHeader",
             fileName ?? "服务合同导出.xlsx");
     }
 

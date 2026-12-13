@@ -44,19 +44,6 @@
             </a-col>
             <a-col :span="12">
               <a-form-item
-                :label="pi.label('cultureCode')"
-                name="cultureCode"
-              >
-                <TaktSelect
-                  v-model:value="formState.cultureCode"
-                  dict-type="sys_culture_code"
-                  :placeholder="pi.ph('cultureCode')"
-                  disabled
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item
                 :label="t('common.page.form.numberingRule')"
                 name="numberingRuleCode"
               >
@@ -449,6 +436,19 @@
                 />
               </a-form-item>
             </a-col>
+            <a-col :span="12">
+              <a-form-item
+                :label="pi.label('cultureCode')"
+                name="cultureCode"
+              >
+                <TaktSelect
+                  v-model:value="formState.cultureCode"
+                  dict-type="sys_culture_code"
+                  :placeholder="pi.ph('cultureCode')"
+                  disabled
+                />
+              </a-form-item>
+            </a-col>
             <a-col :span="24">
               <a-form-item
                 name="extField"
@@ -495,7 +495,7 @@
       </a-tab-pane>
     </a-tabs>
     </div>
-    <!-- 下：四个子表。产品行随主表保存；构成/工序由重算写入；模具按成品行另存 -->
+    <!-- 下：四个子表。产品行随主表保存；构成/工序由重算写入；模具装备按成品行另存 -->
     <div
       ref="detailHostRef"
       class="quotation-form__detail flex min-h-0 flex-1 flex-col overflow-hidden"
@@ -708,12 +708,12 @@
         </div>
       </a-tab-pane>
       <a-tab-pane
-        key="mold"
-        :tab="t('logistics.sales.quotation.page.tabMolds')"
+        key="tooling"
+        :tab="t('logistics.sales.quotation.page.tabToolings')"
         :force-render="false"
       >
         <div
-          v-if="detailTab === 'mold'"
+          v-if="detailTab === 'tooling'"
           class="flex h-full min-h-0 flex-col"
         >
           <div
@@ -729,22 +729,22 @@
             <TaktSingleTable
               class="h-full min-h-0"
               entity-scope="company"
-              :columns="moldColumns"
-              :visible-column-keys="moldVisibleColumnKeys"
-              :data-source="moldPageRows"
+              :columns="toolingColumns"
+              :visible-column-keys="toolingVisibleColumnKeys"
+              :data-source="toolingPageRows"
               :loading="detailBreakdownLoading"
               :stripe="true"
               :virtual="true"
-              :row-key="moldRowKeyAsRecord"
+              :row-key="toolingRowKeyAsRecord"
               :show-row-selection="false"
               :include-audit-fields="false"
               scroll-layout="editable"
               :scroll="{ x: 1060, y: detailScrollYPx }"
               table-mode="single"
               :show-pagination="true"
-              v-model:current="moldPageIndex"
-              v-model:page-size="moldPageSize"
-              :total="moldTotal"
+              v-model:current="toolingPageIndex"
+              v-model:page-size="toolingPageSize"
+              :total="toolingTotal"
             />
           </div>
         </div>
@@ -778,7 +778,7 @@ import { calculateSalesQuotationRounding, previewSalesQuotationMaterialBreakdown
 import { getModelDestinationOptionsByMaterial } from '@/api/logistics/materials/modelDestination.api'
 import type { SalesQuotationComponent } from '@/types/logistics/sales/quotationComponent.types'
 import type { SalesQuotationMaterialBreakdown, SalesQuotationModelBreakdown } from '@/types/logistics/sales/quotationHeader.types'
-import type { SalesQuotationMold } from '@/types/logistics/sales/quotationMold.types'
+import type { SalesQuotationTooling } from '@/types/logistics/sales/quotationTooling.types'
 import type { SalesQuotationOperation } from '@/types/logistics/sales/quotationOperation.types'
 import { CreateActionColumn } from '@/components/business/TaktActionColumn/index'
 import { RiDeleteBinLine, RiQuestionLine } from '@remixicon/vue'
@@ -798,7 +798,7 @@ const tenantStore = useTenantStore()
 const userStore = useUserStore()
 
 /**
- * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；工厂可选改）
+ * 上下文隔离字段：租户 / 公司 / CultureCode / PlantCode（登录或公司切换注入；只读）
  * @param target 表单数据
  * @param force 为 true 时强制覆盖（新增态或上下文切换）
  */
@@ -830,7 +830,7 @@ const selectedModelCode = ref<string | undefined>(undefined)
 /** 已经按该机种展开过，避免回填时重复请求 */
 const appliedModelCode = ref('')
 /** CreateDto 字段名列表（与 formState 键对齐） */
-const formFields = ["tenantCode","companyCode","cultureCode","plantCode","salesQuotationCode","customerCode","customerName1","quotationDate","validFrom","validTo","plannedDeliveryTime","minOrderQuantity","salesGroup","salesQuotationType","pricingProcedure","pricingConditionCode","totalQuantity","discountAmount","currencyCode","taxCode","taxAmount","quotationAmountMoving","totalAmountMoving","actualAmountMoving","quotationAmountStandard","totalAmountStandard","actualAmountStandard","quotationAmountPurchase","totalAmountPurchase","actualAmountPurchase","laborHourRate","manufacturingHourRate","hasSalesOrder","quotationStatus","extField","remark"]
+const formFields = ["plantCode","salesQuotationCode","customerCode","customerName1","quotationDate","validFrom","validTo","plannedDeliveryTime","minOrderQuantity","salesGroup","salesQuotationType","pricingProcedure","pricingConditionCode","totalQuantity","discountAmount","currencyCode","taxCode","taxAmount","quotationAmountMoving","totalAmountMoving","actualAmountMoving","quotationAmountStandard","totalAmountStandard","actualAmountStandard","quotationAmountPurchase","totalAmountPurchase","actualAmountPurchase","laborHourRate","manufacturingHourRate","hasSalesOrder","quotationStatus","tenantCode","companyCode","cultureCode","extField","remark"]
 
 import type { TaktEditableTableColumn } from '@/components/business/TaktEditableTable/types'
 import { useSalesQuotationProductI18n } from '../composables/useQuotationProductI18n'
@@ -862,21 +862,21 @@ const operationRows = shallowRef<SalesQuotationOperation[]>([])
 const operationPageIndex = ref(getTaktDefaultPageIndex())
 /** 工序每页大小 */
 const operationPageSize = ref(getTaktDefaultPageSize())
-/** 详情带回的模具 */
-const moldRows = ref<SalesQuotationMold[]>([])
-/** 模具页码 */
-const moldPageIndex = ref(getTaktDefaultPageIndex())
-/** 模具每页大小 */
-const moldPageSize = ref(getTaktDefaultPageSize())
+/** 详情带回的模具装备 */
+const toolingRows = ref<SalesQuotationTooling[]>([])
+/** 模具装备页码 */
+const toolingPageIndex = ref(getTaktDefaultPageIndex())
+/** 模具装备每页大小 */
+const toolingPageSize = ref(getTaktDefaultPageSize())
 /** 选机种仅拉成品行时的 loading */
 const modelBreakdownLoading = ref(false)
-/** 切到构成/工序/模具后再拉/绑定明细的 loading（须先亮再拉数） */
+/** 切到构成/工序/模具装备后再拉/绑定明细的 loading（须先亮再拉数） */
 const detailBreakdownLoading = ref(false)
 /** 构成导出禁用 */
 const componentExportDisabled = computed(
   () => detailBreakdownLoading.value || componentRows.value.length === 0,
 )
-/** 工序/模具是否已随明细拉取 */
+/** 工序/模具装备是否已随明细拉取 */
 const modelBomDetailsLoaded = ref(false)
 /** 表单会话号：取消/reset 递增，作废进行中异步，避免关窗后仍把 loading 写回 */
 let formSessionSeq = 0
@@ -892,8 +892,8 @@ const detailAreaSpinTip = computed(() => {
   }
   return undefined
 })
-/** 已带出或加载过模具清单的成品行，保存时按当前行提交，避免重算把删掉的模具加回 */
-const moldManagedOwnerKeys = ref(new Set<string>())
+/** 已带出或加载过模具装备清单的成品行，保存时按当前行提交，避免重算把删掉的模具装备加回 */
+const toolingManagedOwnerKeys = ref(new Set<string>())
 const salesQuotationProductTableRef = ref<{
   getRows: () => Record<string, unknown>[]
   validate: () => Promise<unknown>
@@ -957,7 +957,7 @@ const salesQuotationProductFormColumns = computed<TaktEditableTableColumn[]>(() 
   productFormColumn('packagingCost', 110),
   productFormColumn('transportationCost', 110),
   productFormColumn('customsCost', 110),
-  productFormColumn('moldCost', 110, true),
+  productFormColumn('toolingCost', 110, true),
   productFormColumn('developmentCost', 110),
   productFormColumn('managementCost', 110),
   productFormColumn('riskCost', 110),
@@ -1052,7 +1052,7 @@ function formatComponentShare(value: unknown): string {
 }
 
 /**
- * 给构成、工序、模具补上所属成品物料，便于同时看多个 BOM
+ * 给构成、工序、模具装备补上所属成品物料，便于同时看多个 BOM
  * @param rows 子表行
  * @returns 带成品物料的行
  */
@@ -1171,64 +1171,64 @@ function operationRowKey(row: SalesQuotationOperation): string {
 }
 
 /**
- * 模具行键
- * @param row 模具行
+ * 模具装备行键
+ * @param row 模具装备行
  * @returns 行键
  */
-function moldRowKey(row: SalesQuotationMold): string {
+function toolingRowKey(row: SalesQuotationTooling): string {
   return persistedOrFallbackKey(
-    row.salesQuotationMoldId,
-    `${row.salesQuotationProductId ?? ''}-${row.lineNumber}-${row.moldCode ?? ''}`,
+    row.salesQuotationToolingId,
+    `${row.salesQuotationProductId ?? ''}-${row.lineNumber}-${row.toolingCode ?? ''}`,
   )
 }
 
 /**
- * 从当前预览中去掉一条模具。保存后重算不再按 BOM 把该行加回。
- * @param record 模具行
+ * 从当前预览中去掉一条模具装备。保存后重算不再按 BOM 把该行加回。
+ * @param record 模具装备行
  */
-function handleRemovePreviewMold(record: SalesQuotationMold): void {
-  const key = moldRowKey(record)
-  moldRows.value = moldRows.value.filter((row) => moldRowKey(row) !== key)
+function handleRemovePreviewTooling(record: SalesQuotationTooling): void {
+  const key = toolingRowKey(record)
+  toolingRows.value = toolingRows.value.filter((row) => toolingRowKey(row) !== key)
 }
 
 /**
- * 模具单价/金额/摊销输入
+ * 模具装备单价/金额/摊销输入
  * @param record 行
  * @param field 字段
  * @returns VNode
  */
-function renderMoldNumberCell(
-  record: SalesQuotationMold,
-  field: 'moldUnitPrice' | 'moldAmount' | 'amortizationQuantity' | 'unitMoldCost',
+function renderToolingNumberCell(
+  record: SalesQuotationTooling,
+  field: 'toolingUnitPrice' | 'toolingAmount' | 'amortizationQuantity' | 'unitToolingCost',
 ) {
   return h(InputNumber, {
-    value: clampMoldPrice(record[field]),
+    value: clampToolingPrice(record[field]),
     min: 0,
     precision: 5,
     class: 'w-full',
     onChange: (value: number | string | null) => {
-      record[field] = clampMoldPrice(value)
+      record[field] = clampToolingPrice(value)
     },
   })
 }
 
-/** 去重后的模具全量 */
-const filteredMolds = computed(() => moldRows.value)
+/** 去重后的模具装备全量 */
+const filteredToolings = computed(() => toolingRows.value)
 /** 工序总行数 */
 const operationTotal = computed(() => operationRows.value.length)
-/** 模具总行数 */
-const moldTotal = computed(() => filteredMolds.value.length)
+/** 模具装备总行数 */
+const toolingTotal = computed(() => filteredToolings.value.length)
 /** 工序当前页 */
 const operationPageRows = computed(() => {
   const size = Math.max(1, operationPageSize.value)
   const start = (operationPageIndex.value - 1) * size
   return readUnknownRecordList(operationRows.value.slice(start, start + size))
 })
-/** 模具当前页 */
-const moldPageRows = computed(() => {
-  const size = Math.max(1, moldPageSize.value)
-  const start = (moldPageIndex.value - 1) * size
-  return readUnknownRecordList(filteredMolds.value.slice(start, start + size))
+/** 模具装备当前页 */
+const toolingPageRows = computed(() => {
+  const size = Math.max(1, toolingPageSize.value)
+  const start = (toolingPageIndex.value - 1) * size
+  return readUnknownRecordList(filteredToolings.value.slice(start, start + size))
 })
 
 /**
@@ -1241,12 +1241,12 @@ function operationRowKeyAsRecord(record: Record<string, unknown>): string {
 }
 
 /**
- * 模具 row-key（TaktSingleTable）
+ * 模具装备 row-key（TaktSingleTable）
  * @param record 行
  * @returns 键
  */
-function moldRowKeyAsRecord(record: Record<string, unknown>): string {
-  return moldRowKey(adaptGeneratedRecord<SalesQuotationMold>(record))
+function toolingRowKeyAsRecord(record: Record<string, unknown>): string {
+  return toolingRowKey(adaptGeneratedRecord<SalesQuotationTooling>(record))
 }
 
 /** 构成列（成本重算写入，表单只读；顺序与 TaktSalesQuotationComponent 业务列一致） */
@@ -1301,43 +1301,43 @@ const operationVisibleColumnKeys = computed(() =>
   operationColumns.value.map((col) => String(col.key ?? '')).filter(Boolean),
 )
 
-/** 模具列（按成品行维护；删除用 CreateActionColumn） */
-const moldColumns = computed<TableColumnsType>(() => [
+/** 模具装备列（按成品行维护；删除用 CreateActionColumn） */
+const toolingColumns = computed<TableColumnsType>(() => [
   { title: t('logistics.sales.quotation.page.productMaterialCode'), dataIndex: 'productMaterialCode', key: 'productMaterialCode', width: 140 },
   { title: salesQuotationProductPi.label('lineNumber'), dataIndex: 'lineNumber', key: 'lineNumber', width: 80 },
-  { title: t('logistics.sales.quotation.page.moldCode'), dataIndex: 'moldCode', key: 'moldCode', width: 120 },
-  { title: t('logistics.sales.quotation.page.moldDescription'), dataIndex: 'moldDescription', key: 'moldDescription', width: 160 },
-  { title: t('logistics.sales.quotation.page.moldQuantity'), dataIndex: 'moldQuantity', key: 'moldQuantity', width: 100 },
+  { title: t('logistics.sales.quotation.page.toolingCode'), dataIndex: 'toolingCode', key: 'toolingCode', width: 120 },
+  { title: t('logistics.sales.quotation.page.toolingDescription'), dataIndex: 'toolingDescription', key: 'toolingDescription', width: 160 },
+  { title: t('logistics.sales.quotation.page.toolingQuantity'), dataIndex: 'toolingQuantity', key: 'toolingQuantity', width: 100 },
   {
-    title: t('logistics.sales.quotation.page.moldUnitPrice'),
-    dataIndex: 'moldUnitPrice',
-    key: 'moldUnitPrice',
+    title: t('logistics.sales.quotation.page.toolingUnitPrice'),
+    dataIndex: 'toolingUnitPrice',
+    key: 'toolingUnitPrice',
     width: 110,
-    customRender: ({ record }) => renderMoldNumberCell(record as SalesQuotationMold, 'moldUnitPrice'),
+    customRender: ({ record }) => renderToolingNumberCell(record as SalesQuotationTooling, 'toolingUnitPrice'),
   },
   {
-    title: t('logistics.sales.quotation.page.moldAmount'),
-    dataIndex: 'moldAmount',
-    key: 'moldAmount',
+    title: t('logistics.sales.quotation.page.toolingAmount'),
+    dataIndex: 'toolingAmount',
+    key: 'toolingAmount',
     width: 110,
-    customRender: ({ record }) => renderMoldNumberCell(record as SalesQuotationMold, 'moldAmount'),
+    customRender: ({ record }) => renderToolingNumberCell(record as SalesQuotationTooling, 'toolingAmount'),
   },
   {
     title: t('logistics.sales.quotation.page.amortizationQuantity'),
     dataIndex: 'amortizationQuantity',
     key: 'amortizationQuantity',
     width: 110,
-    customRender: ({ record }) => renderMoldNumberCell(record as SalesQuotationMold, 'amortizationQuantity'),
+    customRender: ({ record }) => renderToolingNumberCell(record as SalesQuotationTooling, 'amortizationQuantity'),
   },
   {
-    title: t('logistics.sales.quotation.page.unitMoldCost'),
-    dataIndex: 'unitMoldCost',
-    key: 'unitMoldCost',
+    title: t('logistics.sales.quotation.page.unitToolingCost'),
+    dataIndex: 'unitToolingCost',
+    key: 'unitToolingCost',
     width: 110,
-    customRender: ({ record }) => renderMoldNumberCell(record as SalesQuotationMold, 'unitMoldCost'),
+    customRender: ({ record }) => renderToolingNumberCell(record as SalesQuotationTooling, 'unitToolingCost'),
   },
-  { title: t('entity.salesquotationmold.costingdate'), dataIndex: 'costingDate', key: 'costingDate', width: 120 },
-  CreateActionColumn<SalesQuotationMold>({
+  { title: t('entity.salesquotationtooling.costingdate'), dataIndex: 'costingDate', key: 'costingDate', width: 120 },
+  CreateActionColumn<SalesQuotationTooling>({
     width: 80,
     actions: [
       {
@@ -1346,14 +1346,14 @@ const moldColumns = computed<TableColumnsType>(() => [
         shape: 'plain',
         icon: RiDeleteBinLine,
         permission: 'logistics:sales:quotation:update',
-        onClick: (record) => handleRemovePreviewMold(record),
+        onClick: (record) => handleRemovePreviewTooling(record),
       },
     ],
   }),
 ])
-/** 模具列可见键 */
-const moldVisibleColumnKeys = computed(() =>
-  moldColumns.value.map((col) => String(col.key ?? '')).filter(Boolean),
+/** 模具装备列可见键 */
+const toolingVisibleColumnKeys = computed(() =>
+  toolingColumns.value.map((col) => String(col.key ?? '')).filter(Boolean),
 )
 
 /** 编辑态从 formData 同步各子表行 */
@@ -1362,7 +1362,7 @@ function syncChildRowsFromFormData(val: Partial<SalesQuotationHeaderCreate & { s
     items?: Record<string, unknown>[]
     components?: SalesQuotationComponent[]
     operations?: SalesQuotationOperation[]
-    molds?: SalesQuotationMold[]
+    toolings?: SalesQuotationTooling[]
   }) | null | undefined
   childSalesQuotationProductRows.value = singleSalesQuotationProductRow(source?.items)
   const loadedComponents = stampProductMaterial(source?.components ?? [])
@@ -1371,13 +1371,13 @@ function syncChildRowsFromFormData(val: Partial<SalesQuotationHeaderCreate & { s
   componentPageIndex.value = getTaktDefaultPageIndex()
   operationRows.value = stampProductMaterial(source?.operations ?? [])
   operationPageIndex.value = getTaktDefaultPageIndex()
-  moldRows.value = stampProductMaterial(
-    (source?.molds ?? []).map((row) => ({ ...row, moldQuantity: 1 })),
+  toolingRows.value = stampProductMaterial(
+    (source?.toolings ?? []).map((row) => ({ ...row, toolingQuantity: 1 })),
   )
-  moldPageIndex.value = getTaktDefaultPageIndex()
+  toolingPageIndex.value = getTaktDefaultPageIndex()
   modelBomDetailsLoaded.value = (source?.components?.length ?? 0) > 0
     || (source?.operations?.length ?? 0) > 0
-    || (source?.molds?.length ?? 0) > 0
+    || (source?.toolings?.length ?? 0) > 0
   const managed = new Set<string>()
   for (const row of childSalesQuotationProductRows.value) {
     if (!isPersistedSalesQuotationProductRow(row)) {
@@ -1388,13 +1388,13 @@ function syncChildRowsFromFormData(val: Partial<SalesQuotationHeaderCreate & { s
       managed.add(owner)
     }
   }
-  for (const row of moldRows.value) {
+  for (const row of toolingRows.value) {
     const owner = String(row.salesQuotationProductId ?? '').trim()
     if (owner && owner !== '0') {
       managed.add(owner)
     }
   }
-  moldManagedOwnerKeys.value = managed
+  toolingManagedOwnerKeys.value = managed
   syncModelFromProducts()
 }
 
@@ -1426,7 +1426,7 @@ function stopAllFormLoading(): void {
 }
 
 /**
- * 清空构成/工序/模具内存与分页
+ * 清空构成/工序/模具装备内存与分页
  */
 function clearModelBomDetails(): void {
   componentRows.value = []
@@ -1434,15 +1434,15 @@ function clearModelBomDetails(): void {
   componentPageIndex.value = getTaktDefaultPageIndex()
   operationRows.value = []
   operationPageIndex.value = getTaktDefaultPageIndex()
-  moldRows.value = []
-  moldPageIndex.value = getTaktDefaultPageIndex()
-  moldManagedOwnerKeys.value = new Set()
+  toolingRows.value = []
+  toolingPageIndex.value = getTaktDefaultPageIndex()
+  toolingManagedOwnerKeys.value = new Set()
   modelBomDetailsLoaded.value = false
   detailBreakdownLoading.value = false
 }
 
 /**
- * 当前是否已选机种（未选则构成/工序/模具只展示空态提示，禁止拉数）
+ * 当前是否已选机种（未选则构成/工序/模具装备只展示空态提示，禁止拉数）
  * @returns 是否已选
  */
 function hasSelectedModelCode(): boolean {
@@ -1502,10 +1502,10 @@ function applyComponentPage(breakdown: SalesQuotationModelBreakdown): void {
 }
 
 /**
- * 首次明细：工序/模具一次写入
- * @param breakdown 含工序/模具的分解
+ * 首次明细：工序/模具装备一次写入
+ * @param breakdown 含工序/模具装备的分解
  */
-function applyOperationsAndMolds(breakdown: SalesQuotationModelBreakdown): void {
+function applyOperationsAndToolings(breakdown: SalesQuotationModelBreakdown): void {
   const { productByLine, ownerByLine } = buildProductLineMaps()
   operationRows.value = (breakdown.operations ?? []).map((row) => {
     const line = Number(row.productLineNumber ?? 0)
@@ -1515,21 +1515,21 @@ function applyOperationsAndMolds(breakdown: SalesQuotationModelBreakdown): void 
       productMaterialCode: String(productByLine.get(line)?.materialCode ?? ''),
     }
   })
-  moldRows.value = (breakdown.molds ?? []).map((row) => {
+  toolingRows.value = (breakdown.toolings ?? []).map((row) => {
     const line = Number(row.productLineNumber ?? 0)
     return {
       ...row,
-      moldQuantity: 1,
+      toolingQuantity: 1,
       salesQuotationProductId: ownerByLine.get(line) ?? ownerByLine.values().next().value ?? '',
       productMaterialCode: String(productByLine.get(line)?.materialCode ?? ''),
     }
   })
-  moldManagedOwnerKeys.value = new Set(ownerByLine.values())
+  toolingManagedOwnerKeys.value = new Set(ownerByLine.values())
   modelBomDetailsLoaded.value = true
 }
 
 /**
- * 拉取构成指定页（及首次工序/模具）
+ * 拉取构成指定页（及首次工序/模具装备）
  * @param pageIndex 页码
  * @param pageSize 每页大小
  */
@@ -1562,7 +1562,7 @@ async function loadModelBomDetailsPage(pageIndex: number, pageSize: number): Pro
       return
     }
     if (!modelBomDetailsLoaded.value) {
-      applyOperationsAndMolds(breakdown)
+      applyOperationsAndToolings(breakdown)
     }
     applyComponentPage(breakdown)
   } finally {
@@ -1578,7 +1578,7 @@ async function loadModelBomDetailsPage(pageIndex: number, pageSize: number): Pro
  */
 async function ensureModelBomDetailsLoaded(): Promise<void> {
   const tab = detailTab.value
-  if (tab !== 'component' && tab !== 'operation' && tab !== 'mold') {
+  if (tab !== 'component' && tab !== 'operation' && tab !== 'tooling') {
     detailBreakdownLoading.value = false
     return
   }
@@ -1626,7 +1626,7 @@ function handleComponentPaginationChange(page: number, pageSize: number): void {
 function handleDetailTabChange(key: string | number): void {
   const tab = String(key)
   scheduleRecalcDetailScrollYPx()
-  if (tab !== 'component' && tab !== 'operation' && tab !== 'mold') {
+  if (tab !== 'component' && tab !== 'operation' && tab !== 'tooling') {
     detailBreakdownLoading.value = false
     return
   }
@@ -1650,7 +1650,7 @@ function handleDetailTabChange(key: string | number): void {
 }
 
 /**
- * 选中机种后：只拉成品/半成品行；构成/工序/模具等切到对应标签再刷新。
+ * 选中机种后：只拉成品/半成品行；构成/工序/模具装备等切到对应标签再刷新。
  * @param value 机种编码
  */
 async function handleModelChange(value: string | number | (string | number)[] | undefined): Promise<void> {
@@ -1694,7 +1694,7 @@ async function handleModelChange(value: string | number | (string | number)[] | 
     }))
     childSalesQuotationProductRows.value = products as Record<string, unknown>[]
     syncModelFromProducts()
-    if (detailTab.value === 'component' || detailTab.value === 'operation' || detailTab.value === 'mold') {
+    if (detailTab.value === 'component' || detailTab.value === 'operation' || detailTab.value === 'tooling') {
       await ensureModelBomDetailsLoaded()
     }
   } catch (error) {
@@ -1730,21 +1730,21 @@ function handleCustomerChange(
  * @param option TaktSelect 选项
  */
 /**
- * 用预览结果替换某一成品行的构成、工序、模具
+ * 用预览结果替换某一成品行的构成、工序、模具装备
  * @param ownerKey 成品行归属键
  * @param components 构成
  * @param operations 工序
- * @param molds 模具
+ * @param toolings 模具装备
  */
 function replaceOwnedBreakdown(
   ownerKey: string,
   components: SalesQuotationComponent[],
   operations: SalesQuotationOperation[],
-  molds: SalesQuotationMold[],
+  toolings: SalesQuotationTooling[],
 ): void {
   const stamp = <T extends { salesQuotationProductId?: string }>(rows: T[]): T[] =>
     rows.map((row) => ({ ...row, salesQuotationProductId: ownerKey }))
-  moldManagedOwnerKeys.value.add(ownerKey)
+  toolingManagedOwnerKeys.value.add(ownerKey)
   const nextComponents = stampProductMaterial([
     ...componentRows.value.filter((row) => row.salesQuotationProductId !== ownerKey),
     ...stamp(components),
@@ -1755,16 +1755,16 @@ function replaceOwnedBreakdown(
     ...operationRows.value.filter((row) => row.salesQuotationProductId !== ownerKey),
     ...stamp(operations),
   ])
-  moldRows.value = stampProductMaterial([
-    ...moldRows.value.filter((row) => row.salesQuotationProductId !== ownerKey),
-    ...stamp(molds).map((row) => ({ ...row, moldQuantity: 1 })),
+  toolingRows.value = stampProductMaterial([
+    ...toolingRows.value.filter((row) => row.salesQuotationProductId !== ownerKey),
+    ...stamp(toolings).map((row) => ({ ...row, toolingQuantity: 1 })),
   ])
   modelBomDetailsLoaded.value = true
   detailTab.value = 'component'
 }
 
 /**
- * 成品行物料变更：回填描述，并带出上月 BOM、标准工时与模具
+ * 成品行物料变更：回填描述，并带出上月 BOM、标准工时与模具装备
  * @param record 子表行
  * @param value 物料编码
  * @param option 工厂物料选项（DictValue=MaterialCode，ExtLabel=物料描述）
@@ -1800,7 +1800,7 @@ async function handleProductMaterialChange(
     ownerKey,
     breakdown?.components ?? [],
     breakdown?.operations ?? [],
-    breakdown?.molds ?? [],
+    breakdown?.toolings ?? [],
   )
   if (breakdown) {
     applyProductMasterFields(record, breakdown)
@@ -1898,7 +1898,7 @@ function createDefaultSalesQuotationProductRow(): Record<string, unknown> {
     packagingCost: 0,
     transportationCost: 0,
     customsCost: 0,
-    moldCost: 0,
+    toolingCost: 0,
     developmentCost: 0,
     managementCost: 0,
     riskCost: 0,
@@ -1933,11 +1933,11 @@ function createDefaultSalesQuotationProductRow(): Record<string, unknown> {
 }
 
 /**
- * 模具价格不允许负数
+ * 模具装备价格不允许负数
  * @param value 输入值
  * @returns {number} 不小于 0 的数值
  */
-function clampMoldPrice(value: unknown): number {
+function clampToolingPrice(value: unknown): number {
   const num = Number(value ?? 0)
   if (!Number.isFinite(num) || num < 0) {
     return 0
@@ -1952,7 +1952,7 @@ function buildSubmitPayload() {
   const master = { ...(formState as Record<string, unknown>) }
   delete master.components
   delete master.operations
-  delete master.molds
+  delete master.toolings
   const productRows = salesQuotationProductTableRef.value?.getRows?.() ?? childSalesQuotationProductRows.value
   const ownerToLine = new Map<string, number>()
   for (const row of productRows) {
@@ -1962,31 +1962,31 @@ function buildSubmitPayload() {
       ownerToLine.set(owner, line)
     }
   }
-  const submittedMoldLineNumbers = [...ownerToLine.entries()]
-    .filter(([owner]) => moldManagedOwnerKeys.value.has(owner))
+  const submittedToolingLineNumbers = [...ownerToLine.entries()]
+    .filter(([owner]) => toolingManagedOwnerKeys.value.has(owner))
     .map(([, line]) => line)
-  const molds = moldRows.value.flatMap((row) => {
+  const toolings = toolingRows.value.flatMap((row) => {
     const line = ownerToLine.get(String(row.salesQuotationProductId ?? '')) ?? 0
-    const code = String(row.moldCode ?? '').trim()
-    if (!submittedMoldLineNumbers.includes(line) || line <= 0 || !code) {
+    const code = String(row.toolingCode ?? '').trim()
+    if (!submittedToolingLineNumbers.includes(line) || line <= 0 || !code) {
       return []
     }
     return [{
       productLineNumber: line,
       lineNumber: Number(row.lineNumber ?? 0) || 0,
-      moldCode: code,
-      moldDescription: row.moldDescription ?? '',
-      moldUnitPrice: clampMoldPrice(row.moldUnitPrice),
-      moldAmount: clampMoldPrice(row.moldAmount),
-      amortizationQuantity: clampMoldPrice(row.amortizationQuantity),
-      unitMoldCost: clampMoldPrice(row.unitMoldCost),
+      toolingCode: code,
+      toolingDescription: row.toolingDescription ?? '',
+      toolingUnitPrice: clampToolingPrice(row.toolingUnitPrice),
+      toolingAmount: clampToolingPrice(row.toolingAmount),
+      amortizationQuantity: clampToolingPrice(row.amortizationQuantity),
+      unitToolingCost: clampToolingPrice(row.unitToolingCost),
       costingDate: row.costingDate || undefined,
     }]
   })
   return {
     ...master,
-    molds,
-    submittedMoldLineNumbers,
+    toolings,
+    submittedToolingLineNumbers,
     items: productRows.map((row) => {
       const normalized = {
         ...row,
@@ -2075,13 +2075,13 @@ import {
 const detailHostRef = ref<HTMLElement | null>(null)
 /** 成品行表 scroll.y（只在成品标签测量，换标签不改） */
 const productScrollYPx = ref(TAKT_TABLE_SCROLL_Y_MIN)
-/** 构成/工序/模具 scroll.y（只在对应标签测量，换标签不改成品表） */
+/** 构成/工序/模具装备 scroll.y（只在对应标签测量，换标签不改成品表） */
 const detailScrollYPx = ref(TAKT_TABLE_SCROLL_Y_MIN)
 let detailHostResizeObserver: ResizeObserver | null = null
 
 /**
  * 按当前可见标签的 `.quotation-form__detail-table-wrap` 实测 scroll.y。
- * 构成/工序/模具须预留内置分页高度，禁止用半区总高硬减固定常数（会裁掉分页）。
+ * 构成/工序/模具装备须预留内置分页高度，禁止用半区总高硬减固定常数（会裁掉分页）。
  */
 function recalcDetailScrollYPx(): void {
   const host = detailHostRef.value
@@ -2414,8 +2414,7 @@ watch(
       delete next.items
       delete next.components
       delete next.operations
-      delete next.molds
-      applyScopeDefaults(next)
+      delete next.toolings
       Object.assign(formState, next)
       syncChildRowsFromFormData(val)
       formRef.value?.clearValidate()
@@ -2751,7 +2750,9 @@ function resetFields() {
     applyQuotationHeaderDateDefaults(formState)
     previewCreateNumberingCodes()
   }
-  applyScopeDefaults(formState, !props.formData?.salesQuotationHeaderId)
+  if (!props.formData?.salesQuotationHeaderId) {
+    applyScopeDefaults(formState, true)
+  }
   clearModelBomDetails()
   selectedModelCode.value = undefined
   appliedModelCode.value = ''

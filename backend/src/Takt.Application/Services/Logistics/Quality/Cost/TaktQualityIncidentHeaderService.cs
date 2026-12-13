@@ -219,7 +219,7 @@ public class TaktQualityIncidentHeaderService : TaktServiceBase, ITaktQualityInc
     public async Task<(string fileName, byte[] content)> GetQualityIncidentHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktQualityIncidentHeaderTemplateDto>(
-            sheetName ?? "品质事故主导入模板",
+            sheetName ?? "QualityIncidentHeaderTpl",
             fileName ?? "品质事故主导入模板.xlsx");
     }
 
@@ -234,7 +234,7 @@ public class TaktQualityIncidentHeaderService : TaktServiceBase, ITaktQualityInc
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktQualityIncidentHeaderImportDto>(fileStream, sheetName ?? "品质事故主导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktQualityIncidentHeaderImportDto>(fileStream, sheetName ?? "QualityIncidentHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -286,7 +286,7 @@ public class TaktQualityIncidentHeaderService : TaktServiceBase, ITaktQualityInc
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityIncidentHeaderExportDto>(),
-                sheetName ?? "品质事故主数据",
+                sheetName ?? "QualityIncidentHeader",
                 fileName ?? "品质事故主导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -295,13 +295,13 @@ public class TaktQualityIncidentHeaderService : TaktServiceBase, ITaktQualityInc
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityIncidentHeaderExportDto>(),
-                sheetName ?? "品质事故主数据",
+                sheetName ?? "QualityIncidentHeader",
                 fileName ?? "品质事故主导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktQualityIncidentHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "品质事故主数据",
+            sheetName ?? "QualityIncidentHeader",
             fileName ?? "品质事故主导出.xlsx");
     }
 

@@ -13,6 +13,7 @@
 import request from '@/api/request';
 import type {
   TaktPagedResult,
+  TaktSelectOption,
   TaktTreeSelectOption
 } from '@/types/common.types';
 import type {
@@ -158,6 +159,54 @@ export function updateDeptSort(dto: DeptSort): Promise<Dept> {
 // ========================================
 // 选项
 // ========================================
+
+/**
+ * 获取部门下拉选项（扁平，Transfer / Select）
+ * @param {string} [plantCode] 工厂编码（可选）
+ * @param {string} [keyword] 关键字（可选）
+ * @returns {Promise<TaktSelectOption[]>} 选项列表
+ */
+/**
+ * 获取部门下拉选项
+ * @param {string} [plantCode] 工厂编码（可选）
+ * @param {string} [keyword] 关键字（可选）
+ * @param {string} [valueField] 值字段：空=DeptCode；`id`=实体 Id（分配 Transfer）
+ * @returns {Promise<TaktSelectOption[]>} 选项列表
+ */
+export function getDeptOptions(
+  plantCode?: string,
+  keyword?: string,
+  valueField?: string
+): Promise<TaktSelectOption[]> {
+  const plant = plantCode?.trim()
+  const kw = keyword?.trim()
+  const value = valueField?.trim()
+  return request<TaktSelectOption[]>({
+    url: `${DEPT_API_BASE}/options`,
+    method: 'get',
+    params: {
+      ...(plant ? { plantCode: plant } : {}),
+      ...(kw ? { keyword: kw } : {}),
+      ...(value ? { valueField: value } : {}),
+    },
+  });
+}
+
+/**
+ * 部门分配用员工选项（权限 dept:update；DictValue=员工 Id）
+ * @param {string} [keyword] 关键字（可选）
+ * @returns {Promise<TaktSelectOption[]>} 员工选项
+ */
+export function getDeptAssignableEmployeeOptions(keyword?: string): Promise<TaktSelectOption[]> {
+  const kw = keyword?.trim()
+  return request<TaktSelectOption[]>({
+    url: `${DEPT_API_BASE}/employee-options`,
+    method: 'get',
+    params: {
+      ...(kw ? { keyword: kw } : {}),
+    },
+  });
+}
 
 /**
  * 获取部门树形选项列表（懒加载：仅 parentId 直接子级一层）

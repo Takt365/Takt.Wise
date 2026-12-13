@@ -93,7 +93,11 @@ public sealed class TaktEcTePersistBackgroundService : ITaktEcTePersistBackgroun
         _tenantOptions = tenantOptions.Value;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 提交后台新增（立即返回；完成后 SignalR 通知触发用户）
+    /// </summary>
+    /// <param name="dto">创建 DTO</param>
+    /// <returns>已提交回执</returns>
     public async Task<TaktEcTeSubmittedDto> EnqueueCreateAsync(TaktEcTeCreateDto dto)
     {
         ArgumentNullException.ThrowIfNull(dto);
@@ -155,7 +159,12 @@ public sealed class TaktEcTePersistBackgroundService : ITaktEcTePersistBackgroun
         return submitted;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 提交后台更新（立即返回；完成后 SignalR 通知触发用户）
+    /// </summary>
+    /// <param name="id">主表主键</param>
+    /// <param name="dto">更新 DTO</param>
+    /// <returns>已提交回执</returns>
     public async Task<TaktEcTeSubmittedDto> EnqueueUpdateAsync(long id, TaktEcTeUpdateDto dto)
     {
         ArgumentNullException.ThrowIfNull(dto);

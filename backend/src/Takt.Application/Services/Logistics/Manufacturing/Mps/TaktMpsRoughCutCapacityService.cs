@@ -225,7 +225,7 @@ public class TaktMpsRoughCutCapacityService : TaktServiceBase, ITaktMpsRoughCutC
     public async Task<(string fileName, byte[] content)> GetMpsRoughCutCapacityTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMpsRoughCutCapacityTemplateDto>(
-            sheetName ?? "MPS粗能力计划导入模板",
+            sheetName ?? "MpsRoughCutCapacityTpl",
             fileName ?? "MPS粗能力计划导入模板.xlsx");
     }
 
@@ -240,7 +240,7 @@ public class TaktMpsRoughCutCapacityService : TaktServiceBase, ITaktMpsRoughCutC
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMpsRoughCutCapacityImportDto>(fileStream, sheetName ?? "MPS粗能力计划导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMpsRoughCutCapacityImportDto>(fileStream, sheetName ?? "MpsRoughCutCapacityTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -291,7 +291,7 @@ public class TaktMpsRoughCutCapacityService : TaktServiceBase, ITaktMpsRoughCutC
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMpsRoughCutCapacityExportDto>(),
-                sheetName ?? "MPS粗能力计划数据",
+                sheetName ?? "MpsRoughCutCapacity",
                 fileName ?? "MPS粗能力计划导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -300,13 +300,13 @@ public class TaktMpsRoughCutCapacityService : TaktServiceBase, ITaktMpsRoughCutC
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktMpsRoughCutCapacityExportDto>(),
-                sheetName ?? "MPS粗能力计划数据",
+                sheetName ?? "MpsRoughCutCapacity",
                 fileName ?? "MPS粗能力计划导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktMpsRoughCutCapacityExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "MPS粗能力计划数据",
+            sheetName ?? "MpsRoughCutCapacity",
             fileName ?? "MPS粗能力计划导出.xlsx");
     }
 

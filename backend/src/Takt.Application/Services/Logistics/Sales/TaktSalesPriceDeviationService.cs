@@ -105,7 +105,12 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
         _scaleValueRepository = scaleValueRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 查询栏工厂选项（销售订单本表 PlantCode 去重）
+    /// </summary>
+    /// <param name="plantCode">工厂代码（可选）</param>
+    /// <param name="keyword">关键字（可选）</param>
+    /// <returns>下拉选项</returns>
     public async Task<List<TaktSelectOption>> GetSalesPriceDeviationPlantOptionsAsync(
         string? plantCode = null,
         string? keyword = null)
@@ -135,7 +140,14 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
             .ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 查询栏客户选项（工厂 + 订单期间，订单本表去重）
+    /// </summary>
+    /// <param name="plantCode">工厂代码</param>
+    /// <param name="keyword">关键字（可选）</param>
+    /// <param name="periodDateStart">订单期间起（当月首日）</param>
+    /// <param name="periodDateEnd">订单期间止（当月首日）</param>
+    /// <returns>下拉选项</returns>
     public async Task<List<TaktSelectOption>> GetSalesPriceDeviationCustomerOptionsAsync(
         string? plantCode = null,
         string? keyword = null,
@@ -181,7 +193,15 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
             .ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 查询栏物料选项（工厂 + 订单期间 + 可选客户；订单明细去重；远程搜索上限）
+    /// </summary>
+    /// <param name="plantCode">工厂代码</param>
+    /// <param name="keyword">关键字（可选）</param>
+    /// <param name="customerCode">客户（可选）</param>
+    /// <param name="periodDateStart">订单期间起（当月首日）</param>
+    /// <param name="periodDateEnd">订单期间止（当月首日）</param>
+    /// <returns>下拉选项</returns>
     public async Task<List<TaktSelectOption>> GetSalesPriceDeviationMaterialOptionsAsync(
         string? plantCode = null,
         string? keyword = null,
@@ -261,7 +281,11 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
             .ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 销售价偏离 分析（分页）
+    /// </summary>
+    /// <param name="queryDto">查询条件</param>
+    /// <returns>偏离结果</returns>
     public async Task<TaktSalesPriceDeviationResultDto> GetSalesPriceDeviationAnalysisAsync(
         TaktSalesPriceDeviationQueryDto queryDto)
     {
@@ -281,7 +305,13 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导出销售价偏离 清单
+    /// </summary>
+    /// <param name="query">查询条件</param>
+    /// <param name="sheetName">工作表名</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>Excel 文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportSalesPriceDeviationAnalysisAsync(
         TaktSalesPriceDeviationQueryDto query,
         string? sheetName = null,
@@ -700,7 +730,9 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
         return builder.ToString();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// billing 价偏离客户选项（工厂 + 开票期间）
+    /// </summary>
     public async Task<List<TaktSelectOption>> GetSalesBillingPriceDeviationCustomerOptionsAsync(
         string? plantCode = null,
         string? keyword = null,
@@ -740,7 +772,9 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
             .ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// billing 价偏离物料选项（工厂 + 开票期间 + 可选客户）
+    /// </summary>
     public async Task<List<TaktSelectOption>> GetSalesBillingPriceDeviationMaterialOptionsAsync(
         string? plantCode = null,
         string? keyword = null,
@@ -794,7 +828,11 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
             .ToList();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// billing 价偏离分析（分页）
+    /// </summary>
+    /// <param name="queryDto">查询条件</param>
+    /// <returns>偏离结果</returns>
     public async Task<TaktSalesBillingPriceDeviationResultDto> GetSalesBillingPriceDeviationAnalysisAsync(
         TaktSalesBillingPriceDeviationQueryDto queryDto)
     {
@@ -813,7 +851,13 @@ public class TaktSalesPriceDeviationService : TaktServiceBase, ITaktSalesPriceDe
         };
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 导出 billing 价偏离清单
+    /// </summary>
+    /// <param name="query">查询条件</param>
+    /// <param name="sheetName">工作表名</param>
+    /// <param name="fileName">文件名</param>
+    /// <returns>Excel 文件</returns>
     public async Task<(string fileName, byte[] fileContent)> ExportSalesBillingPriceDeviationAnalysisAsync(
         TaktSalesBillingPriceDeviationQueryDto query,
         string? sheetName = null,

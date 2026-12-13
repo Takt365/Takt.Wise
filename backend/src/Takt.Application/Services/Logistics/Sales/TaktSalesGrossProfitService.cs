@@ -227,7 +227,7 @@ public class TaktSalesGrossProfitService : TaktServiceBase, ITaktSalesGrossProfi
     public async Task<(string fileName, byte[] content)> GetSalesGrossProfitTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSalesGrossProfitTemplateDto>(
-            sheetName ?? "销售毛利导入模板",
+            sheetName ?? "SalesGrossProfitTpl",
             fileName ?? "销售毛利导入模板.xlsx");
     }
 
@@ -242,7 +242,7 @@ public class TaktSalesGrossProfitService : TaktServiceBase, ITaktSalesGrossProfi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSalesGrossProfitImportDto>(fileStream, sheetName ?? "销售毛利导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSalesGrossProfitImportDto>(fileStream, sheetName ?? "SalesGrossProfitTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -294,7 +294,7 @@ public class TaktSalesGrossProfitService : TaktServiceBase, ITaktSalesGrossProfi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesGrossProfitExportDto>(),
-                sheetName ?? "销售毛利数据",
+                sheetName ?? "SalesGrossProfit",
                 fileName ?? "销售毛利导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -303,13 +303,13 @@ public class TaktSalesGrossProfitService : TaktServiceBase, ITaktSalesGrossProfi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSalesGrossProfitExportDto>(),
-                sheetName ?? "销售毛利数据",
+                sheetName ?? "SalesGrossProfit",
                 fileName ?? "销售毛利导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSalesGrossProfitExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "销售毛利数据",
+            sheetName ?? "SalesGrossProfit",
             fileName ?? "销售毛利导出.xlsx");
     }
 

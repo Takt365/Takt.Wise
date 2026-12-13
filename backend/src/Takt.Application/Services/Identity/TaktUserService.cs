@@ -22,6 +22,7 @@ using Takt.Domain.Entities.HumanResource.Personnel;
 using Takt.Domain.Entities.Identity;
 using Takt.Domain.Interfaces;
 using Takt.Domain.Repositories;
+using Takt.Shared.Constants;
 using Takt.Shared.Enums;
 using Takt.Shared.Exceptions;
 using Takt.Shared.Helpers;
@@ -41,6 +42,10 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
     private readonly ITaktRbacService _rbacService;
     private readonly ITaktPermissionService _permissionService;
     private readonly ITaktDictLineService _dictLineService;
+    private readonly ITaktUserAccountMailService _accountMailService;
+    private readonly ITaktUserPasswordTemporaryService _passwordTemporaryService;
+    private readonly ITaktTenantRepository<TaktUserPasswordHistory> _passwordHistoryRepository;
+    private readonly ITaktUserPasswordAutoResetService _passwordAutoResetService;
     private readonly TaktPasswordPolicyOptions _passwordPolicyOptions;
 
     /// <summary>
@@ -52,6 +57,10 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
     /// <param name="rbacService">RBAC 关联分配服务</param>
     /// <param name="permissionService">权限服务</param>
     /// <param name="dictLineService">字典数据服务</param>
+    /// <param name="accountMailService">账号开通邮件</param>
+    /// <param name="passwordTemporaryService">密码一次性链接服务</param>
+    /// <param name="passwordHistoryRepository">密码历史仓储</param>
+    /// <param name="passwordAutoResetService">密码自动重置服务</param>
     /// <param name="passwordPolicyOptions">密码策略配置</param>
     /// <param name="userContext">用户上下文</param>
     /// <param name="localizationService">本地化服务</param>
@@ -62,6 +71,10 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
         ITaktRbacService rbacService,
         ITaktPermissionService permissionService,
         ITaktDictLineService dictLineService,
+        ITaktUserAccountMailService accountMailService,
+        ITaktUserPasswordTemporaryService passwordTemporaryService,
+        ITaktTenantRepository<TaktUserPasswordHistory> passwordHistoryRepository,
+        ITaktUserPasswordAutoResetService passwordAutoResetService,
         IOptions<TaktPasswordPolicyOptions> passwordPolicyOptions,
         ITaktUserContext userContext,
         ITaktLocalizationService localizationService)
@@ -73,6 +86,10 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
         _rbacService = rbacService;
         _permissionService = permissionService;
         _dictLineService = dictLineService;
+        _accountMailService = accountMailService;
+        _passwordTemporaryService = passwordTemporaryService;
+        _passwordHistoryRepository = passwordHistoryRepository;
+        _passwordAutoResetService = passwordAutoResetService;
         _passwordPolicyOptions = passwordPolicyOptions.Value;
     }
 
@@ -213,10 +230,12 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
         entity.TenantCode = CurrentTenantCode;
         entity.IsBuiltIn = 0;
         entity.PasswordHash = TaktEncryptHelper.HashPassword(dto.PasswordHash);
+        entity.PasswordChangedAt = DateTime.Now;
         entity.CreatedBy = CurrentUserId ?? 0;
         entity.CreatedAt = DateTime.Now;
 
         entity = await _userRepository.CreateAsync(entity);
+        await RecordPasswordHistoryAsync(entity.Id, entity.PasswordHash, TaktPasswordChangeTypes.Initial);
 
         if (dto.RoleIds != null)
         {
@@ -226,6 +245,14 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
         {
             await _rbacService.AssignUserCompaniesAsync(entity.Id, dto.CompanyCodes);
         }
+
+        await NotifyAccountCreatedWithLinkAsync(
+            entity.Id,
+            entity.UserName,
+            dto.PasswordHash,
+            employee.Email,
+            employee.EmployeeName,
+            employee.CompanyCode);
 
         // 4. 返回结果
         return await GetUserByIdAsync(entity.Id) ?? entity.Adapt<TaktUserDto>();
@@ -460,15 +487,20 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
             ThrowBusinessException("不允许重置内置用户密码");
         }
 
+        await EnsurePasswordNotReusedAsync(entity, dto.NewPassword);
+
         entity.PasswordHash = TaktEncryptHelper.HashPassword(dto.NewPassword);
+        entity.PasswordChangedAt = DateTime.Now;
         entity.LoginFailCount = 0;
         entity.LockedUntil = null;
         entity.UpdatedBy = CurrentUserId;
         entity.UpdatedAt = DateTime.Now;
 
         await _userRepository.UpdateAsync(entity);
+        await RecordPasswordHistoryAsync(entity.Id, entity.PasswordHash, TaktPasswordChangeTypes.AdminReset);
 
         LogInformation("用户密码重置成功: UserId={UserId}", dto.UserId);
+        await NotifyPasswordUpdatedAsync(entity, dto.NewPassword, true);
     }
 
     /// <summary>
@@ -513,15 +545,21 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
             ThrowBusinessException("旧密码不正确");
         }
 
+        await EnsureSelfChangeAllowedAsync(entity);
+        await EnsurePasswordNotReusedAsync(entity, dto.NewPassword);
+
         entity.PasswordHash = TaktEncryptHelper.HashPassword(dto.NewPassword);
+        entity.PasswordChangedAt = DateTime.Now;
         entity.LoginFailCount = 0;
         entity.LockedUntil = null;
         entity.UpdatedBy = CurrentUserId;
         entity.UpdatedAt = DateTime.Now;
 
         await _userRepository.UpdateAsync(entity);
+        await RecordPasswordHistoryAsync(entity.Id, entity.PasswordHash, TaktPasswordChangeTypes.SelfChange);
 
         LogInformation("用户密码修改成功: UserId={UserId}", CurrentUserId.Value);
+        await NotifyPasswordUpdatedAsync(entity, dto.NewPassword, false);
     }
 
     /// <summary>
@@ -736,9 +774,39 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
             };
         }
 
-        // TODO: 发送密码重置邮件
-        LogInformation("忘记密码请求已受理: UserId={UserId}, UserName={UserName}", user.Id, user.UserName);
+        if (user.UserStatus != 1)
+        {
+            return new TaktForgotPasswordResultDto
+            {
+                Success = false,
+                Code = "UserDisabled",
+                Message = "账号已停用，请联系系统管理员",
+            };
+        }
 
+        var employee = await ResolveUserEmployeeAsync(user);
+        if (employee == null || !TaktRegexHelper.IsValidEmail(employee.Email?.Trim() ?? string.Empty))
+        {
+            return new TaktForgotPasswordResultDto
+            {
+                Success = false,
+                Code = "EmailInvalid",
+                Message = "该账号未维护有效的员工邮箱，请联系系统管理员",
+            };
+        }
+
+        var sent = await _passwordAutoResetService.ResetAndSendAsync(user, employee, false);
+        if (!sent)
+        {
+            return new TaktForgotPasswordResultDto
+            {
+                Success = false,
+                Code = "SendFailed",
+                Message = "新密码邮件发送失败，密码未变更，请稍后重试或联系系统管理员",
+            };
+        }
+
+        LogInformation("忘记密码已重置并发送新密码: UserId={UserId}, UserName={UserName}", user.Id, user.UserName);
         return new TaktForgotPasswordResultDto { Success = true };
     }
 
@@ -799,7 +867,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
         string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktUserTemplateDto>(
-            sheetName ?? "用户导入模板",
+            sheetName ?? "UserTpl",
             fileName ?? "用户导入模板.xlsx");
     }
 
@@ -816,7 +884,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
 
         try
         {
-            var importData = await TaktExcelHelper.ImportAsync<TaktUserImportDto>(fileStream, sheetName ?? "用户导入模板");
+            var importData = await TaktExcelHelper.ImportAsync<TaktUserImportDto>(fileStream, sheetName ?? "UserTpl");
 
             if (importData == null || importData.Count == 0)
             {
@@ -826,6 +894,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
 
             var dictSnapshot = await _dictLineService.CreateDictSnapshotAsync("sys_user_type", "sys_yes_no");
             var entitiesToInsert = new List<TaktUser>();
+            var accountMails = new List<(string UserName, string PlainPassword, string? Email, string? DisplayName, string? CompanyCode)>();
 
             for (int i = 0; i < importData.Count; i++)
             {
@@ -907,11 +976,18 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
                         EmployeeHeaderId = row.EmployeeHeaderId is > 0 ? row.EmployeeHeaderId.Value : employee.Id,
                         UserStatus = userStatus,
                         PasswordHash = TaktEncryptHelper.HashPassword(plainPassword),
+                        PasswordChangedAt = DateTime.Now,
                         TenantCode = CurrentTenantCode,
                         CreatedBy = CurrentUserId ?? 0,
                         CreatedAt = DateTime.Now
                     };
                     entitiesToInsert.Add(entity);
+                    accountMails.Add((
+                        entity.UserName,
+                        plainPassword,
+                        employee.Email,
+                        employee.EmployeeName,
+                        employee.CompanyCode));
                 }
                 catch (Exception ex)
                 {
@@ -921,10 +997,31 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
             }
 
             // 批量插入
-            if (entitiesToInsert.Any())
+            if (entitiesToInsert.Count > 0)
             {
                 await _userRepository.CreateRangeAsync(entitiesToInsert);
                 success = entitiesToInsert.Count;
+                await RecordImportedPasswordHistoryAsync(entitiesToInsert);
+                var mailNames = accountMails.Select(m => m.UserName).Distinct().ToList();
+                var createdUsers = await _userRepository.GetListAsync(u => mailNames.Contains(u.UserName));
+                var userIdByName = createdUsers
+                    .GroupBy(u => u.UserName, StringComparer.OrdinalIgnoreCase)
+                    .ToDictionary(g => g.Key, g => g.First().Id, StringComparer.OrdinalIgnoreCase);
+                foreach (var mail in accountMails)
+                {
+                    if (!userIdByName.TryGetValue(mail.UserName, out var createdUserId))
+                    {
+                        continue;
+                    }
+
+                    await NotifyAccountCreatedWithLinkAsync(
+                        createdUserId,
+                        mail.UserName,
+                        mail.PlainPassword,
+                        mail.Email,
+                        mail.DisplayName,
+                        mail.CompanyCode);
+                }
             }
         }
         catch (Exception ex)
@@ -956,7 +1053,7 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktUserExportDto>(),
-                sheetName ?? "用户数据",
+                sheetName ?? "User",
                 fileName ?? "用户导出.xlsx");
         }
 
@@ -992,8 +1089,208 @@ public class TaktUserService : TaktServiceBase, ITaktUserService
 
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "用户数据",
+            sheetName ?? "User",
             fileName ?? "用户导出.xlsx");
+    }
+
+    /// <summary>
+    /// 解析用户关联的员工：优先当前公司下的同一员工档案，其次按员工 Id 直接取
+    /// </summary>
+    /// <param name="user">用户</param>
+    /// <returns>员工；查不到为 null</returns>
+    private async Task<TaktEmployeeHeader?> ResolveUserEmployeeAsync(TaktUser user)
+    {
+        TaktEmployeeHeader? employee = null;
+        var companyCode = (CurrentCompanyCode ?? string.Empty).Trim();
+        if (user.EmployeeHeaderId > 0
+            && !string.IsNullOrWhiteSpace(CurrentTenantCode)
+            && !string.IsNullOrWhiteSpace(companyCode))
+        {
+            employee = await _employeeProfileResolver.ResolveForCompanyAsync(
+                user.EmployeeHeaderId,
+                CurrentTenantCode,
+                companyCode);
+        }
+
+        if (employee == null && user.EmployeeHeaderId > 0)
+        {
+            employee = await _employeeRepository.GetByIdAsync(user.EmployeeHeaderId);
+        }
+
+        return employee;
+    }
+
+    /// <summary>
+    /// 密码已写入后通知员工邮箱。查不到员工或发信失败不影响密码更新结果。
+    /// </summary>
+    /// <param name="user">已更新密码的用户</param>
+    /// <param name="plainPassword">更新后的明文密码</param>
+    /// <param name="byAdministrator">true=管理员重置（邮件含新密码）；false=本人修改（邮件不含密码）</param>
+    /// <returns>任务</returns>
+    private async Task NotifyPasswordUpdatedAsync(TaktUser user, string plainPassword, bool byAdministrator)
+    {
+        try
+        {
+            var companyCode = (CurrentCompanyCode ?? string.Empty).Trim();
+            var employee = await ResolveUserEmployeeAsync(user);
+            var displayName = employee?.EmployeeName?.Trim();
+            if (string.IsNullOrWhiteSpace(displayName))
+            {
+                displayName = user.NickName;
+            }
+
+            // 管理员重置：邮件只发一次性链接；本人修改：仅发安全通知（不含链接）
+            var temporaryUrl = string.Empty;
+            if (byAdministrator)
+            {
+                (_, temporaryUrl) = await _passwordTemporaryService.CreateTemporaryAsync(user.Id, plainPassword, TaktPasswordChangeTypes.AdminReset);
+            }
+
+            await _accountMailService.NotifyPasswordUpdatedAsync(
+                user.UserName,
+                temporaryUrl,
+                employee?.Email,
+                displayName,
+                employee?.CompanyCode ?? companyCode,
+                byAdministrator);
+        }
+        catch (Exception ex)
+        {
+            LogWarning($"密码更新通知未发送: UserName={user.UserName}, Error={ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// 账号创建后生成一次性链接并发开通信（邮件不含密码）。失败只记日志，不影响账号创建。
+    /// </summary>
+    /// <param name="userId">用户ID</param>
+    /// <param name="userName">登录名</param>
+    /// <param name="plainPassword">初始明文密码（仅加密存入链接，供「获取密码」）</param>
+    /// <param name="email">员工邮箱</param>
+    /// <param name="displayName">员工姓名</param>
+    /// <param name="companyCode">员工所属公司代码</param>
+    /// <returns>任务</returns>
+    private async Task NotifyAccountCreatedWithLinkAsync(
+        long userId,
+        string userName,
+        string plainPassword,
+        string? email,
+        string? displayName,
+        string? companyCode)
+    {
+        try
+        {
+            var (_, temporaryUrl) = await _passwordTemporaryService.CreateTemporaryAsync(userId, plainPassword, TaktPasswordChangeTypes.Initial);
+            await _accountMailService.NotifyAccountCreatedAsync(
+                userName,
+                temporaryUrl,
+                email,
+                displayName,
+                companyCode);
+        }
+        catch (Exception ex)
+        {
+            LogWarning($"账号开通信未发送: UserName={userName}, Error={ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// 校验新密码未在禁止期内重复使用：不得与当前密码相同，也不得与 PasswordPolicy:ReuseForbiddenMonths 个月内设置过的密码相同
+    /// </summary>
+    /// <param name="user">用户实体（含当前密码哈希）</param>
+    /// <param name="plainPassword">新明文密码</param>
+    /// <returns>任务</returns>
+    private async Task EnsurePasswordNotReusedAsync(TaktUser user, string plainPassword)
+    {
+        if (TaktEncryptHelper.VerifyPassword(plainPassword, user.PasswordHash))
+        {
+            ThrowBusinessException("新密码不能与当前密码相同");
+        }
+
+        var months = _passwordPolicyOptions.ReuseForbiddenMonths;
+        if (months <= 0)
+        {
+            return;
+        }
+
+        var since = DateTime.Now.AddMonths(-months);
+        var userId = user.Id;
+        var histories = await _passwordHistoryRepository.GetListAsync(h => h.UserId == userId && h.CreatedAt >= since);
+        if (histories.Any(h => TaktEncryptHelper.VerifyPassword(plainPassword, h.PasswordHash)))
+        {
+            ThrowBusinessException($"新密码不能与近{months}个月内使用过的密码相同");
+        }
+    }
+
+    /// <summary>
+    /// 校验用户本人修改密码的频率：PasswordPolicy:SelfChangeLimitMonths 个月内只能本人修改一次。
+    /// 仅统计来源为本人修改的记录；创建初始密码、管理员重置、自动更新、找回密码不占用次数。
+    /// </summary>
+    /// <param name="user">用户</param>
+    /// <returns>任务</returns>
+    private async Task EnsureSelfChangeAllowedAsync(TaktUser user)
+    {
+        var months = _passwordPolicyOptions.SelfChangeLimitMonths;
+        if (months <= 0)
+        {
+            return;
+        }
+
+        var since = DateTime.Now.AddMonths(-months);
+        var userId = user.Id;
+        var recent = await _passwordHistoryRepository.GetListAsync(h =>
+            h.UserId == userId && h.ChangeType == TaktPasswordChangeTypes.SelfChange && h.CreatedAt >= since);
+        if (recent.Count > 0)
+        {
+            var nextAllowed = recent.Max(h => h.CreatedAt).AddMonths(months);
+            ThrowBusinessException($"{months}个月内只能修改一次密码，请于 {nextAllowed:yyyy-MM-dd} 之后再修改");
+        }
+    }
+
+    /// <summary>
+    /// 写入一条密码设置历史（仅哈希）
+    /// </summary>
+    /// <param name="userId">用户ID</param>
+    /// <param name="passwordHash">密码哈希</param>
+    /// <param name="changeType">设置来源（TaktPasswordChangeTypes）；设置时间取历史记录基类 CreatedAt</param>
+    /// <returns>任务</returns>
+    private async Task RecordPasswordHistoryAsync(long userId, string passwordHash, int changeType)
+    {
+        await _passwordHistoryRepository.CreateAsync(new TaktUserPasswordHistory
+        {
+            TenantCode = CurrentTenantCode,
+            UserId = userId,
+            PasswordHash = passwordHash,
+            ChangeType = changeType,
+        });
+    }
+
+    /// <summary>
+    /// 导入用户批量插入后补写初始密码历史（按登录名回查用户 Id）
+    /// </summary>
+    /// <param name="inserted">本批已插入的用户实体</param>
+    /// <returns>任务</returns>
+    private async Task RecordImportedPasswordHistoryAsync(List<TaktUser> inserted)
+    {
+        var names = inserted.Select(x => x.UserName).Distinct().ToList();
+        var users = await _userRepository.GetListAsync(u => names.Contains(u.UserName));
+        var hashByName = inserted
+            .GroupBy(x => x.UserName, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        var histories = users
+            .Where(u => hashByName.ContainsKey(u.UserName))
+            .Select(u => new TaktUserPasswordHistory
+            {
+                TenantCode = CurrentTenantCode,
+                UserId = u.Id,
+                PasswordHash = hashByName[u.UserName].PasswordHash,
+                ChangeType = TaktPasswordChangeTypes.Initial,
+            })
+            .ToList();
+        if (histories.Count > 0)
+        {
+            await _passwordHistoryRepository.CreateRangeAsync(histories);
+        }
     }
 
     /// <summary>

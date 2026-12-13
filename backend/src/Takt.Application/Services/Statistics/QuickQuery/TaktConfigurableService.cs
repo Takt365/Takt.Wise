@@ -306,7 +306,7 @@ public class TaktConfigurableService : TaktServiceBase, ITaktConfigurableService
     public async Task<(string fileName, byte[] content)> GetConfigurableTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktConfigurableTemplateDto>(
-            sheetName ?? "定制报表主导入模板",
+            sheetName ?? "ConfigurableTpl",
             fileName ?? "定制报表主导入模板.xlsx");
     }
 
@@ -321,7 +321,7 @@ public class TaktConfigurableService : TaktServiceBase, ITaktConfigurableService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktConfigurableImportDto>(fileStream, sheetName ?? "定制报表主导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktConfigurableImportDto>(fileStream, sheetName ?? "ConfigurableTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -381,13 +381,13 @@ public class TaktConfigurableService : TaktServiceBase, ITaktConfigurableService
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktConfigurableExportDto>(),
-                sheetName ?? "定制报表主数据",
+                sheetName ?? "Configurable",
                 fileName ?? "定制报表主导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktConfigurableExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "定制报表主数据",
+            sheetName ?? "Configurable",
             fileName ?? "定制报表主导出.xlsx");
     }
 

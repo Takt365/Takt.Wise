@@ -45,7 +45,11 @@ public class TaktAssyOutputHeaderStatService : TaktServiceBase, ITaktAssyOutputH
         _assyOutputLineRepository = assyOutputLineRepository;
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// 获取组立生产统计（数据看板 production-stat；按生产日期、生产班组）
+    /// </summary>
+    /// <param name="queryDto">查询 DTO</param>
+    /// <returns>组立生产统计</returns>
     public async Task<TaktAssyOutputHeaderProductionStatDto> GetAssyOutputHeaderProductionStatAsync(TaktOutputProductionStatQueryDto queryDto)
     {
         ArgumentNullException.ThrowIfNull(queryDto);

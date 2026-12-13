@@ -223,7 +223,7 @@ public class TaktSopExecHeaderService : TaktServiceBase, ITaktSopExecHeaderServi
     public async Task<(string fileName, byte[] content)> GetSopExecTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSopExecHeaderTemplateDto>(
-            sheetName ?? "SOP工位执行导入模板",
+            sheetName ?? "SopExecHeaderTpl",
             fileName ?? "SOP工位执行导入模板.xlsx");
     }
 
@@ -238,7 +238,7 @@ public class TaktSopExecHeaderService : TaktServiceBase, ITaktSopExecHeaderServi
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSopExecHeaderImportDto>(fileStream, sheetName ?? "SOP工位执行导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSopExecHeaderImportDto>(fileStream, sheetName ?? "SopExecHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -275,7 +275,7 @@ public class TaktSopExecHeaderService : TaktServiceBase, ITaktSopExecHeaderServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopExecHeaderExportDto>(),
-                sheetName ?? "SOP工位执行数据",
+                sheetName ?? "SopExecHeader",
                 fileName ?? "SOP工位执行导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -284,13 +284,13 @@ public class TaktSopExecHeaderService : TaktServiceBase, ITaktSopExecHeaderServi
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSopExecHeaderExportDto>(),
-                sheetName ?? "SOP工位执行数据",
+                sheetName ?? "SopExecHeader",
                 fileName ?? "SOP工位执行导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSopExecHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "SOP工位执行数据",
+            sheetName ?? "SopExecHeader",
             fileName ?? "SOP工位执行导出.xlsx");
     }
 

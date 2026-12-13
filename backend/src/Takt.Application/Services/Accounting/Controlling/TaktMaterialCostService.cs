@@ -216,7 +216,7 @@ public class TaktMaterialCostService : TaktServiceBase, ITaktMaterialCostService
     public async Task<(string fileName, byte[] content)> GetMaterialCostTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktMaterialCostTemplateDto>(
-            sheetName ?? "材料费导入模板",
+            sheetName ?? "MaterialCostTpl",
             fileName ?? "材料费导入模板.xlsx");
     }
 
@@ -231,7 +231,7 @@ public class TaktMaterialCostService : TaktServiceBase, ITaktMaterialCostService
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktMaterialCostImportDto>(fileStream, sheetName ?? "材料费导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktMaterialCostImportDto>(fileStream, sheetName ?? "MaterialCostTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");

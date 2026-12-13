@@ -16,17 +16,20 @@ export type GeneralLedgerVoucherHeaderRowRecord = GeneralLedgerVoucherHeader | R
 export interface GeneralLedgerVoucherHeaderMasterContext {
   /** 当前选中的主表行（右侧明细依赖） */
   selecmedMasterRow: Ref<GeneralLedgerVoucherHeaderRowRecord | null>
+  /** 主表查询栏期间；子表查询使用同一年月区间 */
+  listPeriodRange?: Ref<[string, string] | null>
 }
 
 const generalLedgerVoucherHeaderMasterContextKey: InjectionKey<GeneralLedgerVoucherHeaderMasterContext> = Symbol('general-ledger-voucherMasterContext')
 
 /**
  * 在主表页 provide 选中行上下文
+ * @param listPeriodRange 主表查询栏期间；传入后子表按同一区间查询
  * @returns {GeneralLedgerVoucherHeaderMasterContext} 主表上下文
  */
-export function provideGeneralLedgerVoucherHeaderMasterContext(): GeneralLedgerVoucherHeaderMasterContext {
+export function provideGeneralLedgerVoucherHeaderMasterContext(listPeriodRange?: Ref<[string, string] | null>): GeneralLedgerVoucherHeaderMasterContext {
   const selecmedMasterRow = ref<GeneralLedgerVoucherHeaderRowRecord | null>(null)
-  const ctx: GeneralLedgerVoucherHeaderMasterContext = { selecmedMasterRow }
+  const ctx: GeneralLedgerVoucherHeaderMasterContext = { selecmedMasterRow, listPeriodRange }
   provide(generalLedgerVoucherHeaderMasterContextKey, ctx)
   return ctx
 }

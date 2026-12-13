@@ -250,7 +250,7 @@ public class TaktQualityAssuranceOtherService : TaktServiceBase, ITaktQualityAss
     public async Task<(string fileName, byte[] content)> GetQualityAssuranceOtherTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktQualityAssuranceOtherTemplateDto>(
-            sheetName ?? "品质业务其他通常业务费用明细导入模板",
+            sheetName ?? "QualityAssuranceOtherTpl",
             fileName ?? "品质业务其他通常业务费用明细导入模板.xlsx");
     }
 
@@ -265,7 +265,7 @@ public class TaktQualityAssuranceOtherService : TaktServiceBase, ITaktQualityAss
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktQualityAssuranceOtherImportDto>(fileStream, sheetName ?? "品质业务其他通常业务费用明细导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktQualityAssuranceOtherImportDto>(fileStream, sheetName ?? "QualityAssuranceOtherTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -326,7 +326,7 @@ public class TaktQualityAssuranceOtherService : TaktServiceBase, ITaktQualityAss
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityAssuranceOtherExportDto>(),
-                sheetName ?? "品质业务其他通常业务费用明细数据",
+                sheetName ?? "QualityAssuranceOther",
                 fileName ?? "品质业务其他通常业务费用明细导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -335,13 +335,13 @@ public class TaktQualityAssuranceOtherService : TaktServiceBase, ITaktQualityAss
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktQualityAssuranceOtherExportDto>(),
-                sheetName ?? "品质业务其他通常业务费用明细数据",
+                sheetName ?? "QualityAssuranceOther",
                 fileName ?? "品质业务其他通常业务费用明细导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktQualityAssuranceOtherExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "品质业务其他通常业务费用明细数据",
+            sheetName ?? "QualityAssuranceOther",
             fileName ?? "品质业务其他通常业务费用明细导出.xlsx");
     }
 

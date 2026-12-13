@@ -217,7 +217,7 @@ public class TaktSerialOutboundHeaderService : TaktServiceBase, ITaktSerialOutbo
     public async Task<(string fileName, byte[] content)> GetSerialOutboundHeaderTemplateAsync(string? sheetName = null, string? fileName = null)
     {
         return await TaktExcelHelper.GenerateTemplateAsync<TaktSerialOutboundHeaderTemplateDto>(
-            sheetName ?? "序列号出库导入模板",
+            sheetName ?? "SerialOutboundHeaderTpl",
             fileName ?? "序列号出库导入模板.xlsx");
     }
 
@@ -232,7 +232,7 @@ public class TaktSerialOutboundHeaderService : TaktServiceBase, ITaktSerialOutbo
         var errors = new List<string>();
         var success = 0;
         var fail = 0;
-        var rows = await TaktExcelHelper.ImportAsync<TaktSerialOutboundHeaderImportDto>(fileStream, sheetName ?? "序列号出库导入模板");
+        var rows = await TaktExcelHelper.ImportAsync<TaktSerialOutboundHeaderImportDto>(fileStream, sheetName ?? "SerialOutboundHeaderTpl");
         if (rows == null || rows.Count == 0)
         {
             errors.Add("Excel文件中没有数据");
@@ -283,7 +283,7 @@ public class TaktSerialOutboundHeaderService : TaktServiceBase, ITaktSerialOutbo
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSerialOutboundHeaderExportDto>(),
-                sheetName ?? "序列号出库数据",
+                sheetName ?? "SerialOutboundHeader",
                 fileName ?? "序列号出库导出.xlsx");
         }
         var predicate = QueryExpression(queryDto);
@@ -292,13 +292,13 @@ public class TaktSerialOutboundHeaderService : TaktServiceBase, ITaktSerialOutbo
         {
             return await TaktExcelHelper.ExportAsync(
                 new List<TaktSerialOutboundHeaderExportDto>(),
-                sheetName ?? "序列号出库数据",
+                sheetName ?? "SerialOutboundHeader",
                 fileName ?? "序列号出库导出.xlsx");
         }
         var exportData = list.Adapt<List<TaktSerialOutboundHeaderExportDto>>();
         return await TaktExcelHelper.ExportAsync(
             exportData,
-            sheetName ?? "序列号出库数据",
+            sheetName ?? "SerialOutboundHeader",
             fileName ?? "序列号出库导出.xlsx");
     }
 
